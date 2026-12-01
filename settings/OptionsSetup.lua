@@ -332,6 +332,10 @@ if not lib then
         -- this addon's decorations on the live instance (defined below the `return`)
         "SelectContainer", "ContainerBanner", "RenderWarnings", "RenderPage", "RenderContainerPage",
         "LandOnGeneral",
+        -- The icon chooser row and its shared lease (LibKa0s v1.123.0, OptionsIconChooser minor 1):
+        -- no library, no row to draw.
+        "IconChooser", "IconChooserLease", "IconChooserStandDown", "IconChooserStandUp",
+        "IconChooserIsStoodDown",
     }) do
         Helpers[name] = function() end
     end
