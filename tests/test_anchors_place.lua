@@ -267,3 +267,75 @@ test("place: a drop places the strip again through the library and re-clamps the
     assertEqual(places, 1, "placed once more")
     assertEqual(clamps, 1, "and the clamp set to match")
 end)
+
+-- ── the width on secret geometry (PS-AM review, findings 1 and 2) ────────────────────────────
+--
+-- A container attached to another container's engine frame, or to a frame whose geometry reads
+-- secret, answers its rect as secret, and so does every frame built under its anchor
+-- (docs/midnight-quirks.md; tests/wow_mock.lua's __layOut). The library sizes the strip with
+-- `ApplyWidth(extent:GetWidth())` and the docked test strip with `handle:GetWidth() or
+-- extent:GetWidth()`, through a guarded measure that answers nil for a secret. The extent therefore
+-- answers the span it was given from configuration (placeExtent), so neither width is read back from
+-- the engine: the strip spans its block, and the test strip is drawn as wide as the block, not at zero.
+
+--- The last width `f` was given, recorded through its own SetWidth (the library's shadow kept).
+local function lastWidth(f)
+    local box, prev = {}, f.SetWidth
+    rawset(f, "SetWidth", function(self, v) box.w = v; return prev(self, v) end)
+    return box
+end
+
+--- Container `id` on a laid-out (secret) anchor, its drag strip rebuilt under it, the bar `width`
+--- wide and every label measuring `measure`.
+local function secretContainer(NS, mocks, id, width, measure)
+    mocks.LibStub("LibKa0s-Widgets-1.0").__DragHandleMeasurer = function()
+        return { SetText = function() end, GetStringWidth = function() return measure end }
+    end
+    local inst = NS.ContainerManager.instances[id]
+    local cfg = NS.Database.FindContainer(id)
+    cfg.bars.width = width
+    mocks.__layOut(inst.anchor)
+    inst.handle = NS.Anchors.BuildHandle(inst)
+    return inst, cfg
+end
+
+test("place: on a secret anchor the drag strip still spans its bar, from configuration", function()
+    local NS, mocks = fresh()
+    local inst, cfg = secretContainer(NS, mocks, 1, 300, 40)
+    assertEqual(cfg.style, "bars")
+    local w = lastWidth(inst.handle)
+    NS.Anchors.UpdateHandle(inst, true)
+    assertTrue(inst.handle.__secretRect and inst.stripExtent.__secretRect, "both read secret")
+    -- red under: the extent's width read back from the engine (secret, so the label's natural 156)
+    assertEqual(w.w, 300, "the bar's span, as with plain geometry")
+    assertEqual(inst.stripExtent:GetWidth(), 300, "the extent answers the span it was given")
+    -- and again on a show, which the library places through its own OnShow
+    inst.handle:Hide(); inst.handle:Show()
+    assertEqual(w.w, 300, "a show re-fits to the same span")
+end)
+
+test("place: on a secret anchor the test strip is drawn as wide as its block, never at zero", function()
+    local NS, mocks = fresh()
+    local inst = secretContainer(NS, mocks, 1, 300, 40)
+    local real = mocks.CreateFrame
+    local box = {}
+    mocks.CreateFrame = function(...)
+        local f = real(...)
+        if select(3, ...) == inst.anchor then
+            local prev = f.SetWidth
+            rawset(f, "SetWidth", function(self, v) box[self] = v; return prev(self, v) end)
+        end
+        return f
+    end
+    NS.Preview.SetTestMode(true)
+    mocks.__fireTimers()
+    mocks.CreateFrame = real
+    local ts = inst.testStrip
+    assertTrue(ts and ts:IsShown(), "test mode: the strip is up")
+    assertTrue(ts.__secretRect, "its own size reads secret")
+    -- red under: both reads secret, so the library never sizes it and it draws zero wide
+    assertEqual(box[ts], NS.Anchors.RowSpan(NS.Database.FindContainer(1)), "locked: the block's span")
+    NS.SetByPath("locked", false)
+    mocks.__fireTimers()
+    assertEqual(box[ts], 300, "unlocked, beyond the drag strip: still the span")
+end)

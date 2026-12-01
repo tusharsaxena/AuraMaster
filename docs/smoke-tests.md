@@ -886,7 +886,8 @@ the other. The bar's strip covers its bar exactly, end to end, one thin gap abov
 setting Layout > Growth vertical to Up), its name shortened with "..." as before. Turn the name label
 on for it → the order reads strip, label, bar. The one-icon container's strip is wider than the icon
 and now **centered** on it, running out the same amount each side (it ran on along the growth from
-the icon's corner before). The chain reads strip, block, strip, block with no strip over a block.
+the icon's corner before). This centering is the lead's call, not named in the ruling: record whether
+you accept it (a behind follower's strip now also reaches half its overhang toward its parent). The chain reads strip, block, strip, block with no strip over a block.
 Drag the bar container and let go → its strip is in place at once; General > Reset position → every
 strip follows its container; switch profile and back → every strip in place. Fail: a strip left
 behind after a move, a strip over its own block or a neighbor's, a capped strip wider or narrower than
@@ -919,10 +920,12 @@ Result:
 **CONT-36. Secret geometry under the library's placement (SM-PS-AM-4; PS-AM retires AD-88-AM's
 secret-edge guard). Client: Retail, then WoW Forever.** Attach one container to PlayerFrame (Layout >
 attach to a named frame) and one to another container that holds live auras, `/reload`, then `/am
-unlock` and `/am test`. Both show their drag strip, and the chain's top shows its test strip (it was
-hidden on such a container before), unflipped at worst. Enter and leave combat with both shown. Fail: a
-Lua error (an arithmetic on a secret value), a missing drag strip, or a strip left at a stale spot
-after combat ends.
+unlock` and `/am test`. Both show their drag strip, each as wide as its bar (or its icon row), not
+shrunk to its name, and the chain's top shows its test strip (it was hidden on such a container
+before) as wide as its placeholder block, unflipped at worst. `/am lock` → the test strip keeps that
+width in the drag strip's slot. Enter and leave combat with both shown. Fail: a Lua error (an
+arithmetic on a secret value), a missing drag strip, a drag strip narrower than its block, a test strip
+missing or drawn as a sliver, or a strip left at a stale spot after combat ends.
 Result:
 
 ## Filters and spell categories

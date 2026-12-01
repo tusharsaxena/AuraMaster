@@ -1030,6 +1030,12 @@ stripSpan = function(container, cfg)
     return block and tonumber(block.width) or Anchors.RowSpan(cfg)
 end
 
+--- The strip extent's GetWidth: the span placeExtent set from configuration (below), never the
+--- engine's read, which is secret on a secret anchor. 0 before the first placement.
+local function extentWidth(self)
+    return self.span or 0
+end
+
 --- Place `container`'s strip extent, the frame the library centers the strip on and sizes it to
 --- (PS-AM, the place spec's `extent`), made on the first call. Our own plain frame under the anchor,
 --- holding nothing, so placing it moves no follower. Across, the block's span: the placeholder block
@@ -1037,12 +1043,23 @@ end
 --- Anchors.StripPoints lines up with (H0, or H1 for a behind follower). Along the growth it starts at the block's V0 edge pushed out past a
 --- shown name label (labelRow) and reaches the block's far edge, so the strip sits GAP past the label
 --- (strip, label, block, as before) and a flipped strip sits GAP past the block's far edge.
+---
+--- ITS WIDTH IS CONFIGURATION, NEVER READ BACK (PS-AM review). The library sizes the strip with
+--- `ApplyWidth(extent:GetWidth())` and the docked test strip with `handle:GetWidth() or
+--- extent:GetWidth()`, through a guarded measure that answers nil for a secret. Under an anchor on
+--- secret geometry (attached to another container's engine frame, or to a frame whose rect reads
+--- secret) every frame of ours reads secret too (docs/midnight-quirks.md), so a GetWidth read from the
+--- engine would leave the strip at its label's natural width and the test strip at none. The extent
+--- is our own frame, holding nothing, and its width is the span set here from configuration, so its
+--- GetWidth answers that span (extentWidth), plain or secret: the quirk doc's rule, compute layout
+--- from configuration and never read geometry back. The library re-reads it on every show and hide.
 --- @return number span, number far  the span across, and how far the block reaches past the
 ---                                  anchor's V1 edge (the placeholders beyond the first row)
 local function placeExtent(container, cfg)
     local ext = container.stripExtent
     if not ext then
         ext = CreateFrame("Frame", nil, container.anchor)
+        ext.GetWidth = extentWidth
         container.stripExtent = ext
     end
     local _, rel, _, _, _, growV = Anchors.StripPoints(cfg)
@@ -1059,6 +1076,7 @@ local function placeExtent(container, cfg)
         ext:SetPoint(rel, container.anchor, rel, 0, out)
     end
     ext:SetSize(span, blockH + row)
+    ext.span = span
     ext.placed = true
     return span, math.max(0, blockH - eh)
 end
@@ -1190,7 +1208,9 @@ end
 -- show and hide and on the drag strip's; a pass that may have moved the display places it through
 -- the drag strip (`handle:Place()`, Anchors.PlaceStrips), which places every strip docked on it. The
 -- library's reads go through its guarded measure, so a block on secret geometry places the strip
--- unflipped and raises nothing (WidgetsDragPlace minor 1).
+-- unflipped and raises nothing (WidgetsDragPlace minor 1); its width there is the extent's span from
+-- configuration (placeExtent, extentWidth), since both of the library's width reads are otherwise
+-- secret and a strip it never sized would draw zero wide.
 --
 -- This reverses D-14's reading that a HUD display may go unmarked (WS-01): D-14 removed a TEST word
 -- drawn OVER the placeholders, where it covered a bar's name (image-35); the docked strip sits

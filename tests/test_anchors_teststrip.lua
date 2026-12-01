@@ -189,11 +189,15 @@ end)
 -- edges as secret numbers, even out of combat. AD-88-AM hid the strip there, because the hud dock's
 -- reads let a secret through to arithmetic. PS-AM retires that guard: the anchor dock reads every
 -- edge through its guarded measure (WidgetsDragPlace minor 1: a read under pcall, a secret or refused
--- value answering nil, read as "no flip"). The harness cannot make a number raise, so the extent's
--- edges raise outright, as a refused read does, and a secret sentinel stands for the rest.
+-- value answering nil, read as "no flip"). A strip the library could not size would draw zero wide,
+-- so the WIDTH is pinned too (PS-AM review, finding 2): the drag strip's own width reads refused here,
+-- and the strip takes its extent's, which answers the block's span from configuration
+-- (modules/Anchors.lua, placeExtent). The harness cannot make a number raise, so the edges raise
+-- outright, as a refused read does, and a secret sentinel stands for the rest.
+-- tests/test_anchors_place.lua runs the same through tests/wow_mock.lua's __layOut.
 local SECRET = 41.5
 
-test("test strip: a block whose edges read secret still carries its strip, unflipped, and nothing raises", function()
+test("test strip: a block whose edges read secret still carries its strip, unflipped, as wide as its block", function()
     local NS, mocks = fresh()
     mocks.issecretvalue = function(v) return v == SECRET end
     testMode(NS, mocks)
@@ -202,12 +206,18 @@ test("test strip: a block whose edges read secret still carries its strip, unfli
     local refused = function() error("attempt to perform arithmetic on a secret number value") end
     rawset(i.stripExtent, "GetTop", refused)
     rawset(i.stripExtent, "GetBottom", refused)
-    rawset(i.stripExtent, "GetWidth", function() return SECRET end)
+    rawset(i.handle, "GetWidth", function() return SECRET end)
     rawset(i.previewExtent, "GetTop", function() return SECRET end)
+    local width
+    local setWidth = i.testStrip.SetWidth
+    rawset(i.testStrip, "SetWidth", function(self, v) width = v; return setWidth(self, v) end)
     -- red under: an unguarded read of the extent's edges (the hud dock's raise in the client)
     local ok, err = pcall(i.ApplyVisibility, i)
     assertTrue(ok, tostring(err))
     assertTrue(i.testStrip:IsShown(), "the strip still marks the test")
     assertTrue(i.testStripShown)
     assertFalse(i.testStrip:IsFlipped(), "an unreadable edge means no flip")
+    -- red under: the extent's width read back from the engine (no width at all: a strip drawn zero wide)
+    assertEqual(width, i.stripExtent.span, "the block's span, from configuration")
+    assertTrue((width or 0) > 0, "a strip the player can see")
 end)
