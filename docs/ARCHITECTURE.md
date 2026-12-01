@@ -363,14 +363,16 @@ TEST. Nothing draws a TEST over the placeholders: the owner removed that marker 
 Ka0sAddonsCommonTasks `docs/2026-10-30-SKIN_FONTS_AND_FEEDBACK/`, image-35, where it covered a bar's
 name). The test mode's marker is LibKa0s-Widgets-1.0's amber mode strip (`Anchors.UpdateTestStrip`,
 AD-88-AM, LibKa0s#88; preview-mode's *Where the strip sits*, v2.110.0, which retired WS-01's HUD
-exemption): docked by the library (`dock = "hud"`) on the top edge of the placeholder block, outside
-it, stacked beyond the drag strip unlocked or the name label locked, and flipped under the block
-when the top would leave the screen. It takes no mouse. A container whose top edge another joins
-carries none, so the strip sits on the top of each chain (growing down, every container but an after
-follower; growing up, every container with no enabled after follower above it), and the seam does
-not move (SS-3). It is placed again after a drop (`Snap.Drop`). A block whose edges read secret (a
-container on a frame that holds an aura engine) shows none: the library's placement does arithmetic
-on those edges.
+exemption): since PS-AM (LibKa0s#120) docked by the library on the container's drag strip
+(`dock = "anchor"`): beyond the drag strip unlocked and in its slot locked, so outside the name label
+and the block, as wide as the drag strip, and flipped with it when the stack would leave the
+screen. It takes the mouse, its right-click the drag strip's, only while the drag strip shows. A
+container whose top edge another joins carries none, so the strip sits on the top of each chain
+(growing down, every container but an after follower; growing up, every container with no enabled
+after follower above it), and the seam does not move (SS-3). It is placed again after a drop
+(`Snap.Drop`, `Anchors.PlaceStrips`). The library reads every edge through its guarded measure, so a
+block whose edges read secret (a container on a frame that holds an aura engine) still carries the
+strip, unflipped.
 
 | Command | What it does |
 |---|---|

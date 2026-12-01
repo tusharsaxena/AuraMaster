@@ -12,6 +12,7 @@ local T = _G.AM_TEST
 local test, assertEqual, assertTrue, assertFalse =
     T.test, T.assertEqual, T.assertTrue, T.assertFalse
 local fresh = dofile("tests/fresh_env.lua")
+local HR = dofile("tests/handle_recorder.lua")
 
 local STRIP_H, STRIP_GAP = 18, 2
 local ROW = STRIP_H + STRIP_GAP
@@ -131,12 +132,11 @@ test("column: unlocked with the label on, a follower reads strip, label, block b
     -- red under: the label beside the column (TOPRIGHT on TOPLEFT), far left of the block
     assertEqual(l[1], "BOTTOMLEFT"); assertTrue(l[2] == two.anchor); assertEqual(l[3], "TOPLEFT")
     assertEqual(l[5], STRIP_GAP, "the label right on the block")
-    local stripAt = {}
-    rawset(two.handle, "SetPoint", function(_, ...) table.insert(stripAt, { ... }) end)
-    NS.Anchors.UpdateHandle(two, true)
-    local s = stripAt[#stripAt]
-    assertEqual(s[1], "BOTTOMLEFT"); assertEqual(s[3], "TOPLEFT")
-    assertEqual(s[5], STRIP_GAP + ROW, "the strip outermost, past the label")
+    -- PS-AM re-pin: the library sets the strip GAP out from its extent, which carries the corner
+    -- and the label's row (modules/Anchors.lua, placeExtent)
+    local s, e = HR.placement(NS, two)
+    assertEqual(e[1], "TOPLEFT"); assertEqual(e[3], "TOPLEFT"); assertEqual(s[1], "BOTTOM"); assertEqual(s[3], "TOP")
+    assertEqual(e[5] + s[5], STRIP_GAP + ROW, "the strip outermost, past the label")
 end)
 
 test("column: locked with the label on, a follower's label sits on its block's before side, not beside the column", function()
@@ -330,10 +330,11 @@ end)
 -- ── F4: side followers ────────────────────────────────────────────────────────────────────────
 
 --- Make container `id`'s strip run `over` pixels past its element on the next placement: marks too
---- wide for its element keep its natural width (B11-T11), which then runs `over` past it.
+--- wide for its element keep its natural width (B11-T11), which then runs `over` past it. PS-AM
+--- re-pin: the library sizes the strip, so the overhang is read from its Measure() less the span.
 local function overhang(NS, id, over)
     rawset(inst(NS, id).handle, "Reserve", function() return 1000 end)
-    rawset(inst(NS, id).handle, "ApplyWidth", function(_, w) return (w or 0) + over end)
+    rawset(inst(NS, id).handle, "Measure", function() return NS.Anchors.RowSpan(cfgOf(NS, id)) + over end)
 end
 
 test("column: an ahead follower is pushed along the growth past its parent's strip and label while that strip runs over it", function()
@@ -441,7 +442,10 @@ test("column: an ahead follower of an Icons row of a set count sits level beside
     iconRow(NS, 11)
     local width
     rawset(inst(NS, 1).handle, "SetWidth", function(_, w) width = w end)
+    -- PS-AM: the library sizes the strip to its extent's width, which the kit answers once armed
     settle(NS, mocks, false)
+    HR.armExtent(NS, inst(NS, 1))
+    NS.Anchors.UpdateHandle(inst(NS, 1), true)
     local cfg = cfgOf(NS, 1)
     local w = NS.Style.ElementSize(cfg)
     local span = 11 * w + 10 * cfg.layout.spacing

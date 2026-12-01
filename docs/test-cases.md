@@ -1094,7 +1094,7 @@ Total.
 ### test_anchors_strip.lua (7)
 
 - strip: a behind follower's strip sits before it, lined up with the edge that faces its parent, so it runs away from it
-- strip: a behind follower's before strip clamps over its own column, not toward its parent
+- strip: a behind follower's before strip clamps centered over its own block
 - strip: an icons label mirrors only for a behind follower, whose strip lines up with the edge facing its parent
 - strip: no join dot is built for a container joined to another, unlocked or in test mode
 - strip: the tooltip of a container joined to another names the parent's point and the parent
@@ -1110,7 +1110,19 @@ Total.
 - test strip: it stacks beyond the drag strip unlocked and beyond the name label locked
 - test strip: a pass that moves nothing re-places it and docks nothing
 - test strip: the drop of a drag places it again, and a parked container hides it
-- test strip: a block whose edges read secret shows no strip, and none is docked on it
+- test strip: a block whose edges read secret still carries its strip, unflipped, and nothing raises
+
+### test_anchors_place.lua (9)
+
+- place: a capped strip covers its bar exactly, one gap above it growing down
+- place: a shown name label pushes the strip out one row: strip, label, block
+- place: growing up, the capped strip sits one gap under the block
+- place: growing left, the capped strip still covers its bar from the start corner
+- place: BuildHandle hands the library a place spec, extent and grow, with no onDrop and no snap
+- place: a strip wider than its element is centered on it, half its overhang past each end
+- place: in test mode the test strip takes the hidden drag strip's slot locked, and stacks beyond it unlocked
+- place: a stack that would leave the screen's top flips under the block, and the clamp follows it
+- place: a drop places the strip again through the library and re-clamps the anchor
 
 ### test_anchors_column.lua (21)
 
@@ -2893,7 +2905,7 @@ Total.
 
 - prose: no authored file carries a British spelling from localization-§5's published list
 - prose: the gate carries localization-§5's two lists whole, and nothing of its own
-- prose: the exclusions this repository declared suppressed 19 of 285 tracked authored file(s), by: docs/spell-research/ [skipDirs in tests/prose_waivers.lua] (19): docs/spell-research/2026-09-20/ANALYSIS.md, docs/spell-research/2026-09-20/DIFF.md, docs/spell-research/2026-09-20/SOURCES.md, and 16 more (list bounded)
+- prose: the exclusions this repository declared suppressed 19 of 286 tracked authored file(s), by: docs/spell-research/ [skipDirs in tests/prose_waivers.lua] (19): docs/spell-research/2026-09-20/ANALYSIS.md, docs/spell-research/2026-09-20/DIFF.md, docs/spell-research/2026-09-20/SOURCES.md, and 16 more (list bounded)
 - prose: no path this repository narrows the gate by is loaded by a TOC
 - prose: every path this repository narrows the gate by is one .pkgmeta keeps out of the zip
 - prose self-test: the carve-out suppresses the named generated folder, and only it
@@ -3043,6 +3055,11 @@ Total.
 - client globals: every allowlist row has a reason and a finding to excuse
 - client globals: the check is falsifiable, a planted bare call is flagged for both clients
 
+### test_toc_paths.lua (2)
+
+- toc paths: every core/modules/settings path a TOC comment names exists
+- toc paths: the check is falsifiable, a planted stale path fails and a live one passes
+
 ## Totals
 
 | Suite | Cases |
@@ -3095,6 +3112,7 @@ Total.
 | test_anchors_label.lua | 23 |
 | test_anchors_strip.lua | 7 |
 | test_anchors_teststrip.lua | 8 |
+| test_anchors_place.lua | 9 |
 | test_anchors_column.lua | 21 |
 | test_anchors_points.lua | 18 |
 | test_anchors_steady.lua | 8 |
@@ -3190,5 +3208,6 @@ Total.
 | test_skin_values.lua | 3 |
 | test_skin_switch.lua | 46 |
 | test_client_globals.lua | 3 |
+| test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2605** |
+| **Total** | **2616** |

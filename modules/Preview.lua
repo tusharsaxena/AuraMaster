@@ -226,9 +226,10 @@ function Preview.Extent(container, count)
     extent:ClearAllPoints()
     extent:SetPoint(corner, container.anchor, corner, 0, 0)
     extent:SetSize(w, h)
-    -- Kept as a plain number: what a follower's strip room reads (Anchors, EO-2). The frame's own
-    -- height can read secret under an attached anchor.
-    extent.height = h
+    -- Kept as plain numbers: what a follower's strip room reads (Anchors, EO-2) and the drag strip's
+    -- span while it previews (Anchors' stripSpan, PS-AM). The frame's own size can read secret under
+    -- an attached anchor.
+    extent.width, extent.height = w, h
     extent.placed = true
     return extent
 end

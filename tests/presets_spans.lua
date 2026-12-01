@@ -139,14 +139,14 @@ local function xOn(r, part)
 end
 
 --- Fill `span`'s [left, right]: a block `w` wide whose own `point` sits at `x`, and, while unlocked,
---- the drag strip's overhang past it (`over`, Anchors' stripOverhang): the strip starts on the side
---- the auras start from and runs on along the growth (Anchors.StripPoints, placeHandle).
-local function spanAcross(span, point, x, w, over, growH)
+--- the drag strip's overhang past it (`over`, Anchors' stripOverhang): since PS-AM the library
+--- centers the strip on the block (LibKa0s#120's place spec), so half of it on each side.
+local function spanAcross(span, point, x, w, over)
     local part = hPart(point)
     span.left = (part == "LEFT" and x) or (part == "RIGHT" and x - w) or (x - w / 2)
     span.right = span.left + w
     if over > 0 then
-        if growH == "left" then span.left = span.left - over else span.right = span.right + over end
+        span.left, span.right = span.left - over / 2, span.right + over / 2
     end
 end
 
@@ -224,7 +224,7 @@ local function sampleSpans(env, mocks, name, look, W, H, unlocked)
             point, rel, H)
         local over = unlocked and (inst.stripOverhang or 0) or 0
         local growH = env.Anchors.EffectiveLayout(c).growH
-        spanAcross(span, point, pointX(parent, c, rel, dx, W), (env.Preview.BlockSize(c)), over, growH)
+        spanAcross(span, point, pointX(parent, c, rel, dx, W), (env.Preview.BlockSize(c)), over)
         if not shown then emptyEngineAcross(env, inst, span, growH) end
         spanOf[id] = span
         local stack = specs[i].stack

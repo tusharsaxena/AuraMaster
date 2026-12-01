@@ -66,15 +66,17 @@ local function placedStrip(NS, mocks, id)
     return rec, inst
 end
 
-test("strip: a behind follower's before strip clamps over its own column, not toward its parent", function()
+-- PS-AM re-pin (LibKa0s#120): the library centers every strip on its block, a behind follower's
+-- too, so a strip wider than its element reaches half its overhang toward the parent as well (it was
+-- lined up with the edge facing the parent and ran away from it before). The extent keeps the corner.
+test("strip: a behind follower's before strip clamps centered over its own block", function()
     local NS, mocks = fresh()
     rootFlow(NS, "vertical", "right", "down")
     join(NS, 2, 1, "behind-start")
     local rec = placedStrip(NS, mocks, 2)
     local ins = rec.insets
     assertTrue(ins[3] > 0, "reaches up over the strip")
-    -- red under: the overhang reaching right, over the parent
-    assertEqual(ins[2], 0, "never toward the parent")
+    assertEqual(ins[1], -ins[2], "half the overhang past each end")
 end)
 
 test("strip: an icons label mirrors only for a behind follower, whose strip lines up with the edge facing its parent", function()

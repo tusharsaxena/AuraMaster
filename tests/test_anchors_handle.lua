@@ -117,17 +117,24 @@ test("handle: under a secret anchor size it builds, resizes and draws its edge w
     assertEqual(h.bg:__joined("SetColorTexture"), "0,0,0,0.75")
 end)
 
+-- PS-AM re-pin (LibKa0s#120): the library places the strip, centered on its extent's edge ("BOTTOM"
+-- on "TOP" growing down, "TOP" on "BOTTOM" growing up, GAP out), and the extent carries the corner the
+-- auras start from (modules/Anchors.lua, placeExtent); the strip was this addon's SetPoint on the
+-- anchor's corner before. tests/test_anchors_place.lua pins the drawn rectangle on both sides.
 test("handle: above the anchor when auras grow down, below when up, edge-aligned where they start", function()
     local NS, mocks = fresh()
     local inst = NS.ContainerManager.instances[1]
     local cfg = NS.Database.FindContainer(1)
     local h = recordedHandle(mocks, NS, inst)
     local cases = {
-        { "down", "right", "BOTTOMLEFT", "TOPLEFT", 2 },
-        { "down", "left", "BOTTOMRIGHT", "TOPRIGHT", 2 },
-        { "up", "right", "TOPLEFT", "BOTTOMLEFT", -2 },
-        { "up", "left", "TOPRIGHT", "BOTTOMRIGHT", -2 },
+        { "down", "right", "BOTTOM", "TOP", 2, "TOPLEFT" },
+        { "down", "left", "BOTTOM", "TOP", 2, "TOPRIGHT" },
+        { "up", "right", "TOP", "BOTTOM", -2, "BOTTOMLEFT" },
+        { "up", "left", "TOP", "BOTTOM", -2, "BOTTOMRIGHT" },
     }
+    NS.Anchors.UpdateHandle(inst, true)
+    local corner
+    rawset(inst.stripExtent, "SetPoint", function(_, pt, rel, rp) corner = { pt, rel, rp } end)
     local anchorMoves = 0
     rawset(inst.anchor, "SetPoint", function() anchorMoves = anchorMoves + 1 end)
     rawset(inst.anchor, "ClearAllPoints", function() anchorMoves = anchorMoves + 1 end)
@@ -138,10 +145,12 @@ test("handle: above the anchor when auras grow down, below when up, edge-aligned
         local p = last(h, "SetPoint")
         local what = c[1] .. "/" .. c[2]
         assertEqual(p[1], c[3], what)
-        assertTrue(p[2] == inst.anchor, what)
+        assertTrue(p[2] == inst.stripExtent, what)
         assertEqual(p[3], c[4], what)
         assertEqual(p[4], 0, what)
         assertEqual(p[5], c[5], what)
+        assertEqual(corner[1], c[6], what .. ": the extent on the corner the auras start from")
+        assertTrue(corner[2] == inst.anchor, what); assertEqual(corner[3], c[6], what)
     end
     assertTrue(h:IsShown())
     -- red under: re-placing the anchor from UpdateHandle to make room for the handle
@@ -156,13 +165,19 @@ test("handle: at least as wide as its container's element, and as its label with
     local cfg = NS.Database.FindContainer(1)
     local h = recordedHandle(mocks, NS, inst)
     local w = NS.Style.ElementSize(cfg)
+    HR.armExtent(NS, inst)
     NS.Anchors.UpdateHandle(inst, true)
     assertEqual(last(h, "SetWidth")[1], math.max(RESERVE2, w), "an empty label")
     measureAs(mocks, w + 100)
+    inst.stripFull = nil   -- a new measurer under an unchanged face: drop the cached label
     NS.Anchors.UpdateHandle(inst, true)
     -- B11-T11: a bar wide enough for the marks and a readable label caps the strip at its width (the
-    -- name is shortened, tests/test_anchors_width.lua); a narrower element keeps the natural width
-    assertEqual(last(h, "SetWidth")[1], w, "a label wider than the element: capped at it")
+    -- name is shortened, tests/test_anchors_width.lua); a narrower element keeps the natural width.
+    -- PS-AM re-pin: this measurer answers w + 100 for every text, so not even the ellipsis fits, and
+    -- the library never draws the strip narrower than its label (max(extent, Measure())): the
+    -- shortened label's natural width, where this addon's SetWidth clipped it at the bar before.
+    assertEqual(last(h, "SetWidth")[1], w + 100 + SLACK + RESERVE2, "not even the ellipsis fits: its natural width")
+    assertEqual(inst.stripOverhang, 100 + SLACK + RESERVE2, "and the overhang says so")
     cfg.bars.width = 100
     NS.Anchors.UpdateHandle(inst, true)
     assertEqual(last(h, "SetWidth")[1], w + 100 + SLACK + RESERVE2, "too narrow to cap: the label with its marks")
@@ -179,12 +194,15 @@ test("handle: while shown the anchor's clamp rect takes it in; hidden, or in com
     local w = NS.Style.ElementSize(cfg)
     measureAs(mocks, w + 100)
     local over = 100 + SLACK + RESERVE2
+    -- PS-AM re-pin: the library centers the strip on its block, so the clamp reaches half the
+    -- overhang past each end (it ran on along the growth from the start corner before).
+    local half = over / 2
     cfg.layout.growV, cfg.layout.growH = "down", "right"
     NS.Anchors.UpdateHandle(inst, true)
-    assertEqual(insets, "0," .. over .. ",20,0", "down/right: above, reaching right")
+    assertEqual(insets, -half .. "," .. half .. ",20,0", "down/right: above, centered")
     cfg.layout.growV, cfg.layout.growH = "up", "left"
     NS.Anchors.UpdateHandle(inst, true)
-    assertEqual(insets, -over .. ",0,0,-20", "up/left: below, reaching left")
+    assertEqual(insets, -half .. "," .. half .. ",0,-20", "up/left: below, centered")
     NS.Anchors.UpdateHandle(inst, false)
     -- red under: leaving the insets extended when the handle hides
     assertEqual(insets, "0,0,0,0")
@@ -220,8 +238,9 @@ test("handle: under lockdown a changed layout does not re-place the handle; the 
     mocks.__lockdown = false
     NS.Anchors.UpdateHandle(inst, true)
     local p = last(h, "SetPoint")
-    assertEqual(p[1], "TOPLEFT", "after lockdown the handle moves below the anchor")
-    assertEqual(p[3], "BOTTOMLEFT")
+    -- PS-AM re-pin: the library's centered points on the extent
+    assertEqual(p[1], "TOP", "after lockdown the handle moves below the anchor")
+    assertEqual(p[3], "BOTTOM")
 end)
 
 test("handle: a handle first shown under lockdown is placed once; the anchor's clamp still waits", function()
@@ -238,7 +257,8 @@ test("handle: a handle first shown under lockdown is placed once; the anchor's c
     local p, points = last(h, "SetPoint")
     -- red under: gating the first placement on InCombatLockdown like every later one
     assertEqual(points, before + 1, "a never-placed handle gets its points, even under lockdown")
-    assertEqual(p[2], inst.anchor, "placed against the container's anchor")
+    -- PS-AM re-pin: on its extent, the frame placeExtent made for it under the anchor
+    assertEqual(p[2], inst.stripExtent, "placed against the container's strip extent")
     assertTrue(h:IsShown())
     NS.Anchors.UpdateHandle(inst, true)
     assertEqual(select(2, last(h, "SetPoint")), before + 1, "and only once: a later pass under lockdown keeps it")
