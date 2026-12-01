@@ -52,9 +52,9 @@ following that one as it grows: the other container's handle lights up with a gr
 let go, and holding Shift as you drop places it without attaching. To detach one, drag it away until
 the marks turn red and let go; let go sooner and it snaps back. Test mode (`/am test`, or the
 checkbox on General → Master controls) fills every container with sample auras, so you can see what
-you're building without waiting for a real buff. While it is on, an amber "Test mode" strip sits on
-top of each container (or of each chain of attached ones), so the samples never pass for your own
-auras. It switches itself off when combat starts.
+you're building without waiting for a real buff. While it is on, an amber "Test mode" strip sits just
+outside each container (or each chain of attached ones), above it, or below it when its auras grow
+up, so the samples never pass for your own auras. It switches itself off when combat starts.
 
 **Presets** give you a whole set of containers in one go: Simple (3), Intermediate (8), Advanced (20,
 with cooldown call-outs in the middle of the screen, the full target stack and two special lists you
