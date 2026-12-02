@@ -1,15 +1,16 @@
 -- tests/test_anchors_teststrip.lua - the test-mode strip on each container (AD-88-AM, LibKa0s#88;
 -- WowAddonStandards v2.110.0, preview-mode's *Where the strip sits*). While test mode fills a
--- container with placeholder auras, LibKa0s-Widgets-1.0's amber mode strip docks on the top edge of
--- its placeholder block (`dock = "hud"`, the preview extent), outside it, stacked beyond the drag
--- strip or the name label, and the library places it. A container whose top edge another joins
--- carries none (modules/Anchors.lua, WHICH CONTAINERS), and the seam does not move (SS-3,
--- tests/test_anchors_strip.lua).
+-- container with placeholder auras, LibKa0s-Widgets-1.0's amber mode strip docks on the container's
+-- drag strip (`dock = "anchor"`, Widgets minor 31, PS-AM, LibKa0s#120): beyond it, as wide as it,
+-- in its slot while it is hidden (locked), so outside the name label and the placeholder block, and
+-- the library places it. A container whose top edge another joins carries none (modules/Anchors.lua,
+-- WHICH CONTAINERS), and the seam does not move (SS-3, tests/test_anchors_strip.lua).
 
 local T = _G.AM_TEST
 local test, assertEqual, assertTrue, assertFalse =
     T.test, T.assertEqual, T.assertTrue, T.assertFalse
 local fresh = dofile("tests/fresh_env.lua")
+local ROW = 20   -- one furniture row: the strip's 18 and its 2 px gap (Anchors.STRIP_ROW)
 
 --- Every container grows `growV`, one aura wide, so a chain is one column.
 local function flow(NS, growV)
@@ -64,12 +65,15 @@ test("test strip: a locked test mode docks the library's amber strip on each roo
             assertTrue(s:IsShown(), "shown while it previews")
             assertEqual(s.kind, "test", "the amber flavor: no simulator here")
             assertTrue(type(s.Place) == "function" and type(s.IsFlipped) == "function", "docked by the library")
+            -- PS-AM re-pin: docked on the drag strip (it was `dock = "hud"` on the preview block)
+            assertEqual(s.__dock.dock, "anchor", "docked on the drag strip")
+            assertTrue(s.__dock.handle == i.handle, "this container's own")
             assertTrue(s:IsIgnoringParentAlpha(), "a faded container still reads as a test")
             assertEqual(s.text:GetText(), NS.L["Test mode - /am test ends it."])
-            local pts = points(s, i.previewExtent)
-            assertEqual(#pts, 2, "two points: it spans the block")
-            assertTrue(pts[1]:find("^BOTTOMLEFT target TOPLEFT 0") ~= nil, "on the block's top edge: " .. pts[1])
-            assertTrue(pts[2]:find("^BOTTOMRIGHT target TOPRIGHT 0") ~= nil, "both corners: " .. pts[2])
+            local pts = points(s, i.stripExtent)
+            assertEqual(#pts, 1, "one point: the library sets its width to the drag strip's")
+            -- locked, the drag strip is hidden and the test strip takes its slot, GAP out
+            assertEqual(pts[1], "BOTTOM target TOP 0 2", "on the extent's top edge, in the drag strip's slot")
         end
     end
     restore()
@@ -115,6 +119,18 @@ test("test strip: growing up, the chain's top carries it and a container with an
     assertTrue(NS.Anchors.CarriesTestStrip(inst(NS, 1)), "a disabled follower draws nothing above it")
 end)
 
+--- The point container `i`'s strip extent is placed at by one PlaceStrips pass.
+local function extentPoint(NS, i)
+    local at
+    rawset(i.stripExtent, "SetPoint", function(_, ...) at = { ... } end)
+    NS.Anchors.PlaceStrips(i)
+    rawset(i.stripExtent, "SetPoint", nil)
+    return at
+end
+
+-- PS-AM re-pin: the strip stacks beyond whatever the library stacks on the extent's edge (the drag
+-- strip while it shows), and the extent itself sits past a shown label (modules/Anchors.lua,
+-- placeExtent); the hud dock's `clear` frame is gone.
 test("test strip: it stacks beyond the drag strip unlocked and beyond the name label locked", function()
     local NS, mocks = fresh()
     flow(NS, "down")
@@ -123,14 +139,16 @@ test("test strip: it stacks beyond the drag strip unlocked and beyond the name l
     testMode(NS, mocks)
     local i = inst(NS, 1)
     -- red under: the strip docked with no clear frame, over the label
-    assertEqual(i.testStripClear, i.label, "locked: the label is the outermost furniture")
+    assertEqual(extentPoint(NS, i)[5], ROW, "locked: the extent reaches past the label")
+    assertEqual(points(i.testStrip, i.stripExtent)[1], "BOTTOM target TOP 0 2", "and the strip sits GAP past it")
     NS.SetByPath("locked", false)
     mocks.__fireTimers()
-    assertEqual(i.testStripClear, i.handle, "unlocked: the drag strip sits outside the label")
+    assertEqual(points(i.testStrip, i.stripExtent)[1], "BOTTOM target TOP 0 " .. (2 + ROW),
+        "unlocked: beyond the drag strip, outside the label")
     NS.Database.FindContainer(1).label.show = false
     NS.SetByPath("locked", true)
     mocks.__fireTimers()
-    assertEqual(i.testStripClear, false, "locked with no label: nothing to clear")
+    assertEqual(extentPoint(NS, i)[5], 0, "locked with no label: the extent on the block")
 end)
 
 test("test strip: a pass that moves nothing re-places it and docks nothing", function()
@@ -141,8 +159,9 @@ test("test strip: a pass that moves nothing re-places it and docks nothing", fun
     local W = mocks.LibStub("LibKa0s-Widgets-1.0")
     local dock = W.DockTestStrip
     W.DockTestStrip = function(...) docks = docks + 1; return dock(...) end
-    local place = i.testStrip.Place
-    i.testStrip.Place = function(s) places = places + 1; return place(s) end
+    -- PS-AM re-pin: the stack is placed through the drag strip, which places every strip docked on it
+    local place = i.handle.Place
+    rawset(i.handle, "Place", function(h) places = places + 1; return place(h) end)
     i:ApplyVisibility()
     W.DockTestStrip = dock
     -- red under: a re-dock (a spec table) on every visibility pass
@@ -155,8 +174,8 @@ test("test strip: the drop of a drag places it again, and a parked container hid
     testMode(NS, mocks)
     local i = inst(NS, 1)
     local places = 0
-    local place = i.testStrip.Place
-    i.testStrip.Place = function(s) places = places + 1; return place(s) end
+    local place = i.handle.Place
+    rawset(i.handle, "Place", function(h) places = places + 1; return place(h) end)
     i.dragging = true
     NS.Anchors.Snap.Drop(i)
     -- red under: the flip never read again after a move, which fires no script
@@ -167,27 +186,38 @@ test("test strip: the drop of a drag places it again, and a parked container hid
 end)
 
 -- A block anchored to secret geometry (a container on a frame that holds an aura engine) answers its
--- edges as secret numbers, even out of combat, and the library's placement does arithmetic on them.
--- The harness cannot make a number raise, so the client's issecretvalue names a sentinel secret
--- (tests/test_anchors_handle.lua's pattern) and the block answers it for its top.
+-- edges as secret numbers, even out of combat. AD-88-AM hid the strip there, because the hud dock's
+-- reads let a secret through to arithmetic. PS-AM retires that guard: the anchor dock reads every
+-- edge through its guarded measure (WidgetsDragPlace minor 1: a read under pcall, a secret or refused
+-- value answering nil, read as "no flip"). A strip the library could not size would draw zero wide,
+-- so the WIDTH is pinned too (PS-AM review, finding 2): the drag strip's own width reads refused here,
+-- and the strip takes its extent's, which answers the block's span from configuration
+-- (modules/Anchors.lua, placeExtent). The harness cannot make a number raise, so the edges raise
+-- outright, as a refused read does, and a secret sentinel stands for the rest.
+-- tests/test_anchors_place.lua runs the same through tests/wow_mock.lua's __layOut.
 local SECRET = 41.5
 
-test("test strip: a block whose edges read secret shows no strip, and none is docked on it", function()
+test("test strip: a block whose edges read secret still carries its strip, unflipped, as wide as its block", function()
     local NS, mocks = fresh()
     mocks.issecretvalue = function(v) return v == SECRET end
     testMode(NS, mocks)
     local i = inst(NS, 1)
     assertTrue(i.testStrip:IsShown(), "plain edges: the strip is up")
+    local refused = function() error("attempt to perform arithmetic on a secret number value") end
+    rawset(i.stripExtent, "GetTop", refused)
+    rawset(i.stripExtent, "GetBottom", refused)
+    rawset(i.handle, "GetWidth", function() return SECRET end)
     rawset(i.previewExtent, "GetTop", function() return SECRET end)
-    local docks = 0
-    local W = mocks.LibStub("LibKa0s-Widgets-1.0")
-    local dock, place = W.DockTestStrip, i.testStrip.Place
-    W.DockTestStrip = function(...) docks = docks + 1; return dock(...) end
-    i.testStrip.Place = function() error("attempt to perform arithmetic on a secret number value") end
-    i:ApplyVisibility()
-    W.DockTestStrip, i.testStrip.Place = dock, place
-    -- red under: the library placing the strip from a secret top (a raise in the client)
-    assertFalse(i.testStrip:IsShown(), "no strip over secret geometry")
-    assertFalse(i.testStripShown)
-    assertEqual(docks, 0, "nothing docked on it")
+    local width
+    local setWidth = i.testStrip.SetWidth
+    rawset(i.testStrip, "SetWidth", function(self, v) width = v; return setWidth(self, v) end)
+    -- red under: an unguarded read of the extent's edges (the hud dock's raise in the client)
+    local ok, err = pcall(i.ApplyVisibility, i)
+    assertTrue(ok, tostring(err))
+    assertTrue(i.testStrip:IsShown(), "the strip still marks the test")
+    assertTrue(i.testStripShown)
+    assertFalse(i.testStrip:IsFlipped(), "an unreadable edge means no flip")
+    -- red under: the extent's width read back from the engine (no width at all: a strip drawn zero wide)
+    assertEqual(width, i.stripExtent.span, "the block's span, from configuration")
+    assertTrue((width or 0) > 0, "a strip the player can see")
 end)

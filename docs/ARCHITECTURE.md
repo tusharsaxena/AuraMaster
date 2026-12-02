@@ -343,7 +343,7 @@ pass on.
 
 | Message | Sender | Payload | Consumers |
 |---|---|---|---|
-| `Ka0s_AuraMaster_ContainersChanged` (`NS.MSG.CONTAINERS_CHANGED`) | `modules/ContainerManager.lua` — create, delete, rename, duplicate, profile change (copy-from and reset positions are settings writes, announced by `CONFIG_CHANGED`) | none | `settings/OptionsSetup.lua:442` — `NS.RequestPanelRefresh`, a coalesced panel re-render (every banner lists containers); `modules/TimedSpells.lua:204` — `TS.Sync`, which starts or stops the timed-spell scan (a container added or removed can change whether any needs it) |
+| `Ka0s_AuraMaster_ContainersChanged` (`NS.MSG.CONTAINERS_CHANGED`) | `modules/ContainerManager.lua` — create, delete, rename, duplicate, profile change (copy-from and reset positions are settings writes, announced by `CONFIG_CHANGED`) | none | `settings/OptionsSetup.lua:446` — `NS.RequestPanelRefresh`, a coalesced panel re-render (every banner lists containers); `modules/TimedSpells.lua:204` — `TS.Sync`, which starts or stops the timed-spell scan (a container added or removed can change whether any needs it) |
 | `Ka0s_AuraMaster_ConfigChanged` (`NS.MSG.CONFIG_CHANGED`) | `settings/Schema.lua:637` — the write seam, once per write; never for a session row | `{ section, containerId, path }`; `containerId` nil for an addon-wide row, `path` the row written | `modules/ContainerManager.lua:910` — first `FontPrimer.PrimeAll` (a new font is drawn before anything is applied in it), then by the row's `effect`: `"visibility"` (the master enable, visibility, lock and alpha, a container's enable, its six `filter.zones` rows and its two `filter.unitFilter` rows) runs `ApplyVisibility()` at once, `"none"` queues nothing, `"view"` (the two `filter.situations` rows) runs `CM.ApplyViews` for that container at once, in combat too and never held, otherwise `RequestApply(containerId)` (nil re-applies all), a write to a flow or attachment path also re-applies every container following that one (`Anchors.Followers`), and a write to a container's attach points, mode or target also re-applies the container it attaches to (`requestParents`); `modules/TimedSpells.lua:203` — `TS.Sync`, the same re-sync (a filter write can change whether any container needs the scan) |
 | `Ka0s_AuraMaster_VisibilityChanged` (`NS.MSG.VISIBILITY_CHANGED`) | `core/AuraMaster.lua` — entering the world, combat start and end; `modules/Preview.lua` — `Preview.SetTestMode`, when test mode switches on or off | none | `modules/ContainerManager.lua:923` — `ApplyVisibility()` over every container |
 | `Ka0s_AuraMaster_TimedSpellsChanged` (`NS.MSG.TIMED_SPELLS_CHANGED`) | `modules/TimedSpells.lua` — a scan learned timed spells, or `/am forgettimed` emptied the set | none from a scan; `{ byPlayer = true }` from `/am forgettimed` | `modules/ContainerManager.lua` `CM.Init` — `RequestApply(nil, system)` over every container (their excluded ids moved); a scan's request is the addon's own, so a deferral of it prints no notice |
@@ -363,14 +363,16 @@ TEST. Nothing draws a TEST over the placeholders: the owner removed that marker 
 Ka0sAddonsCommonTasks `docs/2026-10-30-SKIN_FONTS_AND_FEEDBACK/`, image-35, where it covered a bar's
 name). The test mode's marker is LibKa0s-Widgets-1.0's amber mode strip (`Anchors.UpdateTestStrip`,
 AD-88-AM, LibKa0s#88; preview-mode's *Where the strip sits*, v2.110.0, which retired WS-01's HUD
-exemption): docked by the library (`dock = "hud"`) on the top edge of the placeholder block, outside
-it, stacked beyond the drag strip unlocked or the name label locked, and flipped under the block
-when the top would leave the screen. It takes no mouse. A container whose top edge another joins
-carries none, so the strip sits on the top of each chain (growing down, every container but an after
-follower; growing up, every container with no enabled after follower above it), and the seam does
-not move (SS-3). It is placed again after a drop (`Snap.Drop`). A block whose edges read secret (a
-container on a frame that holds an aura engine) shows none: the library's placement does arithmetic
-on those edges.
+exemption): since PS-AM (LibKa0s#120) docked by the library on the container's drag strip
+(`dock = "anchor"`): beyond the drag strip unlocked and in its slot locked, so outside the name label
+and the block, as wide as the drag strip, and flipped with it when the stack would leave the
+screen. It takes the mouse, its right-click the drag strip's, only while the drag strip shows. A
+container whose top edge another joins carries none, so the strip sits on the top of each chain
+(growing down, every container but an after follower; growing up, every container with no enabled
+after follower above it), and the seam does not move (SS-3). It is placed again after a drop
+(`Snap.Drop`, `Anchors.PlaceStrips`). The library reads every edge through its guarded measure, so a
+block whose edges read secret (a container on a frame that holds an aura engine) still carries the
+strip, unflipped.
 
 | Command | What it does |
 |---|---|

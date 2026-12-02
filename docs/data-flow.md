@@ -223,12 +223,15 @@ visibility pass re-places it when either appears or goes (`Anchors.RefreshSeam`,
 while it shows, locked or not, and its strip while that runs past its element (F4). The strip is as
 wide as the element (batch 11 T11): `Anchors.UpdateHandle` hands the widget a label whose name is
 shortened with "..." to fit between the marks (the TEST tag kept whole), measured through the
-widget's `SetLabel` and `Measure` and cached per name, width, face and scale, and `placeHandle` sets the element's
-width, so `stripOverhang` is 0. The width it caps at is the block's across, `Anchors.RowSpan`:
+widget's `SetLabel` and `Measure` and cached per name, width, face and scale. Since PS-AM
+(LibKa0s#120) the library places and sizes the strip (`spec.place`): centered on the strip extent
+`placeExtent` makes (the block's span from the corner its auras start from, pushed out past a shown
+label), GAP out on the side the auras grow away from, as wide as max(the span, `Measure()`), so a
+capped strip is the span wide and `stripOverhang` is 0. The width it caps at is the block's across, `Anchors.RowSpan`:
 one element, or for an Icons row of a set per-row count (its chain's axis horizontal, `perLine`
 above 1) the whole row, `perLine` elements and the spacing between them, so an icon row's strip
 spans its row as a bar's spans its bar (2026-11-17). Only a width too narrow for both reserves and
-40 px of label keeps the natural width, `ApplyWidth(width)`, and runs past it. Nothing on screen
+40 px of label keeps the natural width and runs past it, centered, half on each side. Nothing on screen
 marks the point where a container attached to another joins it (batch 11 G6 removed batch 9's join
 pin); the strip's tooltip names the parent's point and the parent (`Anchors.JoinText`). While the
 container is attached to another container or a named frame, its strip name is a warm gray
@@ -530,7 +533,7 @@ while unlocked the handle moves out past it (`Anchors.PlaceLabel`, batch 8 D6).
 
 ## Where a container sits
 
-`Anchors.Place` (`modules/Anchors.lua:306`) sizes the anchor to one element and attaches it: to
+`Anchors.Place` (`modules/Anchors.lua:307`) sizes the anchor to one element and attaches it: to
 another container's engine frame (or its anchor, before the engine exists; or, while that container
 previews, its preview extent, because the disabled engine keeps a stale rect; or, while it is unlocked,
 not previewing and predicted empty, its one-element anchor, because an engine holding no aura is a

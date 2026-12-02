@@ -1155,9 +1155,10 @@ local function drop(container)
     Anchors.SavePosition(container)
 end
 
---- The drop (above), then the dropped container's test-mode strip placed again (AD-88-AM): the move
---- fired no script, so the library has not re-read whether the strip must flip under the block.
+--- The drop (above), then the dropped container's drag strip and test-mode strip placed again
+--- (PS-AM): the move fired no script and the handle has no `onDrop`, so the library has not re-read
+--- the strips' side or whether they must flip.
 function Snap.Drop(container)
     drop(container)
-    Anchors.PlaceTestStrip(container)
+    Anchors.PlaceStrips(container)
 end

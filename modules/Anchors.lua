@@ -66,8 +66,9 @@ end
 
 -- The room a container's own strip and label take on its before side, and the room its parent's
 -- take that a side follower clears (batch 10 F2, F4), defined with the strip below and handed to
--- modules/Anchors_Attach.lua's seamRoom there.
-local furnitureRoom, sideRoom
+-- modules/Anchors_Attach.lua's seamRoom there. The strip's span across, which its label is
+-- shortened to (stripLabel) and its extent is sized to (placeExtent), defined with the extent.
+local furnitureRoom, sideRoom, stripSpan
 
 --- Whether attaching container `fromId` to container `toId` would close a loop.
 --- @return boolean
@@ -682,12 +683,36 @@ local function handleText(cfg)
     return open .. name .. close .. tag
 end
 
+--- The growth the unlock anchor reads on every placement (the place spec's `grow`, PS-AM): "UP" for
+--- a container whose auras grow up, which puts the strip under its block, else "DOWN", on top. The
+--- effective growth: an attached container's auras grow the way its parent's do (L-6).
+local function stripGrow(container)
+    local cfg = container:Cfg()
+    local _, growV = NS.Container.Growth(cfg and Anchors.EffectiveLayout(cfg) or {})
+    return (growV == "up") and "UP" or "DOWN"
+end
+
+--- Whether the library can place the strip (`spec.place`, WidgetsDragHandle minor 18 with
+--- WidgetsDragPlace minor 1, LibKa0s#120). The vendored copy has it; an older copy that won LibStub
+--- would leave a strip nobody places, so the container then has no handle, as without the library.
+local function canPlaceStrip()
+    return KW and type(KW.DragHandle) == "function" and type(KW.MODULES) == "table"
+        and (tonumber(KW.MODULES.WidgetsDragPlace) or 0) >= 1 or false
+end
+
 --- Build the handle a player drags a container by: LibKa0s-Widgets-1.0's strip, wearing this
---- addon's strings, art and callbacks. Shown only while unlocked; it sits outside the anchor
---- (Anchors.UpdateHandle places it), so no element is covered and nothing moves to make room. The
---- one exception is the screen edge: while the handle shows, the anchor's clamp rect takes the strip
---- in (clampToHandle), so a container flush with the edge on the handle's side is pushed in by the
---- strip while unlocked and returns when locked. Its stored position does not change.
+--- addon's strings, art and callbacks. Shown only while unlocked; it sits outside the anchor, so no
+--- element is covered and nothing moves to make room. THE LIBRARY PLACES AND SIZES IT (PS-AM, the
+--- unlock anchor of LibKa0s#120, `spec.place`): centered on the edge of its extent (placeExtent:
+--- the block's span, pushed out past a shown name label) that the auras grow away from, GAP out, as
+--- wide as max(the span, its own Measure()), flipped to the other side with its test strip when the
+--- stack would leave the screen. No `onDrop` and no `snap`: a drop stays this addon's (Snap.Drop
+--- attaches to nine container points, the library snaps only to an extent's four sides), so the
+--- saved position is written where it always was. A placement fires no script, so every move path
+--- here calls `handle:Place()` (Anchors.UpdateHandle, Refit and PlaceStrips). The one exception to
+--- "nothing moves" is the screen edge: while the handle shows, the anchor's clamp rect takes the
+--- strip in (clampToHandle), so a container flush with the edge on the handle's side is pushed in by
+--- the strip while unlocked and returns when locked. Its stored position does not change.
 ---
 --- THE WIDGET BUILDS A PLAIN BUTTON, never a BackdropTemplate, and paints its edge with the painter
 --- we hand it: under an anchor attached to another frame or container the strip's size can read
@@ -703,7 +728,7 @@ end
 --- Master opacity must still show the strip a player drags it by.
 --- @return table|nil  nil without LibKa0s-Widgets-1.0, and in a client that cannot make the frame
 function Anchors.BuildHandle(container)
-    if not (KW and KW.DragHandle) then return nil end
+    if not canPlaceStrip() then return nil end
     local anchor = container.anchor
     local handle = KW.DragHandle(anchor, {
         -- The skin owner, the folder name (skinning-§1, DragHandle minor 6): the strip's fill, label
@@ -733,6 +758,12 @@ function Anchors.BuildHandle(container)
         -- The capped strip is sized here, not by the widget's own re-fit (DragHandle minor 8, D-12):
         -- after every repaint of its skin the widget calls this instead (Anchors.Refit, below).
         onRefit      = function() Anchors.Refit(container) end,
+        -- The unlock anchor (PS-AM): the extent is read on every placement, so the frame
+        -- placeExtent makes on the first one is what the strip sits on; no onDrop, no snap.
+        place        = {
+            extent = function() return container.stripExtent end,
+            grow   = function() return stripGrow(container) end,
+        },
     })
     if not handle then return nil end
     return handle
@@ -818,10 +849,10 @@ end
 -- modules/Anchors_Attach.lua's seamRoom reads both at call time.
 AA.furnitureRoom, AA.sideRoom = furnitureRoom, sideRoom
 
---- Where the strip sits, and the name label with it (NL-2): out past V0, the edge the auras start
---- from (TOP growing down), one strip gap from the block, lined up with H0, the side their lines
---- start from (LEFT growing right). A behind follower's is lined up with H1 instead, the edge that
---- faces its parent, so a strip wider than the element runs away from the parent beside it.
+--- Where the name label sits (NL-2), and the corner the strip's extent starts from (placeExtent):
+--- out past V0, the edge the auras start from (TOP growing down), one strip gap from the block, lined
+--- up with H0, the side their lines start from (LEFT growing right). A behind follower's is lined up
+--- with H1 instead, the edge that faces its parent.
 --- @return string point, string relativePoint, number x, number y, string growH, string growV
 function Anchors.StripPoints(cfg)
     local growH, growV = NS.Container.Growth(Anchors.EffectiveLayout(cfg) or {})
@@ -833,11 +864,10 @@ function Anchors.StripPoints(cfg)
     return V1 .. h, V0 .. h, 0, (growV == "down") and STRIP_GAP or -STRIP_GAP, growH, growV
 end
 
---- How far the strip moves out to clear a shown name label (D6, NL-3, F3): the label's height and
---- the gap, further out past V0, so the order reads strip, label, block.
-local function labelPush(container, growV)
-    if not container.labelShown then return 0 end
-    return (growV == "down") and (STRIP_H + STRIP_GAP) or -(STRIP_H + STRIP_GAP)
+--- How far the strip's extent reaches out past V0 to clear a shown name label (D6, NL-3, F3): the
+--- label's height and the gap, so the order reads strip, label, block.
+local function labelRow(container)
+    return container.labelShown and (STRIP_H + STRIP_GAP) or 0
 end
 
 local LABEL_JUSTIFY = { LEFT = true, CENTER = true, RIGHT = true }
@@ -965,7 +995,7 @@ end
 local function stripLabel(container, handle, cfg)
     local full = handleText(cfg)
     if not (handle.Reserve and cfg) then return full end
-    local w = Anchors.RowSpan(cfg)
+    local w = stripSpan(container, cfg)
     if not stripCapped(handle, w) then return full end
     local avail = w - handle:Reserve() * 2
     local face, scale = stripFace(handle), stripScale(handle)
@@ -973,39 +1003,103 @@ local function stripLabel(container, handle, cfg)
         and container.stripScale == scale then
         return container.stripText
     end
-    local text = full
-    if labelWidth(handle, full) > avail then text = shortened(handle, cfg, avail) end
+    local text, need = full, labelWidth(handle, full)
+    if need > avail then
+        text = shortened(handle, cfg, avail)
+        need = labelWidth(handle, text)
+    end
     container.stripFull, container.stripAvail, container.stripFace = full, avail, face
     container.stripScale, container.stripText = scale, text
+    -- What the strip measures with this text (PS-AM): the library sizes it to max(span, this), so
+    -- even the ellipsis not fitting shows as an overhang (placeHandle) without a measure per pass.
+    container.stripNeed = need + handle:Reserve() * 2
     return text
 end
 
---- The strip goes where Anchors.StripPoints says, moved out past a shown name label (D6). Its width
---- is its block's across (Anchors.RowSpan: one element, or a whole row of a set count, so an icon
---- row's strip spans its row as a bar's spans its bar) while that holds a readable label
---- (stripCapped), else its natural width floored at it. Records how far it runs past the element (`stripOverhang`, 0 when capped), which
---- an ahead follower clears (sideRoom).
---- @return number, number  how far the strip runs past the element along its line, and how far out
----                          past the anchor's V0 edge it reaches, its gap included
+--- The block the strip sits on, while it previews: its placeholder block (Preview.Extent), else nil.
+local function previewBlock(container)
+    return container.previewShown and container.previewExtent or nil
+end
+
+--- How wide the strip's block is across (config math, never secret): the placeholder block while it
+--- previews (Preview.Extent's `width`, the whole visible block the place spec asks for), else
+--- Anchors.RowSpan (one element, or a whole row of a set count, so an icon row's strip spans its row
+--- as a bar's spans its bar).
+stripSpan = function(container, cfg)
+    local block = previewBlock(container)
+    return block and tonumber(block.width) or Anchors.RowSpan(cfg)
+end
+
+--- The strip extent's GetWidth: the span placeExtent set from configuration (below), never the
+--- engine's read, which is secret on a secret anchor. 0 before the first placement.
+local function extentWidth(self)
+    return self.span or 0
+end
+
+--- Place `container`'s strip extent, the frame the library centers the strip on and sizes it to
+--- (PS-AM, the place spec's `extent`), made on the first call. Our own plain frame under the anchor,
+--- holding nothing, so placing it moves no follower. Across, the block's span: the placeholder block
+--- while it previews (from its left edge, its own width), else Anchors.RowSpan from the corner
+--- Anchors.StripPoints lines up with (H0, or H1 for a behind follower). Along the growth it starts at the block's V0 edge pushed out past a
+--- shown name label (labelRow) and reaches the block's far edge, so the strip sits GAP past the label
+--- (strip, label, block, as before) and a flipped strip sits GAP past the block's far edge.
+---
+--- ITS WIDTH IS CONFIGURATION, NEVER READ BACK (PS-AM review). The library sizes the strip with
+--- `ApplyWidth(extent:GetWidth())` and the docked test strip with `handle:GetWidth() or
+--- extent:GetWidth()`, through a guarded measure that answers nil for a secret. Under an anchor on
+--- secret geometry (attached to another container's engine frame, or to a frame whose rect reads
+--- secret) every frame of ours reads secret too (docs/midnight-quirks.md), so a GetWidth read from the
+--- engine would leave the strip at its label's natural width and the test strip at none. The extent
+--- is our own frame, holding nothing, and its width is the span set here from configuration, so its
+--- GetWidth answers that span (extentWidth), plain or secret: the quirk doc's rule, compute layout
+--- from configuration and never read geometry back. The library re-reads it on every show and hide.
+--- @return number span, number far  the span across, and how far the block reaches past the
+---                                  anchor's V1 edge (the placeholders beyond the first row)
+local function placeExtent(container, cfg)
+    local ext = container.stripExtent
+    if not ext then
+        ext = CreateFrame("Frame", nil, container.anchor)
+        ext.GetWidth = extentWidth
+        container.stripExtent = ext
+    end
+    local _, rel, _, _, _, growV = Anchors.StripPoints(cfg)
+    local v0 = (growV == "down") and "TOP" or "BOTTOM"
+    local row = labelRow(container)
+    local out = (growV == "down") and row or -row
+    local _, eh = NS.Style.ElementSize(cfg)
+    local block, span = previewBlock(container), stripSpan(container, cfg)
+    local blockH = block and tonumber(block.height) or eh
+    ext:ClearAllPoints()
+    if block then
+        ext:SetPoint(v0 .. "LEFT", block, v0 .. "LEFT", 0, out)
+    else
+        ext:SetPoint(rel, container.anchor, rel, 0, out)
+    end
+    ext:SetSize(span, blockH + row)
+    ext.span = span
+    ext.placed = true
+    return span, math.max(0, blockH - eh)
+end
+
+--- Place the strip through the library (`handle:Place()`, PS-AM) on its extent, at the HANDLE level.
+--- Records how far it runs past its block across (`stripOverhang`: 0 when capped, the label shortened
+--- to the span, unless not even the ellipsis fits), centered, so half of it on each side, which an
+--- ahead follower clears (sideRoom) and the clamp takes in.
+--- @return number, number  the overhang, and how far the block reaches past the anchor's V1 edge
 local function placeHandle(container, cfg)
     local handle = container.handle
     handle:SetFrameLevel(handleLevel(container, cfg))
-    handle:ClearAllPoints()
+    local span, far = placeExtent(container, cfg)
+    handle:Place()
     handle.placed = true
-    local point, rel, x, y, _, growV = Anchors.StripPoints(cfg)
-    local push = labelPush(container, growV)
-    handle:SetPoint(point, container.anchor, rel, x, y + push)
-    local w = Anchors.RowSpan(cfg)
-    local overhang = 0
-    if handle.Reserve and stripCapped(handle, w) then
-        handle:SetWidth(w)
+    local overhang
+    if handle.Reserve and stripCapped(handle, span) then
+        overhang = math.max(0, (container.stripNeed or span) - span)
     else
-        -- The widget measures its own label on a detached string of its own and floors the width
-        -- at the element.
-        overhang = handle:ApplyWidth(w) - w
+        overhang = math.max(0, NS.Secrets.NumberOr(handle:Measure(), span) - span)
     end
     container.stripOverhang = overhang
-    return overhang, DRAG.HEIGHT + math.abs(y + push)
+    return overhang, far
 end
 
 --- Set the anchor's clamp insets only when they change. This runs on every visibility pass, and a
@@ -1023,29 +1117,32 @@ end
 
 --- The anchor is clamped to the screen; while its handle shows, the clamp rect reaches over the strip
 --- too, so the handle cannot be dragged off-screen. Out of combat only (Anchors.UpdateHandle). The
---- strip reaches along its line by the overhang, toward H1, or toward H0 for a behind follower's
---- (lined up with H1), and out past V0 by `reach`.
-local function clampToHandle(container, cfg, overhang, reach)
+--- strip is centered on its block, so it reaches half the overhang past each end, and out on the side
+--- the library put it (`handle:Side()`, the flip included): past V0 by the strip, its gap and a shown
+--- label's row, or, flipped, past the block's far edge (`far` beyond the anchor's V1) by the strip
+--- and its gap.
+local function clampToHandle(container, cfg, overhang, far)
     if not overhang then
         setClamp(container, 0, 0, 0, 0)
         return
     end
-    local growH, growV = NS.Container.Growth(Anchors.EffectiveLayout(cfg) or {})
-    local toRight = (growH == "right") ~= (ownSide(cfg) == "behind")
-    local left = toRight and 0 or -overhang
-    local right = toRight and overhang or 0
-    local top = (growV == "down") and reach or 0
-    local bottom = (growV == "up") and -reach or 0
-    setClamp(container, left, right, top, bottom)
+    local _, growV = NS.Container.Growth(Anchors.EffectiveLayout(cfg) or {})
+    local before = (growV == "up") and "BOTTOM" or "TOP"
+    local side = container.handle.Side and container.handle:Side() or before
+    local reach = STRIP_H + STRIP_GAP + ((side == before) and labelRow(container) or (far or 0))
+    local half = overhang / 2
+    setClamp(container, -half, half, (side == "TOP") and reach or 0, (side == "BOTTOM") and -reach or 0)
 end
 
 --- Show or hide a container's handle, with its current name, re-placed each time it is shown: the
---- name sets its width and the layout's growth sets its side. Placing the strip and clamping the
---- anchor are layout work beside an aura engine's parent, so neither runs under lockdown: the handle
---- keeps its last placement and only shows or hides, and the next visibility pass after combat
---- catches both up. The one exception is a handle never placed (first shown in combat): it has no
---- points and would draw nothing, so it is placed once, being our own unprotected strip, while the
---- anchor's clamp still waits for combat to end.
+--- name sets its width and the layout's growth sets its side. Shown first, so the library's flip
+--- counts it in the stack (its own OnShow places it too). Placing the strip and clamping the anchor
+--- are layout work beside an aura engine's parent, so neither runs under lockdown: the handle keeps
+--- its last placement and only shows or hides (the library anchors it again on a show or hide, never
+--- re-measuring in combat), and the next visibility pass after combat catches both up. The one
+--- exception is a handle never placed (first shown in combat): it has no extent and would sit on the
+--- anchor, so it is placed once, being our own unprotected strip on our own frame, while the anchor's
+--- clamp still waits for combat to end.
 function Anchors.UpdateHandle(container, show)
     local handle = container.handle
     if not handle then return end
@@ -1054,6 +1151,7 @@ function Anchors.UpdateHandle(container, show)
     -- a hidden strip keeps the whole label and measures nothing (a locked pass allocates nothing)
     handle:SetLabel(show and stripLabel(container, handle, cfg) or handleText(cfg))
     container.stripShown = show   -- the room its own seam makes (furnitureRoom)
+    handle:SetShown(show)
     if not InCombatLockdown() then
         if show then
             clampToHandle(container, cfg, placeHandle(container, cfg))
@@ -1063,13 +1161,13 @@ function Anchors.UpdateHandle(container, show)
     elseif show and not handle.placed then
         placeHandle(container, cfg)
     end
-    handle:SetShown(show)
 end
 
 --- The widget's re-fit for a strip this addon sizes (DragHandle minor 8's `spec.onRefit`, D-12),
 --- called after every repaint of its skin, which can change the label's face under a width measured
 --- in the old one. A shown strip drops its cached label, takes it again in the new face and, out of
---- combat, is re-placed (capped at its element, or its natural width) with the anchor's clamp. Under
+--- combat, is re-placed through the library (capped at its span, or its natural width) with the
+--- anchor's clamp. Under
 --- lockdown only the label moves: placing is layout work beside an aura engine's parent, and the next
 --- visibility pass after combat catches it up (UpdateHandle). A hidden strip, or one not yet built,
 --- is left alone: UpdateHandle sizes it when it shows.
@@ -1089,12 +1187,13 @@ end
 -- preview-mode's *Where the strip sits* (WowAddonStandards v2.110.0, a MUST from the re-vendor of
 -- LibKa0s v1.103.0): while test mode fills a container with placeholder auras, the container carries
 -- LibKa0s-Widgets-1.0's mode strip, the amber test flavor (this addon has no simulator, so never the
--- cyan). The LIBRARY places it (`dock = "hud"`, Widgets minor 27): on the top edge of the placeholder
--- block (the preview extent, Preview.Extent), outside it and spanning its width, flipped under its
--- bottom edge while the top would leave the screen, with no mouse and one chrome band over the
--- block. Nothing here anchors it. It is parented to the anchor, so it scales with the container and
--- hides with it; it ignores the anchor's alpha as the drag strip does, so a faded container still
--- reads as a test.
+-- cyan). The LIBRARY places it, docked on the drag strip (`dock = "anchor"`, Widgets minor 31, PS-AM,
+-- LibKa0s#120): beyond the strip on the same side, GAP apart and as wide as it, so outside the name
+-- label and the block; while the strip is hidden (locked) in the strip's own slot; flipped with it
+-- when the stack would leave the screen; taking the mouse, its right-click the strip's, only while
+-- the strip shows. Nothing here anchors it. It is parented to the anchor, so it scales with the
+-- container and hides with it; it ignores the anchor's alpha as the drag strip does, so a faded
+-- container still reads as a test.
 --
 -- WHICH CONTAINERS. A container whose top edge another container joins carries none, and the chain's
 -- strip sits on the container at its top: growing down, every container but an after follower (whose
@@ -1104,11 +1203,14 @@ end
 -- chain's display (preview-mode: each display the player positions ON ITS OWN carries a strip), as
 -- KickCD's anchored cast bar is part of its grid's (KickCD modules/SimStrip.lua).
 --
--- THE CLEAR FRAME: the outermost furniture on the block's top edge, which the strip stacks beyond.
--- While unlocked that is the drag strip (outside the name label, labelPush); locked, the name label
--- while it shows. Growing up, both sit under the block, and the library's reach comes out at 0. The
--- strip re-docks only when that frame changes, so a visibility pass that moves nothing allocates
--- nothing; every other pass only re-places it (`strip:Place()`), as a move of the display needs.
+-- DOCKED ONCE. The strip is docked on its container's drag strip the first time it shows and never
+-- again, so a visibility pass allocates nothing. The library re-places the stack on the strip's own
+-- show and hide and on the drag strip's; a pass that may have moved the display places it through
+-- the drag strip (`handle:Place()`, Anchors.PlaceStrips), which places every strip docked on it. The
+-- library's reads go through its guarded measure, so a block on secret geometry places the strip
+-- unflipped and raises nothing (WidgetsDragPlace minor 1); its width there is the extent's span from
+-- configuration (placeExtent, extentWidth), since both of the library's width reads are otherwise
+-- secret and a strip it never sized would draw zero wide.
 --
 -- This reverses D-14's reading that a HUD display may go unmarked (WS-01): D-14 removed a TEST word
 -- drawn OVER the placeholders, where it covered a bar's name (image-35); the docked strip sits
@@ -1116,21 +1218,15 @@ end
 -- Built lazily, on the first test mode: a container never previewed holds no strip frame. Without
 -- the library's docking there is no strip and no error.
 
---- Whether the library can build and dock the strip (Widgets minor 27).
-local function canDockStrip()
-    return KW and type(KW.TestStrip) == "function" and type(KW.DockTestStrip) == "function" or false
-end
-
---- The frame the strip stacks beyond (see above), or false when nothing sits on the block's edge.
-local function stripClear(container)
-    if container.handle and container.stripShown then return container.handle end
-    if container.label and container.labelShown then return container.label end
-    return false
+--- Whether the library can build the strip and dock it on the drag strip (Widgets minor 31).
+local function canDockStrip(container)
+    return KW and type(KW.TestStrip) == "function" and type(KW.DockTestStrip) == "function"
+        and container.handle ~= nil and type(container.handle.Place) == "function" or false
 end
 
 --- Build `container`'s strip, born hidden, or nil without the library's docking.
 local function buildTestStrip(container)
-    if not canDockStrip() then return nil end
+    if not canDockStrip(container) then return nil end
     local strip = KW.TestStrip(container.anchor, {
         -- The skin owner (skinning-§1): the wash's legibility follows this addon's skin; the amber
         -- is the library's meaning color under every skin (skinning-§7).
@@ -1167,23 +1263,12 @@ function Anchors.CarriesTestStrip(container)
     return not hasAfterFollower(container)
 end
 
---- Whether any edge the library reads to place the strip (Widgets' placeHud: the top, the bottom and
---- the effective scale of the block and of the clear frame) reads SECRET. A frame anchored to secret
---- geometry answers secret numbers even out of combat (docs/midnight-quirks.md), the library's reads
---- let a secret number through to arithmetic, and that raises; so such a container shows no strip.
---- A nil edge (an unplaced frame) is not secret: the library keeps the strip on top.
-local function edgesSecret(frame)
-    if not frame then return false end
-    local S = NS.Secrets
-    return S.IsSecret(frame:GetTop()) or S.IsSecret(frame:GetBottom()) or S.IsSecret(frame:GetEffectiveScale())
-end
-
---- Show `container`'s test-mode strip while `on` (it previews) and it carries one, docked on its placeholder block, and
---- hide it otherwise. Run from Container:ApplyVisibility after the drag strip and the label, whose
---- state picks the clear frame.
+--- Show `container`'s test-mode strip while `on` (it previews) and it carries one, docked on its
+--- drag strip, and hide it otherwise. Run from Container:ApplyVisibility after the drag strip and the
+--- label, which it stacks beyond. While the drag strip is hidden (locked) nothing else placed the
+--- extent this pass, so the stack is placed here (Anchors.PlaceStrips).
 function Anchors.UpdateTestStrip(container, on)
-    local extent = container.previewExtent
-    on = (on and extent and Anchors.CarriesTestStrip(container)) and true or false
+    on = (on and container.previewExtent and Anchors.CarriesTestStrip(container)) and true or false
     local strip = container.testStrip
     if on and not strip then
         strip = buildTestStrip(container)
@@ -1191,27 +1276,35 @@ function Anchors.UpdateTestStrip(container, on)
     end
     container.testStripShown = (on and strip) and true or false
     if not strip then return end
-    local clear = on and stripClear(container)
-    if on and (edgesSecret(extent) or edgesSecret(clear or nil)) then
-        on = false
-        container.testStripShown = false
-    end
-    if on then
-        if container.testStripClear ~= clear or container.testStripTarget ~= extent then
-            container.testStripClear, container.testStripTarget = clear, extent
-            KW.DockTestStrip(strip, { dock = "hud", target = extent, gap = STRIP_GAP, clear = clear or nil })
-        else
-            strip:Place()
-        end
+    if on and not container.testStripDocked then
+        container.testStripDocked = true
+        KW.DockTestStrip(strip, { dock = "anchor", handle = container.handle })
     end
     strip:SetShown(on)
+    if on and not container.stripShown then Anchors.PlaceStrips(container) end
 end
 
---- Re-place a shown test-mode strip after its container MOVES (the drop of a drag): a move fires
---- no script, so the library cannot see it, and the flip under the block is read again here.
-function Anchors.PlaceTestStrip(container)
-    local strip = container and container.testStripShown and container.testStrip
-    if strip and strip.Place then strip:Place() end
+--- Place `container`'s drag strip and every strip docked on it again (`handle:Place()`, PS-AM): after
+--- the drop of a drag, and on a locked test-mode pass. A move fires no script, so without an `onDrop`
+--- the library cannot see it; the side and the flip are read again here, and the clamp follows a
+--- shown strip. Out of combat, as every placement here (the next pass after combat catches up), but
+--- for a stack never placed, which is placed once on our own frames.
+function Anchors.PlaceStrips(container)
+    local handle = container and container.handle
+    local cfg = handle and handle.Place and (container.stripShown or container.testStripShown) and container:Cfg()
+    if not cfg then return end
+    if InCombatLockdown() and handle.placed then return end
+    if container.stripShown then
+        local overhang, far = placeHandle(container, cfg)
+        if not InCombatLockdown() then clampToHandle(container, cfg, overhang, far) end
+        return
+    end
+    -- The hidden strip still sets the test strip's width (as wide as the handle): its label is the
+    -- one it would show, shortened to the span, so a capped block's test strip spans the block.
+    handle:SetLabel(stripLabel(container, handle, cfg))
+    placeExtent(container, cfg)
+    handle:Place()
+    handle.placed = true
 end
 
 --- Hide `container`'s test-mode strip outright (Container:Park and Destroy).

@@ -11,6 +11,7 @@ local T = _G.AM_TEST
 local test, assertEqual, assertTrue =
     T.test, T.assertEqual, T.assertTrue
 local fresh = dofile("tests/fresh_env.lua")
+local HR = dofile("tests/handle_recorder.lua")
 
 local PX = 6   -- what one character measures in the stand-in measurer
 local RESERVE2 = 114  -- the widget's reserve on both sides of the label, the close and settings marks
@@ -41,7 +42,8 @@ local function measurePerChar(mocks)
 end
 
 --- Container `id` shown unlocked with `name`, its strip's last width and its label's last text
---- recorded (in the kit the label is the strip itself).
+--- recorded (in the kit the label is the strip itself). Since PS-AM the library sizes the strip to
+--- max(its extent's width, Measure()), so the extent is armed to answer the span it is given.
 local function stripOf(NS, mocks, id, name)
     NS.SetByPath("locked", false)
     mocks.__fireTimers()
@@ -49,6 +51,7 @@ local function stripOf(NS, mocks, id, name)
     local cfg = NS.Database.FindContainer(id)
     cfg.name = name
     local inst = NS.ContainerManager.instances[id]
+    HR.armExtent(NS, inst)
     local rec = {}
     rawset(inst.handle, "SetWidth", function(_, w) rec.width = w end)
     rawset(inst.handle, "SetText", function(_, s) rec.text = s end)
@@ -131,16 +134,12 @@ end)
 test("width: the label is worked out once per name and width, not on every pass", function()
     local NS, mocks = fresh()
     local _, inst = stripOf(NS, mocks, 1, LONG)
-    local calls = 0
-    local lib = mocks.LibStub("LibKa0s-Widgets-1.0")
-    local measurer = lib.__DragHandleMeasurer
-    lib.__DragHandleMeasurer = function(...)
-        calls = calls + 1
-        return measurer(...)
-    end
+    -- PS-AM re-pin: the library's own fit measures the label once per placement (ApplyWidth inside
+    -- handle:Place), which countMeasures leaves out; the shortened label is still cached.
+    local n = HR.countMeasures(mocks, inst)
     NS.Anchors.UpdateHandle(inst, true)
     NS.Anchors.UpdateHandle(inst, true)
-    assertEqual(calls, 0, "an unchanged name and width measure nothing")
+    assertEqual(n.calls, 0, "an unchanged name and width measure nothing for the label")
 end)
 
 -- ── the re-fit after a skin repaint (LibKa0s v1.82.0 WidgetsDragHandle minor 8's onRefit, D-12) ──
@@ -172,19 +171,13 @@ end)
 test("width: the cached label is keyed by the strip's face as well as the name and the room", function()
     local NS, mocks = fresh()
     local _, inst = stripOf(NS, mocks, 1, LONG)
-    local calls = 0
-    local lib = mocks.LibStub("LibKa0s-Widgets-1.0")
-    local measurer = lib.__DragHandleMeasurer
-    lib.__DragHandleMeasurer = function(...)
-        calls = calls + 1
-        return measurer(...)
-    end
+    local n = HR.countMeasures(mocks, inst)
     NS.Anchors.UpdateHandle(inst, true)
-    assertEqual(calls, 0, "same face: nothing measured")
+    assertEqual(n.calls, 0, "same face: nothing measured")
     -- red under: a cache keyed by the name and the room alone (a face change keeps the old text)
     rawset(inst.handle.label, "GetFont", function() return "Interface\\Other.ttf", 12, "OUTLINE" end)
     NS.Anchors.UpdateHandle(inst, true)
-    assertTrue(calls > 0, "a new face measures again")
+    assertTrue(n.calls > 0, "a new face measures again")
 end)
 
 test("width: the cached label is keyed by the strip's scale as well, and a scale that moves nothing else measures again", function()
@@ -195,23 +188,17 @@ test("width: the cached label is keyed by the strip's scale as well, and a scale
     rawset(inst.handle, "GetEffectiveScale", function() return scale end)
     NS.Anchors.UpdateHandle(inst, true)
     assertEqual(plain(rec.text), plain(before), "the scale read for the first time keeps the text")
-    local calls = 0
-    local lib = mocks.LibStub("LibKa0s-Widgets-1.0")
-    local measurer = lib.__DragHandleMeasurer
-    lib.__DragHandleMeasurer = function(...)
-        calls = calls + 1
-        return measurer(...)
-    end
+    local n = HR.countMeasures(mocks, inst)
     NS.Anchors.UpdateHandle(inst, true)
-    assertEqual(calls, 0, "same scale: nothing measured")
+    assertEqual(n.calls, 0, "same scale: nothing measured")
     scale = 0.7
     NS.Anchors.UpdateHandle(inst, true)
     -- red under: a cache keyed without the scale (a layout.scale change keeps the old shortened text)
-    assertTrue(calls > 0, "a new scale measures again")
+    assertTrue(n.calls > 0, "a new scale measures again")
     assertEqual(plain(rec.text), plain(before), "this measurer scales nothing, so the text holds")
-    calls = 0
+    n.calls = 0
     NS.Anchors.UpdateHandle(inst, true)
-    assertEqual(calls, 0, "the new scale is cached")
+    assertEqual(n.calls, 0, "the new scale is cached")
 end)
 
 test("width: a strip whose scale reads secret keeps its cache on the fallback and never raises", function()
@@ -226,17 +213,11 @@ test("width: a strip whose scale reads secret keeps its cache on the fallback an
     local numberOr = NS.Secrets.NumberOr
     NS.Secrets.NumberOr = function(_, fallback) return fallback end
     NS.Anchors.UpdateHandle(inst, true)
-    local calls = 0
-    local lib = mocks.LibStub("LibKa0s-Widgets-1.0")
-    local measurer = lib.__DragHandleMeasurer
-    lib.__DragHandleMeasurer = function(...)
-        calls = calls + 1
-        return measurer(...)
-    end
+    local n = HR.countMeasures(mocks, inst)
     NS.Anchors.UpdateHandle(inst, true)
     NS.Secrets.NumberOr = numberOr
     -- red under: the scale compared raw, outside NS.Secrets.NumberOr
-    assertEqual(calls, 0, "an unreadable scale is one stable key")
+    assertEqual(n.calls, 0, "an unreadable scale is one stable key")
 end)
 
 test("width: a hidden strip's repaint re-places nothing, and an onRefit under lockdown only relabels", function()

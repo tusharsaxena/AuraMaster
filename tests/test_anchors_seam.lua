@@ -11,6 +11,7 @@ local T = _G.AM_TEST
 local test, assertEqual, assertTrue =
     T.test, T.assertEqual, T.assertTrue
 local fresh = dofile("tests/fresh_env.lua")
+local HR = dofile("tests/handle_recorder.lua")
 
 --- Record every SetPoint made on a container's anchor.
 local function recordAnchor(inst)
@@ -161,11 +162,10 @@ end)
 
 -- ── the child's drag strip (SS-3) ─────────────────────────────────────────────────────────────
 
---- Container 2 attached to 1, its handle's SetPoint calls and its anchor's clamp insets recorded.
+--- Container 2 attached to 1, its anchor's clamp insets recorded.
 local function stripOf(NS)
     local inst = NS.ContainerManager.instances[2]
-    local rec = { points = {} }
-    rawset(inst.handle, "SetPoint", function(_, ...) table.insert(rec.points, { ... }) end)
+    local rec = {}
     rawset(inst.anchor, "SetClampRectInsets", function(_, l, r, t, b)
         rec.insets = { l, r, t, b }
     end)
@@ -175,39 +175,38 @@ end
 
 test("seam: an attached child's strip sits before its own block, in its own column (batch 10 F1)", function()
     local NS = fresh()
+    -- PS-AM re-pin (LibKa0s#120): the library centers the strip on its extent's edge ("BOTTOM" on
+    -- "TOP" growing down, "TOP" on "BOTTOM" growing up, GAP out), and the extent sits on the corner
+    -- the auras start from; the strip was this addon's SetPoint on that corner before.
     local cases = {
-        -- growH, growV, point, relativePoint, y: out past the edge its auras start from, lined up
-        -- with the side its lines start from, exactly where a screen container's sits.
-        { "right", "down", "BOTTOMLEFT", "TOPLEFT", 2 },
-        { "left", "down", "BOTTOMRIGHT", "TOPRIGHT", 2 },
-        { "right", "up", "TOPLEFT", "BOTTOMLEFT", -2 },
-        { "left", "up", "TOPRIGHT", "BOTTOMRIGHT", -2 },
+        -- growH, growV, the strip's point, its extent's, y: out past the edge its auras start from,
+        -- lined up with the side its lines start from, exactly where a screen container's sits.
+        { "right", "down", "BOTTOM", "TOP", 2, "TOPLEFT" },
+        { "left", "down", "BOTTOM", "TOP", 2, "TOPRIGHT" },
+        { "right", "up", "TOP", "BOTTOM", -2, "BOTTOMLEFT" },
+        { "left", "up", "TOP", "BOTTOM", -2, "BOTTOMRIGHT" },
     }
     for _, axis in ipairs({ "vertical", "horizontal" }) do
         for _, c in ipairs(cases) do
             parentFlow(NS, axis, c[1], c[2])
             attach(NS, 2, 1, 0, 0)
             local inst, rec = stripOf(NS)
-            NS.Anchors.UpdateHandle(inst, true)
-            local p = rec.points[#rec.points]
+            local p, e = HR.placement(NS, inst)
             local what = axis .. "/" .. c[1] .. "/" .. c[2]
             -- red under: batch 9's strip beside the first element (TOPRIGHT on TOPLEFT growing right, down)
             assertEqual(p[1], c[3], what)
             assertTrue(p[3] == c[4], what)
-            assertTrue(p[2] == inst.anchor, what)
+            assertTrue(p[2] == inst.stripExtent, what)
             assertEqual(p[4], 0, what)
             assertEqual(p[5], c[5], what)
+            assertEqual(e[1], c[6], what); assertTrue(e[2] == inst.anchor, what); assertEqual(e[3], c[6], what)
             local ins = rec.insets
             if c[2] == "down" then
                 assertTrue(ins[3] > 0 and ins[4] == 0, what .. " reaches up")
             else
                 assertTrue(ins[4] < 0 and ins[3] == 0, what .. " reaches down")
             end
-            if c[1] == "right" then
-                assertTrue(ins[1] == 0 and ins[2] >= 0, what .. " never left")
-            else
-                assertTrue(ins[2] == 0 and ins[1] <= 0, what .. " never right")
-            end
+            assertTrue(ins[1] == -ins[2] and ins[2] >= 0, what .. " centered on its block")
         end
     end
 end)
@@ -216,10 +215,9 @@ test("seam: a screen container's strip keeps its place above or below its auras"
     local NS = fresh()
     local inst = NS.ContainerManager.instances[1]
     parentFlow(NS, "vertical", "right", "down")
-    local points = {}
-    rawset(inst.handle, "SetPoint", function(_, ...) table.insert(points, { ... }) end)
-    NS.Anchors.UpdateHandle(inst, true)
-    local p = points[#points]
-    -- red under: the side strip given to a container that follows nothing
-    assertEqual(p[1], "BOTTOMLEFT"); assertEqual(p[3], "TOPLEFT"); assertEqual(p[5], 2)
+    local p, e = HR.placement(NS, inst)
+    -- red under: the side strip given to a container that follows nothing (PS-AM re-pin: the
+    -- library's centered point on the extent, which carries the corner)
+    assertEqual(p[1], "BOTTOM"); assertEqual(p[3], "TOP"); assertEqual(p[5], 2)
+    assertEqual(e[1], "TOPLEFT"); assertEqual(e[3], "TOPLEFT")
 end)

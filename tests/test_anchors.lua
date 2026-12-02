@@ -669,13 +669,20 @@ test("anchors: the engine's flow, the placeholders and the handle all read the i
     local left, right, bottom
     rawset(inst.anchor, "SetClampRectInsets", function(_, l, r, _, b) left, right, bottom = l, r, b end)
     NS.Anchors.UpdateHandle(inst, true)
+    local corner
+    rawset(inst.stripExtent, "SetPoint", function(_, pt) corner = pt end)
+    NS.Anchors.UpdateHandle(inst, true)
     local p = last(hdl, "SetPoint")
-    -- red under: placeHandle reading cfg.layout (2's own rows grow left and down: the strip would be
-    -- above it). Before its own block in its own column (batch 10 F1): below it, growing up, lined
-    -- up with the right edge its lines start from.
-    assertEqual(p[1], "TOPRIGHT"); assertEqual(p[3], "BOTTOMRIGHT")
-    -- red under: clampToHandle reading cfg.layout (2's own growth runs right and reaches up)
-    assertEqual(right, 0, "never right: its lines run left"); assertTrue(left <= 0)
+    -- red under: the place spec's grow reading cfg.layout (2's own rows grow left and down: the
+    -- strip would be above it). Before its own block in its own column (batch 10 F1): below it,
+    -- growing up, its extent lined up with the right edge its lines start from. PS-AM re-pin: the
+    -- library centers the strip on that extent ("TOP" on "BOTTOM"), the corner is the extent's.
+    assertEqual(p[1], "TOP"); assertEqual(p[3], "BOTTOM")
+    assertTrue(p[2] == inst.stripExtent, "on its extent")
+    assertEqual(corner, "BOTTOMRIGHT", "the extent from the right edge its lines start from")
+    -- red under: clampToHandle reading cfg.layout (2's own growth reaches up). PS-AM re-pin: the
+    -- strip is centered, so the clamp reaches half its overhang past each end.
+    assertEqual(left, -right, "centered on its block")
     assertTrue(bottom < 0, "it reaches down over the strip")
 end)
 

@@ -46,6 +46,56 @@ function M.recordedHandle(mocks, NS, inst)
     return handle
 end
 
+--- Since PS-AM the library places the strip on its container's strip extent (modules/Anchors.lua,
+--- placeExtent), so where a strip sits is two points: the strip's on the extent ("BOTTOM" on "TOP",
+--- or "TOP" on "BOTTOM", GAP out, centered) and the extent's on the anchor (the block's corner, out
+--- past a shown label). One UpdateHandle with both recorded, on a container whose handle is not a
+--- recorded one; answers the last point of each.
+function M.placement(NS, inst)
+    if not inst.stripExtent then NS.Anchors.UpdateHandle(inst, true) end
+    local strip, ext = {}, {}
+    rawset(inst.handle, "SetPoint", function(_, ...) strip[#strip + 1] = { ... } end)
+    rawset(inst.stripExtent, "SetPoint", function(_, ...) ext[#ext + 1] = { ... } end)
+    NS.Anchors.UpdateHandle(inst, true)
+    rawset(inst.handle, "SetPoint", nil)
+    rawset(inst.stripExtent, "SetPoint", nil)
+    return strip[#strip], ext[#ext]
+end
+
+--- Arm container `inst`'s strip extent so it answers the size it is given, as the client's GetWidth
+--- does: the kit's frames answer 0 until a test arms them (mock_base.lua, `__setGeom`), and the
+--- library sizes the strip to max(the extent's width, Measure()). Made by one unlocked placement
+--- where it does not exist yet.
+function M.armExtent(NS, inst)
+    if not inst.stripExtent then NS.Anchors.UpdateHandle(inst, true) end
+    local ext = inst.stripExtent
+    rawset(ext, "SetSize", function(self, w, h) return self:__setGeom(w, h) end)
+    rawset(ext, "SetWidth", function(self, w) return self:__setGeom(w, self.__geomH or 0) end)
+    rawset(ext, "SetHeight", function(self, h) return self:__setGeom(self.__geomW or 0, h) end)
+    return ext
+end
+
+--- Count the label measures a pass makes for its cached label (modules/Anchors.lua, stripLabel),
+--- leaving out the one the library's own fit makes on every placement (handle:ApplyWidth inside
+--- handle:Place, PS-AM). Answers a table whose `calls` counts from here on.
+function M.countMeasures(mocks, inst)
+    local lib = mocks.LibStub("LibKa0s-Widgets-1.0")
+    local measurer = lib.__DragHandleMeasurer
+    local n, fitting = { calls = 0 }, false
+    lib.__DragHandleMeasurer = function(...)
+        if not fitting then n.calls = n.calls + 1 end
+        return measurer(...)
+    end
+    local apply = inst.handle.ApplyWidth
+    rawset(inst.handle, "ApplyWidth", function(self, ...)
+        fitting = true
+        local w = apply(self, ...)
+        fitting = false
+        return w
+    end)
+    return n
+end
+
 --- The last call recorded for `method` on frame `f`, and how many calls it had.
 function M.last(f, method)
     local log = f.__rec[method] or {}

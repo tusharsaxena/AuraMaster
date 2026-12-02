@@ -120,6 +120,9 @@ Suites worth knowing by name:
 - **`tests/_kit/test_layout_cap.lua`** — every authored `.lua` over layout-§1's 1500-line cap is in
   the `### Files over the 1500-line cap` census in `docs/ARCHITECTURE.md`, with a terminal state,
   and no census row outlives its breach.
+- **`tests/_kit/test_toc_paths.lua`** — every `core\`, `modules\` or `settings\` path a comment
+  line of `AuraMaster.toc` names resolves to a tracked file, or to a folder one sits in (kit
+  revision 68, toc-file-§5). A stale path in a load-order note fails the suite.
 - **`tests/_kit/test_diagnostics_contract.lua`** — the shared debug-logging-§14 diagnostics contract,
   run against this addon's own slash dispatcher through `Kit.diagnostics` in `tests/run.lua`: both
   forms, both while disabled, append, ungated, the branded markers, logging turned on for the

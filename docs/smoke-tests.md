@@ -21,7 +21,7 @@ check's number is not reused. Checks with no recorded pass, and checks new or co
 | STATE-1 to STATE-5 | Master switch | Enable and disable, visibility, the inert disabled addon |
 | COMBAT-1 to COMBAT-7 | Combat and restrictions | Deferred changes, the settings lock, resets in combat, Mythic+ keys |
 | DIAG-1 to DIAG-22 | Debug, diagnostics, perf | The debug console, bulk `[Set]` lines, `/am diagnostics`, `/am perf`, the event trace, resizing the console, its copy window and the perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own lines (a slash refusal, a stand-down edge, the launcher's at-enable line) |
-| CONT-1 to CONT-32 | Containers | Create, duplicate, delete, rename, copy; handles, strips, the close mark and the settings mark, their order and tints, the strip's right-click; test mode (no TEST marker on a locked container, the strip's TEST tag, the docked test-mode strip); unit swaps; empty placeholders |
+| CONT-1 to CONT-36 | Containers | Create, duplicate, delete, rename, copy; handles, strips, the close mark and the settings mark, their order and tints, the strip's right-click; test mode (no TEST marker on a locked container, the strip's TEST tag, the docked test-mode strip); unit swaps; empty placeholders; the library's unlock anchor (PS-AM: where the strip sits on every move, the test strip docked on it, the flip off the screen's top, secret geometry) |
 | FILT-1 to FILT-67 | Filters and spell categories | Cast by, the category grids, Overrides, the add-a-spell box, aura ids, your own categories, weapon enchants and their names, the help marks' art, where spell lists apply, the Situations tab, its zones and its Unit type gate |
 | LAYOUT-1 to LAYOUT-39 | Layout | Anchor modes, attaching, chains, growth, anchor points, seams, the name label, mouse and tooltips, the tooltip position with no cursor choice |
 | DRAG-1 to DRAG-21 | Layout | Drag to attach (issue #22): dropping a container on another, the highlight on the target's strip, the side a drop picks, Shift, loops, detaching and its leeway (green hold, snap back, red past it), the growth-conflict popup, combat, a parent holding auras, frame-attached containers, the strip's tooltip, a drop between pulls in a key, a dropped side surviving a growth change, a drag cut short, a before-side drop with the line between the two join dots, the strip edge following the mark, the strip's tooltip through the library's placer, then above the strip, then above the nearest readable container for a secret strip |
@@ -877,6 +877,55 @@ container, and the X's right-click disables nothing (only its left click does, C
 another container's strip with the panel still open → the band's picker switches to that container.
 In combat, a right-click does what the gear's click does there: the gray combat line, nothing opens.
 Fail: a right-click that opens nothing, another page or another container, or a disabled container.
+Result:
+
+**CONT-33. The strip placed by the library on every move (SM-PS-AM-1; PS-AM, LibKa0s#120,
+WidgetsDragHandle minor 18's place spec). Client: Retail, then WoW Forever.** `/am unlock` with a wide
+Bars container with a long name, a one-icon container and a chain of two containers joined one after
+the other. The bar's strip covers its bar exactly, end to end, one thin gap above it (below it after
+setting Layout > Growth vertical to Up), its name shortened with "..." as before. Turn the name label
+on for it → the order reads strip, label, bar. The one-icon container's strip is wider than the icon
+and now **centered** on it, running out the same amount each side (it ran on along the growth from
+the icon's corner before). This centering is the lead's call, not named in the ruling: record whether
+you accept it (a behind follower's strip now also reaches half its overhang toward its parent). The chain reads strip, block, strip, block with no strip over a block.
+Drag the bar container and let go → its strip is in place at once; General > Reset position → every
+strip follows its container; switch profile and back → every strip in place. Fail: a strip left
+behind after a move, a strip over its own block or a neighbor's, a capped strip wider or narrower than
+its bar, or a Lua error.
+Result:
+
+**CONT-34. The test strip docked on the drag strip (SM-PS-AM-2; PS-AM, Widgets minor 31's
+`dock = "anchor"`). Client: Retail, then WoW Forever.** Locked, `/am test` → each chain's top
+container shows the amber test strip right outside its placeholder block (past the name label where
+it shows), as wide as the block, and clicks on it fall through to the world. `/am unlock` → the drag
+strip appears next to the block and the test strip moves out beyond it, the same width as the drag
+strip; right-click the test strip → the panel opens on Containers with that container selected, as
+the drag strip's right-click does. `/am lock` → the drag strip goes and the test strip moves back into
+its slot. Fail: the test strip over the block, the label or the drag strip, a width different from the
+drag strip's, a right-click that opens nothing while unlocked, a test strip that takes clicks while
+locked, or a Lua error.
+Result:
+
+**CONT-35. The strip flips off the screen's top (SM-PS-AM-3; PS-AM, the anchor's flip). Client:
+Retail, then WoW Forever.** `/am unlock` and `/am test`, then drag a container whose auras grow down
+to the very top of the screen and let go. Fail if the drag strip or the test strip is drawn off the
+screen: either both sit above the block, the container held down by the strip, or both flip together
+under the block. Drag it back down → both return above it. Repeat with a container whose auras grow
+up at the bottom of the screen. Then an after follower under a flipped root: its strip and block do not
+overlap the root's flipped strips by more than the strip's own row (note it if they do; the chain's
+spacing is reserved on the before side). Fail: a strip off the screen, the two strips on different
+sides, or a Lua error.
+Result:
+
+**CONT-36. Secret geometry under the library's placement (SM-PS-AM-4; PS-AM retires AD-88-AM's
+secret-edge guard). Client: Retail, then WoW Forever.** Attach one container to PlayerFrame (Layout >
+attach to a named frame) and one to another container that holds live auras, `/reload`, then `/am
+unlock` and `/am test`. Both show their drag strip, each as wide as its bar (or its icon row), not
+shrunk to its name, and the chain's top shows its test strip (it was hidden on such a container
+before) as wide as its placeholder block, unflipped at worst. `/am lock` → the test strip keeps that
+width in the drag strip's slot. Enter and leave combat with both shown. Fail: a Lua error (an
+arithmetic on a secret value), a missing drag strip, a drag strip narrower than its block, a test strip
+missing or drawn as a sliver, or a strip left at a stale spot after combat ends.
 Result:
 
 ## Filters and spell categories
@@ -3934,6 +3983,11 @@ Open from the preset icon time text change (`docs/superpowers/specs/2026-11-26-p
 PIT-1, schema v25): PRESETS-53 (a fresh preset's icon rows without time text, a hand-made icon
 container with it) and PRESETS-54 (an existing profile after schema v25) are new. Their `Result:` lines
 are empty until the owner runs them.
+
+Open from the LibKa0s v1.124.0 re-vendor (Ka0sAddonsCommonTasks `docs/2026-12-01-REVENDOR_LIBKA0S_V1_124/`,
+PS-AM, LibKa0s#120): CONT-33 to CONT-36 are new, the strip placed by the library's unlock anchor on
+every move, the test strip docked on it, the flip off the screen's top and secret geometry. Their
+`Result:` lines are empty until the owner runs them.
 
 On 2026-11-24 the owner reported these checks passed on their smoke sheet (a copy of
 `Ka0sPendingSmoke-2026-11-23.csv`), recorded on the owner's word: from the skin-defaults run

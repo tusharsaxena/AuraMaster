@@ -220,11 +220,13 @@ the rest are trade-offs the owner accepted, each marked where it was ruled on. S
   (`FP.NamedAncestor`, `modules/FramePicker.lua:26`); an unnamed frame cannot be re-found after a `/reload`.
 - **While unlocked, a container flush with the screen edge on its handle's side is pushed in.** The
   anchor's clamp rect takes the handle in, so the handle can never be dragged off the screen
-  (`Anchors.UpdateHandle`). A container dragged against the top edge that grows down therefore sits
-  20px lower (the 18px strip and its 2px gap) until `/am lock`, and a handle wider than one element
-  (only on an element too narrow for its marks and a readable label, such as one icon, batch 11 T11)
-  pushes a container off the side edge it runs toward the same way. Locking puts it back, and the
-  stored position never changes. The strip's close mark (X, batch 8 CX-3) widens it by the X and a
+  (`Anchors.UpdateHandle`). Since PS-AM (LibKa0s#120) the clamp follows the side the library placed
+  the strip on, flipped under the block included (`handle:Side()`). A container dragged against the
+  top edge that grows down can therefore sit 20px lower (the 18px strip and its 2px gap) until
+  `/am lock`. A handle wider than one element (only on an element too narrow for its marks and a
+  readable label, such as one icon, batch 11 T11) is centered on it, so it reaches half its overhang
+  past each end and pushes a container in from either side edge by that half. Locking puts it back,
+  and the stored position never changes. The strip's close mark (X, batch 8 CX-3) widens it by the X and a
   matching reserve on the other side, so the label stays centered, and a shown name label pushes the
   strip further out by the label's height plus the gap (D6); both count in the clamp, so the push
   grows with them.

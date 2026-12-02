@@ -143,6 +143,7 @@ Kit.run{
         "test_anchors_label",
         "test_anchors_strip",
         "test_anchors_teststrip",
+        "test_anchors_place",
         "test_anchors_column",
         "test_anchors_points",
         "test_anchors_steady",
@@ -238,5 +239,6 @@ Kit.run{
         { name = "test_skin_values", dir = "tests/_kit/" },
         { name = "test_skin_switch", dir = "tests/_kit/" },
         { name = "test_client_globals", dir = "tests/_kit/" },
+        { name = "test_toc_paths", dir = "tests/_kit/" },
     },
 }

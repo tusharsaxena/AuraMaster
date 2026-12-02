@@ -8,6 +8,7 @@ local T = _G.AM_TEST
 local test, assertEqual, assertTrue, assertFalse, assertNil =
     T.test, T.assertEqual, T.assertTrue, T.assertFalse, T.assertNil
 local fresh = dofile("tests/fresh_env.lua")
+local HR = dofile("tests/handle_recorder.lua")
 
 local RECORDED = { "SetPoint", "SetSize", "SetText", "SetFont", "SetTextColor", "SetJustifyH",
     "EnableMouse", "SetBackdrop", "SetWordWrap" }
@@ -46,16 +47,6 @@ local function lastPointOn(f, relativeTo)
         if log[i][2] == relativeTo then return log[i] end
     end
     return nil
-end
-
---- Record SetPoint on an existing frame (the strip, built before any case can hook CreateFrame).
-local function recordPoints(f)
-    local rec = {}
-    rawset(f, "SetPoint", function(_, ...)
-        local n = #rec
-        rec[n + 1] = { ... }
-    end)
-    return rec
 end
 
 --- A fresh environment recording every new frame, with container `id`'s label turned on.
@@ -131,23 +122,25 @@ test("label: unlocked, the label AND the strip both show, the strip moved out pa
     local inst = NS.ContainerManager.instances[1]
     NS.SetByPath("locked", false)
     mocks.__fireTimers()
-    local rec = recordPoints(inst.handle)
-    NS.Anchors.UpdateHandle(inst, true)
-    local before = rec[#rec]
+    -- PS-AM re-pin: the library places the strip GAP out from its extent, and the extent is what a
+    -- shown label pushes out (modules/Anchors.lua, placeExtent), so the push is read on the extent.
+    local strip, before = HR.placement(NS, inst)
     recordFrames(mocks)
     NS.SetByPath("container.label.show", true, 1)
     mocks.__fireTimers()
     -- red under: the old "the strip takes the label's place" rule
     assertTrue(inst.label:IsShown(), "the label shows while unlocked")
     assertTrue(inst.handle:IsShown(), "and so does the strip")
-    local after = rec[#rec]
+    local s, after = HR.placement(NS, inst)
     assertEqual(after[1], before[1]); assertEqual(after[3], before[3])
+    assertEqual(s[5], strip[5], "the strip still GAP out from its extent")
     -- player buffs grow down: the strip sits above, so out past the label is further up
     assertEqual(after[5] - before[5], STRIP_H + STRIP_GAP, "pushed out by the label's height and the gap")
     assertEqual(after[4], before[4])
     NS.SetByPath("container.label.show", false, 1)
     mocks.__fireTimers()
-    assertEqual(rec[#rec][5], before[5], "the label off, the strip comes back to the anchor")
+    local _, back = HR.placement(NS, inst)
+    assertEqual(back[5], before[5], "the label off, the strip comes back to the anchor")
 end)
 
 test("label: the strip's clamp reaches over the label too while both show", function()
@@ -229,11 +222,12 @@ for _, g in ipairs(GROWTHS) do
         assertEqual(p[1], g[3]); assertEqual(p[3], g[4]); assertEqual(p[4], 5); assertEqual(p[5], g[5] - 3)
         assertEqual(last(inst.labelText, "SetJustifyH")[1], g[6])
         assertEqual(last(inst.label, "SetSize")[2], STRIP_H)
-        -- the strip with no label shown sits on the same spot (placeHandle reads StripPoints)
-        local rec = recordPoints(inst.handle)
+        -- the strip with no label shown sits on the same spot (placeExtent reads StripPoints): PS-AM
+        -- re-pin, its extent on the label's corner, the strip GAP out from it, centered
         inst.labelShown = false
-        NS.Anchors.UpdateHandle(inst, true)
-        assertEqual(rec[#rec][1], g[3]); assertEqual(rec[#rec][3], g[4]); assertEqual(rec[#rec][5], g[5])
+        local s, e = HR.placement(NS, inst)
+        assertEqual(e[1], g[4]); assertEqual(e[3], g[4]); assertEqual(e[5], 0)
+        assertEqual(s[3], g[4]:match("^TOP") or g[4]:match("^BOTTOM")); assertEqual(s[5], g[5])
     end)
 end
 
@@ -323,11 +317,10 @@ test("label: a container attached to another puts its label on its own block's b
     -- red under: batch 9's label beside the first element (TOPRIGHT on TOPLEFT, far left of the column)
     assertEqual(p[1], "BOTTOMLEFT"); assertEqual(p[3], "TOPLEFT"); assertEqual(p[4], 0); assertEqual(p[5], STRIP_GAP)
     assertEqual(last(inst.labelText, "SetJustifyH")[1], "LEFT", "an icons label toward the element it names")
-    local rec = recordPoints(inst.handle)
-    NS.Anchors.UpdateHandle(inst, true)
-    local h = rec[#rec]
-    assertEqual(h[1], "BOTTOMLEFT"); assertEqual(h[3], "TOPLEFT")
-    assertEqual(h[5], STRIP_GAP + STRIP_H + STRIP_GAP, "out past the label: strip, label, block")
+    -- PS-AM re-pin: the extent carries the corner and the label's row, the strip sits GAP past it
+    local h, e = HR.placement(NS, inst)
+    assertEqual(e[1], "TOPLEFT"); assertEqual(e[3], "TOPLEFT"); assertEqual(h[1], "BOTTOM"); assertEqual(h[3], "TOP")
+    assertEqual(e[5] + h[5], STRIP_GAP + STRIP_H + STRIP_GAP, "out past the label: strip, label, block")
 end)
 
 test("label: a follower's follower makes room for its own strip, not for its parent's label and strip", function()
