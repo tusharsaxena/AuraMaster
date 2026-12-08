@@ -60,11 +60,17 @@ run plan's fences). Commit subjects start `SR: `.
 
 | Step | What | Status | Commit |
 |---|---|---|---|
-| 1 | Plan (this file) | done | SR: settings rework rows, words and tests |
-| 2 | Rows: Bars, Icons, Text, Layout, General, Containers | done | SR: settings rework rows, words and tests |
-| 3 | Hooks: Presets `before`; no `afterGroup` anchor moved | done | SR: settings rework rows, words and tests |
+| 1 | Plan (this file) | done | e15ded3 |
+| 2 | Rows: Bars, Icons, Text, Layout, General, Containers | done | e15ded3 |
+| 3 | Hooks: Presets `before`; no `afterGroup` anchor moved | done | e15ded3 |
 | 4 | Duplicates: none | n/a | |
-| 5 | Words: locale keys, `(Text style > Text)`, S-1 footer | done | SR: settings rework rows, words and tests |
-| 6 | Tests: layout cases, strip-order cases, case inventory, badge | done | SR: settings rework rows, words and tests |
-| 7 | Docs: settings-panel, smoke-tests, module-map, common-tasks, scope, README and the rest | pending | |
-| 8 | Gate | pending | |
+| 5 | Words: locale keys, `(Text style > Text)`, S-1 footer | done | e15ded3 |
+| 6 | Tests: layout cases, strip-order cases, case inventory, badge | done | e15ded3 |
+| 7 | Docs: settings-panel, smoke-tests, module-map, common-tasks, midnight-quirks, README | done | SR: settings rework docs and smoke rows |
+| 8 | Gate | done | each commit: luacheck 0/0, Retail and Forever runs green, spell-research pytest green |
+
+## Smoke rows owed
+
+Rewritten, owing a new sign-off: PANEL-2, PANEL-5, SETLAYOUT-1, SETLAYOUT-2, SETLAYOUT-5. New:
+SETLAYOUT-10. Every other row that named a moved tab had its step path updated and keeps what it
+recorded (`docs/smoke-tests.md` → *Pending sign-off*).

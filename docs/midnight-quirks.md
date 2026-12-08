@@ -593,7 +593,7 @@ TinyBuffBars' (MIT).
 duration, and the duration itself is secret, so Lua cannot test it. `SetDurationBar` neither hides
 nor resets the bar for a permanent aura.
 
-**What this addon does.** With Bars → General → **Show the spark on auras without a duration** off, a
+**What this addon does.** With Bar style → Bar → **Show the spark on auras without a duration** off, a
 live bar's spark rides a clip frame (`SetClipsChildren`) bounded by the elapsed region, the engine's
 status-bar texture, and sits wholly on that side of the moving edge (`modules/Style_Bars.lua:160`).
 A timeless aura has zero elapsed, so the clip frame has no width and the spark is clipped away. A

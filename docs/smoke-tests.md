@@ -16,7 +16,7 @@ check's number is not reused. Checks with no recorded pass, and checks new or co
 |---|---|---|
 | INSTALL-1 to INSTALL-11 | Install, load and upgrade | First login, the starter containers, `/reload`, and SavedVariables from older builds |
 | SLASH-1 to SLASH-11 | Slash commands | `/am` and `/auramaster`, help, unknown verbs, the container verbs, the schema CLI and `/am redraw` |
-| PANEL-1 to PANEL-29 | Settings panel and launcher | The tree, landing page, General page, the Containers band and rail, Blizzard frames, the minimap button and broker |
+| PANEL-1 to PANEL-29 | Settings panel and launcher | The tree, landing page, General page, the Containers band and rail, the Blizzard-frame switches, the minimap button and broker |
 | PROFILE-1 to PROFILE-13 | Profiles | The Profiles page, the `/am profile` verb, and what a profile holds |
 | STATE-1 to STATE-5 | Master switch | Enable and disable, visibility, the inert disabled addon |
 | COMBAT-1 to COMBAT-7 | Combat and restrictions | Deferred changes, the settings lock, resets in combat, Mythic+ keys |
@@ -28,7 +28,7 @@ check's number is not reused. Checks with no recorded pass, and checks new or co
 | STYLE-1 to STYLE-31 | Bars and Icons style, fonts | Bars and Icons tabs, the spark, borders, dispel colors, pandemic, the font primer |
 | TEXT-1 to TEXT-36 | Text style | Templates and tokens, justify, the icon, dispel type word, backdrop and edge, animation, Size to fit, the glow behind the text |
 | LAYER-1 to LAYER-6 | Frame layering | Bar borders over the fill, the outline and the name label over the auras, the snap highlight over a Dialog container, the strip at low opacity, the Strata tooltip |
-| SETLAYOUT-1 to SETLAYOUT-9 | Settings layout (item 020) | Every settings page item 020 moved, regrouped or relabeled, read as `docs/settings-panel.md` describes, with no setting lost, moved or reset; the confirm buttons' ellipsis |
+| SETLAYOUT-1 to SETLAYOUT-10 | Settings layout (item 020, settings rework 2026-12-09) | Every settings page item 020 moved, regrouped or relabeled, read as `docs/settings-panel.md` describes, with no setting lost, moved or reset; the confirm buttons' ellipsis |
 | SKIN-1 to SKIN-59 | Skins | The skinning rollout: the one-time HUD reset under Ka0s Default, Ka0s Default otherwise unchanged, the Skin tab, each skin on the HUD, the unlock furniture, the settings pages and the tool windows, other addons stock, the font and texture companions and overrides, combat, EllesmereUI on, off and back, the copy, profiles, tooltips and popups, the first-run skin picker; the library follow-ups (each skin's HUD face, Ignore fonts on the HUD, the picker's title, the strings newly in the skin's face); the skin fonts run (the Font outline, From skin flags, `/am skin`, width parity, the HUD size scale, the own faces and glow back, the strips' re-fit); the LibKa0s v1.108.0 re-vendor (the strip edge on a switch, the spark's row); the six colors kept off the skin and v21's move undone (owner 2026-11-22); High Contrast's 1 px HUD shadow (LibKa0s v1.112.0) |
 | DEGRADED-1 | Library-absent install | The launcher libraries missing |
 | LOC-1 to LOC-2 | Non-English client | Spell names from the client, adding a spell by its localized name |
@@ -222,12 +222,14 @@ Master**: the logo, the Notes line, the Slash Commands list matching `/am help`,
 The tree under it reads **General · Containers · Profiles**, with no Filters, Layout, Bars, Icons or
 Text entry, indented or not. Result: pass (owner-marked 2026-10-10)
 
-**PANEL-2. The General page.** General → the strip **[ Master controls ][ Blizzard frames ][ Spell
-categories ][ Dispel colors ][ Skin ]**, and no Container picker above it. Master controls reads, two per line: Enable
-Aura Master | General visibility / Master scale | Master alpha / Lock frame | Debug console, with the
-**Test mode** row beside **Minimap button**, then **Reset position** and **Reset all settings**.
-(Amended by AM-05, 2026-10-29: item 020's **Blizzard frames** label and AM-01's **Skin** tab last.)
-Result: pass (owner-marked 2026-10-30)
+**PANEL-2. The General page.** General → the strip **[ Master controls ][ Presets ][ Spell categories
+][ Dispel colors ][ Skin ]**, and no Container picker above it. Master controls reads, two per line: Enable
+Aura Master | General visibility / Master scale | Master opacity / Lock frame | Debug console /
+Minimap button | **Test mode** / **Hide Blizzard buffs** | **Hide Blizzard debuffs**, then **Reset
+position** and **Reset all settings**. (Amended by AM-05, 2026-10-29: item 020's **Blizzard frames**
+label and AM-01's **Skin** tab last. Rewritten by the settings rework 2026-12-09: the Blizzard frames tab
+is gone and its two switches close Master controls; Presets is second.)
+Result:
 
 **PANEL-3. Master scale and alpha.** Change **Master scale** and **Master alpha** → every container
 scales and fades together, multiplying each container's own Layout → Frame scale and opacity.
@@ -239,11 +241,12 @@ is named **General**. Hover New container → its tooltip. The picker switches t
 Flip the picker between two containers 20 times, then `/dump collectgarbage("count")` → it stays
 flat against a reading taken before. Result: pass (owner-marked 2026-10-10)
 
-**PANEL-5. The Containers General tab.** Containers → General → Name and Enabled, then the
-subsection heading **What it shows, and how** with Unit, Aura type and Style under it (no heading
-above Name, and the three rows visibly one block apart from the two), then Duplicate and Delete,
-then, with two or more containers, Copy settings from. Select a container and **Delete** it → the
-picker and New container are still there, and the picker lists what is left. Result: pass (owner-marked 2026-10-10)
+**PANEL-5. The Containers General tab.** Containers → General → **Enable this container** alone on
+the first line with no heading over it, then the subsection heading **Name and what it shows** with
+Name | Unit / Aura type | Style under it, then Duplicate and Delete, then, with two or more
+containers, Copy settings from. Select a container and **Delete** it → the picker and New container
+are still there, and the picker lists what is left. (Rewritten by the settings rework 2026-12-09:
+Name moved under the heading, and Enable leads alone.) Result:
 
 **PANEL-6. General Defaults keeps the name.** Rename #1 and change its Unit, then press **Defaults**
 on Containers → General → Enabled, Unit, Aura type and Style go back to their defaults, and the name
@@ -253,7 +256,7 @@ you typed stays. Result: pass (owner-marked 2026-10-10)
 left lists General · Filters · Layout · Bars. The rail's top edge is level with the top of the tab
 art, not the empty space above it. Result: pass (owner-marked 2026-10-10)
 
-**PANEL-8. Only the controls scroll.** Rail → Bars → General, scroll to the bottom → only the
+**PANEL-8. Only the controls scroll.** Rail → Bar style → Bar, scroll to the bottom → only the
 controls move; the band, the rail and the tab strip stay put. Result: pass (owner-marked 2026-10-10)
 
 **PANEL-9. The first draw after a reload.** `/reload`, then open Containers as the first page of the
@@ -308,7 +311,7 @@ Layout → Anchor → Parent container (None first) list in the same order. Resu
 Filters section offers the categories of whichever you choose; …". No tooltip or line in the panel
 names a Filters, Layout, Bars, Icons or Text *page*. Result: pass (owner-marked 2026-10-10)
 
-**PANEL-20. Hide Blizzard frames.** General → Display → **Hide Blizzard buffs** → the default buff
+**PANEL-20. Hide Blizzard frames.** General → Master controls → **Hide Blizzard buffs** → the default buff
 frame goes, with its weapon enchants; **Hide Blizzard debuffs** → the default debuff frame goes.
 Untick → both return. In combat, `/am set hideBlizzardBuffs true`, then the other one → chat prints
 `[AM] Aura Master settings changes will apply when combat ends.` once, and both apply when combat
@@ -1186,7 +1189,7 @@ unchanged. Result: pass (owner-marked 2026-10-10)
 **FILT-36. The answer line knows what it is about.** With a line under the rename box, switch the
 dropdown to another category → the line is gone. Make it say something again, close and reopen the
 settings on the same tab → gone. Again, then Profiles → switch profile → come back → gone. Hopping to
-General → Display and back keeps it. Result: pass (owner-marked 2026-10-10)
+General → Master controls and back keeps it. Result: pass (owner-marked 2026-10-10)
 
 **FILT-37. An empty or duplicate name.** Clear the rename box, Enter → a line saying a category needs
 a name, and the box snaps back to the stored name. Create a second category with a name you already
@@ -1968,7 +1971,7 @@ Name text ][ Time text ][ Stack text ][ Icon ][ Pandemic ]**. **General** opens 
 **STYLE-2. A bar's icon border.** Bars → Icon → tick **Show border**, thickness 3 → a border frames
 each bar's icon, and the art shrinks inside it rather than under it. Result: pass (owner-marked 2026-10-10)
 
-**STYLE-3. No spark on a timeless aura.** Bars → General → untick **Show the spark on auras without a
+**STYLE-3. No spark on a timeless aura.** Bar style → Bar → Spark → untick **Show the spark on auras without a
 duration** → a permanent buff's full bar shows no spark (`/fstack`: its status-bar texture has no
 width), and a timed buff's spark still rides its moving edge, just inside it; a spark placed wholly on
 the elapsed side is clipped. In test mode the "Well Fed" placeholder loses its spark. If the permanent
@@ -1987,7 +1990,7 @@ any difference, citing this check. Result: pass (owner-marked 2026-10-10)
 · **Background opacity** / **Background color** · **Use class color**. Drag **Background opacity**
 down → the bars' background fades while the fill stays as it was. Result: pass (owner-marked 2026-10-10)
 
-**STYLE-6. The fill by dispel type.** A bar container showing debuffs, Bars → General → **Color by**
+**STYLE-6. The fill by dispel type.** A bar container showing debuffs, Bar style → Bar → **Color by**
 dispel type → each bar's fill takes its type's General → Dispel colors color; a debuff with no type
 keeps the bar color. Set it back to one color → the fill returns to the bar color at once. Enter combat
 with the aura still up → the fill keeps the bar color. In test mode on a debuff container → each
@@ -2014,7 +2017,7 @@ debuffs have no dispel type, naming class debuffs such as Judgment or Consecrati
 **STYLE-9. The Dispel colors tab.** General → **Dispel colors** → above the five swatches (no None
 swatch), "One color per dispel type, shared by every container:" on its own line, then four lines
 each opening with "- ": where the colors are read (bars by dispel type, and a text line's dispel
-type word, backdrop or edge, ending "(Text style > Font)"), that buffs and many debuffs have no dispel
+type word, backdrop or edge, ending "(Text style > Text)"), that buffs and many debuffs have no dispel
 type, class debuffs such as Judgment or Consecration included, how those look, and that an icon's
 dispel border keeps Blizzard's own colors. A hairline gap between the bullets, none sharing a line,
 nothing cut off or scrolling sideways. Set Magic to pure red → a bar container colored by dispel
@@ -2175,7 +2178,7 @@ the color, then blinks, in the last N seconds; the rest of the line keeps the fo
 Recolor off → the alpha steps read as a blink, not a flicker or a smooth fade. Result: pass (owner-marked 2026-10-10)
 
 **TEXT-6. The Icon tab.** On a new Text container (Icon position Hidden), the Icon tab shows Icon
-position and a gray "Set Icon position to show the icon." and no other row, no Icon border heading
+position and a gray "Set Icon position to show the icon." and no other row, no Border heading
 (rewritten by XX-67, options-ui-§22). Icon Left → the rows appear and the note goes, with no `/reload`.
 Show border on at thickness 2 in red → a red border frames the icon on every line, the art inside it.
 Back to Hidden and to Left → the size, gap, zoom and border keep what was set. Result:
@@ -2186,7 +2189,7 @@ change redraws the tab once, no flicker, and a value set before stays when its r
 container.text.animBounce` answers while the row is hidden. Fail: a dimmed row, or a Lua error. Result:
 
 **TEXT-38. The Bar style's Icon tab (XX-67).** On a Bars container, Icon → Icon position Hidden → only
-the position shows; Left or Right → the rows and the Icon border heading return, values kept. Fail: a
+the position shows; Left or Right → the rows and the *Size and position* and *Border* headings return, values kept. Fail: a
 row left drawn, or a Lua error. Result:
 
 **TEXT-7. An icon on the right.** Icon position Right, with the border → the text starts after the
@@ -2255,13 +2258,13 @@ sets Justify to Center and previews `$spellname$[$remainingduration$]`, joined b
 appears. Result: pass (owner-marked 2026-10-10)
 
 **TEXT-19. The dispel type word in color.** A Text container on the target's debuffs, template Name,
-type, time, Text → Font → Dispel type → **Color the dispel type** on → a Magic debuff reads `Name
+type, time, Text style → Text → Dispel type → **Color the dispel type** on → a Magic debuff reads `Name
 (Magic) - 12s` with only `Magic` in the Magic color from General → Dispel colors, the brackets and the
 rest in the font color; a Curse in its color. Change the Magic swatch → the word follows after the
 re-apply. In combat the word keeps its color as auras come and go. If the word shows raw `|cff…`
 characters, report it. With a template without `$dispeltype$` the toggle is dimmed. The Dispel type
 subsection (Color the dispel type, Backdrop in the dispel color, Backdrop opacity, Edge in the dispel
-color, Edge thickness) sits on the Font tab under Countdown, not on Animation; toggles set on a build
+color, Edge thickness) sits on the Text tab (named Font until the settings rework 2026-12-09), not on Animation; toggles set on a build
 that still had them on Animation keep their values. In test mode each placeholder line shows its type
 word, tinted, and Mortal Wounds shows no type and no tint. Result: pass (owner-marked 2026-10-10)
 
@@ -2333,7 +2336,7 @@ size does not change; untick Size to fit out of combat, then in combat `/am set
 container.text.autoSize true` (the page itself is locked in combat) → it applies after combat. With a SharedMedia font, log in → at worst one
 apply at the stored size, then sized to fit. Result: pass (owner-marked 2026-10-10)
 
-**TEXT-30. The Glow rows.** Text → Font: a **Glow** subgroup under Font, above Countdown and Dispel
+**TEXT-30. The Glow rows.** Text style → Text: a **Glow** subgroup under Font, above Countdown and Dispel
 type, with Glow behind the text, Glow color and its class-color box, Intensity, Thickness (px),
 Offset X and Offset Y, and no other row. Glow behind the text is unticked on a new container and on
 one saved by an older build, and nothing is drawn behind its text. While it is unticked every row but
@@ -2405,7 +2408,7 @@ The layers table (`NS.Constants.LAYERS`, docs/appearance.md → *Frame layering*
 frames a level or strata of their own on 2026-10-24 (item 030). These checks look at what changed on
 screen. Each one also expects no Lua error.
 
-**LAYER-1. A bar's border draws over its fill.** Starter #1 (bars), Bars → Border on, style Solid,
+**LAYER-1. A bar's border draws over its fill.** Starter #1 (bars), Bar style → Bar → Border on, style Solid,
 size 2, a bright color. Try three bar textures, the default included → on a full bar the border shows
 on all four sides, over the fill, never under it. The icon's border, if on, does the same. On an
 icon container (#2), with the border and the dispel colors on: the swipe sits under the border, the
@@ -2452,24 +2455,36 @@ container anchor point* / *Screen anchor point* / *X position* / *Y position*, *
 this container*, *Duplicate* / *Delete* → *Duplicate container* / *Delete container…*, Placement's
 *Anchor* → *Anchor point*, Glow's *Offset X* / *Offset Y* → *X offset* / *Y offset*.
 
+The settings rework of 2026-12-09 (`docs/settings-rework/2026-12-09/`) moved rows again and changed
+no stored setting. Read older paths through this map too: General → Blizzard frames is **General →
+Master controls** (the last line before the resets); Bar style → General is **Bar style → Bar**, and
+Bar style → Background and border is **Bar style → Bar** (its *Background* and *Border* subsections);
+the Icon tabs' *Icon* and *Icon border* headings are **Size and position** and **Border**; Text style →
+Font is **Text style → Text**; Icon style → Border has no heading of its own; Layout → Label's
+Justify and offsets are under **Placement**, after the font block; Containers → General's *What it
+shows, and how* is **Name and what it shows**, with Name under it.
+
 Start each from a fresh profile's starter set, note a few values you change on each page, and
 `/reload` at the end of each check.
 
-**SETLAYOUT-1. The General page.** General → the strip reads **[ Master controls ][ Blizzard frames ][
-Spell categories ][ Dispel colors ][ Skin ]**, sentence case. Blizzard frames holds Hide Blizzard buffs | Hide
-Blizzard debuffs with no heading over them; each still hides its Blizzard frame out of combat. Master
-controls reads Master opacity beside Master scale. `/reload` → both Hide rows and every Master row keep
-what you set. (Amended by AM-05, 2026-10-29: the strip ends with AM-01's **Skin** tab.) Result: pass (owner-marked 2026-10-30)
+**SETLAYOUT-1. The General page.** General → the strip reads **[ Master controls ][ Presets ][ Spell
+categories ][ Dispel colors ][ Skin ]**, sentence case. Master controls closes with Hide Blizzard buffs |
+Hide Blizzard debuffs on a line of their own, after Test mode and before Reset position | Reset all
+settings, with no heading over them; each still hides its Blizzard frame out of combat. Master controls
+reads Master opacity beside Master scale. `/reload` → both Hide rows and every Master row keep what you
+set. (Amended by AM-05, 2026-10-29: the strip ends with AM-01's **Skin** tab. Rewritten by the settings
+rework 2026-12-09: the Blizzard frames tab folded into Master controls.) Result:
 
 **SETLAYOUT-2. Containers → General (rail).** The rail reads General · Filters · Layout · **Bar
-style** (Icon style on #2, Text style on #4). The General tab reads Name | **Enable this container**,
-then *What it shows, and how*, then **Duplicate container** | **Delete container…** (Delete on the
+style** (Icon style on #2, Text style on #4). The General tab reads **Enable this container** alone,
+then *Name and what it shows* (Name | Unit / Aura type | Style), then **Duplicate container** | **Delete container…** (Delete on the
 right; it still asks first). Hover the page's **Defaults** → "Restore every tab of the entry selected
 on the left, for the container in the band, to its defaults. On General: Enable this container, Unit,
 Aura type and Style; its name is kept." With two containers, What to copy offers **Layout: scale,
 strata and growth**, and copying it moves Scale, Strata and Growth only, never the position. Hover
 Style → "...Each has its own style section on this page's rail." Hover a container's strip X → it
-names Enable this container. `/reload` → nothing changed. Result: pass (owner-marked 2026-10-24)
+names Enable this container. `/reload` → nothing changed. (Rewritten by the settings rework
+2026-12-09: Name moved under the heading, renamed from *What it shows, and how*.) Result:
 
 **SETLAYOUT-3. Containers → Filters.** The strip reads **[ General ][ Categories ][ Overrides ][
 Situations ]**. General: *What to show* (Cast by | Duration / **Maximum duration (seconds, 0 = no
@@ -2498,10 +2513,13 @@ Click-through first, then *Tooltips* (Show tooltips | Tooltips in combat / Toolt
 *Clicks* (Right-click to cancel). `/am list` → [layout] lists the screen point rows in the new order
 with the same values. `/reload` → every value kept, every container where it was. Result: pass (owner-marked 2026-10-24)
 
-**SETLAYOUT-5. Bar style.** On #1 the strip reads General · **Background and border** · Name text ·
-Time text · Stack text · Icon · Pandemic. Each text tab opens with **Show** alone on its line and no
-heading over it, then *Font*, then *Placement* (Justify | **Anchor point** / X offset | Y offset).
-Untick Show on Name text → the names go; `/reload` → still off. Result: pass (owner-marked 2026-10-24)
+**SETLAYOUT-5. Bar style.** On #1 the strip reads **Bar** · Name text · Time text · Stack text · Icon ·
+Pandemic, six tabs. Bar reads *Size*, *Fill*, *Background*, *Border*, then *Spark*, the Spark rows last.
+Icon reads *Size and position* (Icon position | Icon size / Icon gap | Icon zoom), then *Border*. Each
+text tab opens with **Show** alone on its line and no heading over it, then *Font*, then *Placement*
+(Justify | **Anchor point** / X offset | Y offset). Change Width, Background opacity and Spark width,
+untick Show on Name text → the names go; `/reload` → all kept. (Rewritten by the settings rework
+2026-12-09: Background and border folded into the first tab, renamed Bar.) Result:
 
 **SETLAYOUT-6. Icon style.** On #2 the strip reads **General** · Border · Time text · Stack text ·
 Pandemic. General holds *Size* (Width | Height / Icon zoom) then *Cooldown* (the five swipe rows);
@@ -2511,8 +2529,8 @@ Size and a Cooldown row, `/reload` → kept. Result: pass (owner-marked 2026-10-
 
 **SETLAYOUT-7. Text style.** On #4 General reads *Size* (+ the fit note), *Text template* (Template,
 Custom template when Custom, **Time format**, Preview), *Placement* (+ its notes), then *Template
-reference* (Tokens, Rules) last. Change Time format → the Preview's time changes under it. Font holds
-Font, *Glow* (with **X offset** | **Y offset**) and *Dispel type*, and no Countdown. `/reload` → Time
+reference* (Tokens, Rules) last. Change Time format → the Preview's time changes under it. Text (named
+Font until the settings rework 2026-12-09) holds Font, *Glow* (with **X offset** | **Y offset**) and *Dispel type*, and no Countdown. `/reload` → Time
 format and the glow offsets kept. Result: pass (owner-marked 2026-10-24)
 
 **SETLAYOUT-8. Nothing lost.** With the values changed in SETLAYOUT-1 to 7 still set, `/reload`, then
@@ -2525,6 +2543,16 @@ reads **Delete container…**. General → Spell categories, pick a category you
 category…**; with a saved category Aura Master cannot read, **Forget unreadable categories…**. In each
 the trailing … draws as one ellipsis glyph in your font, not a box or three dots squeezed together, and
 each button still asks first. (Owner call of 2026-10-24 widening T-1; run bundle id SM-AM-OC1.) Result: pass (owner-marked 2026-10-24)
+
+**SETLAYOUT-10. The rest of the settings rework (2026-12-09).** Containers → Layout → **Label**: Show
+name label alone with no heading, then *Font*, then *Placement* (Justify | X offset / Y offset); untick
+Show name label → Justify and the offsets gray out. Icon style (#2) → **Border**: Show border, Border
+style and the rest down to Color the border by dispel type, with no heading over them. Text style (#4)
+→ the strip reads General · **Text** · Icon · Pandemic · Animation; Text reads *Font*, *Glow*, *Dispel
+type*; Icon reads *Size and position*, then *Border* (with Icon position Left). General → **Dispel
+colors** → the first bullet ends "(Text style > Text)". On a new profile the first-run picker's footer
+reads "Change it later on the General page > Presets." on one line, nothing cut off. Change a Label
+Placement row, `/reload` → kept. Result:
 
 ## Skins
 
@@ -2640,7 +2668,7 @@ with no reload and looks as before the run, apart from those words in Oxanium (S
 texture. Untick it → the picker comes alive and the fill draws its pick; pick a texture, then switch
 skins → that fill stays on your pick while the background (still ticked) follows the skin. Tick it
 again → it follows the skin. Do the same with **Use the skin's font** on Bars → Name text, Icons →
-Time text, Text → Font and Layout → Label → each governs only its own element. Click **New container** → its companions are ticked. Fail: a companion that
+Time text, Text style → Text and Layout → Label → each governs only its own element. Click **New container** → its companions are ticked. Fail: a companion that
 moves another element, a dimmed picker that still writes, or a new container on the stored picks.
 Result: Passed (owner, 2026-11-02)
 
@@ -2798,7 +2826,7 @@ Result: Owner reported pass, 2026-10-31
 **SKIN-31. The own faces wait behind their companion (AM-03; D-15, schema v15 and v16).** On the
 owner's account (the three `PLYR TXT` Text containers on **Ka0s Kait** with the glow on), log in on
 this build → schema v16 puts them on the skin with everything else, so each draws the skin's face
-(the ruling of 2026-11-01 names no exception for v15's own faces). Text style → Font → untick **Use
+(the ruling of 2026-11-01 names no exception for v15's own faces). Text style → Text → untick **Use
 the skin's font** → Ka0s Kait draws again, and the black glow behind the text is the dense drop it was
 before the skinning run (image-36's smudged double letters gone, red included). The stored glow
 settings are unchanged. `/reload` → it stays unticked (v16 ran once). Fail: Kait lost, the glow still
@@ -2851,8 +2879,8 @@ Contrast a heavier one, under Ka0s Default none. Tick **Ignore fonts** under Aze
 shadow* decides. Untick **Use the skin's shadow** on one text → its stored *Font shadow* draws under every
 skin. Fail: no visible shadow under Azeroth, or one left behind after a switch. Result: Passed (owner, 2026-11-02)
 
-**SKIN-38. The companions (D2 to D6).** Bars → Fill, Background and border and each text tab, Icons →
-Border, Text → Font and Icon, and Layout → Label show **Use the skin's color** (the text tabs **Use the
+**SKIN-38. The companions (D2 to D6).** Bar style → Bar (Fill, Background, Border) and each text tab, Icon style →
+Border, Text style → Text and Icon, and Layout → Label show **Use the skin's color** (the text tabs **Use the
 skin's shadow** too), and each border **Use the skin's border**, which dims its style and thickness.
 On a bar's own border they stay live under a skin whose bar border style is None (SKIN-36).
 Untick one → the stored value draws at once, and only that element moves. A color swatch is never
@@ -2869,7 +2897,7 @@ you left unticked stays unticked, unless that page's Defaults reset it. Class co
 running-out colors and **Ignore settings panel** are as stored. Fail: a stored color lost, a class
 toggle moved, or the step running twice. Result: Passed (owner, 2026-11-02)
 
-**SKIN-40. Text glow (D5).** Text style → Font → **Glow behind the text** on Ka0s Default → the black ring
+**SKIN-40. Text glow (D5).** Text style → Text → **Glow behind the text** on Ka0s Default → the black ring
 as before. Pick any other skin → the ring stays black (**Use the skin's color** beside the Glow color is
 off on a new container since SF-AM-1; tick it → that skin's own glow color). With it off, your stored
 color draws. The running-out and pandemic colors do not move.
@@ -2897,13 +2925,13 @@ Fail: a colored ring under any skin. Result: Passed (owner, 2026-11-02)
 
 **SKIN-44. Bars wear a dark background and border in every skin (SF-AM-2).** New Bars container, `/am test`:
 under Ka0s Default, Obsidian, Azeroth and High Contrast each bar has a dark background, a black border
-and the skin's own bar texture. Bar style → Background and border: **Use the skin's color** is unticked
+and the skin's own bar texture. Bar style → Bar → Background and Border: **Use the skin's color** is unticked
 beside Background color and Border color, **Show border** is on. Fail: a light or tan background, or no
 border, under any skin. Result: Passed (owner, 2026-11-02)
 
 **SKIN-45. Fill, Text font and icon border colors stay yours (SF-AM-3).** New Bars, Text and Icons
-containers under Obsidian: Bar style → General **Use the skin's color** under the Fill is unticked, Text
-style → Font **Use the skin's color** is unticked, and Icon style → Border **Use the skin's color** and the
+containers under Obsidian: Bar style → Bar **Use the skin's color** under the Fill is unticked, Text
+style → Text **Use the skin's color** is unticked, and Icon style → Border **Use the skin's color** and the
 beside-icon border's are unticked; each stored color draws, unchanged by a skin switch. Tick one → it takes
 the skin's color. The other fonts (bar name, time, stacks) still follow the skin. A profile that still held
 the old defaults has them unticked after the load. Fail: a skin recoloring a stored fill, Text font or icon
@@ -2984,7 +3012,7 @@ HUD. Result:
 **SKIN-54. The LibKa0s v1.108.0 re-vendor on the HUD's furniture (SD-RV-AM). Client: Retail, then WoW Forever.**
 Pick Ka0s Default, `/am unlock`, and note a strip's gold edge. Pick WoW Midnight, then High Contrast, then
 back → each time every strip's edge changes to that skin's handle edge at once, with no `/reload`, and the
-label and marks stay readable. Open a bars container's Bars → General → Spark: the Spark color row has its
+label and marks stay readable. Open a bars container's Bar style → Bar → Spark: the Spark color row has its
 swatch and **Use class color** only, and no **Use the skin's color** row (the spark is game art, owner
 U-11). Open any font block (Bars → Name text) → its **Use the skin's color** and **Use the skin's shadow**
 rows each show once. Fail: a strip edge left in the previous skin's color, a Spark skin-color row, a
@@ -3306,7 +3334,7 @@ and **Not now** leaves the containers locked. Result:
 and Raid cooldowns: `/am test`, look at the sample lines → each letter has a thin black glow, offset
 about a pixel right and a pixel down, and the lines read cleanly, with no heavy black block around
 or between the letters (the round-2 complaint). Then select each on the Containers band, Text style
-→ Font → **Glow**: Glow behind the text ticked; Glow color black, its class-color box unticked and
+→ Text → **Glow**: Glow behind the text ticked; Glow color black, its class-color box unticked and
 *Use the skin's color* unticked; Intensity 100%; Thickness (px) 2; X offset 1; Y offset -1. `/am skin`
 to another skin → the glow stays black. Apply **Healer** the same way → its Raid cooldowns shows the
 same glow and the same settings. Switch either to **Icons** and back before applying → the same.
@@ -3349,12 +3377,12 @@ is full (PRESETS-32; known, `docs/known-limitations.md`, presets). The focus col
 the target column: the two have a clear gap. `/am test` off. Result:
 
 **PRESETS-30. The Presets tab is on the General page. Client: Retail.** Open the settings (`/am`) →
-the **General** page's tabs read Master controls, **Presets**, Blizzard frames, Spell categories,
-Dispel colors and Skin, in that order. Open the **Containers** page → its General section has one
+the **General** page's tabs read Master controls, **Presets**, Spell categories, Dispel colors and
+Skin, in that order. Open the **Containers** page → its General section has one
 tab, General, and no Presets tab. On General → **Presets**, pick **Advanced** → it previews, the
 status line reads "Previewing …", **Stop preview** puts your containers back, and **Apply preset…**
 asks before it keeps (PRESETS-8 to PRESETS-12 run the rest from this tab). On a new profile the
-first-run picker's footer reads "Change it later on General > Presets.", with "The skin picker opens
+first-run picker's footer reads "Change it later on the General page > Presets.", with "The skin picker opens
 next." under its description.
 Result:
 
@@ -3408,7 +3436,7 @@ every bar container. In **Icons** each icon row still fills its column, its icon
 Forever.** On a spare profile apply each of **Simple**, **Intermediate**, **Advanced** and
 **Healer** in Bars. For each debuff bar container (Player debuffs (all), and where the preset has
 them Target debuffs (mine), Focus debuffs (mine), Dispellable by you on target, Dispellable by you
-on focus): Bars → General → Fill → **Color by** reads **By dispel type**. Each buff bar container
+on focus): Bar style → Bar → Fill → **Color by** reads **By dispel type**. Each buff bar container
 reads **One color**. Five read **One color** in a color of their own, the owner's (PRESETS-42):
 Player buffs, short and Target special (mine) dark gray, Target crowd control orange, Target
 cooldowns, players tan, Weapon enchants purple. On every bar container,
@@ -4031,6 +4059,13 @@ On 2026-11-24 the owner reported these checks passed on their smoke sheet (a cop
 SKIN-54, each recorded on its `Result:` line as `Passed (owner, 2026-11-24)`; and from the six-colors
 restore (`fix/2026-11-22-own-colors-restore`, merged 2026-11-23) the Retail halves of SKIN-57 and
 SKIN-58, recorded as `Retail: passed (owner, 2026-11-24)`.
+
+Open from the settings rework of 2026-12-09 (`docs/settings-rework/2026-12-09/`, Ka0sAddonsCommonTasks
+`docs/2026-12-09-ADDON_POLISH/`): PANEL-2, PANEL-5, SETLAYOUT-1, SETLAYOUT-2 and SETLAYOUT-5 are
+rewritten, and SETLAYOUT-10 is new. Their `Result:` lines are empty until the owner runs them. PANEL-8,
+PANEL-20, FILT-36, LAYER-1, STYLE-3, STYLE-6, STYLE-9, TEXT-6, TEXT-19, TEXT-30, TEXT-38, SETLAYOUT-7,
+SKIN-9, SKIN-31, SKIN-38, SKIN-40, SKIN-44, SKIN-45, SKIN-54, PRESETS-27, PRESETS-30 and PRESETS-34
+only had their step paths moved to the new tab names and keep what they recorded.
 
 ## Help glyph (2026-11-27)
 

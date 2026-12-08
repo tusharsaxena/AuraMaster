@@ -1675,7 +1675,7 @@ Total.
 - text glow: copies are hidden while off, on an engine button, past the pieces and on a stacked literal
 - text glow: a new template shape re-anchors the copies to the new chain's strings
 - text glow: a container with only the glow's class-color companion on is class-colored
-- text glow: the docs name every glow leaf on the Font tab row and the twins' limits
+- text glow: the docs name every glow leaf on the Text tab row and the twins' limits
 - text glow: no living doc still describes the removed glow textures
 - text glow: docs/midnight-quirks.md records the 12.1 glow probe
 - text glow: the glyph glow's smoke checks are written and signed off by the owner

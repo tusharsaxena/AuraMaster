@@ -1,5 +1,5 @@
 -- tests/test_pages_general.lua — settings/General.lua, GeneralSpells.lua and GeneralDispel.lua, driven
--- through their widgets: what each Master control and Display row writes, what each one's effect is,
+-- through their widgets: what each Master control and its two Blizzard-frame extras write, what each one's effect is,
 -- the two buttons the composer adds, the page's Defaults, the Spell categories ID list and its
 -- restore, and the Dispel colors rows. The top-level Containers page — its picker and New container
 -- in the band above the strip (options-ui-§14), its identity rows and the acts on the selected

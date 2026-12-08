@@ -37,9 +37,10 @@ Example: a bar option.
 ## Add an addon-wide setting
 
 1. Add the key and default to `NS.defaults.profile` in `defaults/Profile.lua`.
-2. Add the row to `settings/General.lua` with an absolute `path` and `page = "general"`. Put it on the
-   **Blizzard frames** tab, or on a new tab after it; never inside **Master controls**, whose rows are the
-   composer's canonical set (options-ui-§15).
+2. Add the row to `settings/General.lua` with an absolute `path` and `page = "general"`. Put it on a
+   new tab after Master controls; never among **Master controls**' canonical rows (options-ui-§15). Its
+   `extra` slot already holds the two Blizzard-frame switches, the most it takes, so a third
+   addon-wide switch does not go there either.
 3. Give it an `onChange` if its effect is not a container re-apply — a visibility row calls
    `NS.ContainerManager.ApplyVisibility()`, which is legal in combat.
 4. Strings in `locales/enUS.lua`; rows in `docs/settings-panel.md`; key in `docs/schema.md`.
