@@ -396,6 +396,7 @@ end)
 
 test("disabled: firing every baseline event writes nothing, says nothing and shows nothing", function()
     local NS, mocks, R_on, _, _, _, client = baseline()
+    local before = mocks.__registrations()
     local lines = capture(mocks)
     disable(NS)
     mocks.__fireTimers()
@@ -425,6 +426,18 @@ test("disabled: firing every baseline event writes nothing, says nothing and sho
     assertEqual(mocks.__fire("PLAYER_REGEN_DISABLED"), 0, "combat entry still reached a handler")
     assertEqual(mocks.__fire("PLAYER_REGEN_ENABLED"), 0)
     assertEqual(mocks.__fire("UNIT_AURA", "player"), 0)
+
+    -- AND THEN AT EVERY STOOD-DOWN HANDLER ANYWAY (slash-commands-§7 step 6). The registry fires
+    -- above answer 0 for a correct stand-down and for a harness with nothing left to reach alike, so
+    -- each baseline registration is fired again AT ITS TARGET, past the registry, and each fire must
+    -- reach a handler. Only then do the three zeros below say the bodies are inert rather than unrun.
+    -- red under: a handler body that writes while stood down.
+    for _, r in ipairs(before) do
+        if r.kind == "event" or r.kind == "frame" or r.kind == "unit" then
+            local reached = mocks.__fireUnconditional(r.target, r.event, r.unit or "player")
+            assertTrue(reached >= 1, r.kind .. ":" .. r.event .. " reached no handler past the registry")
+        end
+    end
 
     assertEqual(#mocks.__svWrites(), 0, "a game event wrote SavedVariables while the addon was off")
     assertEqual(#plain(lines), 0, "a game event printed while the addon was off: " .. dump(plain(lines)))
