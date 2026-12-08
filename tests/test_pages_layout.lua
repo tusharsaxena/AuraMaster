@@ -109,6 +109,33 @@ test("layout: the tabs are Scale and strata, Position and growth, Mouse, Label, 
         table.concat({ L["Scale and strata"], L["Position and growth"], L["Mouse"], L["Label"] }, ","))
 end)
 
+-- The settings rework's strip-order case for Layout's Label tab (2026-12-09, D-3, amendment 4): Show
+-- / Font / Placement, like every text tab on Bar style and Icon style.
+-- red under: Justify, X offset and Y offset back unheaded under Show name label (declared ahead of
+-- the font block, without `subgroup = Placement`)
+test("layout: the Label tab reads Show name label, then Font, then Placement with Justify and the offsets", function()
+    local NS, _, P = layout()
+    local L = NS.L
+    local ws = P.tab("layout", L["Label"])
+    local function at(w)
+        for i, x in ipairs(ws) do if x == w then return i end end
+    end
+    local heads = {}
+    for _, w in ipairs(ws) do
+        if w.type == "Heading" then heads[#heads + 1] = w.text end
+    end
+    assertEqual(table.concat(heads, ","), L["Font"] .. "," .. L["Placement"])
+    local show, size = P.row(ws, "container.label.show"), P.row(ws, "container.label.font.fontSize")
+    local placement = P.find(ws, "Heading", L["Placement"])
+    local justify, y = P.row(ws, "container.label.justifyH"), P.row(ws, "container.label.y")
+    assertTrue(at(show) < at(size) and at(size) < at(placement) and at(placement) < at(justify) and at(justify) < at(y),
+        "Show, the font block, the Placement heading, Justify, then the offsets")
+    for _, key in ipairs({ "justifyH", "x", "y" }) do
+        assertEqual(NS.FindSchemaRow("container.label." .. key).subgroup, L["Placement"], key)
+    end
+    assertEqual(NS.FindSchemaRow("container.label.show").subgroup, nil, "the master switch leads unheaded")
+end)
+
 test("layout: the Label rows write the selected container's label, dimmed while it is off but the swatch (NL-4)", function()
     local NS, m, P = layout()
     local ws = P.tab("layout", NS.L["Label"])

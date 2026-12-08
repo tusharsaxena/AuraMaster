@@ -68,9 +68,26 @@ end
 test("text page: the five tabs are drawn in order, Pandemic before Animation (B2-1)", function()
     local NS, _, P = textPage()
     local L = NS.L
-    -- red under: a row registered in a group of its own (a stray sixth tab), or the tabs reordered
+    -- red under: a row registered in a group of its own (a stray sixth tab), or the tabs reordered,
+    -- or the second tab back at Font (renamed Text by the settings rework 2026-12-09, D-2)
     assertEqual(table.concat(P.tabKeys("text"), ","),
-        table.concat({ L["General"], L["Font"], L["Icon"], L["Pandemic"], L["Animation"] }, ","))
+        table.concat({ L["General"], L["Text"], L["Icon"], L["Pandemic"], L["Animation"] }, ","))
+end)
+
+-- The settings rework's strip-order case for Text style (2026-12-09, amendment 4): the Text tab's
+-- subsections and the Icon tab's, none of them restating its tab.
+-- red under: the Icon tab's subsections back at Icon and Icon border, or the Text tab's Glow or
+-- Dispel type rows declared ahead of the font block
+test("text page: the Text tab reads Font, Glow, Dispel type; the Icon tab Size and position, then Border", function()
+    local NS = textPage()
+    local L = NS.L
+    local seen = { [L["Text"]] = {}, [L["Icon"]] = {} }
+    for _, row in ipairs(NS.SchemaForPage("text")) do
+        local list = seen[row.group]
+        if list and row.subgroup and list[#list] ~= row.subgroup then list[#list + 1] = row.subgroup end
+    end
+    assertEqual(table.concat(seen[L["Text"]], ","), table.concat({ L["Font"], L["Glow"], L["Dispel type"] }, ","))
+    assertEqual(table.concat(seen[L["Icon"]], ","), table.concat({ L["Size and position"], L["Border"] }, ","))
 end)
 
 -- Where each landmark of the General tab sits in `ws`: the template box, the cheat sheet's first
@@ -391,8 +408,8 @@ test("text page: with Icon position Hidden every Icon row but the position is dr
         -- red under: an Icon row dimmed through disabledIf instead of dropped
         assertEqual(P.row(ws, P_ .. key), nil, key)
     end
-    -- red under: the Icon border heading drawn over nothing
-    assertEqual(P.find(ws, "Heading", NS.L["Icon border"]), nil, "no heading over nothing")
+    -- red under: the Border heading drawn over nothing
+    assertEqual(P.find(ws, "Heading", NS.L["Border"]), nil, "no heading over nothing")
     -- red under: a hand-rolled redraw left on the selector, which shownWhen's watch already owns
     assertEqual(NS.FindSchemaRow(P_ .. "icon").onChange, nil, "the library watches the selector")
     for _, position in ipairs({ "LEFT", "RIGHT" }) do
@@ -427,18 +444,18 @@ test("text page: Icon position and Effect redraw an open page on the next frame,
     assertTrue(P.row(redrawn, P_ .. "animBounce") ~= nil, "Bounce height came back")
 end)
 
-test("text page: the blink row is engine-only, and the Font tab carries the composed font block, Glow and Dispel type", function()
+test("text page: the blink row is engine-only, and the Text tab carries the composed font block, Glow and Dispel type", function()
     local NS = textPage()
     local L = NS.L
     assertEqual(NS.FindSchemaRow(P_ .. "expiringBlink").coverage, "engine-only")
     local paths = {}
     for _, row in ipairs(NS.SchemaForPage("text")) do
-        if row.group == L["Font"] then
+        if row.group == L["Text"] then
             local n = #paths
             paths[n + 1] = row.path
         end
     end
-    -- red under: the font block on a prefix other than text.font., the time format back on Font (it is
+    -- red under: the font block on a prefix other than text.font., the time format back on Text (it is
     -- General's since AUR-L17), the Dispel type subsection not after them (smoke batch 2, item 5), or
     -- the Glow subgroup anywhere but between the font block and Dispel type (TG-03), or the block's
     -- "Use the skin's font" companion anywhere but last in it (the composer's fromSkin, AM-03)
@@ -654,14 +671,14 @@ end)
 
 -- ── color by dispel type (feedback #7) ────────────────────────────────────────────────────────
 
---- The Font tab as the current settings draw it, as animationTab draws the Animation tab.
+--- The Text tab as the current settings draw it, as animationTab draws the Animation tab.
 local function fontTab(NS, P)
     local ws = P.rerender("Text")
-    if NS.Helpers.__pageCtx.text.activeTab == NS.L["Font"] then return ws end
-    return P.tab("text", NS.L["Font"])
+    if NS.Helpers.__pageCtx.text.activeTab == NS.L["Text"] then return ws end
+    return P.tab("text", NS.L["Text"])
 end
 
-test("text page: Font carries the three dispel-type options, all off, each dimmed until it can show (feedback #7, item 5)", function()
+test("text page: Text carries the three dispel-type options, all off, each dimmed until it can show (feedback #7, item 5)", function()
     local NS, _, P = textPage()
     local L = NS.L
     local D = NS.CONTAINER_TEMPLATE.text
@@ -673,7 +690,7 @@ test("text page: Font carries the three dispel-type options, all off, each dimme
     for _, key in ipairs({ "dispelTypeColor", "dispelBackdrop", "dispelBackdropAlpha", "dispelEdge", "dispelEdgeSize" }) do
         local row = NS.FindSchemaRow(P_ .. key)
         -- red under: no row, or the subsection still on the Animation tab (smoke batch 2, item 5)
-        assertTrue(row ~= nil and row.group == L["Font"] and row.subgroup == L["Dispel type"], key)
+        assertTrue(row ~= nil and row.group == L["Text"] and row.subgroup == L["Dispel type"], key)
         assertTrue(P.row(ws, P_ .. key) ~= nil, key .. " is drawn")
     end
     -- The default template has no $dispeltype$, so there is no word to color.
@@ -734,14 +751,14 @@ local GLOW_KEYS = { "glow", "glowColor", "useClassColorGlow", "glowColorFromSkin
 -- The rows that dim while the glow is off: all but the toggle and the class-colored pair.
 local GLOW_DIMMED = { "glowIntensity", "glowThickness", "glowX", "glowY" }
 
-test("text page: Font carries the Glow subgroup between the font block and Countdown, in order (TG-03)", function()
+test("text page: Text carries the Glow subgroup between the font block and Countdown, in order (TG-03)", function()
     local NS = textPage()
     local L = NS.L
     local got = {}
     for _, row in ipairs(NS.SchemaForPage("text")) do
         if row.subgroup == L["Glow"] then
-            -- red under: a glow row on a tab other than Font
-            assertEqual(row.group, L["Font"], row.path)
+            -- red under: a glow row on a tab other than Text
+            assertEqual(row.group, L["Text"], row.path)
             local n = #got
             got[n + 1] = row.path
         end
@@ -770,7 +787,7 @@ test("text page: the glow's rows dim while it is off, the toggle and the color p
     assertFalse(NS.CONTAINER_TEMPLATE.text.glow)
     local ws = fontTab(NS, P)
     for _, key in ipairs(GLOW_KEYS) do
-        -- red under: a glow row registered but not drawn on the Font tab
+        -- red under: a glow row registered but not drawn on the Text tab
         assertTrue(P.row(ws, P_ .. key) ~= nil, key .. " is drawn")
     end
     for _, key in ipairs(GLOW_DIMMED) do

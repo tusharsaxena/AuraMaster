@@ -4,7 +4,7 @@ local _, NS = ...
 -- docs/superpowers/specs/2026-11-14-auramaster-presets-design.md, sections 6, 8 and 16.4: the tab
 -- lived on the Containers page's General section until the owner moved it here, AM-PR14).
 --
---     [ Master controls ][ Presets ][ Blizzard frames ] ...            <- the General page's second tab
+--     [ Master controls ][ Presets ][ Spell categories ] ...           <- the General page's second tab
 --     A preset is a ready-made set of containers ...
 --     [Preset v               ] [Style v ]
 --     Previewing ... / Pick a preset ...                               <- the status line

@@ -4,17 +4,17 @@ local _, NS = ...
 -- template language is modules/TextTemplate.lua's).
 --
 --     band   [Container ▾]
---     [ General ][ Font ][ Icon ][ Pandemic ][ Animation ]
+--     [ General ][ Text ][ Icon ][ Pandemic ][ Animation ]
 --     General   Size (Size to fit, then Width and Height, dimmed under a note while it is on),
 --               then -- Text template --: [Template ▾] (a built-in, or Custom), the Custom
 --               template box (Custom only), Time format, a read-only Preview EditBox (the line on a
 --               sample aura, PrettyChat's shape); then Placement and its two notes; then
 --               -- Template reference --: the Tokens/Rules cheat sheet, last (item 020, AUR-L19)
---     Font      Font, Glow (around the text, never the icon or the box; off, and every row
+--     Text      Font, Glow (around the text, never the icon or the box; off, and every row
 --               but the toggle and the color pair dims while it is), then Dispel type
 --               (feedback #7: the word's color, a backdrop, an edge, each opt-in and off; moved here
 --               from Animation, smoke batch 2 item 5)
---     Icon      Icon (position, size, gap, zoom), Icon border; every row but the position is
+--     Icon      Size and position (position, size, gap, zoom), Border; every row but the position is
 --               dropped while the position is Hidden (options-ui-§22), under a note
 --     Pandemic  Time color (the duration tokens' color and blink in the pandemic window, once
 --               "Running out" on Animation; smoke batch 2, B2-1) and its note
@@ -49,7 +49,9 @@ local PAGE = "text"
 local P = "container.text."
 local UNIT = { source = "unit" }
 
-local G_GENERAL, G_FONT, G_ICON, G_ANIM = L["General"], L["Font"], L["Icon"], L["Animation"]
+-- The tab that styles the line's text is Text (options-ui-§16), so its Font heading no longer restates
+-- it and its name covers Glow and Dispel type too (settings rework 2026-12-09, D-2).
+local G_GENERAL, G_TEXT, G_ICON, G_ANIM = L["General"], L["Text"], L["Icon"], L["Animation"]
 local G_PANDEMIC, S_TIME = L["Pandemic"], L["Time color"]
 local S_PLACEMENT, S_DISPEL, S_GLOW = L["Placement"], L["Dispel type"], L["Glow"]
 local SMALL = { fontObject = "GameFontHighlightSmall" }
@@ -383,10 +385,10 @@ local function renderGeneral(ctx, cfg, rows)
     cheatSheet(ctx)
 end
 
--- ── Font ──────────────────────────────────────────────────────────────────────────────────────
+-- ── Text ──────────────────────────────────────────────────────────────────────────────────────
 
 NS.RegisterSchemaRows(H.FontGroup({
-    prefix = P .. "font.", page = PAGE, group = G_FONT, subgroup = L["Font"], classColor = UNIT, fromSkin = true,
+    prefix = P .. "font.", page = PAGE, group = G_TEXT, subgroup = L["Font"], classColor = UNIT, fromSkin = true,
     flagsFromSkin = true, extra = NS.FontFollowRows(P .. "font."),
 }))
 -- The glow behind the text (text glow, spec G4; rows per the glyph glow addendum, TG-09): drawn by
@@ -394,26 +396,26 @@ NS.RegisterSchemaRows(H.FontGroup({
 -- place of them. Off by default; its rows dim while it is off, except the color pair, which the
 -- composer never lets dim.
 NS.RegisterSchemaRows({
-    { path = P .. "glow", page = PAGE, group = G_FONT, subgroup = S_GLOW, type = "bool", startsLine = true,
+    { path = P .. "glow", page = PAGE, group = G_TEXT, subgroup = S_GLOW, type = "bool", startsLine = true,
       label = L["Glow behind the text"],
       desc = L["Draw a soft glow behind the text, in addition to its outline and shadow. The icon and the box get none."] },
 })
 NS.RegisterSchemaRows(H.ColorPair({
-    prefix = P, page = PAGE, group = G_FONT, subgroup = S_GLOW, key = "glowColor",
+    prefix = P, page = PAGE, group = G_TEXT, subgroup = S_GLOW, key = "glowColor",
     companionKey = "useClassColorGlow", label = L["Glow color"], classColor = UNIT,
     extra = { NS.FollowRow(P .. "glowColorFromSkin", L["Glow color"]) },
 }))
 NS.RegisterSchemaRows({
-    { path = P .. "glowIntensity", page = PAGE, group = G_FONT, subgroup = S_GLOW, type = "number",
+    { path = P .. "glowIntensity", page = PAGE, group = G_TEXT, subgroup = S_GLOW, type = "number",
       min = 0.05, max = 1, step = 0.05, isPercent = true, disabledIf = unlessOn("glow"), startsLine = true,
       label = L["Intensity"], desc = L["How strongly the glow shows. It scales the glow color's own opacity."] },
-    { path = P .. "glowThickness", page = PAGE, group = G_FONT, subgroup = S_GLOW, type = "number",
+    { path = P .. "glowThickness", page = PAGE, group = G_TEXT, subgroup = S_GLOW, type = "number",
       min = 1, max = 6, step = 1, disabledIf = unlessOn("glow"),
       label = L["Thickness (px)"], desc = L["How far the glow reaches out from each letter."] },
-    { path = P .. "glowX", page = PAGE, group = G_FONT, subgroup = S_GLOW, type = "number",
+    { path = P .. "glowX", page = PAGE, group = G_TEXT, subgroup = S_GLOW, type = "number",
       min = -20, max = 20, step = 1, disabledIf = unlessOn("glow"), startsLine = true,
       label = L["X offset"], desc = L["Nudge the glow off the text, sideways, in pixels."] },
-    { path = P .. "glowY", page = PAGE, group = G_FONT, subgroup = S_GLOW, type = "number",
+    { path = P .. "glowY", page = PAGE, group = G_TEXT, subgroup = S_GLOW, type = "number",
       min = -20, max = 20, step = 1, disabledIf = unlessOn("glow"),
       label = L["Y offset"], desc = L["Nudge the glow off the text, up or down, in pixels."] },
 })
@@ -427,20 +429,20 @@ NS.RegisterSchemaRows({
     -- Color by dispel type (feedback #7): three opt-in stand-ins, all off, since no engine binding
     -- colors a whole line by the aura's type (modules/Style_Text.lua's header). On the Font tab since
     -- smoke batch 2, item 5 (they color the text); paths and stored values unchanged.
-    { path = P .. "dispelTypeColor", page = PAGE, group = G_FONT, subgroup = S_DISPEL, type = "bool",
+    { path = P .. "dispelTypeColor", page = PAGE, group = G_TEXT, subgroup = S_DISPEL, type = "bool",
       startsLine = true, disabledIf = noDispel,
       label = L["Color the dispel type"],
       desc = L["Write $dispeltype$ in its type's color from the General page > Dispel colors. The rest of the line keeps the font color. Needs $dispeltype$ in the template."] },
-    { path = P .. "dispelBackdrop", page = PAGE, group = G_FONT, subgroup = S_DISPEL, type = "bool",
+    { path = P .. "dispelBackdrop", page = PAGE, group = G_TEXT, subgroup = S_DISPEL, type = "bool",
       startsLine = true, label = L["Backdrop in the dispel color"],
       desc = L["Fill the line's box, behind the text, with the aura's dispel type color from the General page > Dispel colors. An aura with no dispel type gets none."] },
-    { path = P .. "dispelBackdropAlpha", page = PAGE, group = G_FONT, subgroup = S_DISPEL, type = "number",
+    { path = P .. "dispelBackdropAlpha", page = PAGE, group = G_TEXT, subgroup = S_DISPEL, type = "number",
       min = 0.05, max = 1, step = 0.05, isPercent = true, disabledIf = unlessOn("dispelBackdrop"),
       label = L["Backdrop opacity"], desc = L["How strongly the backdrop shows behind the text."] },
-    { path = P .. "dispelEdge", page = PAGE, group = G_FONT, subgroup = S_DISPEL, type = "bool",
+    { path = P .. "dispelEdge", page = PAGE, group = G_TEXT, subgroup = S_DISPEL, type = "bool",
       startsLine = true, label = L["Edge in the dispel color"],
       desc = L["Outline the line's box in the aura's dispel type color from the General page > Dispel colors. An aura with no dispel type gets none."] },
-    { path = P .. "dispelEdgeSize", page = PAGE, group = G_FONT, subgroup = S_DISPEL, type = "number",
+    { path = P .. "dispelEdgeSize", page = PAGE, group = G_TEXT, subgroup = S_DISPEL, type = "number",
       min = 1, max = 4, step = 1, disabledIf = unlessOn("dispelEdge"),
       label = L["Edge thickness (px)"], desc = L["How thick the edge is."] },
 })
@@ -448,21 +450,21 @@ NS.RegisterSchemaRows({
 -- ── Icon ──────────────────────────────────────────────────────────────────────────────────────
 
 NS.RegisterSchemaRows({
-    { path = P .. "icon", page = PAGE, group = G_ICON, subgroup = L["Icon"], type = "string",
+    { path = P .. "icon", page = PAGE, group = G_ICON, subgroup = L["Size and position"], type = "string",
       values = NS.Choices(C.TEXT_ICON_POSITIONS, C.TEXT_ICON_POSITION_LABELS), label = L["Icon position"],
       desc = L["Where the aura's icon sits beside the text, or hide it."] },
-    { path = P .. "iconSize", page = PAGE, group = G_ICON, subgroup = L["Icon"], type = "number", min = 0, max = 80, step = 1,
+    { path = P .. "iconSize", page = PAGE, group = G_ICON, subgroup = L["Size and position"], type = "number", min = 0, max = 80, step = 1,
       shownWhen = ICON_SHOWN,
       label = L["Icon size (0 = line height)"], desc = L["A square icon this many pixels wide."] },
-    { path = P .. "iconGap", page = PAGE, group = G_ICON, subgroup = L["Icon"], type = "number", min = 0, max = 20, step = 1,
+    { path = P .. "iconGap", page = PAGE, group = G_ICON, subgroup = L["Size and position"], type = "number", min = 0, max = 20, step = 1,
       shownWhen = ICON_SHOWN,
       label = L["Icon gap (px)"], desc = L["Space between the icon and the text."] },
-    { path = P .. "iconZoom", page = PAGE, group = G_ICON, subgroup = L["Icon"], type = "number", min = 0, max = 0.3, step = 0.01,
+    { path = P .. "iconZoom", page = PAGE, group = G_ICON, subgroup = L["Size and position"], type = "number", min = 0, max = 0.3, step = 0.01,
       shownWhen = ICON_SHOWN,
       label = L["Icon zoom"], desc = L["Crop the icon's border art."] },
 })
 local iconBorder = H.BorderGroup({
-    prefix = P, page = PAGE, group = G_ICON, subgroup = L["Icon border"], show = true, classColor = UNIT, fromSkin = "icon",
+    prefix = P, page = PAGE, group = G_ICON, subgroup = L["Border"], show = true, classColor = UNIT, fromSkin = "icon",
     extra = { NS.FollowRow(P .. "iconBorderColorFromSkin", L["Border color"]) },
     keys = { borderShow = "iconBorderShow", borderStyle = "iconBorderStyle", borderSize = "iconBorderSize",
              borderColor = "iconBorderColor", useClassColorBorder = "useClassColorIconBorder" },

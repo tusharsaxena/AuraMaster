@@ -45,13 +45,13 @@ end
 
 -- The seven pages by display name and key, and the strip each draws for container 1 (buffs, bars).
 local STRIPS = {
-    { "General",    "general",    "Master controls=Master controls | Presets=Presets | Blizzard frames=Blizzard frames | Spell categories=Spell categories | Dispel colors=Dispel colors | Appearance=Skin" },
+    { "General",    "general",    "Master controls=Master controls | Presets=Presets | Spell categories=Spell categories | Dispel colors=Dispel colors | Appearance=Skin" },
     { "Containers", "containers", "General=General" },
     { "Filters",    "filters",    "General=General | Categories=Categories | overrides=Overrides | Situations=Situations" },
     { "Layout",     "layout",     "Scale and strata=Scale and strata | Position and growth=Position and growth | Mouse=Mouse | Label=Label" },
-    { "Bars",       "bars",       "General=General | Background and border=Background and border | Name text=Name text | Time text=Time text | Stack text=Stack text | Icon=Icon | Pandemic=Pandemic" },
+    { "Bars",       "bars",       "Bar=Bar | Name text=Name text | Time text=Time text | Stack text=Stack text | Icon=Icon | Pandemic=Pandemic" },
     { "Icons",      "icons",      "General=General | Border=Border | Time text=Time text | Stack text=Stack text | Pandemic=Pandemic" },
-    { "Text",       "text",       "General=General | Font=Font | Icon=Icon | Pandemic=Pandemic | Animation=Animation" },
+    { "Text",       "text",       "General=General | Text=Text | Icon=Icon | Pandemic=Pandemic | Animation=Animation" },
 }
 
 -- The style each starter container is drawn in: the rail lists only that style's section (#6).

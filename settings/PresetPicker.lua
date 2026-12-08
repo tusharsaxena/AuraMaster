@@ -670,7 +670,7 @@ function refresh()
     paintToggles(f)
     f.nextHint:SetShown((NS.SkinPickerDue and NS.SkinPickerDue()) and true or false)
     -- One short line, so it fits the footer's single unwrapped line whole (284 px on this window).
-    f.footer:SetLeft(L["Change it later on General > Presets."])
+    f.footer:SetLeft(L["Change it later on the General page > Presets."])
     layout(f)
 end
 

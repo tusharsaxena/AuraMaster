@@ -2002,7 +2002,7 @@ Total.
 - options: General and Containers register, in TOC order; the former sub-pages do not, and Profiles opts out without AceDBOptions
 - options: the Profiles page SHOWS the container AceConfigDialog fills, even a pooled (hidden) one
 - options: every page renders without a reported error
-- options: the General page leads with Master controls, in canonical order
+- options: the General page leads with Master controls, in canonical order, then its two extras
 - options: the Filters page offers the Overrides tab only for a buff or debuff container, never an unknown type
 - options: a container page's tabs are its schema groups, with a bespoke tab placed where it asks; a stale tab falls back
 - options: the banner is the picker — choosing a container retargets every page
@@ -2052,7 +2052,7 @@ Total.
 - general: a Test mode start in combat is refused and the checkbox reads false again (B1)
 - general: combat starting ends test mode, and Reset all settings ends it too (B1)
 - general: Hide Blizzard buffs reparents BuffFrame away, and back to where it was
-- general: the Blizzard frames tab draws its two rows under no heading of its own (AUR-L01b)
+- general: the Blizzard-frame rows draw on Master controls, after Test mode and before the reset pair, under no heading
 - general: the Blizzard-frame rows re-apply no container
 - general: Reset position puts every container back on the screen
 - general: Reset all settings asks first and resets nothing until the answer
@@ -2060,7 +2060,7 @@ Total.
 - general: the Reset-all popup carries options-ui-§12's wording and cannot be clicked through
 - general: Defaults restores the General rows of the profile and no container setting, now that Containers is its own page
 - general: the page's Defaults tooltip no longer mentions a container's identity (N-1: Containers is its own page)
-- general: the tab strip reads Master controls, Presets, Blizzard frames, Spell categories, Dispel colors, Skin — Containers is gone from it
+- general: the tab strip reads Master controls, Presets, Spell categories, Dispel colors, Skin — Containers is gone from it
 - general → spell categories: the list is ordered by name, case-insensitively, ids the client cannot name last (owner 2026-09-20)
 - general → spell categories: the list draws two columns, filled row-major, in the by-name order (owner 2026-09-20)
 - general → spell categories: a dropdown of the fifteen spell categories plus Weapon enchants, opening on the first
@@ -2324,8 +2324,8 @@ Total.
 ### test_pages_containers.lua (35)
 
 - containers: registers its own top-level Blizzard category, its General section one General tab (N-1, options-ui-§14)
-- containers: Unit, Aura type and Style sit under their own subsection; Name and Enabled do not
-- containers: the subsection heading is drawn between Enabled and Unit, not anywhere else
+- containers: Name, Unit, Aura type and Style sit under Name and what it shows; Enable leads unheaded and alone
+- containers: Enable this container draws first, then the heading, then Name and Unit
 - containers: NS.OpenOptionsPage('containers') opens its own category, not the main one (N-3)
 - containers: the picker and New container sit in the band above the strip, drawn before it (feedback #2)
 - containers: the picker retargets the tab and every page
@@ -2441,9 +2441,10 @@ Total.
 - situations tab: Which units is the first section, with Unit type and Reaction on a target or focus, then Show in
 - situations tab: a player or pet container says it is always your own character or pet, with no Unit type dropdowns
 
-### test_pages_layout.lua (52)
+### test_pages_layout.lua (53)
 
 - layout: the tabs are Scale and strata, Position and growth, Mouse, Label, in that order (AUR-L09, AUR-L10)
+- layout: the Label tab reads Show name label, then Font, then Placement with Justify and the offsets
 - layout: the Label rows write the selected container's label, dimmed while it is off but the swatch (NL-4)
 - layout: Label > Justify shows the justify in effect with no pick, stores a pick, and Defaults clears it (B9 LJ-1)
 - layout: the Label Justify row is dimmed while the label is off
@@ -2496,35 +2497,38 @@ Total.
 - layout: Mouse opens on Click-through, unheaded, then Tooltips and Clicks (AUR-L11)
 - layout: Scale and strata names the container and says what multiplies it (AUR-L-new3, AUR-L-new4, AUR-L25)
 
-### test_pages_bars.lua (14)
+### test_pages_bars.lua (15)
 
 - bars: the Icon tab holds the icon's four rows, then the composed icon-border block (B-1)
 - bars: with Icon position Hidden every Icon row but the position is dropped, and comes back (options-ui-§22)
-- bars: the General tab's Spark subsection turns the spark off on auras without a duration (B-3)
-- bars: the seven tabs are drawn in order, whatever the container shows (S-1: Size folded into General)
-- bars: General opens on Size (Width, Height) ahead of Fill, with paths unchanged (S-1)
+- bars: the Bar tab's Spark subsection turns the spark off on auras without a duration (B-3)
+- bars: the six tabs are drawn in order, whatever the container shows (settings rework: Background and border folded into Bar)
+- bars: the Bar tab reads Size, Fill, Background, Border, then Spark, its Spark rows after the Border block
+- bars: Bar opens on Size (Width, Height) ahead of Fill, with paths unchanged (S-1)
 - bars: Width writes the selected container, and the page re-reads after the banner moves
 - bars: a confirmed fill color is stored on the selected container, as a table of its own
 - bars: Pandemic carries no dispel swatches, and Color by points at the General page > Dispel colors (B-6)
 - bars: the Pandemic tab holds the time color and the highlight, in pandemic-window words, paths unchanged (B2-1)
-- bars: Background and border offers Color by beside the background, writing bgColorMode (feedback #7)
+- bars: the Bar tab's Background offers Color by beside the background, writing bgColorMode (feedback #7)
 - pages: every Border style row says Solid redraws at once and another texture after a /reload (B2-3)
 - bars: Defaults restores the selected container's bar look and leaves its icon look alone
 - pages: every text-element tab opens on its Show switch, alone and unheaded, ahead of the Font block (AUR-L12, AUR-L13)
 - bars: the Name text tab draws Show above the Font heading, with no heading over it (AUR-L12)
 
-### test_pages_icons.lua (6)
+### test_pages_icons.lua (7)
 
 - icons: the five tabs are drawn in order, General first as on Bar style and Text style (AUR-L15)
+- icons: the Border tab's rows carry no subsection and draw under no heading
 - icons: General holds Size, then Cooldown, each under its heading (AUR-L15, AUR-L16)
 - icons: Width on the Icons page writes the icon width, never the bar width
 - icons: the Cooldown rows write the selected container's swipe
 - icons: the Pandemic tab holds the time color and the highlight, in pandemic-window words, paths unchanged (B2-1)
 - icons: Defaults restores the selected container's icon look and leaves its bar look alone
 
-### test_pages_text.lua (34)
+### test_pages_text.lua (35)
 
 - text page: the five tabs are drawn in order, Pandemic before Animation (B2-1)
+- text page: the Text tab reads Font, Glow, Dispel type; the Icon tab Size and position, then Border
 - text page: General holds Size, the Template dropdown, box, Time format and Preview, then Placement, then the cheat sheet (AUR-L17, AUR-L19)
 - text page: the section is named Text template (Task 20, owner: rename this section)
 - text page: the Preview is a disabled EditBox labeled Preview, PrettyChat's own shape (Task 20)
@@ -2540,7 +2544,7 @@ Total.
 - text page: the Pandemic tab holds the time color and the blink, in pandemic-window words, paths unchanged (B2-1)
 - text page: with Icon position Hidden every Icon row but the position is dropped, under a note, and comes back (options-ui-§22)
 - text page: Icon position and Effect redraw an open page on the next frame, through the library's watch
-- text page: the blink row is engine-only, and the Font tab carries the composed font block, Glow and Dispel type
+- text page: the blink row is engine-only, and the Text tab carries the composed font block, Glow and Dispel type
 - text page: Defaults restores the selected container's text look and nothing else
 - text page: the Template dropdown lists the aura type's built-ins, then Custom (feedback #5)
 - text page: picking a built-in writes its template, and the centered one Center; the box stays hidden (feedback #5)
@@ -2552,10 +2556,10 @@ Total.
 - text page: a literal | in a custom template is doubled in the Preview box, not left to break it (final review)
 - text page: an already-doubled || in a custom template still doubles each pipe (final review)
 - text page: a colored dispel word's |cff...|r run survives escapeStrayPipes intact (final review)
-- text page: Font carries the three dispel-type options, all off, each dimmed until it can show (feedback #7, item 5)
+- text page: Text carries the three dispel-type options, all off, each dimmed until it can show (feedback #7, item 5)
 - text page: Size to fit leads Size; while it is on Width and Height dim under a note, and say why
 - text page: /am set container.text.autoSize reaches the same seam
-- text page: Font carries the Glow subgroup between the font block and Countdown, in order (TG-03)
+- text page: Text carries the Glow subgroup between the font block and Countdown, in order (TG-03)
 - text page: the glow's rows dim while it is off, the toggle and the color pair excepted (TG-03)
 - text page: /am set container.text.glow... reaches every glow row through the one seam (TG-03)
 
@@ -2926,7 +2930,7 @@ Total.
 
 - prose: no authored file carries a British spelling from localization-§5's published list
 - prose: the gate carries localization-§5's two lists whole, and nothing of its own
-- prose: the exclusions this repository declared suppressed 19 of 289 tracked authored file(s), by: docs/spell-research/ [skipDirs in tests/prose_waivers.lua] (19): docs/spell-research/2026-09-20/ANALYSIS.md, docs/spell-research/2026-09-20/DIFF.md, docs/spell-research/2026-09-20/SOURCES.md, and 16 more (list bounded)
+- prose: the exclusions this repository declared suppressed 19 of 293 tracked authored file(s), by: docs/spell-research/ [skipDirs in tests/prose_waivers.lua] (19): docs/spell-research/2026-09-20/ANALYSIS.md, docs/spell-research/2026-09-20/DIFF.md, docs/spell-research/2026-09-20/SOURCES.md, and 16 more (list bounded)
 - prose: no path this repository narrows the gate by is loaded by a TOC
 - prose: every path this repository narrows the gate by is one .pkgmeta keeps out of the zip
 - prose self-test: the carve-out suppresses the named generated folder, and only it
@@ -3192,10 +3196,10 @@ Total.
 | test_pages_flush_notes.lua | 6 |
 | test_pages_filters_overrides.lua | 17 |
 | test_pages_situations.lua | 11 |
-| test_pages_layout.lua | 52 |
-| test_pages_bars.lua | 14 |
-| test_pages_icons.lua | 6 |
-| test_pages_text.lua | 34 |
+| test_pages_layout.lua | 53 |
+| test_pages_bars.lua | 15 |
+| test_pages_icons.lua | 7 |
+| test_pages_text.lua | 35 |
 | test_pages_tabs.lua | 6 |
 | test_pages_rail.lua | 20 |
 | test_pages_about.lua | 3 |
@@ -3233,4 +3237,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2635** |
+| **Total** | **2639** |

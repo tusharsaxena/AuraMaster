@@ -15,7 +15,8 @@ local _, NS = ...
 --                                     [Grow vertically] / [Spacing (px)] [Line spacing (px)]
 --     Mouse       [Click-through] / -- Tooltips -- [Show tooltips] [Tooltips in combat] / [Tooltip position]
 --                 / -- Clicks -- [Right-click to cancel]
---     Label       [Show name label] / [X offset] [Y offset] / -- Font -- (the six font leaves)
+--     Label       [Show name label] / -- Font -- (the six font leaves) / -- Placement -- [Justify]
+--                 [X offset] / [Y offset]
 --
 -- ITEM 020 (settings layout, AUR-L09/L10/L11): Anchor and Growth were two tabs editing one thing,
 -- where the block starts and which way it runs, and each sent the player to the other ("on the Growth
@@ -560,24 +561,6 @@ NS.RegisterSchemaRows({
         label = L["Show name label"],
         desc = L["Show this container's name where its drag handle sits, locked or unlocked: outside the container, on the side its auras do not grow into, or beside its first aura when it is attached to another container. While unlocked, the drag handle moves out past it."],
     },
-    -- Stored AUTO until the player picks (B9 E7); the dropdown shows the justify in effect through
-    -- panelGet, never AUTO itself, and the row's reset writes AUTO back (the template's value).
-    {
-        path = "container.label.justifyH", page = PAGE, group = G_LABEL, type = "string",
-        values = NS.Choices(C.JUSTIFY, C.JUSTIFY_LABELS), label = L["Justify"],
-        desc = L["How the name lines up in its space. Until you pick one, Bars and Text containers center it and Icons containers line it up with the first icon."],
-        validate = function(v) return v == C.LABEL_JUSTIFY_AUTO or JUSTIFY_OK[v] == true end,
-        panelGet = function() return NS.Anchors.LabelJustify(NS.ActiveContainer()) end,
-        disabledIf = labelOff,
-    },
-    {
-        path = "container.label.x", page = PAGE, group = G_LABEL, type = "number", min = -200, max = 200, step = 1,
-        label = L["X offset"], desc = L["Move the name label left or right, in pixels."], disabledIf = labelOff,
-    },
-    {
-        path = "container.label.y", page = PAGE, group = G_LABEL, type = "number", min = -200, max = 200, step = 1,
-        label = L["Y offset"], desc = L["Move the name label up or down, in pixels."], disabledIf = labelOff,
-    },
 })
 -- The composer carries no disabledIf, so the font rows take it here (settings/Bars.lua's tooltips
 -- are set the same way). Not the color swatch: a swatch is never grayed (anti-pattern #74). The face
@@ -597,6 +580,30 @@ for _, row in ipairs(labelFont) do
     end
 end
 NS.RegisterSchemaRows(labelFont)
+
+-- Placement after the font block, so the tab reads Show / Font / Placement like every text tab on
+-- Bar style and Icon style (settings rework 2026-12-09, D-3): the rows were unheaded under Show name
+-- label, and options-ui-§7 lets only the master switch lead a tab unheaded.
+NS.RegisterSchemaRows({
+    -- Stored AUTO until the player picks (B9 E7); the dropdown shows the justify in effect through
+    -- panelGet, never AUTO itself, and the row's reset writes AUTO back (the template's value).
+    {
+        path = "container.label.justifyH", page = PAGE, group = G_LABEL, subgroup = L["Placement"], type = "string",
+        values = NS.Choices(C.JUSTIFY, C.JUSTIFY_LABELS), label = L["Justify"],
+        desc = L["How the name lines up in its space. Until you pick one, Bars and Text containers center it and Icons containers line it up with the first icon."],
+        validate = function(v) return v == C.LABEL_JUSTIFY_AUTO or JUSTIFY_OK[v] == true end,
+        panelGet = function() return NS.Anchors.LabelJustify(NS.ActiveContainer()) end,
+        disabledIf = labelOff,
+    },
+    {
+        path = "container.label.x", page = PAGE, group = G_LABEL, subgroup = L["Placement"], type = "number", min = -200, max = 200, step = 1,
+        label = L["X offset"], desc = L["Move the name label left or right, in pixels."], disabledIf = labelOff,
+    },
+    {
+        path = "container.label.y", page = PAGE, group = G_LABEL, subgroup = L["Placement"], type = "number", min = -200, max = 200, step = 1,
+        label = L["Y offset"], desc = L["Move the name label up or down, in pixels."], disabledIf = labelOff,
+    },
+})
 
 -- ---------------------------------------------------------------------------
 -- The frame picker

@@ -29,7 +29,10 @@ test("bars: the Icon tab holds the icon's four rows, then the composed icon-bord
         pre .. "iconZoom", pre .. "iconBorderShow", pre .. "iconBorderStyle", pre .. "iconBorderSize",
         pre .. "iconBorderColor", pre .. "useClassColorIconBorder", pre .. "iconBorderStyleFromSkin",
         pre .. "iconBorderColorFromSkin" }, ","))
-    assertEqual(NS.FindSchemaRow(pre .. "iconBorderShow").subgroup, L["Icon border"])
+    -- red under: the subsections still restating the tab, Icon > Icon and Icon border (options-ui-§7;
+    -- settings rework 2026-12-09, D-2)
+    assertEqual(NS.FindSchemaRow(pre .. "icon").subgroup, L["Size and position"])
+    assertEqual(NS.FindSchemaRow(pre .. "iconBorderShow").subgroup, L["Border"])
     assertEqual(NS.FindSchemaRow(pre .. "iconBorderColor").classColorSource, "unit", "the tracked unit's class")
     local ws = P.tab("bars", L["Icon"])
     P.find(ws, "Slider", NS.FindSchemaRow(pre .. "iconBorderSize").label):__fire("OnMouseUp", 4)
@@ -57,7 +60,7 @@ test("bars: with Icon position Hidden every Icon row but the position is dropped
         -- red under: an Icon row with no shownWhen (it draws live and does nothing)
         assertEqual(P.row(ws, pre .. key), nil, key)
     end
-    assertEqual(P.find(ws, "Heading", L["Icon border"]), nil, "no heading over nothing")
+    assertEqual(P.find(ws, "Heading", L["Border"]), nil, "no heading over nothing")
     for _, position in ipairs({ "LEFT", "RIGHT" }) do
         ws = tab(position)
         for _, key in ipairs(rows) do assertTrue(P.row(ws, pre .. key) ~= nil, key .. " on " .. position) end
@@ -65,26 +68,27 @@ test("bars: with Icon position Hidden every Icon row but the position is dropped
     assertEqual(P.row(tab("NONE"), pre .. "iconSize"), nil, "dropped again")
 end)
 
-test("bars: the General tab's Spark subsection turns the spark off on auras without a duration (B-3)", function()
+test("bars: the Bar tab's Spark subsection turns the spark off on auras without a duration (B-3)", function()
     local NS, _, P, ws = bars()
     local row = NS.FindSchemaRow("container.bars.sparkTimeless")
     -- red under: the row missing, or declared on another tab
     assertTrue(row ~= nil, "the row exists")
-    assertEqual(row.group, NS.L["General"])
+    assertEqual(row.group, NS.L["Bar"])
     assertEqual(row.subgroup, NS.L["Spark"])
     assertTrue(NS.CONTAINER_TEMPLATE.bars.sparkTimeless == true, "on by default: today's look")
-    -- General is the first (and default-active) tab, so it is drawn by bars()'s own show.
+    -- Bar is the first (and default-active) tab, so it is drawn by bars()'s own show.
     P.row(ws, "container.bars.sparkTimeless"):__fire("OnValueChanged", false)
     assertFalse(NS.Database.FindContainer(1).bars.sparkTimeless)
 end)
 
-test("bars: the seven tabs are drawn in order, whatever the container shows (S-1: Size folded into General)", function()
+test("bars: the six tabs are drawn in order, whatever the container shows (settings rework: Background and border folded into Bar)", function()
     local NS, _, P = bars()
     local L = NS.L
-    -- red under: Size still a tab of its own, or Icon back among the bar's own look (it moved to
-    -- second-last, ahead of Pandemic, on 2026-09-20 -- a tab's place is where its group is FIRST
-    -- declared, the library's O.RenderTabbedSchema)
-    local want = table.concat({ L["General"], L["Background and border"], L["Name text"],
+    -- red under: Size or Background and border still a tab of its own (seven tabs, over options-ui-§13's
+    -- six with a rail), or Icon back among the bar's own look (it moved to second-last, ahead of
+    -- Pandemic, on 2026-09-20 -- a tab's place is where its group is FIRST declared, the library's
+    -- O.RenderTabbedSchema)
+    local want = table.concat({ L["Bar"], L["Name text"],
         L["Time text"], L["Stack text"], L["Icon"], L["Pandemic"] }, ",")
     assertEqual(table.concat(P.tabKeys("bars"), ","), want)
     NS.SetByPath("container.auraType", "HARMFUL", 1)
@@ -93,13 +97,38 @@ test("bars: the seven tabs are drawn in order, whatever the container shows (S-1
     assertEqual(table.concat(P.tabKeys("bars"), ","), want)
 end)
 
-test("bars: General opens on Size (Width, Height) ahead of Fill, with paths unchanged (S-1)", function()
+-- The settings rework's strip-order case for Bar style (2026-12-09, amendment 4): the bar's whole look
+-- on one tab, in options-ui-§16's block order, the Spark effect last.
+-- red under: the Spark rows declared ahead of the Background and Border blocks again (their place
+-- before the rework), or the Background and Border rows left on a group of their own
+test("bars: the Bar tab reads Size, Fill, Background, Border, then Spark, its Spark rows after the Border block", function()
+    local NS, _, _, ws = bars()
+    local L = NS.L
+    local heads = {}
+    for _, w in ipairs(ws) do
+        if w.type == "Heading" then heads[#heads + 1] = w.text end
+    end
+    assertEqual(table.concat(heads, ","), table.concat({ L["Size"], L["Fill"], L["Background"], L["Border"], L["Spark"] }, ","))
+    local order, lastBorder, firstSpark = {}, 0, nil
+    for i, row in ipairs(NS.SchemaForPage("bars")) do
+        if row.group == L["Bar"] then
+            order[#order + 1] = row.path
+            if row.subgroup == L["Border"] then lastBorder = i end
+            if row.subgroup == L["Spark"] and not firstSpark then firstSpark = i end
+        end
+    end
+    assertTrue(firstSpark ~= nil and lastBorder > 0, "both blocks are on the Bar tab")
+    assertTrue(firstSpark > lastBorder, "every Spark row is declared after the Border block")
+    assertEqual(order[#order], "container.bars.sparkTimeless", "the tab closes on the Spark rows")
+end)
+
+test("bars: Bar opens on Size (Width, Height) ahead of Fill, with paths unchanged (S-1)", function()
     local NS, _, P, ws = bars()
     local L = NS.L
     local pre = "container.bars."
-    -- General is the first (and default-active) tab, so it is drawn by bars()'s own show.
-    local rows = P.rowWidgets(ws, "bars", L["General"])
-    assertTrue(rows[1] ~= nil, "the General tab drew rows")
+    -- Bar is the first (and default-active) tab, so it is drawn by bars()'s own show.
+    local rows = P.rowWidgets(ws, "bars", L["Bar"])
+    assertTrue(rows[1] ~= nil, "the Bar tab drew rows")
     -- Width and Height render first, ahead of Fill's first control.
     assertEqual(rows[1].labelText, NS.FindSchemaRow(pre .. "width").label)
     assertEqual(rows[2].labelText, NS.FindSchemaRow(pre .. "height").label)
@@ -201,18 +230,19 @@ test("bars: the Pandemic tab holds the time color and the highlight, in pandemic
     assertEqual(NS.Database.FindContainer(1).bars.expiringThreshold, 7)
 end)
 
-test("bars: Background and border offers Color by beside the background, writing bgColorMode (feedback #7)", function()
-    local NS, _, P = bars()
-    P.show("Bars")
-    local ws = P.tab("bars", NS.L["Background and border"])
+test("bars: the Bar tab's Background offers Color by beside the background, writing bgColorMode (feedback #7)", function()
+    -- Bar is the first (and default-active) tab, so it is drawn by bars()'s own show.
+    local NS, _, P, ws = bars()
     local row = NS.FindSchemaRow("container.bars.bgColorMode")
     -- red under: no bgColorMode row
     assertTrue(row ~= nil and row.subgroup == NS.L["Background"], "a Background row")
-    local dd
-    for _, w in ipairs(P.rowWidgets(ws, "bars", NS.L["Background and border"])) do
-        if w.type == "Dropdown" and w.labelText == row.label then dd = w end
+    -- Fill's Color by and Background's share the label on one tab now; Background's is drawn second.
+    local found = {}
+    for _, w in ipairs(P.rowWidgets(ws, "bars", NS.L["Bar"])) do
+        if w.type == "Dropdown" and w.labelText == row.label then found[#found + 1] = w end
     end
-    assertTrue(dd ~= nil, "drawn on the tab")
+    assertEqual(#found, 2, "Fill's Color by, then Background's")
+    local dd = found[2]
     assertEqual(table.concat(dd.order, ","), "static,dispel")
     dd:__fire("OnValueChanged", "dispel")
     assertEqual(NS.Database.FindContainer(1).bars.bgColorMode, "dispel")

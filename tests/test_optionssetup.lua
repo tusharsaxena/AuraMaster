@@ -86,19 +86,26 @@ test("options: every page renders without a reported error", function()
     assertTrue(NS2.Helpers ~= nil)
 end)
 
-test("options: the General page leads with Master controls, in canonical order", function()
+test("options: the General page leads with Master controls, in canonical order, then its two extras", function()
     local rows = NS.SchemaForPage("general")
+    -- The canonical eight, then the host's two extras (options-ui-§15's `extra` slot; settings rework
+    -- 2026-12-09, Q1): the Blizzard-frame switches, after Test mode.
     local want = { "enabled", "visibility", "scale", "alpha", "locked", "state.debugConsole",
-                   "global.minimap.shown", "state.testMode" }
+                   "global.minimap.shown", "state.testMode", "hideBlizzardBuffs", "hideBlizzardDebuffs" }
     for i, path in ipairs(want) do
         assertEqual(rows[i].path, path)
         assertEqual(rows[i].group, NS.Helpers.MASTER_GROUP)
     end
     -- red under: settings/General.lua without its testModePath (B1: unlocking no longer previews,
     -- so the test mode has a row of its own, beside Minimap button: options-ui-§15, anti-pattern #80)
-    assertTrue(rows[9] == nil or rows[9].group ~= NS.Helpers.MASTER_GROUP, "Master controls has eight rows")
+    -- red under: a third extra, or the Blizzard-frame rows left in a group of their own
+    assertTrue(rows[11] == nil or rows[11].group ~= NS.Helpers.MASTER_GROUP, "Master controls has ten rows")
     assertTrue(rows[8].sessionOnly, "Test mode is session state")
     assertNil(rows[8].startsLine, "it pairs beside Minimap button")
+    -- red under: the first extra without `startsLine` (it would pair beside Test mode, which already
+    -- sits in the second column, and push Hide Blizzard debuffs onto a line alone)
+    assertTrue(rows[9].startsLine, "Hide Blizzard buffs opens its own line")
+    assertNil(rows[10].startsLine, "Hide Blizzard debuffs pairs beside it")
     assertEqual(NS.Helpers.MASTER_GROUP, "Master controls")
 end)
 
@@ -385,7 +392,10 @@ test("options: the degraded stub completes the load — every page's rows still 
 end)
 
 --- A full load whose Options instance records every row its five composers answer, so the rows the
---- library-absent build lacks are DERIVED from what the live composers emitted, never typed.
+--- library-absent build lacks are DERIVED from what the live composers emitted, never typed. A row the
+--- host hands MasterControls as an `extra` is the host's own (settings/General.lua's two Blizzard-frame
+--- switches), and the library-absent build registers it directly, so it is not counted as composed.
+--- Every other composer's extras are block-local and leave with the block.
 local COMPOSERS = { "ColorPair", "FontGroup", "BorderGroup", "BarGroup", "MasterControls" }
 local function loadRecordingComposers()
     local Loader     = dofile("tests/_kit/loader.lua")
@@ -400,8 +410,19 @@ local function loadRecordingComposers()
         for _, name in ipairs(COMPOSERS) do
             local compose = inst[name]
             inst[name] = function(...)
+                local extras = {}
+                for i = 1, select("#", ...) do
+                    local spec = select(i, ...)
+                    if name == "MasterControls" and type(spec) == "table" and type(spec.extra) == "table" then
+                        for _, row in ipairs(spec.extra) do
+                            if row.path then extras[row.path] = true end
+                        end
+                    end
+                end
                 local rows, tail = compose(...)
-                for _, row in ipairs(rows) do composed[row.path] = name end
+                for _, row in ipairs(rows) do
+                    if not extras[row.path] then composed[row.path] = name end
+                end
                 return rows, tail
             end
         end

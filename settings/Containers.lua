@@ -4,9 +4,9 @@ local _, NS = ...
 --
 --     band      [Container v picker ][ New container ]         <- above the rail AND the strip (options-ui-§14)
 --     rail      | General |  [ General ]                        <- the rail's first entry, and its one tab
---               | Filters |  [Name] [Enable this container]
---               | Layout  |  -- What it shows, and how --       <- subsection (options-ui-§7)
---               | <style> |  [Unit] [Aura type] / [Style]
+--               | Filters |  [Enable this container]            <- leads alone, unheaded (solo)
+--               | Layout  |  -- Name and what it shows --       <- subsection (options-ui-§7)
+--               | <style> |  [Name] [Unit] / [Aura type] [Style]
 --                            [Duplicate container] [Delete container…]  <- acts on the selected container
 --                            -- Copy settings from --  [Source v] [What v] [Copy]
 --
@@ -40,12 +40,12 @@ local PAGE = "containers"
 local GROUP = L["General"]
 
 -- options-ui-§7: the tab is the GROUP's heading, and a subgroup is what breaks a tab up inside
--- itself. Name and Enabled answer "which container is this" and need no heading; Unit, Aura type and
--- Style answer a different question — what it watches and how it is drawn — and sat unheaded in the
--- same run of rows, which read as one undifferentiated block (owner, batch 8, from a screenshot).
--- They now carry a subsection of their own. Worded the way a player would ask it rather than after
--- the three field names, which would only repeat the labels immediately under it.
-local S_SHOWS = L["What it shows, and how"]
+-- itself. Only one setting row may lead a tab unheaded, the master switch, so Enable this container
+-- leads alone (`solo`) and Name joins Unit, Aura type and Style under one subsection (settings rework
+-- 2026-12-09, D-5, Q2). The subsection had carried Unit, Aura type and Style since batch 8 (owner,
+-- from a screenshot), worded the way a player would ask it rather than after the field names, which
+-- would only repeat the labels immediately under it.
+local S_SHOWS = L["Name and what it shows"]
 
 -- Changing what a container IS changes which rows other pages offer (buff categories are not
 -- debuff categories), so the panel is rebuilt — on the next frame, out of the dropdown's callback.
@@ -53,7 +53,11 @@ local function structural() if NS.RequestPanelRefresh then NS.RequestPanelRefres
 
 local ROWS = {
     {
-        path = "container.name", page = PAGE, group = GROUP, type = "string", dialogControl = "EditBox",
+        path = "container.enabled", page = PAGE, group = GROUP, type = "bool", solo = true,
+        label = L["Enable this container"], desc = L["Draw this container. A disabled container keeps its settings."], effect = "visibility",
+    },
+    {
+        path = "container.name", page = PAGE, group = GROUP, subgroup = S_SHOWS, type = "string", dialogControl = "EditBox",
         maxLetters = 40, label = L["Name"],
         desc = L["What this container is called in the picker, on its drag handle and in /am containers. Press Enter to apply."],
         validate = function(v) return type(v) == "string" and v:match("%S") ~= nil end,
@@ -67,10 +71,6 @@ local ROWS = {
         -- `/am reset` restores it, and `/am reset` prints the library's no-default line. The
         -- template's name still backfills.
         noReset = true,
-    },
-    {
-        path = "container.enabled", page = PAGE, group = GROUP, type = "bool",
-        label = L["Enable this container"], desc = L["Draw this container. A disabled container keeps its settings."], effect = "visibility",
     },
     {
         path = "container.unit", page = PAGE, group = GROUP, subgroup = S_SHOWS, type = "string",

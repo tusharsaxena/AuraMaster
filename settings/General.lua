@@ -2,23 +2,31 @@ local _, NS = ...
 
 -- settings/General.lua — the addon-wide page.
 --
---     [ Master controls ][ Presets ][ Blizzard frames ][ Spell categories ][ Dispel colors ][ Skin ]
+--     [ Master controls ][ Presets ][ Spell categories ][ Dispel colors ][ Skin ]
 --
 --     Master controls  [Enable Aura Master]  [General visibility]
 --                      [Master scale]        [Master opacity]
 --                      [Lock frame]          [Debug console]
 --                      [Minimap button]      [Test mode]
+--                      [Hide Blizzard buffs] [Hide Blizzard debuffs]  <- the composer's two extras
 --                      [Reset position]      [Reset all settings]     <- afterGroup button pair
 --     Presets          settings/GeneralPresets.lua: a ready-made set of containers, previewed first
---     Blizzard frames  [Hide Blizzard buffs]  [Hide Blizzard debuffs]   <- no heading: the tab names it
 --     Spell categories settings/GeneralSpells.lua: one spell category's list, profile-wide
 --     Dispel colors    settings/GeneralDispel.lua: one color per dispel type, profile-wide
 --
 -- A container's OWN identity — create, name, enable, unit, aura type, style, duplicate, delete,
 -- copy — is the top-level Containers page's (`settings/Containers.lua`, N-1, batch 7). It used to
 -- be this page's third tab; the owner moved it out to its own page, so General is left with only the
--- addon-wide rows: Master controls, Blizzard frames, and General → Spell categories / Dispel colors, which
--- edit profile-wide lists rather than one container.
+-- addon-wide rows: Master controls, and General → Spell categories / Dispel colors, which edit
+-- profile-wide lists rather than one container.
+--
+-- THE TWO BLIZZARD-FRAME SWITCHES ARE MASTER CONTROLS EXTRAS (options-ui-§15's `extra` slot; settings
+-- rework 2026-12-09, D-4, Q1). They had a Blizzard frames tab of their own, one line of two
+-- checkboxes, under options-ui-§13's two-line minimum. Both are addon-wide, player-facing switches, so
+-- they sit beside Enable, after Test mode and before the reset pair, the first opening its own line;
+-- two is the most the slot takes. Their paths, words, onChange and effect are the host's own, as
+-- before. On a load without LibKa0s the hollow composer emits no rows, so they are registered as
+-- plain host rows in the same group instead (below), and `/am set` still reaches them.
 --
 -- MASTER CONTROLS LEADS AND IS COMPOSED (options-ui-§15): H.MasterControls emits the canonical
 -- rows from one declaration. Every row applies — containers are movable frames — so nothing is
@@ -51,6 +59,35 @@ local TEST_MODE_PATH = "state.testMode"
 -- VERBATIM: the global store, outside the profile prefix (launcher-§3). Spelled once, in Schema.lua.
 local MINIMAP_PATH = NS.MINIMAP_PATH
 
+-- The two Blizzard-frame rows' whole effect: no container reads them, so none re-applies. Under
+-- lockdown BlizzardFrames.Apply waits for PLAYER_REGEN_ENABLED (core/AuraMaster.lua), and the player
+-- is told so by the same once-per-stretch notice a held container apply prints.
+local function applyBlizzardFrames()
+    if NS.BlizzardFrames.Apply() == false then
+        NS.BlizzardFrames.NoteHeld()
+        NS.ContainerManager.NoteDeferred()
+    end
+end
+
+-- The Master controls extras (the header says why they are here). Plain rows: the composer sets
+-- their page and group, and appends them after the canonical set; `startsLine` opens their line.
+local BLIZZARD_FRAME_ROWS = {
+    {
+        path = "hideBlizzardBuffs",
+        type = "bool", startsLine = true,
+        label = L["Hide Blizzard buffs"],
+        desc  = L["Hide the default buff frame (your weapon enchants go with it). Applied out of combat."],
+        onChange = applyBlizzardFrames, effect = "none",
+    },
+    {
+        path = "hideBlizzardDebuffs",
+        type = "bool",
+        label = L["Hide Blizzard debuffs"],
+        desc  = L["Hide the default debuff frame. Applied out of combat."],
+        onChange = applyBlizzardFrames, effect = "none",
+    },
+}
+
 local masterRows, masterTail = H.MasterControls({
     prefix           = "",
     page             = "general",
@@ -61,7 +98,27 @@ local masterRows, masterTail = H.MasterControls({
     testModePath     = TEST_MODE_PATH,
     onResetPosition  = function() NS.ContainerManager.ResetPositions() end,
     onResetAll       = function() StaticPopup_Show("AURAMASTER_RESET_ALL") end,
+    extra            = BLIZZARD_FRAME_ROWS,
 })
+
+-- WITHOUT LibKa0s the hollow composer emits no rows, its extras included (options-ui-§1). The two
+-- extras are the host's own rows, not composed ones, so they are registered directly then, in the same
+-- group: `/am set` and the resets keep reaching both paths on such a load, as they did while the rows
+-- had a tab of their own (settings rework 2026-12-09, T-2).
+local function emitted(path)
+    for _, row in ipairs(masterRows) do
+        if row.path == path then return true end
+    end
+    return false
+end
+if not emitted(BLIZZARD_FRAME_ROWS[1].path) then
+    for _, row in ipairs(BLIZZARD_FRAME_ROWS) do
+        local copy = {}
+        for k, v in pairs(row) do copy[k] = v end
+        copy.page, copy.group = "general", H.MASTER_GROUP
+        masterRows[#masterRows + 1] = copy
+    end
+end
 
 -- The composer emits DATA; the host attaches behavior, keyed by PATH so an upstream reorder cannot
 -- move a handler onto the wrong row. Lock frame needs no onChange of its own: ContainerClass:ShouldShow
@@ -78,21 +135,12 @@ local masterEffect = {
     [MINIMAP_PATH] = "none",
 }
 
--- The two Blizzard-frame rows' whole effect: no container reads them, so none re-applies. Under
--- lockdown BlizzardFrames.Apply waits for PLAYER_REGEN_ENABLED (core/AuraMaster.lua), and the player
--- is told so by the same once-per-stretch notice a held container apply prints.
-local function applyBlizzardFrames()
-    if NS.BlizzardFrames.Apply() == false then
-        NS.BlizzardFrames.NoteHeld()
-        NS.ContainerManager.NoteDeferred()
-    end
-end
-
 -- The console row is SESSION state: it mirrors the console window, never the profile.
 local console = NS.DebugLog:ConsoleCheckbox()
 
 for _, row in ipairs(masterRows) do
-    row.effect = masterEffect[row.path]
+    -- An extra keeps the effect it declares; a canonical row takes its own from the map above.
+    row.effect = masterEffect[row.path] or row.effect
     -- THE MASTER SWITCH DRIVES THE LATCH, and this row is where it is wired (slash-commands-§7).
     -- `/am enable`, `/am disable` and `/am set enabled` all write this same path through the same
     -- seam, so they land on this same onChange -- one branch, not four. Disabled is not a visibility
@@ -137,26 +185,8 @@ end
 
 NS.RegisterSchemaRows(masterRows)
 
-NS.RegisterSchemaRows({
-    {
-        path = "hideBlizzardBuffs", page = "general", group = L["Blizzard frames"],
-        type = "bool", startsLine = true,
-        label = L["Hide Blizzard buffs"],
-        desc  = L["Hide the default buff frame (your weapon enchants go with it). Applied out of combat."],
-        onChange = applyBlizzardFrames, effect = "none",
-    },
-    {
-        path = "hideBlizzardDebuffs", page = "general", group = L["Blizzard frames"],
-        type = "bool",
-        label = L["Hide Blizzard debuffs"],
-        desc  = L["Hide the default debuff frame. Applied out of combat."],
-        onChange = applyBlizzardFrames, effect = "none",
-    },
-})
-
--- After the Blizzard frames rows (item 020 renamed the tab from Display and dropped its one
--- subsection, which only repeated the tab, AUR-L01b), the enchant-slot rows, so Spell categories (their group) takes the third
--- place; the Dispel colors rows after those, so theirs is last.
+-- After the Master controls rows, the enchant-slot rows, so Spell categories (their group) takes the
+-- next place, after the Presets host tab; the Dispel colors rows after those, so theirs follows.
 NS.RegisterSchemaRows(GS.ENCHANT_ROWS)
 NS.RegisterSchemaRows(GD.ROWS)
 
@@ -301,7 +331,7 @@ local APPEARANCE_TAB = H.AppearanceTab({
 -- Master controls, where it is easy to find (the owner moved it off the Containers page, AM-PR14).
 -- Told when the page moves off it, so the preview it put on the screen is restored.
 local PRESETS_TAB = {
-    key = "Presets", label = L["Presets"], before = L["Blizzard frames"],
+    key = "Presets", label = L["Presets"], before = L["Spell categories"],
     tooltip = L["Replace or add to every container in this profile with a ready-made set, previewed on your screen first."],
     render = NS.RenderPresetsTab, onLeave = NS.PresetsTabLeft,
 }

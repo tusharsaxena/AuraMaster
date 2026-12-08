@@ -16,6 +16,9 @@ local _, NS = ...
 -- so the icon's box and its swipe, the icon's core look, are one tab. It is a GROUP change only: the
 -- library partitions a section's strip by group, so the Cooldown rows keep their declaration place
 -- after Border and still draw under Size.
+--
+--     Border   [Show border] / [Border style] [Border thickness (px)] / ... / [Color the border by
+--              dispel type], under no heading of its own (the tab names it)
 
 local L = NS.L
 local H = NS.Helpers
@@ -42,8 +45,11 @@ NS.RegisterSchemaRows({
       label = L["Icon zoom"], desc = L["Crop the icon's border art."] },
 })
 
+-- No `subgroup`: the tab holds one subject, the icon's border, and a heading would only restate the
+-- tab's name (options-ui-§7; settings rework 2026-12-09, D-2). The composer copies the spec's subgroup,
+-- so a spec with none draws its rows unheaded.
 local border = H.BorderGroup({
-    prefix = P, page = PAGE, group = G_BORDER, subgroup = L["Border"], show = true, classColor = UNIT, fromSkin = "icon",
+    prefix = P, page = PAGE, group = G_BORDER, show = true, classColor = UNIT, fromSkin = "icon",
     extra = {
         NS.FollowRow(P .. "borderColorFromSkin", L["Border color"]),
         { path = P .. "dispelBorder", type = "bool", label = L["Color the border by dispel type"],
