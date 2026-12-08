@@ -2930,7 +2930,7 @@ Total.
 - prose self-test: the disclosure names what each entry suppressed, and says when it is bounded
 - prose self-test: a malformed waived is a failure, not a silence
 
-### test_surface_parity.lua (11)
+### test_surface_parity.lua (12)
 
 - parity: the Core stub publishes everything core/CoreSetup.lua publishes live
 - parity: the DebugLog stub carries every member the addon calls
@@ -2940,6 +2940,7 @@ Total.
 - parity: the Slash stub carries every dispatcher member the addon calls
 - parity: the Slash stub's refusal line is the library's own format, byte for byte
 - parity: the degraded Skin facade answers every name the live facade carries
+- parity: the degraded facade's Escape writes the live facade's bytes for every owner color token
 - parity: each host-copy skin token is the live library's Ka0s Default value
 - parity: the Skin seam publishes the same NS members on both paths
 - parity: the degraded facade answers the owner tokens' Ka0s Default values
@@ -3206,7 +3207,7 @@ Total.
 | test_docs.lua | 7 |
 | test_sample_names.lua | 2 |
 | test_prose.lua | 18 |
-| test_surface_parity.lua | 11 |
+| test_surface_parity.lua | 12 |
 | test_vendor_sync.lua | 3 |
 | test_lintconfig.lua | 5 |
 | test_eol.lua | 2 |
@@ -3218,4 +3219,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2624** |
+| **Total** | **2625** |

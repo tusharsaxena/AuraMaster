@@ -578,6 +578,14 @@ if not Skin then
     S.OnLooksChanged = function(fn) return fn end   -- the skin never changes without the library
     S.IsEnabled = function() return false end
     S.GetStyle = function() return "ka0s:" .. DEFAULT end
+    -- LibKa0s v1.129.0 (Skin minor 19): a string a caller concatenates, so never nil. The token in
+    -- the host copy's color, rounded as NS.SkinEscape rounds it; the bare text for a token the copy
+    -- does not hold, as the library answers a token the skin leaves alone.
+    S.Escape = function(token, text)
+        local r, g, b = color(token)
+        if type(r) ~= "number" then return tostring(text) end
+        return escape(r, g, b) .. tostring(text) .. "|r"
+    end
     -- A string in a color role or token: the one the host copy holds, on the string itself.
     S.Text = function(fs, role)
         local r, g, b, a = color(role)
