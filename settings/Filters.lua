@@ -658,14 +658,15 @@ end
 local function renderCustomGrid(ctx, g, mine, cfg, auraType, hideRow)
     H.Section(ctx, g.heading)
     local note = viewNote("categories", cfg)
-    if note then H.TextRow(ctx, note) end
+    if note then H.TextRow(ctx, note, { gapBelow = true }) end
     bulkButtons(ctx, mine, g.key)
     if customGridHasEditableList(mine) then
-        H.TextRow(ctx, L["These are the lists on the General page > Spell categories, shared by every container."])
+        H.TextRow(ctx, L["These are the lists on the General page > Spell categories, shared by every container."],
+            { gapBelow = true })
     end
     H.ChoiceGrid(ctx, { rows = markedRows(mine), columns = COLUMNS, labelHeader = L["Category"], extraColumn = CATEGORY_EXTRA })
     if hideRow then
-        H.TextRow(ctx, WEAPON_ENCHANT_TIE)
+        H.TextRow(ctx, WEAPON_ENCHANT_TIE, { gapBelow = true })
         H.RenderRows(ctx, { forRenderRows(hideRow) }, nil, nil, { noHeadings = true })
     end
     if auraType == "HARMFUL" and customGridHasEditableList(mine) then
@@ -843,7 +844,7 @@ local function overrideList(ctx, cfg, key, heading, blurb)
         NS.SetByPath(path, set)
     end
     H.Section(ctx, heading)
-    H.TextRow(ctx, blurb)
+    H.TextRow(ctx, blurb, { gapBelow = true })
     H.IdList(ctx, {
         kind       = "spell",
         -- Every spell list in the addon draws its remove control the same way (B2).
@@ -965,7 +966,7 @@ function renderSpellListSection(ctx, cfg, rows)
     H.Section(ctx, L["Where spell lists don't apply"])
     local which, mode = viewWhich(cfg)
     if which then
-        H.TextRow(ctx, VIEW_NOTES.situations[which])
+        H.TextRow(ctx, VIEW_NOTES.situations[which], { gapBelow = true })
         H.RenderRows(ctx, situationDropdowns(rows, mode), nil, nil, { noHeadings = true })
         H.TextRow(ctx, SITUATIONS_HONOR)
         if cfg.auraType == "HELPFUL" and cfg.filter and cfg.filter.durationMode == "timeless" then

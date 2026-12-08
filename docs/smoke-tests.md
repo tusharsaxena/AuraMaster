@@ -16,7 +16,7 @@ check's number is not reused. Checks with no recorded pass, and checks new or co
 |---|---|---|
 | INSTALL-1 to INSTALL-11 | Install, load and upgrade | First login, the starter containers, `/reload`, and SavedVariables from older builds |
 | SLASH-1 to SLASH-11 | Slash commands | `/am` and `/auramaster`, help, unknown verbs, the container verbs, the schema CLI and `/am redraw` |
-| PANEL-1 to PANEL-28 | Settings panel and launcher | The tree, landing page, General page, the Containers band and rail, Blizzard frames, the minimap button and broker |
+| PANEL-1 to PANEL-29 | Settings panel and launcher | The tree, landing page, General page, the Containers band and rail, Blizzard frames, the minimap button and broker |
 | PROFILE-1 to PROFILE-13 | Profiles | The Profiles page, the `/am profile` verb, and what a profile holds |
 | STATE-1 to STATE-5 | Master switch | Enable and disable, visibility, the inert disabled addon |
 | COMBAT-1 to COMBAT-7 | Combat and restrictions | Deferred changes, the settings lock, resets in combat, Mythic+ keys |
@@ -359,6 +359,25 @@ re-cut).** General → Master controls reads exactly as PANEL-2 says: **Test mod
 button**, and no **Sim mode** checkbox anywhere on the tab, because Aura Master has no simulation.
 Tick and untick **Test mode** → the containers show and drop their placeholders as before, with no Lua
 error. Fail: a Sim mode row, a moved or missing row, or a Lua error. Result:
+
+**PANEL-29. Notes sit one row gap above the control under them (RV-AuraMaster; LibKa0s v1.129.0,
+`TextRow{gapBelow}` and `Section{gapAbove}`, LibKa0s#127). Client: Retail, then WoW Forever.** Look at
+the gap between each of these notes and the control right under it; every one should match the gap
+between two settings rows, never text touching the control and never a double gap: General →
+Presets (the lead-in over the Preset and Style dropdowns); General → Spell categories for a shipped
+category, one you made and Weapon enchants (the lead-in over the category dropdown, and under Weapon
+slots the second note over the slot toggles), and the gap above **Spells in this category**, **Make
+a new category** and **Weapon slots** unchanged; General → Dispel colors (the last bullet over the
+first color row, now a row gap where the bullets keep their hairline); Filters → Categories on #1,
+#2 and #3 (the NOTE line over Show all / Hide all, the lists line over the grid, "A sub-option of the
+Weapon enchants row above:" over its checkbox, and the Where spell lists don't apply note over its
+dropdowns) and Filters → Overrides (each list's blurb over its add box); Layout → Position and growth
+on a container with a follower (the count over the Growth rows) and on the follower (the gold note,
+one gap); Text → General on a text container with Size to fit on (the fit note over the template
+picker, the Justify note over the offsets); and a Filters tab showing an orange warning (the gap
+under the last warning, a row gap where it was 10 px). Fail: a note touching its control, a gap
+visibly twice the row gap, or a Lua error.
+Result:
 
 ## Profiles
 
@@ -4001,9 +4020,10 @@ every move, the test strip docked on it, the flip off the screen's top and secre
 `Result:` lines are empty until the owner runs them.
 
 Open from the LibKa0s v1.129.0 re-vendor (Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`,
-RV-AuraMaster, LibKa0s#131): CONT-37 is new, the strip width stated to the library as `place.width`
-on secret geometry, and a test strip as wide as an overhanging drag strip. Its `Result:` line is
-empty until the owner runs it.
+RV-AuraMaster, LibKa0s#131 and #127): CONT-37 and PANEL-29 are new: the strip width stated to the
+library as `place.width` on secret geometry, with a test strip as wide as an overhanging drag strip,
+and every settings note one row gap above the control under it. Their `Result:` lines are empty
+until the owner runs them.
 
 On 2026-11-24 the owner reported these checks passed on their smoke sheet (a copy of
 `Ka0sPendingSmoke-2026-11-23.csv`), recorded on the owner's word: from the skin-defaults run

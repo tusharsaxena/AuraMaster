@@ -110,11 +110,6 @@ local BULLET = "- "
 -- enough that they still read as one block. settings/Filters.lua's PRIORITY_RANK_GAP, same reason.
 local BULLET_GAP = 4
 
--- The gap a subsection heading gets above it: settings/GeneralUserCategories.lua's, which draws the
--- 'Make a new category' heading with it. See the note at the `H.Section` call in `renderSpells` for
--- why the number is a literal.
-local SECTION_GAP = UC.SECTION_GAP
-
 -- ---------------------------------------------------------------------------
 -- Spell categories
 -- ---------------------------------------------------------------------------
@@ -792,11 +787,10 @@ end
 --- alone, because the block ABOVE the slots is the same block that sits above every other category's
 --- spell list and belongs in the same place on both.
 local function renderEnchant(ctx)
-    local scroll = H.EnsureScroll(ctx)
-    if scroll then H.AddSpacer(scroll, SECTION_GAP) end
-    H.Section(ctx, L["Weapon slots"])
+    H.Section(ctx, L["Weapon slots"], { gapAbove = true })
     H.TextRow(ctx, L["Which weapon slots your temporary enchants are read from, shared by every container. Whether a container shows them at all is that container's own Filters > Categories row."])
-    H.TextRow(ctx, L["Untick every slot here and all three are read anyway — to show no enchants at all, set Weapon enchants to Hide on that container's Filters > Categories tab instead."])
+    H.TextRow(ctx, L["Untick every slot here and all three are read anyway — to show no enchants at all, set Weapon enchants to Hide on that container's Filters > Categories tab instead."],
+        { gapBelow = true })
     local rows = {}
     for i, row in ipairs(ENCHANT_ROWS) do rows[i] = forRender(row) end
     H.RenderRows(ctx, rows, nil, nil, { noHeadings = true })
@@ -815,7 +809,8 @@ local function renderSpells(ctx)
         -- replaced that sentence with nothing at all. It says the one thing that makes the rest of
         -- the tab read correctly here -- there is no spell list, so there is nothing to add to or
         -- take out of -- and leaves the slots to their own block.
-        H.TextRow(ctx, L["Weapon enchants matches the temporary enchants on your weapons rather than a list of spells, so there is nothing to add or remove here. The weapon slots it reads are below."])
+        H.TextRow(ctx, L["Weapon enchants matches the temporary enchants on your weapons rather than a list of spells, so there is nothing to add or remove here. The weapon slots it reads are below."],
+            { gapBelow = true })
         H.RenderGrid(ctx, { categoryCell(defs, def, true) })
         renderManage(ctx, def)
         return renderEnchant(ctx)
@@ -824,10 +819,12 @@ local function renderSpells(ctx)
     -- (the note above `restoreStarters`): the lead-in drops the Restore clause and the picker line
     -- drops the button, leaving the dropdown the whole width of that line.
     if Cat.IsUserCategory(def) then
-        H.TextRow(ctx, L["The spells this category matches, shared by every container. Click X to leave one out, or add your own. Blizzard only honors spell lists for buffs on units you can assist and debuffs on units you can't."])
+        H.TextRow(ctx, L["The spells this category matches, shared by every container. Click X to leave one out, or add your own. Blizzard only honors spell lists for buffs on units you can assist and debuffs on units you can't."],
+            { gapBelow = true })
         H.RenderGrid(ctx, { categoryCell(defs, def, true) })
     else
-        H.TextRow(ctx, L["The spells each category matches, shared by every container. Click X to leave one out, or add your own; Restore brings the starter list back. Blizzard only honors spell lists for buffs on units you can assist and debuffs on units you can't."])
+        H.TextRow(ctx, L["The spells each category matches, shared by every container. Click X to leave one out, or add your own; Restore brings the starter list back. Blizzard only honors spell lists for buffs on units you can assist and debuffs on units you can't."],
+            { gapBelow = true })
         -- Restore on the dropdown's line (feedback #3): with the checkboxes gone (B2) a removed
         -- starter is off the list, and this is how it comes back.
         H.RenderGrid(ctx, { categoryCell(defs, def), restoreCell(key) })
@@ -841,20 +838,12 @@ local function renderSpells(ctx)
     -- a spell") -- the block below it is the whole list, of which adding is one control -- so it
     -- names what the block IS.
     --
-    -- The spacer is ours because the library's own is out of reach here. `H.Section` emits its
-    -- SECTION_TOP_SPACER only once `ctx.lastGroup` is set, and only the schema-driven row renderer
-    -- sets it — this tab is drawn by hand through `H.RenderGrid`, which never does. Without this the
-    -- heading sits tighter under the picker than every schema-driven heading on Bars or Text, which
-    -- is the inconsistency the owner asked to close rather than a new one to open.
-    --
-    -- The 10 is a LITERAL on purpose: the library republishes `ROW_VSPACER` to hosts and deliberately
-    -- keeps `SECTION_TOP_SPACER` internal (`libs/LibKa0s/Options.lua:65-103`, and the scalar list at
-    -- `:533-542`), so `H.SECTION_TOP_SPACER` does not exist and reading it would silently be nil.
-    -- Matching the number is the honest way to match the look; if the library ever republishes it,
-    -- this is the line that takes it.
-    local gridScroll = H.EnsureScroll(ctx)
-    if gridScroll then H.AddSpacer(gridScroll, SECTION_GAP) end
-    H.Section(ctx, L["Spells in this category"])
+    -- `gapAbove`: `H.Section` emits its own top spacer only once `ctx.lastGroup` is set, which only
+    -- the schema-driven row renderer does, and this tab is drawn by hand through `H.RenderGrid`.
+    -- The option asks for the spacer anyway (OptionsWidgets minor 47, LibKa0s#127), so the heading
+    -- sits as far under the picker as every schema-driven heading on Bars or Text, with no copy of
+    -- the library's number here.
+    H.Section(ctx, L["Spells in this category"], { gapAbove = true })
     H.IdList(ctx, {
         kind       = spellKind(def),
         removeStyle = "icon",

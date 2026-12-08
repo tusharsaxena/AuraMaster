@@ -485,8 +485,9 @@ Aura type and Style; its name is kept." (AUR-L-new6).
 ### Filters (57 rows, `settings/Filters.lua`) — a section of Containers (#6)
 
 Every tab opens with the container's warnings in orange — what the engine will silently not honor
-here (`Helpers.RenderWarnings`, from `FilterCompiler.Compile`'s `warnings`), followed by a gap of
-`Helpers.WARNINGS_GAP` (10) before the first section, drawn only when a warning is.
+here (`Helpers.RenderWarnings`, from `FilterCompiler.Compile`'s `warnings`), the last one followed by
+the library's row gap (`TextRow{gapBelow}`, LibKa0s#127) before the first section, drawn only when a
+warning is.
 
 **General** (named *What to show* until 2026-09-20). Since item 020 (AUR-L02) it also holds the
 former **Sorting** tab's rows, under two subsections: *What to show* and *Order and cap*. Their groups

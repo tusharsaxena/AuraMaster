@@ -53,6 +53,8 @@ local G_GENERAL, G_FONT, G_ICON, G_ANIM = L["General"], L["Font"], L["Icon"], L[
 local G_PANDEMIC, S_TIME = L["Pandemic"], L["Time color"]
 local S_PLACEMENT, S_DISPEL, S_GLOW = L["Placement"], L["Dispel type"], L["Glow"]
 local SMALL = { fontObject = "GameFontHighlightSmall" }
+-- SMALL with the row gap under it, for a note that sits on a control (LibKa0s#127).
+local SMALL_GAP = { fontObject = SMALL.fontObject, gapBelow = true }
 local HEADING = { fontObject = "GameFontNormalSmall" }
 -- The page's two markup colors, read from the skin at each render (NS.PanelEscape, so Ka0s
 -- Default's while the settings panel is ignored): a muted note in `text.disabled` (Ka0s Default's
@@ -210,7 +212,7 @@ end
 --- and why it cannot center them on one line. The facts are modules/Style_Text.lua's: Text.Stacked,
 --- layoutStack's rows, Text.StackHeight's fixed rows, and an icon at size 0 taking one row's height.
 local function justifyNote(ctx)
-    H.TextRow(ctx, gray(L["Center centers the line only when the template is a single piece. With several fields, each field (name, stacks, dispel type, and the duration tokens together) gets its own centered row, text outside [ ] is not drawn, and the box grows to fit the rows. Rows keep their place even when a field is empty (one stack, no dispel type, no duration), and an icon at size 0 is one row tall. Aura text is secret, so its width cannot be measured to center several fields on one line."]), SMALL)
+    H.TextRow(ctx, gray(L["Center centers the line only when the template is a single piece. With several fields, each field (name, stacks, dispel type, and the duration tokens together) gets its own centered row, text outside [ ] is not drawn, and the box grows to fit the rows. Rows keep their place even when a field is empty (one stack, no dispel type, no duration), and an icon at size 0 is one row tall. Aura text is secret, so its width cannot be measured to center several fields on one line."]), SMALL_GAP)
 end
 
 -- ── The built-in templates (feedback #5) ──────────────────────────────────────────────────────
@@ -346,7 +348,7 @@ end
 --- Under Size, while Size to fit is on: why Width and Height are dimmed, and when they still count.
 local function fitNote(ctx)
     if not sizedToFit() then return end
-    H.TextRow(ctx, gray(L["Width and height follow the font, the icon and the template while Size to fit is on. They still apply if the size cannot be measured."]), SMALL)
+    H.TextRow(ctx, gray(L["Width and height follow the font, the icon and the template while Size to fit is on. They still apply if the size cannot be measured."]), SMALL_GAP)
 end
 
 -- The Placement rows drawn above the Justify note (the justify pair); the offsets follow it.

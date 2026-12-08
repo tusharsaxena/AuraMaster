@@ -179,7 +179,8 @@ end
 --- profile with none gets some.
 function NS.RenderPresetsTab(ctx)
     owns()   -- a preview ended elsewhere (combat, a profile change) is no longer this tab's
-    H.TextRow(ctx, L["A preset is a ready-made set of containers, placed for your screen size. Applying one changes every container in this profile. Skin, fonts and the other General settings are left alone."])
+    H.TextRow(ctx, L["A preset is a ready-made set of containers, placed for your screen size. Applying one changes every container in this profile. Skin, fonts and the other General settings are left alone."],
+        { gapBelow = true })
     H.RenderGrid(ctx, {
         { make = dropdownCell(L["Preset"], CHOICES, presetLabels(), state.sel, pickPreset,
             L["Picking a preset shows it on your screen in test mode, in place of your containers."]) },

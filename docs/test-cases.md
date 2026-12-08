@@ -2398,6 +2398,15 @@ Total.
 - filters: Hide all on Blizzard categories hides exactly that section, as one [Set] line and one apply (feedback #10)
 - filters: Show all on Spell categories shows exactly that section, whatever Blizzard categories say (feedback #10)
 
+### test_pages_flush_notes.lua (6)
+
+- flush notes: General > Presets has no flush note
+- flush notes: General > Spell categories has none, for a shipped category, one of yours and Weapon enchants
+- flush notes: General > Dispel colors leaves a row gap under the last bullet, not the bullets' hairline
+- flush notes: Filters > Categories and Overrides have none, on your buffs, your debuffs and a target's
+- flush notes: Layout > Position and growth has none under either Growth note, and no doubled gap
+- flush notes: Text > General has none under the Justify note or the Size to fit note
+
 ### test_pages_filters_overrides.lua (17)
 
 - filters: Overrides replaces Always / never, with a Whitelist and a Blacklist section
@@ -3180,6 +3189,7 @@ Total.
 | test_pages_general_categories.lua | 32 |
 | test_pages_containers.lua | 35 |
 | test_pages_filters.lua | 36 |
+| test_pages_flush_notes.lua | 6 |
 | test_pages_filters_overrides.lua | 17 |
 | test_pages_situations.lua | 11 |
 | test_pages_layout.lua | 52 |
@@ -3223,4 +3233,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2629** |
+| **Total** | **2635** |
