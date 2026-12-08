@@ -1,7 +1,7 @@
 # Settings panel
 
 How the options are organized, what each control does, and which schema key it writes. The rows
-below are derived from the live schema (`NS.Schema`, 320 rows on a profile with no categories of the
+below are derived from the live schema (`NS.Schema`, 320 rows as measured on 2026-12-08, as is every per-page row count below, on a profile with no categories of the
 player's own — each of those adds one more `container.filter.categories.<key>` row at runtime) by
 loading the addon headlessly and
 walking it page → group → subgroup; a page, tab or row listed here that the schema does not produce
@@ -448,7 +448,7 @@ the library draws itself through the page's chrome) and the panel's `OnHide` all
 `modules/Presets.lua`'s own profile-event path. The tab ends only a preview it started
 (`NS.Presets.Previewed`'s token), so a preview the first-run picker has up is the picker's. In combat
 a pick and Apply preset… are refused on a gray combat line; combat's start has already ended the
-preview by then (`docs/ARCHITECTURE.md` → *Presets*).
+preview by then (`docs/module-map.md` → *Presets*).
 
 ### Containers (5 rows, `settings/Containers.lua`)
 
@@ -485,8 +485,9 @@ Aura type and Style; its name is kept." (AUR-L-new6).
 ### Filters (57 rows, `settings/Filters.lua`) — a section of Containers (#6)
 
 Every tab opens with the container's warnings in orange — what the engine will silently not honor
-here (`Helpers.RenderWarnings`, from `FilterCompiler.Compile`'s `warnings`), followed by a gap of
-`Helpers.WARNINGS_GAP` (10) before the first section, drawn only when a warning is.
+here (`Helpers.RenderWarnings`, from `FilterCompiler.Compile`'s `warnings`), the last one followed by
+the library's row gap (`TextRow{gapBelow}`, LibKa0s#127) before the first section, drawn only when a
+warning is.
 
 **General** (named *What to show* until 2026-09-20). Since item 020 (AUR-L02) it also holds the
 former **Sorting** tab's rows, under two subsections: *What to show* and *Order and cap*. Their groups

@@ -30,7 +30,7 @@ Example: a bar option.
    (issue #24).
 5. **Structural?** If the row changes which rows other pages offer, give it
    `onChange = function() NS.RequestPanelRefresh() end`. If it changes the engine's shape, add it to
-   the structure key (`FilterCompiler.StructureKey`) in `Container:Apply` (`modules/Container.lua:621-622`).
+   the structure key (`FilterCompiler.StructureKey`) in `Container:Apply` (`modules/Container.lua:623-624`).
 6. `NS.ValidateSchema` fails the load if the path does not resolve against the template. Update the
    row lists in `docs/settings-panel.md` and the defaults in `docs/schema.md`.
 
@@ -62,7 +62,7 @@ Example: a bar option.
    (`includeCategory`) is used only when the aura's category set needs its own group (rank 3, when
    something else is Hidden). A `spells` or `enchant` category of EITHER aura type also joins General → Spell
    Categories' dropdown (and gets a `See spells` link on the Categories grid) — the tab tests the
-   kind, never the aura type (`editableHere`, `settings/GeneralSpells.lua:129`) — and its profile-wide
+   kind, never the aura type (`editableHere`, `settings/GeneralSpells.lua:124`) — and its profile-wide
    edits reach the compiler through `FC.ProfileContext`. A new `kind` needs a branch in both
    `excludeCategory` and `includeCategory`, and a grid in `GRID_BY_KIND` (`settings/Filters.lua`),
    plus an entry in `GRIDS` when the grid is new.

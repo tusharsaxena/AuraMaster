@@ -186,7 +186,7 @@ Total.
 - user categories: the name cap counts characters, so a non-ASCII name is never cut mid-sequence
 - user categories: a deleted category is gone from the grid and from the union, and Uncategorized is still last
 
-### test_migrations.lua (31)
+### test_migrations.lua (32)
 
 - migrations: NS.SCHEMA_VERSION is the runner's target, the last step's version
 - migrations: a legacy v1 account with NO stamp runs every step
@@ -194,6 +194,7 @@ Total.
 - migrations: a stored stamp survives the logout strip, so the next build's step runs
 - migrations: every step is idempotent on a fresh default profile
 - migrations: a step that raises leaves the stamp where it was and the addon loads
+- migrations: a step that raises part-way leaves every profile and the global as they were
 - migrations: an inactive profile is migrated too
 - migrations: v8 zeroes the old 0/-4 offset on a container attached to another, and nothing else
 - migrations: a v7 account climbs to v8 in every profile
@@ -521,7 +522,7 @@ Total.
 - container: an engine whose frame level reads secret leaves the blocker at level 0, never raising (E)
 - container: ApplyVisibility records the hang mode for test mode, unlocked and locked; Park and Destroy reset it
 
-### test_container_views.lua (20)
+### test_container_views.lua (21)
 
 - container views: a target buff container is built on the view its unit's reaction picks
 - container views: player debuffs are always built on the blizzard view, player buffs on the ids view
@@ -531,6 +532,7 @@ Total.
 - container views: an update that finds the reaction changed sends the new view's values
 - container views: an update that leaves the plan's view values alone still sends the view switch
 - container views: a view change writes one [Filter] line, and an unchanged view none
+- container views: with logging off a view change builds no [Filter] line
 - container views: a setter the engine refuses is caught, and logged once
 - container views: a target swap switches the view BEFORE it refreshes the engine
 - container views: a focus swap moves focus containers only
@@ -626,13 +628,14 @@ Total.
 - twins: Diagnostics' frame, shown and button counts read the main, never a twin
 - twins: the empty watch reads the main's pool only
 
-### test_containermanager.lua (41)
+### test_containermanager.lua (42)
 
 - manager: Create appends a container, names it uniquely and announces it
 - manager: two containers with one name become 'X' and 'X (2)'
 - manager: deleting a container sends the ones attached to it back to the screen
 - manager: Rename trims, refuses an empty name and keeps names unique
 - manager: names that differ only in case are not unique
+- manager: UniqueName keeps counting past (999), never answering a taken name
 - manager: Duplicate copies every setting under a new id and name, offset on screen
 - manager: CopyFrom copies the chosen section, never the name or the position
 - manager: CopyFrom and ResetPositions write through the seam, send no CONTAINERS_CHANGED, and report a rejected write
@@ -936,7 +939,7 @@ Total.
 - hang: a test-mode chain locked shows no strips and keeps its own seams
 - hang: HangMode reads the recorded mode, and before any visibility pass falls back on the preview
 
-### test_emptywatch.lua (31)
+### test_emptywatch.lua (32)
 
 - empty: a token-only group holding an aura is not empty, asked with a count of one
 - empty: a token-only group with nothing to show is empty
@@ -948,6 +951,7 @@ Total.
 - empty: the prediction reads the ACTIVE view's groups
 - empty: a max duration drops a permanent aura and one that runs longer
 - empty: dispel types include and exclude
+- empty: a secret dispel type is not knowable, checked before it is compared with anything
 - empty: a flag the aura data does not carry is not knowable
 - empty: a read that raises, a secret field and secret auras are not knowable
 - empty: weapon enchants present, absent, and permanent under Hide permanent
@@ -1112,7 +1116,7 @@ Total.
 - test strip: the drop of a drag places it again, and a parked container hides it
 - test strip: a block whose edges read secret still carries its strip, unflipped, as wide as its block
 
-### test_anchors_place.lua (11)
+### test_anchors_place.lua (13)
 
 - place: a capped strip covers its bar exactly, one gap above it growing down
 - place: a shown name label pushes the strip out one row: strip, label, block
@@ -1123,8 +1127,10 @@ Total.
 - place: in test mode the test strip takes the hidden drag strip's slot locked, and stacks beyond it unlocked
 - place: a stack that would leave the screen's top flips under the block, and the clamp follows it
 - place: a drop places the strip again through the library and re-clamps the anchor
-- place: on a secret anchor the drag strip still spans its bar, from configuration
+- place: on a secret anchor the drag strip spans its bar through place.width
 - place: on a secret anchor the test strip is drawn as wide as its block, never at zero
+- place: the strip extent carries no GetWidth override, so it answers the engine's read
+- place: on a secret anchor a one-icon container's test strip matches its overhanging drag strip
 
 ### test_anchors_column.lua (21)
 
@@ -1755,7 +1761,7 @@ Total.
 - layers: the drag-time snap highlight is in the popup tier, under tooltips (AUR-Z05)
 - layers: the Strata row's tooltip is the library's O.StrataTooltip over the row's own values (AUR-Z07)
 
-### test_disabled.lua (18)
+### test_disabled.lua (19)
 
 - disabled: enabled, the addon registers a non-empty set
 - disabled: every registration the addon owns is UNREGISTERED, not gated
@@ -1763,6 +1769,7 @@ Total.
 - disabled: what MUST survive does — the dispatcher, the panel, AceDB and the launcher
 - disabled: nothing is left armed, and nothing arms itself afterwards
 - disabled: a queued apply and a queued scan are canceled, not left armed
+- disabled: the skin notice's combat retry and the login skin offer are canceled, and write nothing
 - disabled: every frame that was shown is hidden, at the source
 - disabled: firing every baseline event writes nothing, says nothing and shows nothing
 - disabled: every reserved verb answers, and the bare /am opens the panel
@@ -2075,7 +2082,7 @@ Total.
 - general → dispel colors: a swatch writes its own type's color and re-applies every container
 - general → dispel colors: the page's Defaults restores them
 
-### test_skinsetup.lua (19)
+### test_skinsetup.lua (21)
 
 - Skin seam: the owner is the folder name, and NS.Skin is its facade
 - Skin seam: the read answers the client's default skin before the profile store exists
@@ -2096,6 +2103,8 @@ Total.
 - Skin seam: a profile switch, copy and reset each apply that profile's skin
 - Skin seam: NS.ApplySkin hands the library this addon's owner
 - Skin seam: the drag strip is built for this addon's owner
+- Skin seam: a notice asked in combat arms one retry, which claims it once combat ends
+- Skin seam: the notice's retry is the library's SkinNoticeArm, asked through the stand-down predicate
 
 ### test_skin_surfaces.lua (7)
 
@@ -2389,6 +2398,15 @@ Total.
 - filters: Hide all on Blizzard categories hides exactly that section, as one [Set] line and one apply (feedback #10)
 - filters: Show all on Spell categories shows exactly that section, whatever Blizzard categories say (feedback #10)
 
+### test_pages_flush_notes.lua (6)
+
+- flush notes: General > Presets has no flush note
+- flush notes: General > Spell categories has none, for a shipped category, one of yours and Weapon enchants
+- flush notes: General > Dispel colors leaves a row gap under the last bullet, not the bullets' hairline
+- flush notes: Filters > Categories and Overrides have none, on your buffs, your debuffs and a target's
+- flush notes: Layout > Position and growth has none under either Growth note, and no doubled gap
+- flush notes: Text > General has none under the Justify note or the Size to fit note
+
 ### test_pages_filters_overrides.lua (17)
 
 - filters: Overrides replaces Always / never, with a Whitelist and a Blacklist section
@@ -2679,9 +2697,10 @@ Total.
 - presets data: the call-out block starts at about the picker's top
 - presets data: Advanced on the owner's screen is their SmokeTest profile
 
-### test_presets_look.lua (4)
+### test_presets_look.lua (5)
 
-- presets data: debuff bars color by dispel type
+- presets data: built debuff bars color by dispel type, owner-colored roles by one color
+- presets data: owner one-color roles stay static after Apply, other debuff bars stay dispel
 - presets data: Player buffs, short keeps the template's blue
 - presets data: bar backgrounds are 50% opaque
 - presets data: names are numbered 1..N in the owner's order
@@ -2907,7 +2926,7 @@ Total.
 
 - prose: no authored file carries a British spelling from localization-§5's published list
 - prose: the gate carries localization-§5's two lists whole, and nothing of its own
-- prose: the exclusions this repository declared suppressed 19 of 286 tracked authored file(s), by: docs/spell-research/ [skipDirs in tests/prose_waivers.lua] (19): docs/spell-research/2026-09-20/ANALYSIS.md, docs/spell-research/2026-09-20/DIFF.md, docs/spell-research/2026-09-20/SOURCES.md, and 16 more (list bounded)
+- prose: the exclusions this repository declared suppressed 19 of 289 tracked authored file(s), by: docs/spell-research/ [skipDirs in tests/prose_waivers.lua] (19): docs/spell-research/2026-09-20/ANALYSIS.md, docs/spell-research/2026-09-20/DIFF.md, docs/spell-research/2026-09-20/SOURCES.md, and 16 more (list bounded)
 - prose: no path this repository narrows the gate by is loaded by a TOC
 - prose: every path this repository narrows the gate by is one .pkgmeta keeps out of the zip
 - prose self-test: the carve-out suppresses the named generated folder, and only it
@@ -2924,7 +2943,7 @@ Total.
 - prose self-test: the disclosure names what each entry suppressed, and says when it is bounded
 - prose self-test: a malformed waived is a failure, not a silence
 
-### test_surface_parity.lua (11)
+### test_surface_parity.lua (12)
 
 - parity: the Core stub publishes everything core/CoreSetup.lua publishes live
 - parity: the DebugLog stub carries every member the addon calls
@@ -2934,6 +2953,7 @@ Total.
 - parity: the Slash stub carries every dispatcher member the addon calls
 - parity: the Slash stub's refusal line is the library's own format, byte for byte
 - parity: the degraded Skin facade answers every name the live facade carries
+- parity: the degraded facade's Escape writes the live facade's bytes for every owner color token
 - parity: each host-copy skin token is the live library's Ka0s Default value
 - parity: the Skin seam publishes the same NS members on both paths
 - parity: the degraded facade answers the owner tokens' Ka0s Default values
@@ -3073,7 +3093,7 @@ Total.
 | test_database.lua | 56 |
 | test_database_steps.lua | 17 |
 | test_database_categories.lua | 28 |
-| test_migrations.lua | 31 |
+| test_migrations.lua | 32 |
 | test_schema.lua | 38 |
 | test_schema_paths.lua | 38 |
 | test_settings_pin.lua | 1 |
@@ -3085,12 +3105,12 @@ Total.
 | test_situations_settings.lua | 11 |
 | test_unitfilter_settings.lua | 7 |
 | test_container.lua | 52 |
-| test_container_views.lua | 20 |
+| test_container_views.lua | 21 |
 | test_container_situations.lua | 16 |
 | test_container_zones.lua | 8 |
 | test_container_unitfilter.lua | 14 |
 | test_container_twins.lua | 32 |
-| test_containermanager.lua | 41 |
+| test_containermanager.lua | 42 |
 | test_containermanager_queue.lua | 13 |
 | test_compat.lua | 37 |
 | test_clients.lua | 9 |
@@ -3105,7 +3125,7 @@ Total.
 | test_anchors_seam.lua | 10 |
 | test_anchors_edges.lua | 14 |
 | test_anchors_hang.lua | 11 |
-| test_emptywatch.lua | 31 |
+| test_emptywatch.lua | 32 |
 | test_fontprimer.lua | 32 |
 | test_enchantreset.lua | 23 |
 | test_redraw.lua | 14 |
@@ -3114,7 +3134,7 @@ Total.
 | test_anchors_label.lua | 23 |
 | test_anchors_strip.lua | 7 |
 | test_anchors_teststrip.lua | 8 |
-| test_anchors_place.lua | 11 |
+| test_anchors_place.lua | 13 |
 | test_anchors_column.lua | 21 |
 | test_anchors_points.lua | 18 |
 | test_anchors_steady.lua | 8 |
@@ -3141,7 +3161,7 @@ Total.
 | test_blizzardframes.lua | 8 |
 | test_framepicker.lua | 15 |
 | test_layers.lua | 8 |
-| test_disabled.lua | 18 |
+| test_disabled.lua | 19 |
 | test_slash.lua | 35 |
 | test_slash_verbs.lua | 62 |
 | test_diagnostics.lua | 50 |
@@ -3152,7 +3172,7 @@ Total.
 | test_optionssetup.lua | 21 |
 | test_options_descriptor.lua | 19 |
 | test_pages_general.lua | 37 |
-| test_skinsetup.lua | 19 |
+| test_skinsetup.lua | 21 |
 | test_skin_surfaces.lua | 7 |
 | test_skin_hud.lua | 12 |
 | test_skin_flip.lua | 32 |
@@ -3169,6 +3189,7 @@ Total.
 | test_pages_general_categories.lua | 32 |
 | test_pages_containers.lua | 35 |
 | test_pages_filters.lua | 36 |
+| test_pages_flush_notes.lua | 6 |
 | test_pages_filters_overrides.lua | 17 |
 | test_pages_situations.lua | 11 |
 | test_pages_layout.lua | 52 |
@@ -3184,7 +3205,7 @@ Total.
 | test_defaults.lua | 31 |
 | test_presets_data.lua | 27 |
 | test_presets_cluster.lua | 13 |
-| test_presets_look.lua | 4 |
+| test_presets_look.lua | 5 |
 | test_database_restack.lua | 13 |
 | test_preset_icon_time.lua | 7 |
 | test_presets_apply.lua | 11 |
@@ -3200,7 +3221,7 @@ Total.
 | test_docs.lua | 7 |
 | test_sample_names.lua | 2 |
 | test_prose.lua | 18 |
-| test_surface_parity.lua | 11 |
+| test_surface_parity.lua | 12 |
 | test_vendor_sync.lua | 3 |
 | test_lintconfig.lua | 5 |
 | test_eol.lua | 2 |
@@ -3212,4 +3233,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2618** |
+| **Total** | **2635** |

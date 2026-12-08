@@ -1,6 +1,6 @@
 # Slash dispatch
 
-`/am` and its long form `/auramaster`. Required because `NS.COMMANDS` carries 27 commands, over the
+`/am` and its long form `/auramaster`. Required because `NS.COMMANDS` carries 27 commands (as measured on 2026-12-08), over the
 eight-or-more trigger (documentation-§3).
 
 ## Registration and dispatch
@@ -33,6 +33,67 @@ eight-or-more trigger (documentation-§3).
   passed *into* the library. The landing page renders the same table through `Slash.LandingRows`
   (`settings/About.lua`), so the page and `/am help` cannot drift.
 - Every line the addon prints carries the cyan `[AM]` tag (`NS.PREFIX`, slash-commands-§4).
+
+## The command list
+
+What each verb does, in `NS.COMMANDS` order, as a player reads it; the handler behind each is
+*The verbs*, below. Twenty-seven verbs as measured on 2026-12-08; `options` is an alias of `config`.
+
+| Command | What it does |
+|---|---|
+| `/am help` | List available commands |
+| `/am config` | Open the settings panel (a bare `/am` does the same) |
+| `/am skin` | Choose a skin: open the skin picker |
+| `/am enable` | Turn Aura Master on (every enabled container shows again) |
+| `/am disable` | Turn Aura Master off (hides every container) |
+| `/am list` | List every setting and its current value (container settings read the selected container) |
+| `/am get path` | Print a setting's current value |
+| `/am set path value` | Set a setting |
+| `/am reset path` | Reset one setting to its default |
+| `/am resetall` | Reset every setting to defaults (a profile reset) |
+| `/am profile [name]` | List profiles, current marked; with a name, switch to that existing profile (quotes stripped, case kept; an unknown name is refused, never created; refused in combat). The behavior is `LibKa0s-Slash-1.0`'s `CliProfile` (`docs/profiles.md`); answers while disabled |
+| `/am containers` | List your containers in the debug console; the selected one is marked. A report (debug-logging-§15): one chat pointer line, written with logging off; none yet is one chat line (`docs/debug.md`) |
+| `/am select id-or-name` | Choose the container settings apply to |
+| `/am new [unit] [type] [style]` | Create a container (`player`/`target`/`focus`/`pet`, `buffs`/`debuffs`/`enchants`, `bars`/`icons`/`text`) |
+| `/am delete id-or-name` | Delete a container |
+| `/am preset [name] [bars\|icons] [add]` | Open the preset picker, or apply a preset behind its confirm |
+| `/am lock` | Lock every container in place |
+| `/am unlock` | Unlock containers so they can be dragged |
+| `/am test [on\|off]` | Toggle test mode: placeholder auras on every container; refused in combat |
+| `/am pick` | Attach the selected container to a frame by clicking it |
+| `/am resetposition` | Move every container back to its default screen position |
+| `/am forgettimed` | Forget which buffs were learned to have a duration |
+| `/am redraw [light\|full]` | Repaint every container. `light` turns every live engine off and on again now, in any state, combat and aura secrecy included (the weapon-enchant flip, SP-AMX-01). `full` primes the fonts, does the same flip, then asks for one system apply of every container, which re-dresses every button in place; while combat or aura secrecy holds applies that part waits, the line says so and the usual deferral notice follows. A bare `/am redraw` runs `full` when nothing holds an apply, else `light` with a line saying a full one waits. While a perf capture stands the addon down, `full` and a bare `/am redraw` do nothing and say so, and `light` repaints 0. Neither form retires or builds an engine |
+| `/am debug [on\|off\|diagnostics]` | Toggle the debug console; `on`/`off` enable or disable logging; `diagnostics` writes the diagnostic report, the same as `/am diagnostics` |
+| `/am diagnostics` | Write the diagnostic report to the debug console (`docs/debug.md`); answers while disabled |
+| `/am perf …` | Measure performance — bare `/am perf` opens the workflow |
+| `/am version` | Print the addon version |
+
+`enable` and `disable` are **aliases, not state**: both write the Master controls Enable row's own
+path through `NS.SetByPath`, so the verb and the checkbox cannot disagree. The dispatcher is
+registered in `OnInitialize` and is never torn down, so every verb — `enable` above all — still
+answers while the addon is disabled (slash-commands-§2). What disabling *does* do is
+`docs/ARCHITECTURE.md` → *The disabled state*.
+
+### `/am test` and the test-mode strip
+
+`/am test` is the test mode's verb (preview-mode): unlocking no longer previews, so the placeholders
+have a switch of their own, shared with the Master controls *Test mode* checkbox and the launcher
+menu's *Test mode* entry. While it is on and unlocked, each strip reads its name and then an orange
+TEST. Nothing draws a TEST over the placeholders: the owner removed that marker (D-14 of
+Ka0sAddonsCommonTasks `docs/2026-10-30-SKIN_FONTS_AND_FEEDBACK/`, image-35, where it covered a bar's
+name). The test mode's marker is LibKa0s-Widgets-1.0's amber mode strip (`Anchors.UpdateTestStrip`,
+AD-88-AM, LibKa0s#88; preview-mode's *Where the strip sits*, v2.110.0, which retired WS-01's HUD
+exemption): since PS-AM (LibKa0s#120) docked by the library on the container's drag strip
+(`dock = "anchor"`): beyond the drag strip unlocked and in its slot locked, so outside the name label
+and the block, as wide as the drag strip, and flipped with it when the stack would leave the
+screen. It takes the mouse, its right-click the drag strip's, only while the drag strip shows. A
+container whose top edge another joins carries none, so the strip sits on the top of each chain
+(growing down, every container but an after follower; growing up, every container with no enabled
+after follower above it), and the seam does not move (SS-3). It is placed again after a drop
+(`Snap.Drop`, `Anchors.PlaceStrips`). The library reads every edge through its guarded measure, so a
+block whose edges read secret (a container on a frame that holds an aura engine) still carries the
+strip, unflipped.
 
 ## The verbs
 
@@ -95,6 +156,9 @@ the third addition: like `debug` it is a diagnostic, not a feature, and the repo
 when something is misbehaving. `profile` is the fourth: the library does not reserve it, so the host
 names it, and a switch to a profile where the addon is on is how a disabled player brings it back
 (`NS.OnProfileChanged` re-reads the latch).
+
+The Master controls **Test mode** checkbox refuses a start the same way, on the same line, and the
+launcher menu's *Test mode* entry is grayed; turning test mode off stays allowed.
 
 **The gate is the library's**, closed by the descriptor's `isEnabled` (`NS.EnabledStored`, the one enabled predicate `core/LifecycleSetup.lua` publishes) at the bottom of
 `settings/Slash.lua`, with `liveVerbs` naming the live set as data. There is no wrapper around the

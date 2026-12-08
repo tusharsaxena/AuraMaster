@@ -362,9 +362,15 @@ if not lib then
     -- without the library nothing opens, and the reason is "absent", which NS.RunSkinVerb words.
     Helpers.SkinVerb = function() return nil, "absent" end
     Helpers.SkinNotice = function() return nil, "unavailable" end
-    -- The gap RenderWarnings leaves under its orange lines: a zero placeholder, never a plausible
-    -- figure, since nothing is drawn without the library (RenderWarnings is a no-op above).
-    Helpers.WARNINGS_GAP = 0
+    -- The notice's combat retry (LibKa0s v1.129.0, OptionsSkinPickerQueue minor 2): an inert notice,
+    -- since there is nothing to show and so nothing to retry or cancel.
+    Helpers.SkinNoticeArm = function()
+        return {
+            Ask = function() return nil, "unavailable" end,
+            Cancel = function() end,
+            Pending = function() return false end,
+        }
+    end
     Helpers.CreateOptionsPanel = sayMissing
     Helpers.OpenOptionsPanel = sayMissing
 
@@ -503,20 +509,16 @@ function Helpers.ContainerBanner(ctx, opts)
 end
 
 --- One orange line per thing the aura engine will silently not do for this container, above the
---- tab's rows (modules/FilterCompiler.lua's plan warnings).
---- The gap under the last orange line, so it does not run straight into the first section's heading
---- (the owner's request, 2026-10-02). The same figure as the addon's other section gaps.
-Helpers.WARNINGS_GAP = 10
-
+--- tab's rows (modules/FilterCompiler.lua's plan warnings). The last one carries the row gap under
+--- it, so it does not run straight into the first section's heading (the owner's request,
+--- 2026-10-02; `gapBelow`, OptionsWidgets minor 47, LibKa0s#127).
 function Helpers.RenderWarnings(ctx, cfg)
     local plan = NS.FilterCompiler.Compile(cfg, NS.FilterCompiler.ProfileContext())
     local warnings = plan.warnings or {}
-    for _, w in ipairs(warnings) do
-        Helpers.TextRow(ctx, (NS.PanelEscape("am.planWarn") or "") .. L[w] .. "|r")
-    end
-    if #warnings > 0 then
-        local scroll = Helpers.EnsureScroll and Helpers.EnsureScroll(ctx)
-        if scroll then Helpers.AddSpacer(scroll, Helpers.WARNINGS_GAP) end
+    local n = #warnings
+    for i, w in ipairs(warnings) do
+        Helpers.TextRow(ctx, (NS.PanelEscape("am.planWarn") or "") .. L[w] .. "|r",
+            i == n and { gapBelow = true } or nil)
     end
 end
 

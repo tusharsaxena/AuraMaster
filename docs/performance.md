@@ -108,7 +108,7 @@ Declared in report order in `buckets` (`core/PerfSetup.lua:48`), each bracketed 
 |---|---|---|---|
 | `unitSwap` | — | `core/AuraMaster.lua:219`, `:226` | The one path driven by play: target, focus or pet changed, so every container on that unit calls the engine's `UpdateAllAuras`. On a target or focus swap the bracket first spans `CM.ApplyViews` (`modules/ContainerManager.lua:431`): each container whose view moved calls the engine's `SetAuraGroupFilterString` and `SetAuraGroupCandidateFilters` per group, each ending in its own `UpdateAllAuras`. After the refresh it spans `CM.ApplyUnitGate` (filter situations S6): the visibility pass of each container whose Unit type answer moved, none for a container with no gate. It switches quietly: no `emptyPass` runs inside the bracket, because EmptyWatch re-predicts from its own swap handler (see that row). Whatever the engine does synchronously inside these calls lands here |
 | `applyPass` | — | `modules/ContainerManager.lua:358-366` | The coalesced pass applying pending configuration to every dirty container, plus re-placing container-attached ones |
-| `applyContainer` | `applyPass` | `modules/Container.lua:597-644` | One container: compile, place, build or update the engine, restyle, visibility. The call site passes `"applyPass"`, so the record carries observed containment |
+| `applyContainer` | `applyPass` | `modules/Container.lua:599-646` | One container: compile, place, build or update the engine, restyle, visibility. The call site passes `"applyPass"`, so the record carries observed containment |
 | `visibilityPass` | — | `modules/ContainerManager.lua:385` | The show ladder over every container, on combat transitions, world entry and the master rows |
 | `styleElement` | — | `modules/Style.lua:738-749` | Dressing one bar, icon or line of text: called by the engine's `initializeFrame` as it creates buttons, by a restyle, and by the preview |
 | `timedScan` | — | `modules/TimedSpells.lua` `scanTick` | One readable-state scan of the player's and pet's buffs, 0.5 s after their auras changed or the readable gate reopened. The addon's only aura-driven Lua path while locked; absent from a capture with no "without a duration" container |
@@ -171,7 +171,7 @@ then the combat-restricted half (Blizzard frames handed back and a visibility pa
 `PLAYER_REGEN_ENABLED` when combat refuses it. `Container:ShouldShow` checks **the latch** as step 0, so
 every engine is disabled and nothing — a combat transition, a target swap, a settings change — can
 enable one behind it, and `CM.RequestApply` arms no timer. `standUp`
-(`core/LifecycleSetup.lua:158`) re-registers the events, subscribes again, builds any container
+(`core/LifecycleSetup.lua:161`) re-registers the events, subscribes again, builds any container
 the addon never built while down, moves target, focus, player and pet containers to the view their
 unit and Situations setting pick now (before any engine is re-enabled), and re-applies every container from the settings **as they are
 then**, never a snapshot. `NS.Perf.suspended` still reads true through the whole of arm B — the
@@ -219,6 +219,8 @@ charged to the addon. Figures from bundles recorded before this change are not c
 | `restyleTextGlow` | The same Text starter with the glow on, ten live buttons on its main and on each of its `C.TEXT_GLOW_TWINS` twin engines (`modules/Container_Twins.lua`): every button re-dressed per restyle, the twins' in the glow, and no frame built |
 | `visibilityPass` | The show ladder over every container (`ContainerManager.ApplyVisibility`): one `SetEnabled` per engine, the glowing starter's twins included from `restyleTextGlow` on. Pinned at 8: the 4 starters and the 4 twins |
 | `unitSwap` | A target change refreshing the containers on that unit |
+| `viewSwap` | The target starter's view flipping with the target's reaction (`Container:ApplyView`), logging off: `NoteView` builds its `[Filter]` line's arguments only behind the gate (debug-logging-§4) |
+| `viewSwapAbsent` | The same loop with `NoteView` reduced to its bookkeeping and no trace. `viewSwap` must allocate no more |
 | `probeOverheadOff` | The hottest bracketed path with capture off |
 | `probeOverheadOn` | The same path with capture on, for orientation; must make the same engine calls |
 | `probeAbsent` | The same bodies with no brackets at all. `probeOverheadOff` must match its engine calls and allocate no more, which is the evidence that a dormant bracket costs nothing (performance-§9) |

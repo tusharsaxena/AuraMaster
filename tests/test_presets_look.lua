@@ -25,47 +25,83 @@ local OWNER_BAR_COLOR = {
 
 -- ── the bar look and the numbered names (spec section 17.3-4) ─────────────────────────────────
 
-test("presets data: debuff bars color by dispel type", function()
+--- One owner-colored role's bars: One color, in the role's own color, opaque, decided by neither the
+--- skin nor the class color. red under: the owner's colored roles left to the dispel or blue default.
+local function assertOwnerBarColor(bars, want, what)
+    assertEqual(bars.colorMode, "static", what .. ": Fill > Color by is One color")
+    assertNear(bars.barColor.r, want[1] / 255, 1e-9, what .. ": red")
+    assertNear(bars.barColor.g, want[2] / 255, 1e-9, what .. ": green")
+    assertNear(bars.barColor.b, want[3] / 255, 1e-9, what .. ": blue")
+    assertEqual(bars.barColor.a, 1, what .. ": opaque")
+    assertEqual(bars.barColorFromSkin, false, what .. ": the skin does not decide it")
+    assertEqual(bars.useClassColorBar, false, what .. ": nor the class color")
+end
+
+--- One built spec's bar color mode, by its role and aura type. Answers 1 for a debuff bar the dispel
+--- claim covered, else 0, so the case can prove it saw one.
+local function assertBarColorMode(spec, what)
+    local o = spec.overrides
+    if o.style ~= "bars" then return 0 end
+    local want = OWNER_BAR_COLOR[spec.role]
+    if want then
+        assertOwnerBarColor(o.bars, want, what)
+        return 0
+    end
+    if o.auraType == "HARMFUL" then
+        -- red under: a debuff bar left to the template's "static" fill
+        assertEqual(o.bars.colorMode, "dispel", what .. ": Fill > Color by is By dispel type")
+        return 1
+    end
+    assertEqual(o.bars.colorMode, "static", what .. ": a buff bar keeps one color, written")
+    return 0
+end
+
+--- The role key behind each stored container name a preset builds, by the role's localized name
+--- (the "[NN] " prefix stripped), read from the build itself so no role name is kept here by hand.
+local function roleByName(P, name)
+    local map = {}
+    for _, spec in ipairs(P.Build(name, "bars", 1920, 1080)) do
+        map[spec.overrides.name:match("^%[%d+%] (.+)$")] = spec.role
+    end
+    return map
+end
+
+--- The color mode a stored bars container must carry after Apply: dispel for a debuff role the owner
+--- did not color (no OWNER_BAR_COLOR entry), static for every other.
+local function storedColorMode(roles, c)
+    local role = roles[c.name:match("^%[%d+%] (.+)$")]
+    assertTrue(role ~= nil, c.name .. ": the stored container maps back to a built role")
+    local colored = OWNER_BAR_COLOR[role] ~= nil
+    return (c.auraType == "HARMFUL" and not colored) and "dispel" or "static"
+end
+
+test("presets data: built debuff bars color by dispel type, owner-colored roles by one color", function()
     local P = NS.PresetData
     local n = 0
     for _, name in ipairs(NAMES) do
         for _, look in ipairs(P.LOOKS) do
             for _, spec in ipairs(P.Build(name, look, 1920, 1080)) do
-                local o, what = spec.overrides, ("%s/%s %s"):format(name, look, spec.role)
-                if o.style == "bars" and OWNER_BAR_COLOR[spec.role] then
-                    -- red under: the owner's colored roles left to the dispel or blue default
-                    local want = OWNER_BAR_COLOR[spec.role]
-                    assertEqual(o.bars.colorMode, "static", what .. ": Fill > Color by is One color")
-                    assertNear(o.bars.barColor.r, want[1] / 255, 1e-9, what .. ": red")
-                    assertNear(o.bars.barColor.g, want[2] / 255, 1e-9, what .. ": green")
-                    assertNear(o.bars.barColor.b, want[3] / 255, 1e-9, what .. ": blue")
-                    assertEqual(o.bars.barColor.a, 1, what .. ": opaque")
-                    assertEqual(o.bars.barColorFromSkin, false, what .. ": the skin does not decide it")
-                    assertEqual(o.bars.useClassColorBar, false, what .. ": nor the class color")
-                elseif o.style == "bars" and o.auraType == "HARMFUL" then
-                    n = n + 1
-                    -- red under: a debuff bar left to the template's "static" fill
-                    assertEqual(o.bars.colorMode, "dispel", what .. ": Fill > Color by is By dispel type")
-                elseif o.style == "bars" then
-                    assertEqual(o.bars.colorMode, "static", what .. ": a buff bar keeps one color, written")
-                end
+                n = n + assertBarColorMode(spec, ("%s/%s %s"):format(name, look, spec.role))
             end
         end
     end
     assertTrue(n > 0, "the case saw debuff bars")
-    -- What is stored after Apply: the template's "static" does not win over it.
+end)
+
+test("presets data: owner one-color roles stay static after Apply, other debuff bars stay dispel", function()
+    -- What is stored after Apply: the template's "static" does not win over dispel, and dispel does
+    -- not win over an owner-colored role. red under: a role dropped from OWNER_BAR_COLOR
     local env = freshEnv()
     env.Helpers.SkinPicker = function() return nil end
     assertTrue(env.Presets.Apply("advanced", "bars", "replace"))
+    local roles, n = roleByName(NS.PresetData, "advanced"), 0
     for _, c in ipairs(env.Database.GetContainers()) do
         if c.style == "bars" then
-            local role = c.name:match("^%[%d+%] (.+)$")
-            local colored = role == env.L["Target special (mine)"]
-                or role == env.L["Target crowd control"] or role == env.L["Target cooldowns, players"]
-                or role == env.L["Weapon enchants"]
-            assertEqual(c.bars.colorMode, (c.auraType == "HARMFUL" and not colored) and "dispel" or "static", c.name)
+            n = n + 1
+            assertEqual(c.bars.colorMode, storedColorMode(roles, c), c.name)
         end
     end
+    assertTrue(n > 0, "the case saw stored bars")
 end)
 
 test("presets data: Player buffs, short keeps the template's blue", function()

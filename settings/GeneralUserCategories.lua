@@ -23,12 +23,6 @@ local H = NS.Helpers
 local C = NS.Constants
 local Cat = NS.Categories
 
--- The gap a subsection heading gets above it. Mirrors the library's own SECTION_TOP_SPACER, which
--- `H.Section` emits only for a schema-driven page; this tab is drawn by hand, so it supplies its
--- own. See the note at the `H.Section` call in settings/GeneralSpells.lua's `renderSpells` for why
--- the number is a literal. Published for that file, which draws two more such headings.
-local SECTION_GAP = 10
-
 local spellCategory   -- session: which category the tab edits (the first when unset)
 
 -- THE 'THIS CATEGORY' BLOCK ANSWERS IN THE PANEL, NOT ONLY IN THE CHAT FRAME. Pressing Create with
@@ -358,7 +352,7 @@ local function renderBroken(ctx)
     H.TextRow(ctx, count == 1
         and L["Aura Master cannot read 1 of this profile's saved categories, so it is in no list and nothing is using it. It cannot be repaired from here, but you can be rid of it."]
         or L["Aura Master cannot read %d of this profile's saved categories, so they are in no list and nothing is using them. They cannot be repaired from here, but you can be rid of them."]
-        :format(count))
+        :format(count), { gapBelow = true })
     H.RenderGrid(ctx, { { make = function(_, parent)
         local btn = NS.AceGUI:Create("Button")
         NS.SkinPaintAce(btn)   -- this owner's skin (core/SkinSetup.lua)
@@ -492,8 +486,8 @@ end
 ---     things you can do to what it is showing. A heading between a control and the two controls
 ---     that act on it was a landmark separating things that belong together.
 ---   * WHAT KEEPS IT READING AS BLOCKS rather than a run-on is the gap below, not a heading above:
----     the picker and its two acts are consecutive grid rows and read as one block, and SECTION_GAP
----     plus "Make a new category" closes it off -- the same gap that already separates the create
+---     the picker and its two acts are consecutive grid rows and read as one block, and the section
+---     gap above "Make a new category" (`gapAbove`) closes it off -- the same gap that already separates the create
 ---     form from "Spells in this category". For a shipped category the block collapses to nothing
 ---     and the gap lands directly under the picker line, which is one gap and not two.
 ---
@@ -518,7 +512,6 @@ end
 --- the only undo a rename has.
 local function renderManage(ctx, def)
     settleNotice(def)
-    local scroll = H.EnsureScroll(ctx)
     -- Directly under the picker, under no heading, and only for a category the player made: a
     -- shipped one draws nothing here at all.
     if Cat.IsUserCategory(def) then
@@ -526,8 +519,7 @@ local function renderManage(ctx, def)
     end
     if notice then H.TextRow(ctx, notice) end
     renderBroken(ctx)
-    if scroll then H.AddSpacer(scroll, SECTION_GAP) end
-    H.Section(ctx, L["Make a new category"])
+    H.Section(ctx, L["Make a new category"], { gapAbove = true })
     -- NAME AND CREATE ON ONE LINE, AURA TYPE UNDER THEM (owner, from the live panel, 2026-09-22).
     -- It pairs the box with the button that consumes it, the way Rename pairs with Delete above,
     -- and it leaves Aura type on its own line where a dropdown reads as a setting rather than as
@@ -548,7 +540,6 @@ end
 -- answer line itself (the picker line's Restore answers through it too), and
 -- `Selected` / `SetSelected` the tab's one selection (see the header).
 NS.GeneralUserCategories = {
-    SECTION_GAP = SECTION_GAP,
     Render = renderManage, EndVisit = endVisit, Rerender = rerender, Say = say,
     Selected = function() return spellCategory end,
     SetSelected = function(key) spellCategory = key end,

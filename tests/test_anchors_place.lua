@@ -1,8 +1,9 @@
 -- tests/test_anchors_place.lua - where the drag strip and the test-mode strip are DRAWN, resolved to
 -- rectangles against the container's anchor (PS-AM, LibKa0s#120). The strip's placement and width
--- are the library's since PS-AM (`spec.place`, WidgetsDragHandle minor 18, WidgetsDragPlace minor 1):
+-- are the library's since PS-AM (`spec.place`, WidgetsDragHandle minor 18, WidgetsDragPlace minor 1;
+-- the width stated as `place.width` since WidgetsDragPlace minor 3, LibKa0s#131):
 -- centered on the edge the auras grow away from, `DRAG_HANDLE.GAP` out, as wide as
--- `max(extent width, Measure())`, the test strip docked beyond it (`dock = "anchor"`). The extent is
+-- `max(width, Measure())`, the test strip docked beyond it (`dock = "anchor"`). The extent is
 -- this addon's (modules/Anchors.lua, placeExtent): the block's span from its start corner, pushed out
 -- past a shown name label, so the order still reads strip, label, block.
 --
@@ -272,11 +273,12 @@ end)
 --
 -- A container attached to another container's engine frame, or to a frame whose geometry reads
 -- secret, answers its rect as secret, and so does every frame built under its anchor
--- (docs/midnight-quirks.md; tests/wow_mock.lua's __layOut). The library sizes the strip with
--- `ApplyWidth(extent:GetWidth())` and the docked test strip with `handle:GetWidth() or
--- extent:GetWidth()`, through a guarded measure that answers nil for a secret. The extent therefore
--- answers the span it was given from configuration (placeExtent), so neither width is read back from
--- the engine: the strip spans its block, and the test strip is drawn as wide as the block, not at zero.
+-- (docs/midnight-quirks.md; tests/wow_mock.lua's __layOut). Every engine width read there is secret,
+-- so the place spec states the width from configuration: `place.width` answers the span placeExtent
+-- set (WidgetsDragPlace minor 3, LibKa0s#131). The library floors the strip's ApplyWidth at it and
+-- sizes the docked test strip to the width it gave the strip, so neither width is read back from the
+-- engine: the strip spans its block, the test strip is drawn as wide as the strip, never at zero, and
+-- the extent carries no GetWidth override of its own.
 
 --- The last width `f` was given, recorded through its own SetWidth (the library's shadow kept).
 local function lastWidth(f)
@@ -299,7 +301,7 @@ local function secretContainer(NS, mocks, id, width, measure)
     return inst, cfg
 end
 
-test("place: on a secret anchor the drag strip still spans its bar, from configuration", function()
+test("place: on a secret anchor the drag strip spans its bar through place.width", function()
     local NS, mocks = fresh()
     local inst, cfg = secretContainer(NS, mocks, 1, 300, 40)
     assertEqual(cfg.style, "bars")
@@ -308,7 +310,7 @@ test("place: on a secret anchor the drag strip still spans its bar, from configu
     assertTrue(inst.handle.__secretRect and inst.stripExtent.__secretRect, "both read secret")
     -- red under: the extent's width read back from the engine (secret, so the label's natural 156)
     assertEqual(w.w, 300, "the bar's span, as with plain geometry")
-    assertEqual(inst.stripExtent:GetWidth(), 300, "the extent answers the span it was given")
+    assertEqual(inst.stripExtent.span, 300, "the span the place spec's width answers")
     -- and again on a show, which the library places through its own OnShow
     inst.handle:Hide(); inst.handle:Show()
     assertEqual(w.w, 300, "a show re-fits to the same span")
@@ -338,4 +340,43 @@ test("place: on a secret anchor the test strip is drawn as wide as its block, ne
     NS.SetByPath("locked", false)
     mocks.__fireTimers()
     assertEqual(box[ts], 300, "unlocked, beyond the drag strip: still the span")
+end)
+
+test("place: the strip extent carries no GetWidth override, so it answers the engine's read", function()
+    local NS, mocks = fresh()
+    local inst = secretContainer(NS, mocks, 1, 300, 40)
+    NS.Anchors.UpdateHandle(inst, true)
+    assertTrue(inst.stripExtent ~= nil, "the extent is made on the first placement")
+    -- The mock's laid-out frames answer GetWidth through a rawset reader, so the override shows as
+    -- the read's answer: the engine's (secret), not the span a host function hands back.
+    -- red under: the PS-AM override (extentWidth), which place.width retires
+    assertTrue(inst.stripExtent:GetWidth() == mocks.__SECRET, "the engine's read, not the span")
+end)
+
+test("place: on a secret anchor a one-icon container's test strip matches its overhanging drag strip", function()
+    -- The one limit docs/revendor/2026-12-01-v1.124.0/03_DECISIONS.md left open: a bar narrower than
+    -- its label overhangs it, and the test strip docked beyond it took the extent's span, not the
+    -- drag strip's width, because the handle's own width read secret.
+    local NS, mocks = fresh()
+    local inst = secretContainer(NS, mocks, 1, 30, 200)
+    local real = mocks.CreateFrame
+    local box = {}
+    mocks.CreateFrame = function(...)
+        local f = real(...)
+        if select(3, ...) == inst.anchor then
+            local prev = f.SetWidth
+            rawset(f, "SetWidth", function(self, v) box[self] = v; return prev(self, v) end)
+        end
+        return f
+    end
+    local w = lastWidth(inst.handle)
+    NS.Preview.SetTestMode(true)
+    NS.SetByPath("locked", false)
+    mocks.__fireTimers()
+    mocks.CreateFrame = real
+    local ts = inst.testStrip
+    assertTrue(ts and ts:IsShown(), "test mode: the strip is up")
+    assertTrue(w.w ~= nil and w.w > 30, "the drag strip overhangs its 30-wide bar")
+    -- red under: the extent's span (30) for the test strip
+    assertEqual(box[ts], w.w, "the test strip takes the drag strip's width")
 end)

@@ -1,0 +1,9 @@
+# 04 Execution plan
+
+One commit per adopted candidate, each after the re-vendor commit `8161703`, each with its characterization case written first and the gate green (luacheck 0/0, `lua tests/run.lua` on both kit profiles, `python3 -m pytest -q tools/spell-research`).
+
+| # | Files | Test written first | The assertion that proves it | Commit |
+|---|---|---|---|---|
+| C1 | `modules/Anchors.lua`; comments in `tests/test_anchors_place.lua`, `tests/test_anchors_teststrip.lua`; `docs/module-map.md`, `docs/data-flow.md`; smoke CONT-37 | `place: the strip extent carries no GetWidth override, so it answers the engine's read` (red under the override); `place: on a secret anchor a one-icon container's test strip matches its overhanging drag strip` (green on the copy: class A) | The extent's `GetWidth` answers the engine's secret; deleting the `width` line turns three secret-geometry cases red (checked by hand) | `3e5db3c` |
+| C2 | `core/SkinSetup.lua`, `settings/OptionsSetup.lua`, `tests/test_surface_parity.lua`; `docs/appearance.md`, `docs/module-map.md` | `Skin seam: a notice asked in combat arms one retry, which claims it once combat ends` (characterization, green both sides); `Skin seam: the notice's retry is the library's SkinNoticeArm, asked through the stand-down predicate` (red before) | One `SkinNoticeArm` call per session with `isStoodDown == NS.IsStoodDown`; `test_disabled`'s cancel-and-write-nothing case unchanged | `49bd44b` |
+| C3 | eight `settings/` files, `tests/test_options_descriptor.lua`, `tests/test_pages_filters.lua`, new `tests/test_pages_flush_notes.lua`; `docs/module-map.md`, `docs/settings-panel.md`; smoke PANEL-29 | `tests/test_pages_flush_notes.lua`, six cases, all seen red before the change | `#Kit.flushNotes(group) == 0` over every group the page drew; the follower note has exactly one spacer; the last Dispel bullet's spacer is `ROW_VSPACER` | `4bd07f6` |

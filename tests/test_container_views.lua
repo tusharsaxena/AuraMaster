@@ -270,6 +270,27 @@ test("container views: a view change writes one [Filter] line, and an unchanged 
         .. ": spell lists off, only Blizzard categories set to Show (NPC; unit cannot be assisted)")
 end)
 
+test("container views: with logging off a view change builds no [Filter] line", function()
+    -- debug-logging-§4: a trace's arguments are built only behind the gate. ApplyView runs on every
+    -- target and focus swap, so the line's name lookup, IdsMode and reason concat must cost nothing
+    -- while logging is off. Measured as the IdsMode calls one view change makes, logging off against on.
+    local NS, mocks, inst = targetBuffs(false)
+    local FC, calls = NS.FilterCompiler, 0
+    local real = FC.IdsMode
+    FC.IdsMode = function(...) calls = calls + 1; return real(...) end
+    NS.State.debug = false
+    mocks.__canAssist.target = true
+    assertTrue(inst:ApplyView(), "the view moved")
+    local off = calls
+    calls = 0
+    record(NS, { Filter = true })
+    mocks.__canAssist.target = false
+    assertTrue(inst:ApplyView(), "the view moved back")
+    FC.IdsMode = real
+    -- red under: NoteView building viewReason before NS.Debug's gate
+    assertEqual(calls - off, 1, "logging on adds the one IdsMode the reason asks; off adds none")
+end)
+
 test("container views: a setter the engine refuses is caught, and logged once", function()
     local NS, mocks, inst, e = targetBuffs(false)
     local lines = record(NS, { Engine = true })

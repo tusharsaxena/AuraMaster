@@ -553,9 +553,10 @@ test("filters: the priority ranks read at the same size as the Overrides notes (
     -- red under: a fontObject back on the rank lines (GameFontHighlight, the larger face)
     local rank = seen[NS.L["1. On the Overrides whitelist — always shown."]]
     assertTrue(rank == false or rank.fontObject == nil, "a rank line names no font object")
-    -- the Whitelist note is the yardstick: it passes no opts, so it IS the Label default
+    -- the Whitelist note is the yardstick: it names no font object (its one option is the row gap
+    -- under it, LibKa0s#127), so it IS the Label default
     local note = seen[NS.L["These spells are shown whatever the categories say. Blizzard only honors this for buffs on units you can assist and debuffs on units you can't."]]
-    assertEqual(note, false, "the Overrides note names no font object either")
+    assertTrue(note == false or note.fontObject == nil, "the Overrides note names no font object either")
 end)
 
 -- BATCH 8: Overrides moved up to sit beside Categories — the two halves of one decision — and

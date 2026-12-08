@@ -78,6 +78,18 @@ test("manager: names that differ only in case are not unique", function()
         "a container's own name does not count against it")
 end)
 
+test("manager: UniqueName keeps counting past (999), never answering a taken name", function()
+    local NS = fresh()
+    local list = { { id = 1, name = "Base" } }
+    for n = 2, 999 do list[#list + 1] = { id = n, name = ("Base (%d)"):format(n) } end
+    local real = NS.Database.GetContainers
+    NS.Database.GetContainers = function() return list end
+    local name = NS.ContainerManager.UniqueName("Base")
+    NS.Database.GetContainers = real
+    -- red under: the bounded `for n = 2, 999` loop, which falls back to the taken `base`
+    assertEqual(name, "Base (1000)")
+end)
+
 test("manager: Duplicate copies every setting under a new id and name, offset on screen", function()
     local NS = fresh()
     local src = NS.Database.FindContainer(2)

@@ -191,8 +191,8 @@ end)
 -- edge through its guarded measure (WidgetsDragPlace minor 1: a read under pcall, a secret or refused
 -- value answering nil, read as "no flip"). A strip the library could not size would draw zero wide,
 -- so the WIDTH is pinned too (PS-AM review, finding 2): the drag strip's own width reads refused here,
--- and the strip takes its extent's, which answers the block's span from configuration
--- (modules/Anchors.lua, placeExtent). The harness cannot make a number raise, so the edges raise
+-- and the strip takes the place spec's `width`, the block's span from configuration
+-- (modules/Anchors.lua, placeExtent; WidgetsDragPlace minor 3, LibKa0s#131). The harness cannot make a number raise, so the edges raise
 -- outright, as a refused read does, and a secret sentinel stands for the rest.
 -- tests/test_anchors_place.lua runs the same through tests/wow_mock.lua's __layOut.
 local SECRET = 41.5

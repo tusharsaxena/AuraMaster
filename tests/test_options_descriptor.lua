@@ -403,7 +403,9 @@ test("options descriptor: the orange warnings are followed by a gap before the f
     assertTrue(NS2.Helpers.SelectSection("bars"), "bars is on the rail"); NS2.Helpers.__pageCtx.containers.panel:__fire("OnShow")
     local ctx = NS2.Helpers.__pageCtx.bars
     local log = {}
-    NS2.Helpers.TextRow = function() log[#log + 1] = "text" end
+    NS2.Helpers.TextRow = function(_, _, opts)
+        log[#log + 1] = (type(opts) == "table" and opts.gapBelow == true) and "text+gap" or "text"
+    end
     NS2.Helpers.AddSpacer = function(_, h) log[#log + 1] = "gap" .. tostring(h) end
     local CM, Database = NS2.ContainerManager, NS2.Database
     NS2.Helpers.RenderWarnings(ctx, Database.FindContainer(CM.Create({ auraType = "HARMFUL", unit = "player" })))
@@ -411,8 +413,9 @@ test("options descriptor: the orange warnings are followed by a gap before the f
     assertEqual(table.concat(log, ","), "", "no warning, no gap")
     NS2.Helpers.RenderWarnings(ctx, Database.FindContainer(CM.Create({ auraType = "HARMFUL", unit = "player",
         filter = { durationMode = "timeless" } })))
-    -- red under: the warnings running straight into the first section (the owner's screenshot, 2026-10-02)
-    assertEqual(table.concat(log, ","), "text,gap" .. NS2.Helpers.WARNINGS_GAP, "one gap after the last warning")
+    -- red under: the warnings running straight into the first section (the owner's screenshot,
+    -- 2026-10-02); the last warning carries the library's row gap (LibKa0s#127), no copied figure
+    assertEqual(table.concat(log, ","), "text+gap", "one gap, under the last warning")
 end)
 
 -- ── refresh and open ──────────────────────────────────────────────────────────────────────────

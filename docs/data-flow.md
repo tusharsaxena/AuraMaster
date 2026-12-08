@@ -31,7 +31,7 @@ engine does the reading, filtering, sorting, layout and timer animation in its o
         │     yes → keep the request, print the notice naming the cause (once), return
         │     no  → for each dirty container: Container:Apply(); re-place container-attached ones
         ▼
- 4  Container:Apply                                            modules/Container.lua:597
+ 4  Container:Apply                                            modules/Container.lua:599
         │  plan = FilterCompiler.Compile(cfg, { timedSpells })  (pure)
         │  anchor scale / strata / level; Anchors.Place (screen, container or frame)
         │  structure = #groups : enchant slots (hide-permanent) : style : growth corner
@@ -189,12 +189,12 @@ signatures differ (`modules/Container.lua:342-345`), because the engine clears a
 group whenever they are set (`docs/midnight-quirks.md`). **Rebuilding.** Groups are add-only and a
 frame is never freed, so a new shape disables and hides the old engine, keeps it aside, and builds a
 new one: flow layout first, then the anchor, then every `AddAuraGroup`, then the enchant slots, then
-`SetUnit` last (`modules/Container.lua:444`).
+`SetUnit` last (`modules/Container.lua:446`).
 
 ## Visibility, separate from applying
 
 Whether a container shows is a cheaper question, and one that is legal in combat:
-`Container:ShouldShow` (`modules/Container.lua:732`) answers, in order — perf suspend, profile and
+`Container:ShouldShow` (`modules/Container.lua:734`) answers, in order — perf suspend, profile and
 container `enabled`, then General visibility against `UnitAffectingCombat("player")` together with the
 container's Filters → Situations → Show in boxes against `NS.Compat.InstanceType()` (filter situations, S3; a
 type with no box, or unreadable, is allowed) and, on a target or focus container, its Unit type and
@@ -226,7 +226,7 @@ shortened with "..." to fit between the marks (the TEST tag kept whole), measure
 widget's `SetLabel` and `Measure` and cached per name, width, face and scale. Since PS-AM
 (LibKa0s#120) the library places and sizes the strip (`spec.place`): centered on the strip extent
 `placeExtent` makes (the block's span from the corner its auras start from, pushed out past a shown
-label), GAP out on the side the auras grow away from, as wide as max(the span, `Measure()`), so a
+label), GAP out on the side the auras grow away from, as wide as max(the span, `Measure()`), the span stated to it as `place.width` from configuration (LibKa0s#131, so a secret anchor sizes it the same); so a
 capped strip is the span wide and `stripOverhang` is 0. The width it caps at is the block's across, `Anchors.RowSpan`:
 one element, or for an Icons row of a set per-row count (its chain's axis horizontal, `perLine`
 above 1) the whole row, `perLine` elements and the spacing between them, so an icon row's strip
@@ -305,7 +305,7 @@ player switched off. There is no `StandUp()` to call; the only route out is rele
 **What survives, because it is setup and not a feature:** the chat command registration, the
 dispatcher and `NS.COMMANDS`; the settings-category registration and the panel body; the AceDB
 handle, `NS.SetByPath` and AceDB's three profile callbacks; the launcher's registration. The slash
-surface is unchanged — see `docs/ARCHITECTURE.md` → *Slash Commands*.
+surface is unchanged — see `docs/slash-dispatch.md` → *While the addon is disabled*.
 
 **The combat carve-out.** Hiding a container's anchor is hiding an aura engine's ancestry, and
 reparenting a Blizzard frame is refused under lockdown, so neither is attempted in combat. The

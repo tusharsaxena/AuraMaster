@@ -198,6 +198,22 @@ test("empty: dispel types include and exclude", function()
     assertFalse(NS.EmptyWatch.Predict(fakeInst(cfg, magic)))
 end)
 
+test("empty: a secret dispel type is not knowable, checked before it is compared with anything", function()
+    -- A secret value is compared with nothing: the "no type" test against "" comes after IsSafeKey.
+    -- A secret "" is the value that tells the two orders apart, since the old order answered it as a
+    -- typeless aura.
+    local NS, mocks = fresh({ before = function(m)
+        m.issecretvalue = function(v) return v == "" end
+    end })
+    local cfg = { unit = "player", auraType = "HARMFUL" }
+    withAuras(mocks, "player", { { spellId = 1, dispelName = "" } })
+    local magic = { groups = { group("HARMFUL", { includeDispelTypes = { Magic = true } }) } }
+    -- red under: `d == ""` tested before NS.Secrets.IsSafeKey(d) in matchDispel
+    assertNil(NS.EmptyWatch.Predict(fakeInst(cfg, magic)), "a secret dispel type")
+    withAuras(mocks, "player", { { spellId = 1 } })
+    assertTrue(NS.EmptyWatch.Predict(fakeInst(cfg, magic)), "no dispel type still fails an include")
+end)
+
 test("empty: a flag the aura data does not carry is not knowable", function()
     local NS, mocks = fresh()
     local plan = { groups = { group("HELPFUL", { isRoleAura = true }) } }

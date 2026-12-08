@@ -62,9 +62,14 @@ local function renderDispel(ctx, _, rows)
     local scroll = H.EnsureScroll(ctx)
     H.TextRow(ctx, DISPEL_LEAD, { fontObject = "GameFontNormalSmall" })
     if scroll then H.AddSpacer(scroll, BULLET_GAP) end
-    for _, fact in ipairs(DISPEL_FACTS) do
-        H.TextRow(ctx, BULLET .. fact)
-        if scroll then H.AddSpacer(scroll, BULLET_GAP) end
+    for i, fact in ipairs(DISPEL_FACTS) do
+        if i < #DISPEL_FACTS then
+            H.TextRow(ctx, BULLET .. fact)
+            if scroll then H.AddSpacer(scroll, BULLET_GAP) end
+        else
+            -- The last bullet sits on the group's rows: the row gap, not the bullets' hairline.
+            H.TextRow(ctx, BULLET .. fact, { gapBelow = true })
+        end
     end
     H.RenderRows(ctx, rows or {}, nil, nil, { noHeadings = true })
 end

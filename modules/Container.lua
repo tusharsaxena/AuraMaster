@@ -366,7 +366,9 @@ end
 function ContainerClass:NoteView(view, unit, auraType, situation)
     local was = self.view or "ids"
     self.view, self.auraType, self.situation = view, auraType, situation
-    if was == view then return end
+    -- The line's arguments only behind the gate (debug-logging-§4): this runs on every view-moving
+    -- target and focus swap, and the name lookup and the reason concat are not free.
+    if was == view or not (NS.State and NS.State.debug) then return end
     local cfg = self:Cfg()
     NS.Debug("Filter", "%s: spell lists %s", cfg and cfg.name or ("#" .. tostring(self.id)),
         viewReason(view, situation, unit, auraType))

@@ -646,6 +646,12 @@ The stamp follows savedvariables-§1 as ruled at WowAddonStandards v2.65.0:
   (`<addon>: migration to schema vN failed; your settings were left as they were. <error>`), and
   the rest of `NS.InitDB` still runs, so the addon loads on what the completed steps left. The next
   load retries from the failed step.
+- **A step is all or nothing.** Before each step `climbLadder` snapshots every stored profile and
+  the global (metatables kept), and a step that raises is put back from it **in place**, so the
+  tables AceDB handed out as `NS.db.profile` and `NS.db.global` stay the ones every module holds and
+  a profile the step added is removed. That is what makes the failure line true when the step had
+  already rewritten the profiles before the one it raised in, and why the retry at the next load
+  starts from the same state rather than re-running over a half-applied step.
 - **Per profile.** A step walks every stored profile through `eachProfile` (the raw `sv.profiles`,
   the inactive ones included), never the active profile alone, and is never gated by the
   account-wide stamp alone.

@@ -660,15 +660,15 @@ local function growthNote(ctx, cfg)
     local root = NS.Anchors.FlowRoot(cfg)
     if root then
         local note = L["Fill and growth follow '%s' because this container is attached to it."]
-        H.TextRow(ctx, (NS.PanelEscape("am.goldMuted") or "") .. note:format(tostring(root.name)) .. "|r")
-        local scroll = H.EnsureScroll(ctx)
-        if scroll then H.AddSpacer(scroll, H.ROW_VSPACER) end
+        H.TextRow(ctx, (NS.PanelEscape("am.goldMuted") or "") .. note:format(tostring(root.name)) .. "|r",
+            { gapBelow = true })
         return
     end
     local followers = cfg and NS.Anchors.Followers(cfg.id) or {}
     local count = #followers
     if count > 0 then
-        H.TextRow(ctx, L["%d container(s) attached to this one follow its fill and growth."]:format(count))
+        H.TextRow(ctx, L["%d container(s) attached to this one follow its fill and growth."]:format(count),
+            { gapBelow = true })
     end
 end
 

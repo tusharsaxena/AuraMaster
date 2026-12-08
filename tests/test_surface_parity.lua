@@ -106,6 +106,9 @@ test("parity: the Slash stub carries every dispatcher member the addon calls", f
         -- Live-only, with no call site here: `grep -n "cli[:.]" settings/Slash.lua` names what is
         -- called, and a stub member with no caller is a copy waiting to go stale.
         "HelpHeader", "HelpRows", "BuildListLines", "CliVersion", "CliResetAll", "Text",
+        -- LibKa0s v1.129.0 (Slash minor 24): the perf-hold refusal line. This descriptor passes no
+        -- isPerfHeld, so nothing here reads it.
+        "PerfHeldLine",
     })
 end)
 
@@ -127,6 +130,22 @@ test("parity: the degraded Skin facade answers every name the live facade carrie
     -- name the library adds fails here until the stub answers it.
     local NS2 = loadDegraded()
     T.assertSurfaceParity(NS.Skin, NS2.Skin, "Skin facade vs host stub", {})
+end)
+
+test("parity: the degraded facade's Escape writes the live facade's bytes for every owner color token", function()
+    -- LibKa0s v1.129.0 (Skin minor 19) added Escape to the facade. The degraded answer is a string a
+    -- caller concatenates: the host copy's color, or the bare text for a token it does not hold.
+    -- red under: a stub Escape that answers nil, drops the text or rounds differently from the library.
+    local NS2, n = loadDegraded(), 0
+    for name, def in pairs(NS.SKIN_TOKENS) do
+        if type(def.default) == "table" then
+            n = n + 1
+            assertTrue(NS2.Skin.Escape(name, "x") == NS.Skin.Escape(name, "x"),
+                ("%s: live %q, degraded %q"):format(name, NS.Skin.Escape(name, "x"), NS2.Skin.Escape(name, "x")))
+        end
+    end
+    assertTrue(n > 0, "no owner color token, so this case asserts nothing")
+    assertTrue(NS2.Skin.Escape("no.such.token", 7) == "7", "an unheld token answers the bare text")
 end)
 
 test("parity: each host-copy skin token is the live library's Ka0s Default value", function()

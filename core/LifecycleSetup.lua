@@ -126,6 +126,9 @@ local function standDown()
     -- preview put back), so it comes back on the next login the addon stands up for
     -- (core/SkinSetup.lua).
     if NS.HideSkinPicker then NS.HideSkinPicker() end
+    -- Its two one-shots too: the login's start and the notice's combat retry, either of which would
+    -- otherwise wake the stood-down addon and could write the notice record (core/SkinSetup.lua).
+    if NS.CancelSkinOffers then NS.CancelSkinOffers() end
     -- The first-run preset picker likewise, its preview restored (settings/PresetPicker.lua).
     if NS.HidePresetPicker then NS.HidePresetPicker() end
     if not applySecure() then
