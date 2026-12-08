@@ -394,3 +394,53 @@ test("Skin seam: the drag strip is built for this addon's owner", function()
     if not ok then error(err, 0) end
     assertEqual(got, OWNER)
 end)
+
+-- ── the one-time skin notice's combat retry (LIB-PCS-25, O.SkinNoticeArm) ───────────────────
+
+--- How many armed timers are `delay` seconds long.
+local function armed(m, delay)
+    local n = 0
+    for _, t in ipairs(m.__timers()) do
+        if t.delay == delay then n = n + 1 end
+    end
+    return n
+end
+
+test("Skin seam: a notice asked in combat arms one retry, which claims it once combat ends", function()
+    local NS, m = skinEnv()
+    local Options = m.LibStub("LibKa0s-Options-1.0")
+    NS.db.global.skinNotice = nil
+    m.__lockdown = true
+    local frame, why = NS.MaybeShowSkinNotice()
+    assertNil(frame)
+    assertEqual(why, "combat")
+    assertEqual(armed(m, 5), 1, "one retry, five seconds out")
+    NS.MaybeShowSkinNotice()
+    -- red under: every combat ask arming a retry of its own
+    assertEqual(armed(m, 5), 1, "a second combat ask arms no second retry")
+    m.__lockdown = false
+    m.__fireTimers()
+    assertEqual(NS.db.global.skinNotice, Options.SKIN_NOTICE_VERSION, "the retry claimed the notice")
+    assertEqual(armed(m, 5), 0, "and left nothing armed")
+end)
+
+test("Skin seam: the notice's retry is the library's SkinNoticeArm, asked through the stand-down predicate", function()
+    local NS = skinEnv()
+    local O = NS.Helpers
+    local real, calls, opts = O.SkinNoticeArm, 0, nil
+    assertTrue(type(real) == "function", "the vendored Options carries SkinNoticeArm")
+    O.SkinNoticeArm = function(spec, store, o) calls = calls + 1; opts = o; return real(spec, store, o) end
+    local ok, err = pcall(function()
+        NS.MaybeShowSkinNotice()
+        NS.MaybeShowSkinNotice()
+    end)
+    O.SkinNoticeArm = real
+    if not ok then error(err, 0) end
+    -- red under: the hand-rolled NOTICE_RETRY block, which never asks the library for the notice
+    assertEqual(calls, 1, "one notice, made on the first ask and kept")
+    assertTrue(opts and rawequal(opts.isStoodDown, NS.IsStoodDown), "the lifecycle's stand-down read")
+    local f = io.open("core/SkinSetup.lua", "r")
+    local src = f:read("*a")
+    f:close()
+    assertNil(src:find("NOTICE_RETRY", 1, true), "no host copy of the retry interval")
+end)

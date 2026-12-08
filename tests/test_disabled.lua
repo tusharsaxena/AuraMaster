@@ -330,10 +330,10 @@ test("disabled: a queued apply and a queued scan are canceled, not left armed", 
 end)
 
 test("disabled: the skin notice's combat retry and the login skin offer are canceled, and write nothing", function()
-    -- The two first-run one-shots core/SkinSetup.lua arms: the notice's NOTICE_RETRY ask while the
-    -- player is in combat, and the two-second skin picker start of the first world entry. Either one
-    -- firing after the stand-down reaches MaybeShowSkinNotice's stood-down branch, which records the
-    -- notice in db.global.skinNotice when another addon has claimed it this session.
+    -- The two first-run one-shots core/SkinSetup.lua arms: the notice's five-second retry while the
+    -- player is in combat (the library's O.SkinNoticeArm since LibKa0s v1.129.0), and the two-second
+    -- skin picker start of the first world entry. Either one firing after the stand-down could record
+    -- the notice in db.global.skinNotice when another addon has claimed it this session.
     local NS, mocks = baseline()
     NS.Presets.MarkPickerSeen()   -- the preset picker shows first and arms no skin start otherwise
     NS.db.global.skinNotice = nil

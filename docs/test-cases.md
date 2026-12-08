@@ -2082,7 +2082,7 @@ Total.
 - general → dispel colors: a swatch writes its own type's color and re-applies every container
 - general → dispel colors: the page's Defaults restores them
 
-### test_skinsetup.lua (19)
+### test_skinsetup.lua (21)
 
 - Skin seam: the owner is the folder name, and NS.Skin is its facade
 - Skin seam: the read answers the client's default skin before the profile store exists
@@ -2103,6 +2103,8 @@ Total.
 - Skin seam: a profile switch, copy and reset each apply that profile's skin
 - Skin seam: NS.ApplySkin hands the library this addon's owner
 - Skin seam: the drag strip is built for this addon's owner
+- Skin seam: a notice asked in combat arms one retry, which claims it once combat ends
+- Skin seam: the notice's retry is the library's SkinNoticeArm, asked through the stand-down predicate
 
 ### test_skin_surfaces.lua (7)
 
@@ -3161,7 +3163,7 @@ Total.
 | test_optionssetup.lua | 21 |
 | test_options_descriptor.lua | 19 |
 | test_pages_general.lua | 37 |
-| test_skinsetup.lua | 19 |
+| test_skinsetup.lua | 21 |
 | test_skin_surfaces.lua | 7 |
 | test_skin_hud.lua | 12 |
 | test_skin_flip.lua | 32 |
@@ -3221,4 +3223,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2627** |
+| **Total** | **2629** |

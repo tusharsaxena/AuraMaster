@@ -362,6 +362,15 @@ if not lib then
     -- without the library nothing opens, and the reason is "absent", which NS.RunSkinVerb words.
     Helpers.SkinVerb = function() return nil, "absent" end
     Helpers.SkinNotice = function() return nil, "unavailable" end
+    -- The notice's combat retry (LibKa0s v1.129.0, OptionsSkinPickerQueue minor 2): an inert notice,
+    -- since there is nothing to show and so nothing to retry or cancel.
+    Helpers.SkinNoticeArm = function()
+        return {
+            Ask = function() return nil, "unavailable" end,
+            Cancel = function() end,
+            Pending = function() return false end,
+        }
+    end
     -- The gap RenderWarnings leaves under its orange lines: a zero placeholder, never a plausible
     -- figure, since nothing is drawn without the library (RenderWarnings is a no-op above).
     Helpers.WARNINGS_GAP = 0

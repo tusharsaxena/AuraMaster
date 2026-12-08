@@ -52,9 +52,6 @@ test("parity: the Options stub carries every helper the host calls, off the load
         "ROW_VSPACER", "SECTION_HEADING_H", "BUTTON_PAIR_REL", "PADDING_X", "CHROME_GAP", "TAB_H",
         "BANNER_H", "CLASS_COLOR_NOTE", "FONT_FLAGS", "FONT_FLAGS_SORT", "VISIBILITY_SORT",
         "VISIBILITY_VALUES", "AceGUI", "LSMValues",
-        -- LibKa0s v1.129.0 (Options minor 40): the skin notice's combat retry. Without the library
-        -- no skin notice is shown, so a stub copy of its retry would have no work to do.
-        "SkinNoticeArm",
     })
 end)
 
