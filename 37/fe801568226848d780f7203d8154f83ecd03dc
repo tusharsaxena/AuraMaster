@@ -1,0 +1,1 @@
+M6 review r2: pass; luacheck 0/0 (240 files); retail 2635 passed/0 failed/1 skipped (2636); forever 2634 passed/0 failed/2 skipped (2636); pytest tools/spell-research 458 passed; payload and kit byte-identical to v1.129.0 minus 13-icon declaration prune
