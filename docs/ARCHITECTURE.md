@@ -313,7 +313,9 @@ Every `.md` under `docs/` appears in exactly one table below (documentation-§3)
 generated directories are named once and never enumerated: `docs/audits/`, `docs/reviews/`,
 `docs/automated-tests/<run>/`, `docs/perf-analysis/<run>/`, `docs/revendor/<date>-v<tag>/` (a
 span bundle is `<date>-v<A>-v<B>/`, and the one untagged bundle is `docs/revendor/2026-09-12/`),
-`docs/superpowers/`.
+`docs/superpowers/`. A new spec and plan pair there takes the documentation-§3 shape,
+`specs/<date>-<topic>-design.md` and `plans/<date>-<topic>.md`, with research under `research/`;
+the files added before 2026-12-08 that break it keep their names, as renaming them is forbidden.
 
 ### Required (documentation-§3, Tier 1)
 
