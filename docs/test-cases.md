@@ -938,7 +938,7 @@ Total.
 - hang: a test-mode chain locked shows no strips and keeps its own seams
 - hang: HangMode reads the recorded mode, and before any visibility pass falls back on the preview
 
-### test_emptywatch.lua (31)
+### test_emptywatch.lua (32)
 
 - empty: a token-only group holding an aura is not empty, asked with a count of one
 - empty: a token-only group with nothing to show is empty
@@ -950,6 +950,7 @@ Total.
 - empty: the prediction reads the ACTIVE view's groups
 - empty: a max duration drops a permanent aura and one that runs longer
 - empty: dispel types include and exclude
+- empty: a secret dispel type is not knowable, checked before it is compared with anything
 - empty: a flag the aura data does not carry is not knowable
 - empty: a read that raises, a secret field and secret auras are not knowable
 - empty: weapon enchants present, absent, and permanent under Hide permanent
@@ -3108,7 +3109,7 @@ Total.
 | test_anchors_seam.lua | 10 |
 | test_anchors_edges.lua | 14 |
 | test_anchors_hang.lua | 11 |
-| test_emptywatch.lua | 31 |
+| test_emptywatch.lua | 32 |
 | test_fontprimer.lua | 32 |
 | test_enchantreset.lua | 23 |
 | test_redraw.lua | 14 |
@@ -3215,4 +3216,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2621** |
+| **Total** | **2622** |

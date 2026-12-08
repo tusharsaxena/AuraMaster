@@ -78,8 +78,10 @@ end
 --- One dispel-type list against the aura. An aura with no type fails an include and passes an exclude.
 local function matchDispel(aura, set, include)
     local d = aura.dispelName
-    if d == nil or d == "" then return not include end
+    if d == nil then return not include end
+    -- Readable before it is compared with anything, "" included: a secret value is never compared.
     if not NS.Secrets.IsSafeKey(d) then return nil end
+    if d == "" then return not include end
     local listed = set[d] == true
     if include then return listed end
     return not listed
