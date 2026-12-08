@@ -190,6 +190,43 @@ test("migrations: a step that raises leaves the stamp where it was and the addon
     assertEqual(NS.db.global.schemaVersion, NS.SCHEMA_VERSION)
 end)
 
+test("migrations: a step that raises part-way leaves every profile and the global as they were", function()
+    -- The failure line says "your settings were left as they were", and the step re-runs over them
+    -- at the next load: so a step that mutated the first profile and raised in the second must put
+    -- the first back, in place (NS.db.profile is the same table AceDB and every module hold).
+    local NS = fresh()
+    NS.Printf = function() end
+    NS.db.sv.profiles.Raid = NS.Database.DeepCopy(NS.db.profile)
+    local active = NS.db.profile
+    assertTrue(rawequal(active, NS.db.sv.profiles.Default), "the active profile is the stored Default")
+    local before = NS.Database.DeepCopy(NS.db.sv.profiles)
+    local real, calls = NS.Database.MigrateV4, 0
+    NS.Database.MigrateV4 = function(p)
+        calls = calls + 1
+        if calls == 2 then error("boom") end
+        p.containers[next(p.containers)].name = "touched by v4"
+        p.v4probe = true
+        NS.db.global.v4probe = true
+        return 1, 0, {}
+    end
+    NS.db.global.schemaVersion = 3
+    NS.RunMigrations()
+    assertEqual(calls, 2, "the step ran over Default, then raised in Raid")
+    assertEqual(NS.db.global.schemaVersion, 3, "the stamp stays at the last completed step")
+    -- red under: no restore (Default keeps the half-applied step the next load re-runs over it)
+    assertNil(diff(NS.db.sv.profiles.Default, before.Default, "Default"))
+    assertNil(diff(NS.db.sv.profiles.Raid, before.Raid, "Raid"))
+    assertNil(NS.db.global.v4probe, "the step's global write is put back")
+    assertTrue(rawequal(NS.db.profile, active) and rawequal(NS.db.sv.profiles.Default, active),
+        "the restore is in place: the active profile is still the table AceDB handed out")
+    -- The next load applies the step once over both.
+    calls = 0
+    NS.Database.MigrateV4 = function(p) calls = calls + 1; return real(p) end
+    NS.RunMigrations()
+    assertEqual(calls, 2, "the retry ran v4 once per profile")
+    assertEqual(NS.db.global.schemaVersion, NS.SCHEMA_VERSION)
+end)
+
 test("migrations: an inactive profile is migrated too", function()
     local function v5()
         return { seeded = true, nextContainerId = 2, containerOrder = { 1 },

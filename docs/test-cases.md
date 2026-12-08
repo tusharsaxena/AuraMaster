@@ -186,7 +186,7 @@ Total.
 - user categories: the name cap counts characters, so a non-ASCII name is never cut mid-sequence
 - user categories: a deleted category is gone from the grid and from the union, and Uncategorized is still last
 
-### test_migrations.lua (31)
+### test_migrations.lua (32)
 
 - migrations: NS.SCHEMA_VERSION is the runner's target, the last step's version
 - migrations: a legacy v1 account with NO stamp runs every step
@@ -194,6 +194,7 @@ Total.
 - migrations: a stored stamp survives the logout strip, so the next build's step runs
 - migrations: every step is idempotent on a fresh default profile
 - migrations: a step that raises leaves the stamp where it was and the addon loads
+- migrations: a step that raises part-way leaves every profile and the global as they were
 - migrations: an inactive profile is migrated too
 - migrations: v8 zeroes the old 0/-4 offset on a container attached to another, and nothing else
 - migrations: a v7 account climbs to v8 in every profile
@@ -3074,7 +3075,7 @@ Total.
 | test_database.lua | 56 |
 | test_database_steps.lua | 17 |
 | test_database_categories.lua | 28 |
-| test_migrations.lua | 31 |
+| test_migrations.lua | 32 |
 | test_schema.lua | 38 |
 | test_schema_paths.lua | 38 |
 | test_settings_pin.lua | 1 |
@@ -3213,4 +3214,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2619** |
+| **Total** | **2620** |

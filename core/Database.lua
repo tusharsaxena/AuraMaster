@@ -610,18 +610,70 @@ end
 --- The runner's target (savedvariables-§1): the stamp a fully migrated account carries.
 NS.SCHEMA_VERSION = Database.CurrentSchemaVersion()
 
+--- A deep copy that keeps each table's metatable (AceDB's defaults ride on it), so a restored table
+--- reads as it did before the step.
+local function snapshotTable(t)
+    local out = {}
+    for k, v in next, t do
+        out[k] = type(v) == "table" and snapshotTable(v) or v
+    end
+    return setmetatable(out, getmetatable(t))
+end
+
+--- Put `snap`'s contents back into `t` IN PLACE: `t` stays the table AceDB handed out as
+--- NS.db.profile / NS.db.global, which every module already holds.
+local function restoreInPlace(t, snap)
+    local keys = {}
+    for k in next, t do keys[#keys + 1] = k end
+    for _, k in ipairs(keys) do rawset(t, k, nil) end
+    for k, v in next, snap do rawset(t, k, v) end
+end
+
+--- What one step can write: every stored profile (or the fallback's one), and the global. Taken
+--- before the step, put back if it raises, so a step is all or nothing.
+local function takeStepSnapshot(db)
+    local s = { global = type(db.global) == "table" and snapshotTable(db.global) or nil }
+    local store = type(db.sv) == "table" and db.sv.profiles
+    if type(store) == "table" then
+        s.store, s.profiles = store, {}
+        for name, p in pairs(store) do s.profiles[name] = { live = p, copy = type(p) == "table" and snapshotTable(p) or p } end
+    elseif type(db.profile) == "table" then
+        s.profile = snapshotTable(db.profile)
+    end
+    return s
+end
+
+local function restoreStepSnapshot(db, s)
+    if s.global then restoreInPlace(db.global, s.global) end
+    if s.store then
+        for name in pairs(s.store) do
+            if not s.profiles[name] then s.store[name] = nil end
+        end
+        for name, e in pairs(s.profiles) do
+            if type(e.live) == "table" then restoreInPlace(e.live, e.copy) end
+            s.store[name] = e.live
+        end
+    elseif s.profile then
+        restoreInPlace(db.profile, s.profile)
+    end
+end
+
 --- Climb the ladder from `g.schemaVersion`. The runner owns the stamp and advances it only past a
---- step that returned without raising: a step that raises stops the climb with the stamp where it
---- was, prints one line, and the next load retries from that step. Answers true when every step
---- the stamp had not passed ran clean.
+--- step that returned without raising. A step is ALL OR NOTHING: every profile and the global are
+--- snapshotted before it and put back, in place, if it raises, so the failure line's "your settings
+--- were left as they were" is true and the retry at the next load starts from the same state. The
+--- climb stops with the stamp where it was. Answers true when every step the stamp had not passed
+--- ran clean.
 local function climbLadder(g)
     -- 0, not the current version: AceDB backfills the declared default onto a legacy account with
     -- no stamp and strips a stored stamp equal to it at logout, and 0 is safe against both.
     g.schemaVersion = g.schemaVersion or 0
     for _, step in ipairs(SCHEMA_STEPS) do
         if g.schemaVersion < step.to then
+            local snap = takeStepSnapshot(NS.db)
             local ok, err = pcall(step.apply, NS.db)
             if not ok then
+                restoreStepSnapshot(NS.db, snap)
                 NS.Printf(NS.L["%s: migration to schema v%s failed; your settings were left as they were. %s"],
                     NS.name, step.to, err)
                 return false
