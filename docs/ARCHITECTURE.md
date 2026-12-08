@@ -339,6 +339,8 @@ span bundle is `<date>-v<A>-v<B>/`, and the one untagged bundle is `docs/revendo
 | `message-bus.md` | Not applicable | 4 messages in `NS.MSG`; the trigger is more than ten. The table lives in `## Message Bus` above |
 | `profiles.md` | Present | AceDB profiles are user-visible: the Profiles sub-page is a profile control in the options UI |
 | `debug.md` | Present | `/am diagnostics` (or `/am debug diagnostics`), the diagnostic report `modules/Diagnostics.lua` writes to the console |
+| `known-limitations.md` | Present | `## Known Limitations` passed roughly 60 lines (documentation-§3's spill rule): every known limitation, what the player sees, why the client or the engine forces it, and the owner's ruling where one was made; the hub keeps a summary |
+| `taint.md` | Not applicable | `## Taint Notes` is 13 lines, under the roughly-60-line trigger; the rules and the code that keeps each live in `docs/midnight-quirks.md` → *Taint notes* |
 
 ### Verification and record (documentation-§3)
 
@@ -357,7 +359,6 @@ span bundle is `<date>-v<A>-v<B>/`, and the one untagged bundle is `docs/revendo
 |---|---|
 | `appearance.md` | The skin seam and borders, the frame layering tiers, and every tooltip site and who places it |
 | `validate-seeds.md` | The seed-validation contract `/dev-copilot:validate-seeds AuraMaster <retail\|forever>` runs: each client's tools, files, ruling precedent, steps and gate |
-| `known-limitations.md` | Every known limitation: what the player sees, why the client or the engine forces it, and the owner's ruling where one was made |
 | `spell-research/` | Frozen per-build derivation bundles written by `tools/spell-research/research.py`, with `tools/spell-research/retail.py` (the Retail re-validation) or, for WoW Forever, `tools/spell-research/forever.py`; the dated bundles are not enumerated |
 
 ## Documented deviations
