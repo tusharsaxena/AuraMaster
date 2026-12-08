@@ -3671,7 +3671,8 @@ character of each class you can reach (a warrior, a mage, a paladin and a priest
 training dummy, a dungeon with a boss for FOREVER-9, and an oil or a sharpening stone for FOREVER-13.
 The token and flag checks (FOREVER-6 to FOREVER-10) are measurements: record what drew, matched or
 not, because whether a Blizzard token ever matches on Forever cannot be seen offline. A token that
-never matches is gated to Retail as a follow-up, with that `Result:` line as its evidence.
+never matches is gated to Retail as a follow-up, with that `Result:` line as its evidence. What each
+category matched is recorded on the probe sheet, `docs/forever-probes.md` (P1 to P5).
 
 **FOREVER-1. The AddOns list. Client: WoW Forever.** At character select → **Ka0s Aura Master** is
 listed with its logo and is **not** marked *Out of date*, and "Load out of date AddOns" does not need

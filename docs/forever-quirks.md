@@ -315,3 +315,5 @@ is its own spell id"; two repos, with RangeMaster `docs/forever-quirks.md` (harv
 ## AuraMaster-specific quirks
 
 None yet. The addon's own quirks, all measured on Retail or holding on both clients, stay in `docs/midnight-quirks.md`; a behavior measured on WoW Forever that the catalog above does not carry is written here (forever-quirks-§1).
+
+The open probes, whether each Blizzard token and aura flag category ever matches on WoW Forever, are on the probe sheet, `docs/forever-probes.md` (P1 to P5, the smoke checks FOREVER-6 to FOREVER-10), not inline here. A result there that contradicts its safe default becomes an entry in this section.
