@@ -593,11 +593,11 @@ function CM.UniqueName(base, exceptId)
         if c.id ~= exceptId and type(c.name) == "string" then taken[c.name:lower()] = true end
     end
     if not taken[base:lower()] then return base end
-    for n = 2, 999 do
-        local name = ("%s (%d)"):format(base, n)
-        if not taken[name:lower()] then return name end
-    end
-    return base
+    -- Unbounded: the taken set is finite, so the count always reaches a free name; a cap would have
+    -- to answer something past it, and every answer there is either taken or a guess.
+    local n = 2
+    while taken[("%s (%d)"):format(base, n):lower()] do n = n + 1 end
+    return ("%s (%d)"):format(base, n)
 end
 
 --- A new container's stored data: the template plus `overrides`, with a unique name. Returns the

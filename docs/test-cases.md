@@ -628,13 +628,14 @@ Total.
 - twins: Diagnostics' frame, shown and button counts read the main, never a twin
 - twins: the empty watch reads the main's pool only
 
-### test_containermanager.lua (41)
+### test_containermanager.lua (42)
 
 - manager: Create appends a container, names it uniquely and announces it
 - manager: two containers with one name become 'X' and 'X (2)'
 - manager: deleting a container sends the ones attached to it back to the screen
 - manager: Rename trims, refuses an empty name and keeps names unique
 - manager: names that differ only in case are not unique
+- manager: UniqueName keeps counting past (999), never answering a taken name
 - manager: Duplicate copies every setting under a new id and name, offset on screen
 - manager: CopyFrom copies the chosen section, never the name or the position
 - manager: CopyFrom and ResetPositions write through the seam, send no CONTAINERS_CHANGED, and report a rejected write
@@ -3094,7 +3095,7 @@ Total.
 | test_container_zones.lua | 8 |
 | test_container_unitfilter.lua | 14 |
 | test_container_twins.lua | 32 |
-| test_containermanager.lua | 41 |
+| test_containermanager.lua | 42 |
 | test_containermanager_queue.lua | 13 |
 | test_compat.lua | 37 |
 | test_clients.lua | 9 |
@@ -3216,4 +3217,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2622** |
+| **Total** | **2623** |
