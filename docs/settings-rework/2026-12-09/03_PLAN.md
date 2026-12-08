@@ -39,7 +39,9 @@ run plan's fences). Commit subjects start `SR: `.
   Master controls group when the hollow composer emitted none. `/am set hideBlizzardBuffs` keeps
   working on such a load and every degraded case that used the row as its host-row example stands.
   `tests/test_optionssetup.lua`'s composed-row count no longer counts rows the host hands
-  `MasterControls` as extras.
+  `MasterControls` as extras. The standard does not say whether an extra survives a library-absent
+  load (options-ui-§1 against options-ui-§15's hand-written-row clause), so this is recorded as
+  standard gap G-4 in the run's gap file for the owner to rule on.
 - **An extra keeps its own `effect`.** The master-row loop wrote `masterEffect[row.path]` over every
   row; it now keeps a row's declared effect when the map has none, so the two extras stay
   `effect = "none"`.
@@ -55,6 +57,7 @@ run plan's fences). Commit subjects start `SR: `.
   lead.
 - **S-4** (the Containers Defaults tooltip addendum): recorded as standard gap G-3; no code change.
 - **G-1, G-2:** standard gaps, as `02_PROPOSAL.md` records them.
+- **G-4:** the library-absent extras, above.
 
 ## Ledger
 
