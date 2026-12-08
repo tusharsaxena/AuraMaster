@@ -1116,7 +1116,7 @@ Total.
 - test strip: the drop of a drag places it again, and a parked container hides it
 - test strip: a block whose edges read secret still carries its strip, unflipped, as wide as its block
 
-### test_anchors_place.lua (11)
+### test_anchors_place.lua (13)
 
 - place: a capped strip covers its bar exactly, one gap above it growing down
 - place: a shown name label pushes the strip out one row: strip, label, block
@@ -1127,8 +1127,10 @@ Total.
 - place: in test mode the test strip takes the hidden drag strip's slot locked, and stacks beyond it unlocked
 - place: a stack that would leave the screen's top flips under the block, and the clamp follows it
 - place: a drop places the strip again through the library and re-clamps the anchor
-- place: on a secret anchor the drag strip still spans its bar, from configuration
+- place: on a secret anchor the drag strip spans its bar through place.width
 - place: on a secret anchor the test strip is drawn as wide as its block, never at zero
+- place: the strip extent carries no GetWidth override, so it answers the engine's read
+- place: on a secret anchor a one-icon container's test strip matches its overhanging drag strip
 
 ### test_anchors_column.lua (21)
 
@@ -3121,7 +3123,7 @@ Total.
 | test_anchors_label.lua | 23 |
 | test_anchors_strip.lua | 7 |
 | test_anchors_teststrip.lua | 8 |
-| test_anchors_place.lua | 11 |
+| test_anchors_place.lua | 13 |
 | test_anchors_column.lua | 21 |
 | test_anchors_points.lua | 18 |
 | test_anchors_steady.lua | 8 |
@@ -3219,4 +3221,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2625** |
+| **Total** | **2627** |

@@ -226,7 +226,7 @@ shortened with "..." to fit between the marks (the TEST tag kept whole), measure
 widget's `SetLabel` and `Measure` and cached per name, width, face and scale. Since PS-AM
 (LibKa0s#120) the library places and sizes the strip (`spec.place`): centered on the strip extent
 `placeExtent` makes (the block's span from the corner its auras start from, pushed out past a shown
-label), GAP out on the side the auras grow away from, as wide as max(the span, `Measure()`), so a
+label), GAP out on the side the auras grow away from, as wide as max(the span, `Measure()`), the span stated to it as `place.width` from configuration (LibKa0s#131, so a secret anchor sizes it the same); so a
 capped strip is the span wide and `stripOverhang` is 0. The width it caps at is the block's across, `Anchors.RowSpan`:
 one element, or for an Icons row of a set per-row count (its chain's axis horizontal, `perLine`
 above 1) the whole row, `perLine` elements and the spacing between them, so an icon row's strip

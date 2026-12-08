@@ -21,7 +21,7 @@ check's number is not reused. Checks with no recorded pass, and checks new or co
 | STATE-1 to STATE-5 | Master switch | Enable and disable, visibility, the inert disabled addon |
 | COMBAT-1 to COMBAT-7 | Combat and restrictions | Deferred changes, the settings lock, resets in combat, Mythic+ keys |
 | DIAG-1 to DIAG-22 | Debug, diagnostics, perf | The debug console, bulk `[Set]` lines, `/am diagnostics`, `/am perf`, the event trace, resizing the console, its copy window and the perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own lines (a slash refusal, a stand-down edge, the launcher's at-enable line) |
-| CONT-1 to CONT-36 | Containers | Create, duplicate, delete, rename, copy; handles, strips, the close mark and the settings mark, their order and tints, the strip's right-click; test mode (no TEST marker on a locked container, the strip's TEST tag, the docked test-mode strip); unit swaps; empty placeholders; the library's unlock anchor (PS-AM: where the strip sits on every move, the test strip docked on it, the flip off the screen's top, secret geometry) |
+| CONT-1 to CONT-37 | Containers | Create, duplicate, delete, rename, copy; handles, strips, the close mark and the settings mark, their order and tints, the strip's right-click; test mode (no TEST marker on a locked container, the strip's TEST tag, the docked test-mode strip); unit swaps; empty placeholders; the library's unlock anchor (PS-AM: where the strip sits on every move, the test strip docked on it, the flip off the screen's top, secret geometry) |
 | FILT-1 to FILT-67 | Filters and spell categories | Cast by, the category grids, Overrides, the add-a-spell box, aura ids, your own categories, weapon enchants and their names, the help marks' art, where spell lists apply, the Situations tab, its zones and its Unit type gate |
 | LAYOUT-1 to LAYOUT-39 | Layout | Anchor modes, attaching, chains, growth, anchor points, seams, the name label, mouse and tooltips, the tooltip position with no cursor choice |
 | DRAG-1 to DRAG-21 | Layout | Drag to attach (issue #22): dropping a container on another, the highlight on the target's strip, the side a drop picks, Shift, loops, detaching and its leeway (green hold, snap back, red past it), the growth-conflict popup, combat, a parent holding auras, frame-attached containers, the strip's tooltip, a drop between pulls in a key, a dropped side surviving a growth change, a drag cut short, a before-side drop with the line between the two join dots, the strip edge following the mark, the strip's tooltip through the library's placer, then above the strip, then above the nearest readable container for a secret strip |
@@ -926,6 +926,16 @@ before) as wide as its placeholder block, unflipped at worst. `/am lock` → the
 width in the drag strip's slot. Enter and leave combat with both shown. Fail: a Lua error (an
 arithmetic on a secret value), a missing drag strip, a drag strip narrower than its block, a test strip
 missing or drawn as a sliver, or a strip left at a stale spot after combat ends.
+Result:
+
+**CONT-37. Secret geometry: the width stated to the library, and an overhanging strip (RV-AuraMaster;
+LibKa0s v1.129.0, `place.width`, LibKa0s#131). Client: Retail, then WoW Forever.** Attach a bar
+container to another container that holds live auras, set its bar **Width** to 30 and give it a name
+longer than that, `/reload`, then `/am unlock` and `/am test`. The drag strip is wider than the bar
+(its name does not fit 30) and the test strip docked beyond it is exactly as wide as the drag strip,
+not the bar's 30. Set the width back to 300: both strips span the bar. Then CONT-36 again, which
+the change must leave as it was. Fail: a Lua error, a test strip narrower than the drag strip beside
+it, or either strip drawn as a sliver.
 Result:
 
 ## Filters and spell categories
@@ -3989,6 +3999,11 @@ Open from the LibKa0s v1.124.0 re-vendor (Ka0sAddonsCommonTasks `docs/2026-12-01
 PS-AM, LibKa0s#120): CONT-33 to CONT-36 are new, the strip placed by the library's unlock anchor on
 every move, the test strip docked on it, the flip off the screen's top and secret geometry. Their
 `Result:` lines are empty until the owner runs them.
+
+Open from the LibKa0s v1.129.0 re-vendor (Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`,
+RV-AuraMaster, LibKa0s#131): CONT-37 is new, the strip width stated to the library as `place.width`
+on secret geometry, and a test strip as wide as an overhanging drag strip. Its `Result:` line is
+empty until the owner runs it.
 
 On 2026-11-24 the owner reported these checks passed on their smoke sheet (a copy of
 `Ka0sPendingSmoke-2026-11-23.csv`), recorded on the owner's word: from the skin-defaults run
