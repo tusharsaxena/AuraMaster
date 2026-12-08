@@ -1755,7 +1755,7 @@ Total.
 - layers: the drag-time snap highlight is in the popup tier, under tooltips (AUR-Z05)
 - layers: the Strata row's tooltip is the library's O.StrataTooltip over the row's own values (AUR-Z07)
 
-### test_disabled.lua (18)
+### test_disabled.lua (19)
 
 - disabled: enabled, the addon registers a non-empty set
 - disabled: every registration the addon owns is UNREGISTERED, not gated
@@ -1763,6 +1763,7 @@ Total.
 - disabled: what MUST survive does — the dispatcher, the panel, AceDB and the launcher
 - disabled: nothing is left armed, and nothing arms itself afterwards
 - disabled: a queued apply and a queued scan are canceled, not left armed
+- disabled: the skin notice's combat retry and the login skin offer are canceled, and write nothing
 - disabled: every frame that was shown is hidden, at the source
 - disabled: firing every baseline event writes nothing, says nothing and shows nothing
 - disabled: every reserved verb answers, and the bare /am opens the panel
@@ -3141,7 +3142,7 @@ Total.
 | test_blizzardframes.lua | 8 |
 | test_framepicker.lua | 15 |
 | test_layers.lua | 8 |
-| test_disabled.lua | 18 |
+| test_disabled.lua | 19 |
 | test_slash.lua | 35 |
 | test_slash_verbs.lua | 62 |
 | test_diagnostics.lua | 50 |
@@ -3212,4 +3213,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2618** |
+| **Total** | **2619** |

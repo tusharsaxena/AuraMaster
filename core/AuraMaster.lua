@@ -132,9 +132,9 @@ local function offerPickers()
         NS.MaybeShowPresetPicker()
         return
     end
-    if not skinPickerOffered and NS.SkinPickerDue and NS.SkinPickerDue() then
+    if (not skinPickerOffered or NS.SkinOfferDropped()) and NS.SkinPickerDue and NS.SkinPickerDue() then
         skinPickerOffered = true
-        C_Timer.After(2, function() if NS.MaybeShowSkinPicker then NS.MaybeShowSkinPicker() end end)
+        NS.ArmSkinOffer(2)
     end
 end
 

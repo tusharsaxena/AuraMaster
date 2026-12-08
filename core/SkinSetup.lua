@@ -69,6 +69,12 @@ local addonName, NS = ...
 --   NS.SkinPickerSpec()     the spec MaybeShowSkinPicker hands O.SkinPicker.
 --   NS.SkinPickerDue()      true while this profile has not closed the picker and the addon stands
 --                           up: what MaybeShowSkinPicker asks, and whether the login arms its timer.
+--   NS.ArmSkinOffer(delay)  the login's skin picker start, `delay` seconds out, on a cancelable
+--                           C_Timer.NewTimer; answers the handle (nil without C_Timer).
+--   NS.CancelSkinOffers()   the stand-down's half (slash-commands-§7): cancels the login start and
+--                           the notice's combat retry, so neither wakes a stood-down addon.
+--   NS.SkinOfferDropped()   true when the stand-down canceled a login start before it fired, until the
+--                           next ArmSkinOffer: the next world entry the addon stands up for offers again.
 --   NS.SkinDegraded         true on the degraded arm alone: no skin to follow, so stored values draw.
 --
 -- ── WHERE IT LOADS ───────────────────────────────────────────────────────────────────────────
@@ -449,6 +455,10 @@ end
 -- switch never shows it twice. In combat nothing is claimed; it asks again every NOTICE_RETRY seconds until combat ends.
 local NOTICE_RETRY = 5   -- seconds between asks while the player is in combat
 local noticeWaiting = false
+-- The two first-run one-shots, as handles the stand-down cancels (slash-commands-§7): the notice's
+-- combat retry, and the login's skin picker start (core/AuraMaster.lua's offerPickers arms it).
+local noticeTimer, offerTimer
+local offerDropped = false
 
 local function noticeGlobal()
     local d = NS.db or (NS.addon and NS.addon.db)
@@ -470,15 +480,34 @@ function NS.MaybeShowSkinNotice()
     end
     local spec = NS.SkinPickerSpec()
     local frame, why = O.SkinNotice(spec, noticeStore)
-    if why == "combat" and not noticeWaiting and type(_G.C_Timer) == "table" and _G.C_Timer.After then
+    if why == "combat" and not noticeWaiting and type(_G.C_Timer) == "table" and _G.C_Timer.NewTimer then
         noticeWaiting = true
-        _G.C_Timer.After(NOTICE_RETRY, function()
-            noticeWaiting = false
+        noticeTimer = _G.C_Timer.NewTimer(NOTICE_RETRY, function()
+            noticeWaiting, noticeTimer = false, nil
             NS.MaybeShowSkinNotice()
         end)
     end
     return frame, why
 end
+
+function NS.ArmSkinOffer(delay)
+    if type(_G.C_Timer) ~= "table" or not _G.C_Timer.NewTimer then return nil end
+    if offerTimer then offerTimer:Cancel() end
+    offerDropped = false
+    offerTimer = _G.C_Timer.NewTimer(delay, function()
+        offerTimer = nil
+        if NS.MaybeShowSkinPicker then NS.MaybeShowSkinPicker() end
+    end)
+    return offerTimer
+end
+
+function NS.CancelSkinOffers()
+    if noticeTimer then noticeTimer:Cancel() end
+    if offerTimer then offerTimer:Cancel(); offerDropped = true end
+    noticeTimer, offerTimer, noticeWaiting = nil, nil, false
+end
+
+function NS.SkinOfferDropped() return offerDropped end
 
 -- THE PRESET PICKER GOES FIRST (settings/PresetPicker.lua; presets spec section 7): while its window
 -- is up, or its start is held for combat, the skin picker and the notice wait, answering nil, "held";

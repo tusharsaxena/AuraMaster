@@ -589,7 +589,11 @@ Every surface Aura Master draws paints through the `LibKa0s-Skin-1.0` facade wit
   their strings obey Ignore fonts (D-01).
 - **The first-run skin picker.** `NS.MaybeShowSkinPicker` shows `O.SkinPicker` two seconds after the
   first world entry and after every profile event while the profile's `skin.pickerSeen` is false and
-  the addon stands up (O3); in combat it waits for `PLAYER_REGEN_ENABLED`. Its preview is test mode
+  the addon stands up (O3); in combat it waits for `PLAYER_REGEN_ENABLED`. The login's two-second
+  start (`NS.ArmSkinOffer`) and the one-time notice's combat retry are `C_Timer.NewTimer` handles the
+  stand-down cancels (`NS.CancelSkinOffers`, slash-commands-§7), so neither wakes a stood-down addon
+  or writes the notice record; a start canceled before it fired is offered again at the next world
+  entry the addon stands up for (`NS.SkinOfferDropped`). Its preview is test mode
   (`spec.preview`, LibKa0s OptionsSkinPicker minor 11, R6-PV): AuraMaster has no main window, so a
   picker that shows with test mode off turns it on, the eye toggles it, and every close (Apply, Apply
   to all, the gear, the close control, Escape, `NS.HideSkinPicker`) puts back the state the picker

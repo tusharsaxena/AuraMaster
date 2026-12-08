@@ -329,6 +329,45 @@ test("disabled: a queued apply and a queued scan are canceled, not left armed", 
     assertEqual(passes, 1, "the stand-up's apply pass")
 end)
 
+test("disabled: the skin notice's combat retry and the login skin offer are canceled, and write nothing", function()
+    -- The two first-run one-shots core/SkinSetup.lua arms: the notice's NOTICE_RETRY ask while the
+    -- player is in combat, and the two-second skin picker start of the first world entry. Either one
+    -- firing after the stand-down reaches MaybeShowSkinNotice's stood-down branch, which records the
+    -- notice in db.global.skinNotice when another addon has claimed it this session.
+    local NS, mocks = baseline()
+    NS.Presets.MarkPickerSeen()   -- the preset picker shows first and arms no skin start otherwise
+    NS.db.global.skinNotice = nil
+    mocks.__lockdown = true
+    NS.MaybeShowSkinNotice()
+    mocks.__fireEvent("PLAYER_ENTERING_WORLD")
+    mocks.__lockdown = false
+    local armed = 0
+    for _, t in ipairs(mocks.__timers()) do
+        if t.delay == 5 or t.delay == 2 then armed = armed + 1 end
+    end
+    assertEqual(armed, 2, "the notice retry and the login skin offer are both armed")
+
+    disable(NS)
+    -- red under: either one armed on C_Timer.After, which has no handle to cancel.
+    assertEqual(#mocks.__timers(), 0, "a first-run skin one-shot is still going to wake up")
+
+    local Options = mocks.LibStub("LibKa0s-Options-1.0")
+    Options.__noticeClaimed = Options.SKIN_NOTICE_VERSION
+    mocks.__fireTimers()
+    assertEqual(NS.db.global.skinNotice, nil, "a stood-down addon wrote the notice record from a timer")
+
+    -- The canceled start never showed the picker, so the next world entry the addon stands up for
+    -- offers it again. red under: offerPickers still latched by skinPickerOffered.
+    enable(NS)
+    mocks.__fireTimers()
+    mocks.__fireEvent("PLAYER_ENTERING_WORLD")
+    local again = 0
+    for _, t in ipairs(mocks.__timers()) do
+        if t.delay == 2 then again = again + 1 end
+    end
+    assertEqual(again, 1, "the canceled login start is offered again")
+end)
+
 test("disabled: every frame that was shown is hidden, at the source", function()
     local NS, mocks, _, _, F_on, _, client = baseline()
     assertTrue(#F_on > 0, "the baseline draws something")
