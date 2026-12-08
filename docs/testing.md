@@ -5,19 +5,21 @@ page is how to run it. Every command runs from the repo root.
 
 ## The green commit gate
 
-All three must pass before **every** commit (testing-§4):
+All four must pass before **every** commit (testing-§4):
 
 | Check | Command | Expected |
 |---|---|---|
 | Headless suite | `lua tests/run.lua` | every suite green; exits non-zero on any failure |
 | Headless suite, as WoW Forever | `KA0S_KIT_CLIENT=forever lua tests/run.lua` | the same, under the kit's `forever` profile. The addon serves Retail and WoW Forever, so both runs gate (clients-§6). Cases that pin a client's seed lists assert against the active profile, so each profile's run checks its own client's lists (`tests/test_categories_clients.lua`, `tests/test_defaults.lua`, `tests/test_database_categories.lua`), and the kit's `test_client_globals` suite checks the tracked source against both clients' API sets |
 | Lint | `~/.claude/dev-copilot/bin/ka0s-bounded luacheck .` | `0 warnings / 0 errors` |
+| Seed-contract tests | `python3 -m pytest -q tools/spell-research` | every case passed. The spell-research tools' own tests (`tools/spell-research/test_*.py`), which pin the seed contract `docs/validate-seeds.md` runs; offline, no network |
 | Syntax-check one file | `luac -p path/to/file.lua` | no output |
 
 `tests/_kit/run-automated-tests.sh --suite lint --suite tests --no-bundle` runs lint and the Retail
 suite and writes nothing; `KA0S_KIT_CLIENT=forever tests/_kit/run-automated-tests.sh --suite tests --no-bundle`
 runs the suite as WoW Forever. The runner passes the environment through, so `KA0S_KIT_CLIENT` picks
-the kit profile for its `tests` suite. Together they may stand in for the three commands.
+the kit profile for its `tests` suite. Together they may stand in for the three Lua commands; the
+runner does not run pytest, so the seed-contract tests stay a command of their own.
 
 `lua tests/run.lua` is **sharded by default** (`jobs = "auto"` in `tests/run.lua`, testing-§14):
 contiguous slices of the suite list run in parallel workers and their output is relayed in suite

@@ -10,8 +10,8 @@ marked as such rather than listed as a requirement.
 | Group | Who needs it | Short answer |
 |---|---|---|
 | Runtime (in-game) | Players | World of Warcraft, Retail (patch 12.1 or later) or WoW Forever. Nothing else. |
-| Development | Contributors | Lua **5.1** (+ `luac`), `luacheck`, `lizard`, `git`, `bash`, `~/.claude/dev-copilot/bin/ka0s-bounded` (the dev-copilot plugin), and a POSIX shell with `ls` and `grep` (`nproc` optional, for `-j auto`). |
-| Release / assets | Whoever regenerates a committed asset | Python **3.8+** (the spell-research generator, `tools/spell-research/research.py`, which regenerates `defaults/CastToAura.lua`, its WoW Forever half `tools/spell-research/forever.py`, which regenerates `defaults/Categories_Forever.lua` and `defaults/CastToAura_Forever.lua`, and the combat-log tool `tools/spell-research/logs.py`) and a working internet connection for its non-`--replay` runs; Pillow (the 128 icon TGA). Not needed to build, run or test. |
+| Development | Contributors | Lua **5.1** (+ `luac`), `luacheck`, `lizard`, `git`, `bash`, `~/.claude/dev-copilot/bin/ka0s-bounded` (the dev-copilot plugin), and a POSIX shell with `ls` and `grep` (`nproc` optional, for `-j auto`); Python **3.8+** with `pytest` for the seed-contract tests in the gate. |
+| Release / assets | Whoever regenerates a committed asset | Python **3.8+** (the spell-research generator, `tools/spell-research/research.py`, which regenerates `defaults/CastToAura.lua`, its WoW Forever half `tools/spell-research/forever.py`, which regenerates `defaults/Categories_Forever.lua` and `defaults/CastToAura_Forever.lua`, and the combat-log tool `tools/spell-research/logs.py`) and a working internet connection for its non-`--replay` runs; Pillow (the 128 icon TGA). Not needed to build or run; Python itself also tests (Development, with `pytest`). |
 
 ## Runtime (in-game) — what a player needs
 
@@ -55,6 +55,7 @@ marked as such rather than listed as a requirement.
 | `git` | any recent | the vendored-payload gate, the lint-config gate, the line-ending gate, the layout cap gate, the TOC-paths gate, the runner-mode (100755) case, and the runner's manifest | `tests/_kit/vendor_sync.lua:599` (`git -C … show`), `tests/test_lintconfig.lua:155` (`git ls-files`), `tests/_kit/test_eol.lua` (`git check-attr`), `tests/_kit/test_layout_cap.lua:171` (`git ls-files`), `tests/_kit/toc_paths.lua:159` (`git ls-files`), `tests/_kit/vendor_sync.lua:908` (`git ls-files -s`, the kit's runner-mode case), `tests/_kit/run-automated-tests.sh:180` (`git rev-parse`) |
 | `bash` | any recent | running the vendored automated-test runner, and the standard utilities it pipes through: `sed`, `grep`, `awk`, `date`, `find`, `wc`, `sort`, `head`, `tail`, `tr` | `tests/_kit/run-automated-tests.sh:1` is `#!/usr/bin/env bash` and uses bash arrays; `:69`, `:81` and `:102` (`sed`), `:81` and `:174` (`grep`), `:109` (`date`), `:78` (`head`), `:81` (`tr`); `awk` builds `PERF_SCENARIOS`, `PERF_TABLE` and `CCN_BAND_ROWS`, `find`, `wc` and `sort` build `CCN_BAND_ROWS`, and `tail` picks the lint `Total:` line and the tests `footer` |
 | POSIX shell with `ls` and `grep` (`-r`, `--include`) | any | tests that list or scan source files by shelling out: the docs gate, the locale gate, the close-button, icon-declaration and metadata-reader source scans, and the kit's directory listing | `tests/test_docs.lua:45` and `tests/test_locale.lua:24` (`io.popen("ls -1 …")`), `tests/test_setups.lua:42`, `:74` and `:108` (`io.popen("grep -r… --include='*.lua' …")`), `tests/_kit/framework.lua` (`listDir`, `ls -A`) |
+| `python3` + `pytest` (`python3-pytest`) | Python **3.8** or newer; pytest any recent | `python3 -m pytest -q tools/spell-research`, the seed-contract tests in the green commit gate (`CLAUDE.md`, `docs/testing.md`, `docs/validate-seeds.md` → *Gate*); offline. pytest collects the `unittest` cases the tools ship | `tools/spell-research/test_*.py` (`test_retail.py`, `test_forever.py`, `test_sid_*.py` and the rest) |
 | POSIX `sh` + `nproc` (coreutils) | any | the parallel harness, which `lua tests/run.lua` uses by default (`jobs = "auto"`; `-j N` overrides); `nproc` is optional: without it (or `sysctl -n hw.ncpu`), `auto` falls back to one job | `tests/_kit/framework.lua` (`nproc` for `--jobs auto`; `os.execute(":")`, the POSIX-shell probe; shards backgrounded with `&` and joined with `wait`) |
 
 **Lua 5.1 is a requirement, not a preference.** The harness sandboxes each source file with
@@ -77,12 +78,16 @@ pipx install lizard
 # git (bash, sh, ls, grep, nproc and the runner's text utilities ship with Ubuntu already)
 sudo apt-get install -y git
 
+# pytest for the seed-contract tests, from apt (PEP 668 rules out a bare pip install)
+sudo apt-get install -y python3 python3-pytest
+
 # verify — each of these must print a version
 lua5.1 -v                # Lua 5.1.5 …   (if `lua` is not 5.1, use lua5.1 explicitly)
 luac5.1 -v               # Lua 5.1.5 …
 luacheck --version       # Luacheck: 1.x
 lizard --version         # 1.x
 git --version            # git version 2.x
+python3 -m pytest --version  # pytest x.y.z
 bash --version | head -1 # GNU bash, version 5.x
 ```
 
@@ -106,8 +111,8 @@ git -C ../LibKa0s rev-parse --short v1.124.1   # verify: prints a commit (the ta
 
 - **LuaFileSystem.** Not used; the kit lists directories by shelling out. `luacheck` pulls it in for
   itself, which is LuaRocks' business rather than this addon's.
-- **Any pip-installed Python package.** Pillow, the one Python package here, comes from apt (Release /
-  assets, above). `tools/spell-research/research.py` is standard library only, on purpose
+- **Any pip-installed Python package.** Pillow and pytest, the two Python packages here, come from apt
+  (Release / assets and Development, above). `tools/spell-research/research.py` is standard library only, on purpose
   (and so is `logs.py` with its `sid_*.py` modules, for the same reason):
   Ubuntu 24.04 marks its Python EXTERNALLY-MANAGED (PEP 668), so a single `pip install` in that
   generator would have dragged a virtualenv or a pipx recipe into a tool that runs a handful of
@@ -124,7 +129,8 @@ git -C ../LibKa0s rev-parse --short v1.124.1   # verify: prints a commit (the ta
 This addon is packaged from the committed tree. `.pkgmeta` sets `package-as: AuraMaster` with no
 `externals:` block, and nothing is generated at build time. This group is what it takes to
 *regenerate* a committed asset: the spell-research data and the 128 icon. **None of this group is
-required to build, run or test the addon.**
+required to build or run the addon**; `python3` also runs the seed-contract tests in the gate, with
+`pytest` (Development, above).
 
 | Tool | Version | Needed for | Evidence |
 |---|---|---|---|
@@ -172,6 +178,7 @@ lua tests/run.lua                                     # the suite, sharded acros
 lua tests/run.lua -j 1                                # same, serially; must match it (testing-§14)
 KA0S_KIT_CLIENT=forever lua tests/run.lua             # the suite as WoW Forever — must be green too (clients-§6)
 ~/.claude/dev-copilot/bin/ka0s-bounded luacheck .    # must be 0 warnings / 0 errors
+python3 -m pytest -q tools/spell-research             # the seed-contract tests — must be green
 bash tests/_kit/run-automated-tests.sh --suite complexity   # the sighted complexity report (release-time)
 ```
 
