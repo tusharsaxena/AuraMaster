@@ -524,6 +524,30 @@ local function checkUpHead(P, spec, H, where)
     assertEqual(o.position.y, math.floor(baseOf(spec.stack) * P.Scale(H) + 0.5), where .. " sits on the base")
 end
 
+--- One built spec's vertical growth: a side stack grows up from its base (its head checked by
+--- checkUpHead), every other stack down.
+local function checkGrowth(P, spec, H, where)
+    local o = spec.overrides
+    if UP[spec.stack] then
+        assertEqual(o.layout.growV, "up", where .. " grows up")
+        checkUpHead(P, spec, H, where)
+    else
+        assertEqual(o.layout.growV, "down", where .. " grows down")
+    end
+end
+
+--- One applied side-stack member: it joins the top of the one before it, a bar centered, an icon row
+--- from the side its stack's lines start (the owner's baseline).
+local function checkUpMemberJoin(env, e, where)
+    local point, rel = env.Anchors.AttachPoints(e.cfg)
+    -- A member flows as its stack's head does (Anchors.EffectiveLayout).
+    local h = (env.Anchors.EffectiveLayout(e.cfg).growH == "left") and "RIGHT" or "LEFT"
+    if e.cfg.style == "bars" then h = "" end
+    assertEqual(point, "BOTTOM" .. h, where .. ": its bottom (center for a bar, a corner for a row)")
+    assertEqual(rel, "TOP" .. h, where .. ": to the same on the top of the one before")
+    assertEqual(env.Anchors.AttachEdge(e.cfg), (h == "") and "after-center" or "after-start", where)
+end
+
 test("presets data: side stacks grow up from their base", function()
     local env = freshEnv()
     env.Helpers.SkinPicker = function() return nil end
@@ -532,31 +556,17 @@ test("presets data: side stacks grow up from their base", function()
         for _, name in ipairs(NAMES) do
             for _, look in ipairs(P.LOOKS) do
                 for _, spec in ipairs(P.Build(name, look, H * 16 / 9, H)) do
-                    local o, where = spec.overrides, ("%s/%s %s at %d"):format(name, look, spec.role, H)
-                    if UP[spec.stack] then
-                        assertEqual(o.layout.growV, "up", where .. " grows up")
-                        checkUpHead(P, spec, H, where)
-                    else
-                        assertEqual(o.layout.growV, "down", where .. " grows down")
-                    end
+                    checkGrowth(P, spec, H, ("%s/%s %s at %d"):format(name, look, spec.role, H))
                 end
             end
         end
     end
-    -- Applied, each member joins the top of the one before it: a bar centered, an icon row from the side
-    -- its stack's lines start (the owner's baseline).
+    -- Applied, each member joins the top of the one before it.
     for _, name in ipairs({ "intermediate", "advanced", "healer" }) do
         for _, look in ipairs(P.LOOKS) do
             for _, e in ipairs(applied(env, name, look)) do
                 if UP[e.spec.stack] and e.spec.attachTo then
-                    local point, rel = env.Anchors.AttachPoints(e.cfg)
-                    -- A member flows as its stack's head does (Anchors.EffectiveLayout).
-                    local h = (env.Anchors.EffectiveLayout(e.cfg).growH == "left") and "RIGHT" or "LEFT"
-                    if e.cfg.style == "bars" then h = "" end
-                    local where = name .. "/" .. look .. " " .. e.spec.role
-                    assertEqual(point, "BOTTOM" .. h, where .. ": its bottom (center for a bar, a corner for a row)")
-                    assertEqual(rel, "TOP" .. h, where .. ": to the same on the top of the one before")
-                    assertEqual(env.Anchors.AttachEdge(e.cfg), (h == "") and "after-center" or "after-start", where)
+                    checkUpMemberJoin(env, e, name .. "/" .. look .. " " .. e.spec.role)
                 end
             end
         end

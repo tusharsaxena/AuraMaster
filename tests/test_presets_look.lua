@@ -25,30 +25,54 @@ local OWNER_BAR_COLOR = {
 
 -- ── the bar look and the numbered names (spec section 17.3-4) ─────────────────────────────────
 
+--- One owner-colored role's bars: One color, in the role's own color, opaque, decided by neither the
+--- skin nor the class color. red under: the owner's colored roles left to the dispel or blue default.
+local function assertOwnerBarColor(bars, want, what)
+    assertEqual(bars.colorMode, "static", what .. ": Fill > Color by is One color")
+    assertNear(bars.barColor.r, want[1] / 255, 1e-9, what .. ": red")
+    assertNear(bars.barColor.g, want[2] / 255, 1e-9, what .. ": green")
+    assertNear(bars.barColor.b, want[3] / 255, 1e-9, what .. ": blue")
+    assertEqual(bars.barColor.a, 1, what .. ": opaque")
+    assertEqual(bars.barColorFromSkin, false, what .. ": the skin does not decide it")
+    assertEqual(bars.useClassColorBar, false, what .. ": nor the class color")
+end
+
+--- One built spec's bar color mode, by its role and aura type. Answers 1 for a debuff bar the dispel
+--- claim covered, else 0, so the case can prove it saw one.
+local function assertBarColorMode(spec, what)
+    local o = spec.overrides
+    if o.style ~= "bars" then return 0 end
+    local want = OWNER_BAR_COLOR[spec.role]
+    if want then
+        assertOwnerBarColor(o.bars, want, what)
+        return 0
+    end
+    if o.auraType == "HARMFUL" then
+        -- red under: a debuff bar left to the template's "static" fill
+        assertEqual(o.bars.colorMode, "dispel", what .. ": Fill > Color by is By dispel type")
+        return 1
+    end
+    assertEqual(o.bars.colorMode, "static", what .. ": a buff bar keeps one color, written")
+    return 0
+end
+
+--- The color mode a stored bars container must carry after Apply: dispel for a debuff role the owner
+--- did not color, static for every other.
+local function storedColorMode(env, c)
+    local role = c.name:match("^%[%d+%] (.+)$")
+    local colored = role == env.L["Target special (mine)"]
+        or role == env.L["Target crowd control"] or role == env.L["Target cooldowns, players"]
+        or role == env.L["Weapon enchants"]
+    return (c.auraType == "HARMFUL" and not colored) and "dispel" or "static"
+end
+
 test("presets data: debuff bars color by dispel type", function()
     local P = NS.PresetData
     local n = 0
     for _, name in ipairs(NAMES) do
         for _, look in ipairs(P.LOOKS) do
             for _, spec in ipairs(P.Build(name, look, 1920, 1080)) do
-                local o, what = spec.overrides, ("%s/%s %s"):format(name, look, spec.role)
-                if o.style == "bars" and OWNER_BAR_COLOR[spec.role] then
-                    -- red under: the owner's colored roles left to the dispel or blue default
-                    local want = OWNER_BAR_COLOR[spec.role]
-                    assertEqual(o.bars.colorMode, "static", what .. ": Fill > Color by is One color")
-                    assertNear(o.bars.barColor.r, want[1] / 255, 1e-9, what .. ": red")
-                    assertNear(o.bars.barColor.g, want[2] / 255, 1e-9, what .. ": green")
-                    assertNear(o.bars.barColor.b, want[3] / 255, 1e-9, what .. ": blue")
-                    assertEqual(o.bars.barColor.a, 1, what .. ": opaque")
-                    assertEqual(o.bars.barColorFromSkin, false, what .. ": the skin does not decide it")
-                    assertEqual(o.bars.useClassColorBar, false, what .. ": nor the class color")
-                elseif o.style == "bars" and o.auraType == "HARMFUL" then
-                    n = n + 1
-                    -- red under: a debuff bar left to the template's "static" fill
-                    assertEqual(o.bars.colorMode, "dispel", what .. ": Fill > Color by is By dispel type")
-                elseif o.style == "bars" then
-                    assertEqual(o.bars.colorMode, "static", what .. ": a buff bar keeps one color, written")
-                end
+                n = n + assertBarColorMode(spec, ("%s/%s %s"):format(name, look, spec.role))
             end
         end
     end
@@ -59,11 +83,7 @@ test("presets data: debuff bars color by dispel type", function()
     assertTrue(env.Presets.Apply("advanced", "bars", "replace"))
     for _, c in ipairs(env.Database.GetContainers()) do
         if c.style == "bars" then
-            local role = c.name:match("^%[%d+%] (.+)$")
-            local colored = role == env.L["Target special (mine)"]
-                or role == env.L["Target crowd control"] or role == env.L["Target cooldowns, players"]
-                or role == env.L["Weapon enchants"]
-            assertEqual(c.bars.colorMode, (c.auraType == "HARMFUL" and not colored) and "dispel" or "static", c.name)
+            assertEqual(c.bars.colorMode, storedColorMode(env, c), c.name)
         end
     end
 end)
