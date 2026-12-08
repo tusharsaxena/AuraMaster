@@ -2372,7 +2372,7 @@ Record any drift in `docs/known-limitations.md`. Result: pass (owner-marked 2026
 
 ## Frame layering
 
-The layers table (`NS.Constants.LAYERS`, docs/ARCHITECTURE.md → *Frame layering*) gave several
+The layers table (`NS.Constants.LAYERS`, docs/appearance.md → *Frame layering*) gave several
 frames a level or strata of their own on 2026-10-24 (item 030). These checks look at what changed on
 screen. Each one also expects no Lua error.
 
@@ -3656,7 +3656,7 @@ Every check here names its client. Most run on a live **WoW Forever** client (1.
 to show the port changed nothing there. Every rule of [Before you start](#before-you-start) holds:
 no Lua error and no taint warning. Design of record:
 `docs/superpowers/specs/2026-11-14-auramaster-forever-port-design.md`; what serves which client:
-`docs/ARCHITECTURE.md` → *Per-client features*.
+`docs/module-map.md` → *Per-client features*.
 
 **Code:** `AuraMaster.toc` (the two-number `## Interface:` line and the Forever files' load order),
 `core/Compat.lua` (`ClientKey`, `ForClient`), `core/SkinSetup.lua` (`NS.DEFAULT_SKIN`),

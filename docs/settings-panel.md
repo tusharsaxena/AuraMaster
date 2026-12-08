@@ -448,7 +448,7 @@ the library draws itself through the page's chrome) and the panel's `OnHide` all
 `modules/Presets.lua`'s own profile-event path. The tab ends only a preview it started
 (`NS.Presets.Previewed`'s token), so a preview the first-run picker has up is the picker's. In combat
 a pick and Apply preset… are refused on a gray combat line; combat's start has already ended the
-preview by then (`docs/ARCHITECTURE.md` → *Presets*).
+preview by then (`docs/module-map.md` → *Presets*).
 
 ### Containers (5 rows, `settings/Containers.lua`)
 

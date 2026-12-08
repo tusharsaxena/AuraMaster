@@ -84,199 +84,10 @@ the deferred apply), `modules/Style.lua` with `Style_Border.lua`, `Style_Bars.lu
 mode). How they place, attach, preview, unlock and drag a container: `docs/data-flow.md` →
 [*Placement, preview and drag in brief*](data-flow.md#placement-preview-and-drag-in-brief).
 
-Every non-vendored file, its responsibility and the full load order: `docs/module-map.md`.
-
-### Presets
-
-Five starting points for a profile's containers (spec
-`docs/superpowers/specs/2026-11-14-auramaster-presets-design.md`): **Empty** (none), **Simple** (3),
-**Intermediate** (8), **Advanced** (20, the owner's own setup) and **Healer** (9), each in **Bars** or
-**Icons**, placed for the player's screen size and previewed on the real screen in test mode. Since
-the owner's 2026-11-23 feedback (spec `docs/superpowers/specs/2026-11-23-preset-restack-design.md`) a
-column's width is not scaled: every bar is 240 wide on every screen, and only the columns' places
-follow the screen size; both side towers are restacked (top to bottom, Player buffs, short, Player
-cooldowns, Player special (mine); Target buffs (mine), Target debuffs (mine), Target cooldowns, NPCs,
-Target cooldowns, players, Target crowd control, Target special (mine)), and schema v23 (and v24, the
-owner's second change that day: the special colors and the far pair)
-(`core/Database_PresetRestack.lua`) carries that into a profile an older preset wrote, field by field
-where the player has not changed it. Since the owner's 2026-11-26 request (spec
-`docs/superpowers/specs/2026-11-26-preset-icon-time-text-design.md`) every icon container a preset
-makes hides its time text (`icons.time.show = false`; the template, and so a container made by hand,
-keeps it on), and schema v25, in the same file, hides it on an older preset's icon rows where it still
-shows.
-
-| File | Role |
-|---|---|
-| `defaults/Presets.lua` | `NS.PresetData`: the data (the seven stacks in a 1080-tall reference space, the containers by role, each preset's stacks) and the pure builder. `Build(name, look, W, H, picked)` answers the specs in creation order, a stack's head placed on `UIParent` (the corner, player and target heads by their CENTER on its CENTER, the owner's 2026-11-17 SmokeTest baseline) and every member attached to the one before it, flush by explicit points (a bar centered, an icon row from the side it starts; a call-out Automatic, flush under); `Realize(specs, keys, create)` walks them through a writer, filling each member's `attach.container` with the id its parent took. `CalloutRect(name, look, W, H)` answers the call-out block's unlocked test-mode rectangle, and `ROOM` the room around it (the spot both pickers open on, 75% up, the skin picker's and the preset picker's sizes, the margin). Writes each name as `[n] <name>`, `n` its place in creation order, the owner's numbering (spec section 17.4; not localized, the name after it is), and on every bars container the bar look of section 17.3 (`bars.bgAlpha` 0.5; `bars.colorMode` `"dispel"` on a HARMFUL one, `"static"` otherwise, both written so neither the template nor a skin decides), the owner's own One color fill (`bars.barColor`) on the roles that have one (Player special (mine) and Target special (mine) #393939, the owner's second 2026-11-23 change, Target crowd control orange, every cooldown role tan: Target cooldowns, players and NPCs, Intermediate's Target cooldowns and Player cooldowns in every preset; Weapon enchants purple; Player buffs, short keeps the template's blue since the owner's 2026-11-23 feedback), and icons of the owner's 24. Carries no spell ids and no appearance media but that bar look and the call-outs' look (spec section 15) |
-| `modules/Presets.lua` | `NS.Presets`, the one writer: `Apply(name, look, mode)` through `ContainerManager.Create` / `.Delete` and `Categories.CreateUserCategory` (Advanced's two custom categories, reused by name on a re-apply, `ResolveCustom`); the preview (`BeginPreview`, `EndPreview`, `IsPreviewing`, `Previewed`, `RestoreStaleSnapshots`, `RestoreStaleSnapshot`, `OnCombatStart`, `OnCombatEnd`); the picker latches, the profile's and the account's (`PickerSeen`, `MarkPickerSeen`); the untouched-seed record (`RecordSeed`, `SeedUntouched`, `Fingerprint`); `OwnContainerCount`, `ParentSize` |
-| `settings/PresetPicker.lua` | The first-run window (`NS.PresetPickerDue`, `NS.MaybeShowPresetPicker`, `NS.ShowPresetPicker`, `NS.HidePresetPicker`, `NS.PresetPickerHolding`, `NS.RefreshPresetPicker`; `NS.PresetPicker.Placement(W, H)`, where it opens), with its lock and test-mode buttons, its title marks on the library's `W.HeaderButtons` (standalone-windows, *Title-bar controls*, LibKa0s#86: left to right settings · close in the top-right corner, the close through `NS.MakeCloseButton`; the settings mark hides the picker first, a close as Not now is, since its MODAL strata would cover the panel, then opens the settings through the launcher's registered opener, Core's `OpenSettings`, and offers no skin picker on that close, since the skin picker is MODAL too and would cover the panel: it stays due for the next showing; where `NS.MakeCloseButton` answers nil (Core absent) a plain "x" is the close, still placed by HeaderButtons beside the gear; without the library the close alone, as before) and its footer line on the library's `W.Footer` (24 px, `FOOTER.HEIGHT`, on the window's bottom edge under a hairline, the body ending a row gap above it; standalone-windows, *The footer*, LibKa0s#89: its one line is "Change it later on General > Presets.", short enough for the footer's unwrapped line, and "The skin picker opens next." is a body line under the blurb while the skin picker is due), and the preset confirm, one StaticPopup behind two entry points: `NS.ConfirmPreset(name, look, mode)` applies (`/am preset <name>`, the tab with no preview of its own), `NS.ConfirmPreview(name, look, mode)` keeps the preview on screen while it asks, then keeps it (the tab). An answer decides what it writes when it is given, and the confirm goes down unanswered with the window and with every `NS.HidePresetPicker` (a profile event, the stand-down). Every close the player makes of the window prints the unlock hint once (spec section 17.5, `sayUnlockHint`) |
-| `settings/GeneralPresets.lua` | The General page's **Presets** tab, its second tab after Master controls: `NS.RenderPresetsTab`, and `NS.PresetsTabLeft`, its `onLeave` |
-
-- **Its own profile key**, `presets` (`docs/schema.md`): `pickerSeen` (default false, a skipRender
-  settings row written through the seam; schema v19 sets it on every profile already `seeded`), `seedPrint` (no default: the fingerprint of what the Simple
-  seed wrote, so the first-run picker skips its Replace confirm only over an untouched seed) and
-  `previewSnapshot` (no default: present only while a preview is up). Nothing records which preset
-  was applied.
-- **And one account key**, `global.presets.pickerSeen` (spec section 18.5; default false, a
-  skipRender row on General that `settings/Schema.lua` resolves against `db.global`, the one other
-  `global.` row beside the minimap's). The picker is due while the profile's latch or this one is
-  unset (`Presets.PickerSeen`), and every close the player makes sets both through `NS.SetByPath`
-  (`Presets.MarkPickerSeen`). So a player whose profiles predate the presets (v19 marked each one
-  seen) sees the picker exactly once per account, at the next login, on whatever profile is active,
-  and a brand-new install's first close counts for the account too. No migration: an account from
-  before it reads the default. General's Defaults leaves it alone (`vetoedFromPanelReset`,
-  `settings/OptionsSetup.lua`), and `/am reset global.presets.pickerSeen` names it. The Replace
-  confirm still guards the player's own containers: no seed fingerprint is stored on such a profile.
-- **Preview is write-and-snapshot.** The first pick snapshots the registry and the custom categories
-  into `presets.previewSnapshot` (`ContainerManager.Snapshot`), writes the preset in Replace mode and
-  turns test mode on; a later pick restores the snapshot and writes the new preset, the first snapshot
-  kept. Ending unkept restores it exactly, ids included (`ContainerManager.RestoreSnapshot`, the
-  registry writer's restore act); keeping it in Replace drops it; keeping it in Add restores it, then
-  applies the preset on top. `NS.Presets.Previewed()` answers the preset, its style and a token naming
-  that one preview, so the picker and the tab each end only a preview they started. `Presets.Apply`
-  itself settles a preview that is up (a restore, then the write), so no caller can leave a snapshot
-  behind a confirmed preset; every end repaints the picker (`NS.RefreshPresetPicker`).
-- **Every other end restores.** A `/reload` or a crash leaves the snapshot stored, and the next login
-  restores it in every profile before the migration ladder (`Presets.RestoreStaleSnapshots`, first in
-  `NS.RunMigrations`). A profile event restores the profile the preview was taken in, never the new
-  one, before anything rebuilds (`Presets.RestoreStaleSnapshot`, first in `core/AuraMaster.lua`'s
-  `prepareProfile`, then `NS.HidePresetPicker`). Combat's `PLAYER_REGEN_DISABLED` edge, before
-  lockdown, restores at once; when an apply would have to wait anyway, test mode goes off and the
-  restore is held to `PLAYER_REGEN_ENABLED`. One chat line says which.
-- **The tab's leave hook.** A host tab in a page spec (the General page's `PAGE_SPEC`, where the
-  Presets tab sits since spec section 16.4) or in a `NS.RegisterContainerSection` spec may carry
-  `onLeave`. `settings/OptionsSetup.lua` records the tab drawn with one (`ctx.__tabLeave`) and calls
-  it once when a later render draws another tab or another rail section, or when the panel hides
-  (one `OnHide` hook per page context); a redraw of the same tab is not a leave. The library has no
-  leave callback, so the page's `chrome`, which every render calls before a tab's content, a schema
-  tab the library draws itself included, is where a tab click lands (`pageChrome`); a host tab's
-  render and `Helpers.RenderContainerPage` check again.
-- **Before the skin picker.** `addon:OnEnterWorld` shows the preset picker at once while it is due
-  and arms no skin start; `NS.MaybeShowSkinPicker` answers `nil, "held"` while
-  `NS.PresetPickerHolding()`, and every close of the preset picker sets both latches and then offers
-  the skin picker. `rebuildProfile` offers the preset picker, then the skin picker, to a new, reset or
-  copied profile. Another Ka0s addon's skin picker can still show over it, on the same spot
-  (`docs/known-limitations.md`).
-- **The placement after the owner's round 1** (spec sections 15 and 15.1). The side stacks (`left`,
-  `right`, `far`) grow up: each head is the stack's bottom container, placed by its BOTTOMLEFT
-  (BOTTOMRIGHT for a row growing left) on a base 740 down in the reference space (340 above the
-  bottom at 1080 tall), with `layout.growV = "up"`, and each member joins the top of the one before
-  it, so a tier's first role sits nearest the unit frames. The corner group still grows down, 46
-  down (where it sits across since round 4: the right-hand cluster below). The call-outs
-  (`middle`) hang by their TOP from the screen's center line, each line centered, colored like the
-  owner's three (from no skin), with the owner's glow (black from no skin, intensity 1, thickness
-  2, offset 1, -1, every glow leaf the template has stored, spec section 16.1) and no label. Since
-  round 4 (spec section 18.3, `calloutRoom` and `calloutLayout`) the block's top sits at the preset
-  picker's top (the picker's center 75% up, less half of `ROOM.pickerHeight`: 90 down at 1080 tall,
-  12 at 768, 180 at 1440), no nearer the top edge than `ROOM.margin`, and it may overlap the picker;
-  the builder takes the largest font from 36 down to 24 whose unlocked test-mode block ends above the
-  bottom margin. At 1080 tall that is the owner's 36 for Advanced and for Healer.
-- **The focus stack** (spec section 16.2). The focus roles (Intermediate's `fdeb`, Advanced's `fdeb`
-  and `fbuff`, Healer's `healFocus` and `dispelFocus`) are a stack of their own, `focus`, no longer the
-  far stack's tail: a container attached to another flows by its chain's head
-  (`Anchors.EffectiveLayout`: axis and both growths), so under Target debuffs (all), an icon row,
-  Advanced's focus bars were laid out across. Its head is placed on the screen (`attach.mode =
-  "screen"`) and grows up like the side stacks; its column is `cornerLeft`'s, a `cluster` column
-  moved with it, so Player debuffs and the focus containers share a left edge on every screen;
-  its base sits 550 down in the reference space (`FOCUS_BASE`), high enough over the far stack that
-  the two stay more than twice `C.SNAP_RADIUS` apart in test mode, locked or unlocked. On a 768-tall
-  screen other containers still sit within one snap radius of it while unlocked
-  (`docs/known-limitations.md`).
-- **The player column and its mirror** (spec sections 18.1 and 18.2, the owner's round 4). The
-  player stack's column (`left`) spans -480..-240 from the center line, `MIRROR` (240) left of it and
-  40 clear of the call-out column (80 before), and the target column (`right`) starts `MIRROR` right
-  of it, at +240, so the two mirror each other. Every column now hangs from the center line's `TOP`.
-- **The right-hand cluster** (spec section 17.1 and 17.2, the owner's round 3, placed by section
-  18.2; it overrides section 16.3's corner offsets). Every column that holds bars is `COL_W` (240)
-  wide, Player cooldowns' width. The `cluster` columns hang from the center line, from the target
-  column out, and end 1015 right of it (`CLUSTER_RIGHT`); where Player buffs' right edge would then
-  sit nearer the screen's right edge than `EDGE_IN` (10), on 16:9 and narrower, `P.ClusterShift`
-  moves the whole cluster left just enough to keep it 10 in (65 at 1920 x 1080), and `P.Columns`
-  hands every `cluster` column that shift, so its gaps hold on every screen. On 21:9 no shift is
-  needed and the target column sits at the mirror. Below about 1.47:1 (4:3, 5:4) `P.ScaleX` still
-  narrows across so the cluster keeps right of the center line. From the right in:
-  Player buffs (`cornerRight`), Weapon enchants under it;
-  Player debuffs (`cornerLeft`, a `beside` stack) is not placed but attached, `attach.mode =
-  "container"`, its `TOPRIGHT` to Player buffs' `TOPLEFT` with `CORNER_GAP` (5) between
-  (`besideAttach`), in Icons too, where it follows Player buffs' row; the focus stack and the far
-  stack under it on Player debuffs' left edge (`FOCUS_X`), their tops and bottoms more than twice
-  `C.SNAP_RADIUS` apart; and the target stack (`right`) `TARGET_GAP` (50) left of that column, on
-  the far stack's base, which the player stack shares. The call-out column is 400 wide (480 before),
-  still wider than its widest test-mode line at 36. On 16:9 and narrower screens, where the cluster
-  moves left, the target column still meets the call-out block (`docs/known-limitations.md`, with the
-  measured figures).
-- **The owner's 2026-11-23 feedback** (restack spec sections 3 and 4). `columnWidth` answers a column's
-  own width, so bars are 240, the call-out line's fallback 400 and an Icons row ten of the owner's 24
-  on every screen; a head is placed by its column's scaled place plus that unscaled width (a `mid`
-  column by its middle, a side one by its left edge), `P.ClusterShift` keeps Player buffs' real right
-  edge 10 in, and a `leftOf` column (Player debuffs', the focus and far stacks') keeps its right edge
-  `CORNER_GAP` left of Player buffs' real left edge, so the three still share a left edge. Identical
-  at 1080 tall. Where the scale is under 1 the columns overlap (`docs/known-limitations.md`). The
-  player tower's head is now Player special (mine), [07]; the target tower's order is Target special
-  (mine), crowd control, cooldowns players, cooldowns NPCs, debuffs, buffs, stealable, [10] to [16];
-  Intermediate's player and target heads are its cooldowns. The far pair (the owner's second change
-  that day) is headed by [18] Target buffs (all), placed by its top left `STACKS.far.lift` (48) over
-  the far base, and [17] Target debuffs (all) hangs under it, TOPLEFT on BOTTOMLEFT, both growing
-  down; a TIERS entry's `under` names the later head, and `P.Realize` links that forward reference
-  through the consecutive ids both writers hand out, refusing a writer that breaks them.
-- **Names and the bar look** (spec section 17.3 and 17.4). `Build` writes `[n] ` in front of each
-  role's localized name, `n` its index in the tier's list in two digits (`[01]`, so a name sort keeps it), so creation order (`containerOrder`) is
-  the numbering: each tier lists its roles in the owner's order (advanced-source.md's brackets), a
-  shorter tier numbers 1..N with no gap, and a role the owner's profile lacks stands in the slot of
-  the one it replaces. Add mode's " (2)" suffix still follows the whole name. `sizeTo` writes the
-  bar look with the width on every bars container; an Icons preset has none.
-- **The picker opens where the skin picker does, unlocked.** `place` mirrors the LibKa0s skin
-  picker's `place()`: its CENTER 75% of the way up from `UIParent`'s BOTTOM, centered across, on
-  `UIParent`'s height read at each showing, and the bare `CENTER` when it cannot be read.
-  `Placement(W, H)` answers that rectangle, as tall as `ROOM.pickerHeight`, and reads no preset's
-  call-outs; the call-out block starts at its top (spec section 18.3).
-  Opening records the lock and unlocks through the seam `/am unlock` writes (`NS.SetByPath`
-  `"locked"`); its two buttons show and flip the lock and test mode, and turning test mode off with
-  a preview up ends it with a restore. Every pick of a preset or a style leaves the containers
-  unlocked and test mode on, whatever the buttons were set to (spec section 19.1), and Empty is a
-  preview like the others: the snapshot is taken and every container leaves the screen until Apply
-  keeps the empty profile or a dismissal restores the player's own (spec section 19.2). Apply locks and turns test mode off; Not now, the close
-  control, Escape and this addon's own hides put back the lock the window found and turn test mode
-  off. Every preset's call-out block starts at the picker's top and runs down behind the window,
-  which the owner accepts (spec section 18.3; `docs/known-limitations.md`).
-- **The unlock hint** (spec section 17.5). Every close the player makes of the picker (Apply, Not
-  now, the close control, Escape, and `/am preset <name>` with the window up, once its confirm is
-  answered) prints one chat line, through `NS.Print` and its prefix, telling the player that `/am
-  unlock` enters unlock mode. `state.open` marks a showing not yet closed, so a stray `OnHide` after
-  the close prints no second line; `NS.HidePresetPicker` (a profile event, the stand-down) is this
-  addon's hide, not the player's, and prints none.
-
-### Per-client features
-
-The addon serves Retail and WoW Forever from one codebase (clients-§1; the roster's Clients value is
-`Retail · Forever`; `## Interface: 120105, 16001`). The client is asked in one place, `core/Compat.lua`,
-through `LibKa0s-Compat-1.0`'s `IsForever`, `IsRetail`, `ClientKey` and `ForClient` (clients-§3);
-without the library every answer is Retail's. Nothing else reads `WOW_PROJECT_*` or compares an
-interface number. The headless suite runs under both kit profiles (clients-§6), and the kit's
-missing-globals suite checks the tracked source against both clients' API sets.
-
-**The spell categories are the per-client data, not per-client features.** Every category serves both
-clients; what differs is the `spells` lists (clients-§5). Retail's are hand-curated in
-`defaults/Categories_Retail.lua` (`NS.CategorySeedsRetail`, one `seed("<key>", "<HELPFUL|HARMFUL>", { ... })` list per
-category, re-validated per build by `tools/spell-research/retail.py`). WoW Forever's are generated by
-`tools/spell-research/forever.py` from Forever's own DB2 data into `defaults/Categories_Forever.lua`, which publishes
-`NS.CategorySeedsForever`. Both load first. `defaults/Categories.lua` defines the categories with no ids of
-their own, reads `ClientKey()` once at file load and fills each `spells` definition from the client's seed table,
-never a filtered Retail one, so nothing that reads `Cat` asks which client it is on. **The gate** (clients-§4): a `spells` key in
-`NS.CategorySeedsForever.EMPTY` is declared `clients = { "retail" }`, and `Cat.HELPFUL` / `Cat.HARMFUL`
-are rebuilt through `ForClient`, so a gated category never enters the Filters grid, General > Spell
-categories, `DefaultStates`, the schema rows or the compiler. On build 1.60.1.70938 **`EMPTY` is empty**:
-every one of the 15 `spells` categories has a Forever list, so the gate removes nothing today. A re-run
-that empties a category gates it with no code change.
-
-| Feature | Retail | WoW Forever | Where |
-|---|---|---|---|
-| The 15 `spells` categories (Defensive cooldowns, Active mitigation, Raid cooldowns, Offensive cooldowns, Healing, Support, Group buffs, Movement, Utility, Stances, Racials; CC Loss of Control, CC Root, CC Snare, the Racials debuffs) | yes, Retail's own lists (`defaults/Categories_Retail.lua`) | yes, Forever's own lists (452 ids, every rank of each spell, under the nine Forever class keys plus `ALL` for the racials), derived offline from build 1.60.1.70938; a key in `EMPTY` would be absent (none is) | `defaults/Categories.lua` (`SEEDS`, `FOREVER_EMPTY`), `defaults/Categories_Retail.lua`, `defaults/Categories_Forever.lua` |
-| The token and flag categories (Big defensives, External defensives, Important, Castable/Dispellable by you, Cancelable, Stealable / purgeable, Crowd control, Boss debuffs, Role debuffs, Priority, the Raid and dispellable rows, the source rows) | yes | yes, the same engine strings; whether each ever matches on Forever is unmeasured offline, so each has a FOREVER smoke check, and one the owner finds never matches is gated `retail` as a follow-up | `defaults/Categories.lua`; `docs/smoke-tests.md` |
-| Dispel types, Weapon enchants, both Uncategorized rows | yes | yes (Forever has temporary weapon enchants: oils and stones) | `defaults/Categories.lua` |
-| The cast-to-aura table (an add box's typed cast id rewritten to its aura, or a list of choices) | `defaults/CastToAura.lua` | `defaults/CastToAura_Forever.lua`, generated from the Forever build; its selector replaces `NS.CastToAura` once at load | `modules/CastAura.lua` (unchanged, reads `NS.CastToAura`) |
-| The default skin of a fresh profile | Ka0s Default | WoW Forever | `NS.DEFAULT_SKIN = Skin:DefaultSkin()`, `core/SkinSetup.lua` |
-| Containers, the aura engine, styles, anchors, General's hide-Blizzard-buffs/debuffs, settings panel, slash verbs, launcher, diagnostics, profiles | yes | yes (Forever ships the same `Blizzard_AuraContainer`; `BuffFrame` and `DebuffFrame` exist, and the smoke checks the hide) | `modules/`, `settings/`, `core/` |
+Five presets seed and restack a profile's containers (`defaults/Presets.lua`, `settings/GeneralPresets.lua`,
+`settings/PresetPicker.lua`), and the addon serves Retail and WoW Forever from one codebase, asking the
+client only in `core/Compat.lua` (clients-§3). Every non-vendored file, its responsibility, the full load
+order, the presets and the per-client feature table (clients-§4): `docs/module-map.md`.
 
 ## Settings Schema
 
@@ -355,71 +166,11 @@ Four messages, well under the more-than-ten trigger for a separate `message-bus.
 `/am` with `/auramaster` as the long alias, dispatched by `LibKa0s-Slash-1.0` over the addon's own
 ordered `NS.COMMANDS` (`settings/Slash.lua:39`). Twenty-seven verbs; `options` is an alias of `config`.
 A bare `/am` runs `config`, opening the settings panel on its landing page (slash-commands-§4); `/am
-help` prints the list.
-`/am test` is the test mode's verb (preview-mode): unlocking no longer previews, so the placeholders
-have a switch of their own, shared with the Master controls *Test mode* checkbox and the launcher
-menu's *Test mode* entry. While it is on and unlocked, each strip reads its name and then an orange
-TEST. Nothing draws a TEST over the placeholders: the owner removed that marker (D-14 of
-Ka0sAddonsCommonTasks `docs/2026-10-30-SKIN_FONTS_AND_FEEDBACK/`, image-35, where it covered a bar's
-name). The test mode's marker is LibKa0s-Widgets-1.0's amber mode strip (`Anchors.UpdateTestStrip`,
-AD-88-AM, LibKa0s#88; preview-mode's *Where the strip sits*, v2.110.0, which retired WS-01's HUD
-exemption): since PS-AM (LibKa0s#120) docked by the library on the container's drag strip
-(`dock = "anchor"`): beyond the drag strip unlocked and in its slot locked, so outside the name label
-and the block, as wide as the drag strip, and flipped with it when the stack would leave the
-screen. It takes the mouse, its right-click the drag strip's, only while the drag strip shows. A
-container whose top edge another joins carries none, so the strip sits on the top of each chain
-(growing down, every container but an after follower; growing up, every container with no enabled
-after follower above it), and the seam does not move (SS-3). It is placed again after a drop
-(`Snap.Drop`, `Anchors.PlaceStrips`). The library reads every edge through its guarded measure, so a
-block whose edges read secret (a container on a frame that holds an aura engine) still carries the
-strip, unflipped.
-
-| Command | What it does |
-|---|---|
-| `/am help` | List available commands |
-| `/am config` | Open the settings panel (a bare `/am` does the same) |
-| `/am skin` | Choose a skin: open the skin picker |
-| `/am enable` | Turn Aura Master on (every enabled container shows again) |
-| `/am disable` | Turn Aura Master off (hides every container) |
-| `/am list` | List every setting and its current value (container settings read the selected container) |
-| `/am get path` | Print a setting's current value |
-| `/am set path value` | Set a setting |
-| `/am reset path` | Reset one setting to its default |
-| `/am resetall` | Reset every setting to defaults (a profile reset) |
-| `/am profile [name]` | List profiles, current marked; with a name, switch to that existing profile (quotes stripped, case kept; an unknown name is refused, never created; refused in combat). The behavior is `LibKa0s-Slash-1.0`'s `CliProfile` (`docs/profiles.md`); answers while disabled |
-| `/am containers` | List your containers in the debug console; the selected one is marked. A report (debug-logging-§15): one chat pointer line, written with logging off; none yet is one chat line (`docs/debug.md`) |
-| `/am select id-or-name` | Choose the container settings apply to |
-| `/am new [unit] [type] [style]` | Create a container (`player`/`target`/`focus`/`pet`, `buffs`/`debuffs`/`enchants`, `bars`/`icons`/`text`) |
-| `/am delete id-or-name` | Delete a container |
-| `/am preset [name] [bars\|icons] [add]` | Open the preset picker, or apply a preset behind its confirm |
-| `/am lock` | Lock every container in place |
-| `/am unlock` | Unlock containers so they can be dragged |
-| `/am test [on\|off]` | Toggle test mode: placeholder auras on every container; refused in combat |
-| `/am pick` | Attach the selected container to a frame by clicking it |
-| `/am resetposition` | Move every container back to its default screen position |
-| `/am forgettimed` | Forget which buffs were learned to have a duration |
-| `/am redraw [light\|full]` | Repaint every container. `light` turns every live engine off and on again now, in any state, combat and aura secrecy included (the weapon-enchant flip, SP-AMX-01). `full` primes the fonts, does the same flip, then asks for one system apply of every container, which re-dresses every button in place; while combat or aura secrecy holds applies that part waits, the line says so and the usual deferral notice follows. A bare `/am redraw` runs `full` when nothing holds an apply, else `light` with a line saying a full one waits. While a perf capture stands the addon down, `full` and a bare `/am redraw` do nothing and say so, and `light` repaints 0. Neither form retires or builds an engine |
-| `/am debug [on\|off\|diagnostics]` | Toggle the debug console; `on`/`off` enable or disable logging; `diagnostics` writes the diagnostic report, the same as `/am diagnostics` |
-| `/am diagnostics` | Write the diagnostic report to the debug console (`docs/debug.md`); answers while disabled |
-| `/am perf …` | Measure performance — bare `/am perf` opens the workflow |
-| `/am version` | Print the addon version |
-
-**While the addon is disabled** the eleven verbs that drive its features — `skin`, `new`, `delete`, `preset`,
-`lock`, `unlock`, `test`, `pick`, `resetposition`, `forgettimed`, `redraw` — answer on one tagged line naming `/am enable` and
-do nothing else (slash-commands-§2). Everything else keeps working, the bare `/am` included: it
-opens the settings panel, which is the surface a player switches the addon back on from by hand. The
-gate is `LibKa0s-Slash-1.0`'s, closed by the descriptor's `isEnabled` in `settings/Slash.lua` with
-`liveVerbs` naming the live set as data; a verb added to `NS.COMMANDS` refuses by default.
-The Master controls **Test mode** checkbox refuses a start the same way, on the same line, and the
-launcher menu's *Test mode* entry is grayed; turning test mode off stays allowed.
-
-Dispatch, the host verbs, the container-relative paths and the degraded path: `docs/slash-dispatch.md`.
-
-`enable` and `disable` are **aliases, not state**: both write the Master controls Enable row's own
-path through `NS.SetByPath`, so the verb and the checkbox cannot disagree. The dispatcher is
-registered in `OnInitialize` and is never torn down, so every verb — `enable` above all — still
-answers while the addon is disabled (slash-commands-§2). What disabling *does* do is
-`## The disabled state`, below.
+help` prints the list. `enable` and `disable` write the Master controls Enable row's own path, and the
+dispatcher is never torn down, so while the addon is disabled the eleven feature verbs refuse on one
+tagged line naming `/am enable` and every other verb keeps answering (slash-commands-§2). The command
+table, the test mode's verb and strip, the disabled surface, dispatch, the host verbs, the
+container-relative paths and the degraded path: `docs/slash-dispatch.md`.
 
 ## Launcher
 
@@ -507,189 +258,14 @@ frames back, finishing the combat-restricted half on `PLAYER_REGEN_ENABLED`; sta
 from current state. What stands down, what survives and the library-absent path:
 `docs/data-flow.md` → *The disabled state*.
 
-## Skins
+## Skins, frame layering and tooltip placement
 
-Every surface Aura Master draws paints through the `LibKa0s-Skin-1.0` facade with this addon as its
-**owner** (skinning-§1 to §3; Ka0sAddonsCommonTasks `docs/2026-10-29-SKINNING_ROLLOUT/`, the AM items).
-
-- **The seam.** `core/SkinSetup.lua` registers the owner `"AuraMaster"` at file load with its read and
-  write seams (`NS.SkinChoice`, `NS.WriteSkinChoice`, every half through `NS.SetByPath`) and its own
-  `am.*` tokens (`NS.SKIN_TOKENS`: the colors no library token holds exactly, each drawn at today's
-  value on Ka0s Default and following a library role token in every other skin). It publishes
-  `NS.Skin`, `NS.SkinColor`, `NS.SkinEscape`, `NS.PanelEscape` and `NS.SkinPaintAce` /
-  `NS.SkinPaintAceTree` / `NS.SkinOnRelease`; its degraded arm answers from `NS.SKIN_FALLBACK`, which
-  `tests/test_skinsetup.lua` holds to the library's values. The choice is the profile's `skin` table,
-  seven rows drawn by the library's Skin tab on General ([schema.md](schema.md),
-  [settings-panel.md](settings-panel.md)). `NS.ApplySkinChoice` applies it right after `NS:InitDB`
-  and on every profile event. A new profile wears the client's default skin (skinning-§2),
-  `NS.DEFAULT_SKIN`: `Skin:DefaultSkin()` read once at file load, WoW Forever on the Forever client
-  and Ka0s Default on Retail and without the library.
-- **The HUD reads the skin at dress time.** The aura buttons are Blizzard's pooled engine buttons,
-  whose geometry reads secret, so no recorded primitive ever touches them. `Style.SkinKey` resolves
-  `hud.font` (every font block, through `Style.FontKey`) and `bar.texture` (the bar fill and
-  background) while the element's "Use the skin's ..." companion is on, and the stored pick while it
-  is off. While the Skin tab's Ignore fonts is on every font block draws its stored face, companion
-  or override notwithstanding: the library's `S.Resolve` answers the stored value for `hud.font` then
-  (LibKa0s v1.81.0, LK-01), so `Style.SkinKey` needs no check of its own, and a nil answer draws the
-  stored pick. The composer's font pickers preview the same stored face. Since v1.81.0 each skin
-  carries a HUD face of its own (WoW Default keeps Friz Quadrata; SKIN-4 lists them). Since
-  schema v16 (the owner's rulings of 2026-11-01, reversing X4 and D1) the colors, borders, shadow and
-  the text glow follow too, each under a companion of its own: `Style.Followed` answers a skin
-  color shaped as a stored one (`hud.text`, `hud.label`, `bar.fill`, `bar.bg`, `bar.border`,
-  `icon.border`, `am.textGlow`), `Style.BorderLook` a block's style, thickness and color, and
-  `S.HudFont` puts the face, size, flags and shadow on one font object per string. A class color
-  comes first and has no companion; dispel colors and the running-out and pandemic tints stay. Show
-  border and sizes stay the player's. Schema v17 (the owner's smoke rulings SF-AM-1..3) took nine
-  defaults back off the skin: the text glow's color, a bar's fill, background and border colors, the
-  Text font color and the icon border colors ship off, owner overrides skinning-§9 allows (the owner,
-  2026-11-22, over R-2, U-8 and U-9; *Documented deviations*), and a bar's Show border ships on
-  (`Database.V17_MOVES`, `docs/schema.md`). Ka0s Default keeps this addon's pixels through two owner
-  tokens: `am.iconBorderSize` (1 px) and `am.textGlow` (black). The gloss is the one recorded paint
-  on a bar: `am.sheen`, a clear status bar laid over the visible fill, because `am.bar`'s own fill is
-  the invisible elapsed part. Since LibKa0s
-  v1.82.0 two follow the skin without being rewritten: a block on the skin's face draws at
-  `S.HudFontSize(stored)`, scaled to Ka0s Default's width (D-09), and a Font flags of *From skin*
-  (`"@skin"`, every block's default; schema v14 moved the old default OUTLINE onto it, D-07) draws
-  `S.FontFlags`, the Skin tab's Font outline (`skin.outline`, applied by `NS.ApplySkinOutline`, D-06).
-  A flag the player picked draws as picked.
-  One `OnLooksChanged` listener (`modules/ContainerManager.lua`) primes the fonts and re-applies every
-  container; under lockdown the apply waits for combat to end (D12). Schema v13 turned every stored
-  companion on once (O2), which visibly changes Ka0s Default's HUD (X5): Oxanium and the Ka0s
-  Default bar in place of Friz Quadrata and Blizzard. Schema v15 turned it back off, once, on every
-  block whose stored face is the player's own (neither the skin's HUD face nor the template's Friz
-  Quadrata), so the owner's Ka0s Kait Text containers and their glow came back (D-15). Schema v16
-  turns it on again with every other companion; the stored face waits for the player to untick it.
-- **The drag strips re-fit after a repaint.** The widget calls `Anchors.Refit` (its `onRefit`,
-  DragHandle minor 8, D-12) after every repaint of the skin: a shown strip takes its label again in
-  the new face (the shortened label is cached per face and scale) and, out of combat, is re-placed.
-- **The unlock furniture** (the drag strip and its tooltips, the outline, the drag-to-attach marks,
-  the frame picker) repaints from tokens on `OnLooksChanged`
-  (`modules/Anchors.lua`, `Anchors_Snap.lua`, `Container.lua`, `FramePicker.lua`, `Preview.lua`); the
-  strip's library parts follow the `owner` handed to `KW.DragHandle`.
-- **The drag strip's marks** read, left to right, the "?", the settings gear and the close X, the X
-  in the strip's corner (LibKa0s v1.107.0, DragHandle minor 15, AF-RV-AM; standalone-windows, *The
-  drag strip's marks*). Through v1.106.0 they read gear, X, "?". The gear arrived with AD-86-AM
-  (LibKa0s#86, DragHandle minor 14) and opens the Containers page on that container (`openSettings`,
-  the strip's right click), not the panel's last page through the launcher's opener, and its tooltip
-  names the container. The X disables that container (`disableContainer`, CX-3). The marks wear the
-  window header's tints (`icon.tint` at rest, `text.link` under the pointer, `close.hot` for the X).
-  Each further mark grows the widget's reserve by one mark's 14 px frame on each side
-  (`handle:Reserve()`, 57 px a side with all three; 65 through v1.106.0's 18 px frames), so a
-  capped strip shortens a long name sooner; a one-icon strip too narrow for the marks and a readable
-  label keeps its natural width (`stripCapped`), so every strip has room.
-- **Settings and tools.** The library paints the pages, the composed rows, the debug console, its
-  copy window, the perf panel and the close marks for the owner already named. What this addon
-  acquires itself, the `AuraMasterDropdown` widgets, the hand-built buttons, edit boxes and label,
-  and the Profiles page, goes through `NS.SkinPaintAce` and `NS.SkinPaintAceTree`, and stays stock
-  while **Ignore settings panel** is on. The pages' own markup (plan warnings, notes, the gold
-  emphasis, the **See spells** link) colors through `NS.PanelEscape`, which answers Ka0s Default's
-  bytes while that switch is on, so a stock page never carries skinned notes (D-03 of
-  Ka0sAddonsCommonTasks `docs/2026-10-30-SKIN_LIBRARY_FOLLOWUPS/`). The debug console, its copy window,
-  the perf panel and the drag strip are windows: they wear the skin whatever that switch says, and
-  their strings obey Ignore fonts (D-01).
-- **The first-run skin picker.** `NS.MaybeShowSkinPicker` shows `O.SkinPicker` two seconds after the
-  first world entry and after every profile event while the profile's `skin.pickerSeen` is false and
-  the addon stands up (O3); in combat it waits for `PLAYER_REGEN_ENABLED`. The login's two-second
-  start (`NS.ArmSkinOffer`) and the one-time notice's combat retry are `C_Timer.NewTimer` handles the
-  stand-down cancels (`NS.CancelSkinOffers`, slash-commands-§7), so neither wakes a stood-down addon
-  or writes the notice record; a start canceled before it fired is offered again at the next world
-  entry the addon stands up for (`NS.SkinOfferDropped`). Its preview is test mode
-  (`spec.preview`, LibKa0s OptionsSkinPicker minor 11, R6-PV): AuraMaster has no main window, so a
-  picker that shows with test mode off turns it on, the eye toggles it, and every close (Apply, Apply
-  to all, the gear, the close control, Escape, `NS.HideSkinPicker`) puts back the state the picker
-  opened with. Each switch is `Preview.SetTestMode(on, "skin picker")`, the one writer `/am test`, the
-  launcher and the Master controls checkbox use, so a start in combat is refused there and the
-  library undoes nothing. The player's close writes `pickerSeen`, and a close the addon makes
-  (`NS.HideSkinPicker`) does not. `/am skin` (`NS.RunSkinVerb`, LibKa0s v1.82.0's `O.SkinVerb`, D-16) shows the same picker on
-  demand, whatever `pickerSeen` says. Since LibKa0s v1.83.0 the picker also carries the Skin tab's
-  Font, Texture, Font outline and Scope rows: a change previews and writes nothing, Apply or the gear
-  saves it through `NS.WriteSkinChoice`, and a dismissal puts back what the window opened with.
-- **EllesmereUI.** The library's provider: with source `eui` and its gate holding, EllesmereUI's
-  facade paints; otherwise the addon wears its Ka0s skin and the Skin tab says why.
-- **The gates.** The kit's `test_skin_values` (kit revision 50) fails on a typed color or texture the
-  skin cannot reach, outside its own categories and the rows in `tests/skin_gate.lua`, each naming a
-  cause id or, for a value that draws no look, a kit row category (`"unreachable default"`, owner U-6).
-  The kit's `test_skin_switch` flips Ka0s Default against a probe skin and fails a surface
-  `tests/skin_gate.lua` declares that drew the same; from kit revision 58 (LibKa0s v1.108.0) each setter
-  family on its own. The bar's fill and background declare `expect = "texture"`, dressed with a
-  `Style.Fetch` stand-in that answers each media key a path of its own (the harness loads no
-  LibSharedMedia), and the gloss's carrier `am.sheen` is declared `clear = true`. The surfaces cover the
-  HUD (fill, background, borders, gloss, every text, a Text line's pieces and glow, the name label), the
-  unlock furniture, the preset picker window and the settings pages' markup.
-- **Borders.** `Style.BorderLook` is the one reading. A bar's own border goes through `S.BarBorder`: a
-  skin's None leaves Show border, the stored style and the thickness the player's, and a real style
-  wins over all three. The icon beside a bar or a text line takes the same None, and keeps its own Show
-  border, because Ka0s Default's icon style is a real Solid. An Icons element's border is the skin's.
-
-## Frame layering
-
-Strata picks a frame's tier and frame level orders it within the tier (frame-layering-§1 to §5). The
-one layers table, `NS.Constants.LAYERS` in `core/Constants.lua`, names every strata and level band
-the addon writes, and its header comment states the whole stack, including the tiers the library and
-Blizzard own. The tiers:
-
-- **HUD content (T1p).** Each container draws in the strata its player picked (`layout.strata`,
-  default Medium) over its anchor's level `L` (`layout.level`). The engine and its buttons sit at
-  `L+1` and up, and the name label at `L+20`. Inside one element, every frame is counted from the
-  button: fill, spark, border, dispel edge, then the texts.
-- **Edit chrome (T2).** The chrome stays in the container's strata. The unlocked outline sits at
-  `L+30` and the drag strip at `L+50`. The strip ignores the
-  container's opacity.
-- **Modals (T6) and their child window (T7).** These belong to the library and Blizzard: the debug
-  console, the perf panel and the StaticPopups at Dialog, and the console's copy window at
-  Fullscreen.
-- **Popups (T8).** The drag-time snap highlight sits at Fullscreen Dialog, alongside the library's
-  menus and suggestion lists and the AceGUI pullouts.
-- **Cursor (T9).** The frame picker sits at Tooltip, because it labels the frame under the cursor,
-  and that frame's own tooltip would otherwise cover the label.
-
-The Frame strata row's tooltip (Layout → Scale and strata) is the library's `O.StrataTooltip`. A player can still pick Dialog, so the
-tooltip says what Dialog covers.
-
-## Tooltip placement
-
-standalone-windows *Tooltip placement* and *The drag strip's marks* (WowAddonStandards v2.115.0,
-LibKa0s#92, AD-92-AM, AF-STRIP-AM) rule every tooltip this addon shows. Since AF-STRIP-AM it places
-none itself: the strip's are the library's and the auras' are the client's.
-
-- **The drag strip and its marks** (the "?", the settings gear and the X). The strip is a HUD's drag
-  strip, chrome by the rule, and from LibKa0s v1.107.0 (WidgetsDragHandleTip minor 2) its tooltip,
-  and each mark's, always opens centered above the strip through LibKa0s-Tooltip-1.0's
-  `PlaceAttached`, below it only without room above. The owner ruled that placement for every strip on
-  2026-11-19 (Ka0sAddonsCommonTasks `docs/2026-11-19-ADOPTION_FEEDBACK/`, *Strip tooltip*), which
-  overrules the SR2 answer of 2026-11-17 that had kept this addon's strip tooltips beside the strip.
-  The library no longer reads a host `tooltipPlace`, so this addon's beside hook
-  (`modules/Anchors_Tooltip.lua`, AD-92-AM) was deleted with its file in AF-STRIP-AM. The tooltip is
-  owned by `UIParent` at `ANCHOR_NONE` and pinned by absolute points on `UIParent`, which the anchor's
-  restricted tree accepts (`docs/midnight-quirks.md`). Each mark carries its own words: the "?" the
-  strip's drag hint (`tooltipSpec`), the gear `settingsTooltipSpec` and the X `closeTooltipSpec`,
-  which says the container's settings are kept and where to turn it back on.
-  Where the strip's rect reads secret (a container attached under a parent holding auras), the
-  library places the tooltip above the strip's nearest ancestor whose rect reads, by the same absolute
-  point on `UIParent`, and hides it when none reads (LibKa0s v1.108.0, WidgetsDragHandleTip minor 3,
-  LibKa0s#99, the owner's ruling R-3; SD-AM-99, DRAG-21). The retired hook's beside-the-container
-  fallback is not needed. The cursor pin of 2026-10-03 and the retired `tooltipOwner = "cursor"` stay
-  gone.
-- **The library's own sites** follow the rule in the library. These are the preset picker's
-  title-bar marks (`W.HeaderButtons`), every close (`AttachTitleTip`), the launcher's minimap tooltip
-  (`PlaceLauncher`, launcher-§7), the skin picker, the sim panel and the menus.
-
-Left as they are, out of the rule's scope (*What it does not bind*):
-
-- **The aura buttons' tooltips.** The client places them. `Style.Bind(frame, "SetTooltipAnchorPoint",
-  ...)` (`modules/Style.lua`) only hands Blizzard's aura engine the player's Layout → Mouse → Tooltip
-  position. By the owner's ruling (option B, 2026-11-17) the setting keeps its six edge and corner
-  choices and drops "At the cursor" (`C.TOOLTIP_ANCHORS`), and schema v20 moves a saved
-  `ANCHOR_CURSOR` to `ANCHOR_BOTTOMLEFT` (`docs/schema.md`).
-- **The settings pages' row tooltips** (every `tooltip =` in `settings/`). They are on the Settings
-  canvas, which the library's options rows place.
-- **Blizzard's frames** and the Ace libraries' own tooltips (`libs/`).
-- **The frame picker's label** (`modules/FramePicker.lua`). It follows the cursor because it names
-  the frame under it. It is an overlay label in the cursor tier, not a tooltip.
-
-`tests/test_anchors_tooltip.lua` holds the strip to the rule. Its guard case also holds every TOC
-file to no `ANCHOR_CURSOR` (the v20 migration is the one file allowed to name it), no retired
-`tooltipOwner` and no `SetOwner` at an anchor of its own.
+Every surface paints through the `LibKa0s-Skin-1.0` facade with this addon as its owner, registered
+at file load by `core/SkinSetup.lua` (skinning-§1 to §3); one layers table, `NS.Constants.LAYERS`
+in `core/Constants.lua`, names every strata and level band the addon writes (frame-layering-§1 to
+§5); and the addon places no tooltip itself: the drag strip's are the library's and the auras' are
+the client's (standalone-windows *Tooltip placement*). The seam, the borders, the tiers and every
+tooltip site: `docs/appearance.md`.
 
 ## Taint Notes
 
@@ -744,7 +320,7 @@ span bundle is `<date>-v<A>-v<B>/`, and the one untagged bundle is `docs/revendo
 | Doc | Covers |
 |---|---|
 | `scope.md` | What the addon does, and what it deliberately does not |
-| `module-map.md` | Every non-vendored file, its one-line responsibility, and the TOC load order and why; the vendored libraries and what each is used for |
+| `module-map.md` | Every non-vendored file, its one-line responsibility, and the TOC load order and why; the presets; the per-client feature table (clients-§4); the vendored libraries and what each is used for |
 | `schema.md` | The profile and global SavedVariables shape, the container template, every default, the migration path; the settings schema's rules, both structural registries and the named non-setting state |
 | `settings-panel.md` | The `Page \| Tabs \| Covers` table, the page → tab → row tree, per-option behavior and schema keys; the launcher |
 | `data-flow.md` | Settings → filter plan → aura groups → the engine renders; the filter priority; lifecycle, deferral and the disabled state |
@@ -778,6 +354,7 @@ span bundle is `<date>-v<A>-v<B>/`, and the one untagged bundle is `docs/revendo
 
 | Doc | Covers |
 |---|---|
+| `appearance.md` | The skin seam and borders, the frame layering tiers, and every tooltip site and who places it |
 | `validate-seeds.md` | The seed-validation contract `/dev-copilot:validate-seeds AuraMaster <retail\|forever>` runs: each client's tools, files, ruling precedent, steps and gate |
 | `known-limitations.md` | Every known limitation: what the player sees, why the client or the engine forces it, and the owner's ruling where one was made |
 | `spell-research/` | Frozen per-build derivation bundles written by `tools/spell-research/research.py`, with `tools/spell-research/retail.py` (the Retail re-validation) or, for WoW Forever, `tools/spell-research/forever.py`; the dated bundles are not enumerated |

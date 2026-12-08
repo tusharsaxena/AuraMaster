@@ -6,6 +6,10 @@ LibDataBroker-1.1, LibDBIcon-1.0, LibKa0s) and
 `tests/_kit/` (the LibKa0s testkit) — is out of scope: it is documented upstream and never edited
 here.
 
+It is also where `docs/ARCHITECTURE.md` → *Module Map* spills (documentation-§3): *Presets* (the
+five presets' files and how they build) and *Per-client features* (the clients-§4 table) sit after
+the file tables, before *Libraries*.
+
 ## Load order and why
 
 The client reads `AuraMaster.toc` top to bottom. The folders load in the order layout-§1 fixes,
@@ -362,6 +366,198 @@ The suites, in the order `tests/run.lua` runs them (it is the authority on the l
 | `media/logos/auramaster.logo.tga` | The landing-page logo, drawn at 300×300 (options-ui-§5) |
 | `media/logos/auramaster.logo.128.tga` | The ICON logo, 128×128 and uncompressed 32-bit (layout-§4): `## IconTexture`, the minimap button and the broker row. Regenerated from the `.png`, never hand-edited |
 | `media/logos/auramaster.logo.png`, `….jpg` | The 2000×2000 source art and its render; shipped but never loaded — the client reads neither format |
+
+## Presets
+
+Five starting points for a profile's containers (spec
+`docs/superpowers/specs/2026-11-14-auramaster-presets-design.md`): **Empty** (none), **Simple** (3),
+**Intermediate** (8), **Advanced** (20, the owner's own setup) and **Healer** (9), each in **Bars** or
+**Icons**, placed for the player's screen size and previewed on the real screen in test mode. Since
+the owner's 2026-11-23 feedback (spec `docs/superpowers/specs/2026-11-23-preset-restack-design.md`) a
+column's width is not scaled: every bar is 240 wide on every screen, and only the columns' places
+follow the screen size; both side towers are restacked (top to bottom, Player buffs, short, Player
+cooldowns, Player special (mine); Target buffs (mine), Target debuffs (mine), Target cooldowns, NPCs,
+Target cooldowns, players, Target crowd control, Target special (mine)), and schema v23 (and v24, the
+owner's second change that day: the special colors and the far pair)
+(`core/Database_PresetRestack.lua`) carries that into a profile an older preset wrote, field by field
+where the player has not changed it. Since the owner's 2026-11-26 request (spec
+`docs/superpowers/specs/2026-11-26-preset-icon-time-text-design.md`) every icon container a preset
+makes hides its time text (`icons.time.show = false`; the template, and so a container made by hand,
+keeps it on), and schema v25, in the same file, hides it on an older preset's icon rows where it still
+shows.
+
+| File | Role |
+|---|---|
+| `defaults/Presets.lua` | `NS.PresetData`: the data (the seven stacks in a 1080-tall reference space, the containers by role, each preset's stacks) and the pure builder. `Build(name, look, W, H, picked)` answers the specs in creation order, a stack's head placed on `UIParent` (the corner, player and target heads by their CENTER on its CENTER, the owner's 2026-11-17 SmokeTest baseline) and every member attached to the one before it, flush by explicit points (a bar centered, an icon row from the side it starts; a call-out Automatic, flush under); `Realize(specs, keys, create)` walks them through a writer, filling each member's `attach.container` with the id its parent took. `CalloutRect(name, look, W, H)` answers the call-out block's unlocked test-mode rectangle, and `ROOM` the room around it (the spot both pickers open on, 75% up, the skin picker's and the preset picker's sizes, the margin). Writes each name as `[n] <name>`, `n` its place in creation order, the owner's numbering (spec section 17.4; not localized, the name after it is), and on every bars container the bar look of section 17.3 (`bars.bgAlpha` 0.5; `bars.colorMode` `"dispel"` on a HARMFUL one, `"static"` otherwise, both written so neither the template nor a skin decides), the owner's own One color fill (`bars.barColor`) on the roles that have one (Player special (mine) and Target special (mine) #393939, the owner's second 2026-11-23 change, Target crowd control orange, every cooldown role tan: Target cooldowns, players and NPCs, Intermediate's Target cooldowns and Player cooldowns in every preset; Weapon enchants purple; Player buffs, short keeps the template's blue since the owner's 2026-11-23 feedback), and icons of the owner's 24. Carries no spell ids and no appearance media but that bar look and the call-outs' look (spec section 15) |
+| `modules/Presets.lua` | `NS.Presets`, the one writer: `Apply(name, look, mode)` through `ContainerManager.Create` / `.Delete` and `Categories.CreateUserCategory` (Advanced's two custom categories, reused by name on a re-apply, `ResolveCustom`); the preview (`BeginPreview`, `EndPreview`, `IsPreviewing`, `Previewed`, `RestoreStaleSnapshots`, `RestoreStaleSnapshot`, `OnCombatStart`, `OnCombatEnd`); the picker latches, the profile's and the account's (`PickerSeen`, `MarkPickerSeen`); the untouched-seed record (`RecordSeed`, `SeedUntouched`, `Fingerprint`); `OwnContainerCount`, `ParentSize` |
+| `settings/PresetPicker.lua` | The first-run window (`NS.PresetPickerDue`, `NS.MaybeShowPresetPicker`, `NS.ShowPresetPicker`, `NS.HidePresetPicker`, `NS.PresetPickerHolding`, `NS.RefreshPresetPicker`; `NS.PresetPicker.Placement(W, H)`, where it opens), with its lock and test-mode buttons, its title marks on the library's `W.HeaderButtons` (standalone-windows, *Title-bar controls*, LibKa0s#86: left to right settings · close in the top-right corner, the close through `NS.MakeCloseButton`; the settings mark hides the picker first, a close as Not now is, since its MODAL strata would cover the panel, then opens the settings through the launcher's registered opener, Core's `OpenSettings`, and offers no skin picker on that close, since the skin picker is MODAL too and would cover the panel: it stays due for the next showing; where `NS.MakeCloseButton` answers nil (Core absent) a plain "x" is the close, still placed by HeaderButtons beside the gear; without the library the close alone, as before) and its footer line on the library's `W.Footer` (24 px, `FOOTER.HEIGHT`, on the window's bottom edge under a hairline, the body ending a row gap above it; standalone-windows, *The footer*, LibKa0s#89: its one line is "Change it later on General > Presets.", short enough for the footer's unwrapped line, and "The skin picker opens next." is a body line under the blurb while the skin picker is due), and the preset confirm, one StaticPopup behind two entry points: `NS.ConfirmPreset(name, look, mode)` applies (`/am preset <name>`, the tab with no preview of its own), `NS.ConfirmPreview(name, look, mode)` keeps the preview on screen while it asks, then keeps it (the tab). An answer decides what it writes when it is given, and the confirm goes down unanswered with the window and with every `NS.HidePresetPicker` (a profile event, the stand-down). Every close the player makes of the window prints the unlock hint once (spec section 17.5, `sayUnlockHint`) |
+| `settings/GeneralPresets.lua` | The General page's **Presets** tab, its second tab after Master controls: `NS.RenderPresetsTab`, and `NS.PresetsTabLeft`, its `onLeave` |
+
+- **Its own profile key**, `presets` (`docs/schema.md`): `pickerSeen` (default false, a skipRender
+  settings row written through the seam; schema v19 sets it on every profile already `seeded`), `seedPrint` (no default: the fingerprint of what the Simple
+  seed wrote, so the first-run picker skips its Replace confirm only over an untouched seed) and
+  `previewSnapshot` (no default: present only while a preview is up). Nothing records which preset
+  was applied.
+- **And one account key**, `global.presets.pickerSeen` (spec section 18.5; default false, a
+  skipRender row on General that `settings/Schema.lua` resolves against `db.global`, the one other
+  `global.` row beside the minimap's). The picker is due while the profile's latch or this one is
+  unset (`Presets.PickerSeen`), and every close the player makes sets both through `NS.SetByPath`
+  (`Presets.MarkPickerSeen`). So a player whose profiles predate the presets (v19 marked each one
+  seen) sees the picker exactly once per account, at the next login, on whatever profile is active,
+  and a brand-new install's first close counts for the account too. No migration: an account from
+  before it reads the default. General's Defaults leaves it alone (`vetoedFromPanelReset`,
+  `settings/OptionsSetup.lua`), and `/am reset global.presets.pickerSeen` names it. The Replace
+  confirm still guards the player's own containers: no seed fingerprint is stored on such a profile.
+- **Preview is write-and-snapshot.** The first pick snapshots the registry and the custom categories
+  into `presets.previewSnapshot` (`ContainerManager.Snapshot`), writes the preset in Replace mode and
+  turns test mode on; a later pick restores the snapshot and writes the new preset, the first snapshot
+  kept. Ending unkept restores it exactly, ids included (`ContainerManager.RestoreSnapshot`, the
+  registry writer's restore act); keeping it in Replace drops it; keeping it in Add restores it, then
+  applies the preset on top. `NS.Presets.Previewed()` answers the preset, its style and a token naming
+  that one preview, so the picker and the tab each end only a preview they started. `Presets.Apply`
+  itself settles a preview that is up (a restore, then the write), so no caller can leave a snapshot
+  behind a confirmed preset; every end repaints the picker (`NS.RefreshPresetPicker`).
+- **Every other end restores.** A `/reload` or a crash leaves the snapshot stored, and the next login
+  restores it in every profile before the migration ladder (`Presets.RestoreStaleSnapshots`, first in
+  `NS.RunMigrations`). A profile event restores the profile the preview was taken in, never the new
+  one, before anything rebuilds (`Presets.RestoreStaleSnapshot`, first in `core/AuraMaster.lua`'s
+  `prepareProfile`, then `NS.HidePresetPicker`). Combat's `PLAYER_REGEN_DISABLED` edge, before
+  lockdown, restores at once; when an apply would have to wait anyway, test mode goes off and the
+  restore is held to `PLAYER_REGEN_ENABLED`. One chat line says which.
+- **The tab's leave hook.** A host tab in a page spec (the General page's `PAGE_SPEC`, where the
+  Presets tab sits since spec section 16.4) or in a `NS.RegisterContainerSection` spec may carry
+  `onLeave`. `settings/OptionsSetup.lua` records the tab drawn with one (`ctx.__tabLeave`) and calls
+  it once when a later render draws another tab or another rail section, or when the panel hides
+  (one `OnHide` hook per page context); a redraw of the same tab is not a leave. The library has no
+  leave callback, so the page's `chrome`, which every render calls before a tab's content, a schema
+  tab the library draws itself included, is where a tab click lands (`pageChrome`); a host tab's
+  render and `Helpers.RenderContainerPage` check again.
+- **Before the skin picker.** `addon:OnEnterWorld` shows the preset picker at once while it is due
+  and arms no skin start; `NS.MaybeShowSkinPicker` answers `nil, "held"` while
+  `NS.PresetPickerHolding()`, and every close of the preset picker sets both latches and then offers
+  the skin picker. `rebuildProfile` offers the preset picker, then the skin picker, to a new, reset or
+  copied profile. Another Ka0s addon's skin picker can still show over it, on the same spot
+  (`docs/known-limitations.md`).
+- **The placement after the owner's round 1** (spec sections 15 and 15.1). The side stacks (`left`,
+  `right`, `far`) grow up: each head is the stack's bottom container, placed by its BOTTOMLEFT
+  (BOTTOMRIGHT for a row growing left) on a base 740 down in the reference space (340 above the
+  bottom at 1080 tall), with `layout.growV = "up"`, and each member joins the top of the one before
+  it, so a tier's first role sits nearest the unit frames. The corner group still grows down, 46
+  down (where it sits across since round 4: the right-hand cluster below). The call-outs
+  (`middle`) hang by their TOP from the screen's center line, each line centered, colored like the
+  owner's three (from no skin), with the owner's glow (black from no skin, intensity 1, thickness
+  2, offset 1, -1, every glow leaf the template has stored, spec section 16.1) and no label. Since
+  round 4 (spec section 18.3, `calloutRoom` and `calloutLayout`) the block's top sits at the preset
+  picker's top (the picker's center 75% up, less half of `ROOM.pickerHeight`: 90 down at 1080 tall,
+  12 at 768, 180 at 1440), no nearer the top edge than `ROOM.margin`, and it may overlap the picker;
+  the builder takes the largest font from 36 down to 24 whose unlocked test-mode block ends above the
+  bottom margin. At 1080 tall that is the owner's 36 for Advanced and for Healer.
+- **The focus stack** (spec section 16.2). The focus roles (Intermediate's `fdeb`, Advanced's `fdeb`
+  and `fbuff`, Healer's `healFocus` and `dispelFocus`) are a stack of their own, `focus`, no longer the
+  far stack's tail: a container attached to another flows by its chain's head
+  (`Anchors.EffectiveLayout`: axis and both growths), so under Target debuffs (all), an icon row,
+  Advanced's focus bars were laid out across. Its head is placed on the screen (`attach.mode =
+  "screen"`) and grows up like the side stacks; its column is `cornerLeft`'s, a `cluster` column
+  moved with it, so Player debuffs and the focus containers share a left edge on every screen;
+  its base sits 550 down in the reference space (`FOCUS_BASE`), high enough over the far stack that
+  the two stay more than twice `C.SNAP_RADIUS` apart in test mode, locked or unlocked. On a 768-tall
+  screen other containers still sit within one snap radius of it while unlocked
+  (`docs/known-limitations.md`).
+- **The player column and its mirror** (spec sections 18.1 and 18.2, the owner's round 4). The
+  player stack's column (`left`) spans -480..-240 from the center line, `MIRROR` (240) left of it and
+  40 clear of the call-out column (80 before), and the target column (`right`) starts `MIRROR` right
+  of it, at +240, so the two mirror each other. Every column now hangs from the center line's `TOP`.
+- **The right-hand cluster** (spec section 17.1 and 17.2, the owner's round 3, placed by section
+  18.2; it overrides section 16.3's corner offsets). Every column that holds bars is `COL_W` (240)
+  wide, Player cooldowns' width. The `cluster` columns hang from the center line, from the target
+  column out, and end 1015 right of it (`CLUSTER_RIGHT`); where Player buffs' right edge would then
+  sit nearer the screen's right edge than `EDGE_IN` (10), on 16:9 and narrower, `P.ClusterShift`
+  moves the whole cluster left just enough to keep it 10 in (65 at 1920 x 1080), and `P.Columns`
+  hands every `cluster` column that shift, so its gaps hold on every screen. On 21:9 no shift is
+  needed and the target column sits at the mirror. Below about 1.47:1 (4:3, 5:4) `P.ScaleX` still
+  narrows across so the cluster keeps right of the center line. From the right in:
+  Player buffs (`cornerRight`), Weapon enchants under it;
+  Player debuffs (`cornerLeft`, a `beside` stack) is not placed but attached, `attach.mode =
+  "container"`, its `TOPRIGHT` to Player buffs' `TOPLEFT` with `CORNER_GAP` (5) between
+  (`besideAttach`), in Icons too, where it follows Player buffs' row; the focus stack and the far
+  stack under it on Player debuffs' left edge (`FOCUS_X`), their tops and bottoms more than twice
+  `C.SNAP_RADIUS` apart; and the target stack (`right`) `TARGET_GAP` (50) left of that column, on
+  the far stack's base, which the player stack shares. The call-out column is 400 wide (480 before),
+  still wider than its widest test-mode line at 36. On 16:9 and narrower screens, where the cluster
+  moves left, the target column still meets the call-out block (`docs/known-limitations.md`, with the
+  measured figures).
+- **The owner's 2026-11-23 feedback** (restack spec sections 3 and 4). `columnWidth` answers a column's
+  own width, so bars are 240, the call-out line's fallback 400 and an Icons row ten of the owner's 24
+  on every screen; a head is placed by its column's scaled place plus that unscaled width (a `mid`
+  column by its middle, a side one by its left edge), `P.ClusterShift` keeps Player buffs' real right
+  edge 10 in, and a `leftOf` column (Player debuffs', the focus and far stacks') keeps its right edge
+  `CORNER_GAP` left of Player buffs' real left edge, so the three still share a left edge. Identical
+  at 1080 tall. Where the scale is under 1 the columns overlap (`docs/known-limitations.md`). The
+  player tower's head is now Player special (mine), [07]; the target tower's order is Target special
+  (mine), crowd control, cooldowns players, cooldowns NPCs, debuffs, buffs, stealable, [10] to [16];
+  Intermediate's player and target heads are its cooldowns. The far pair (the owner's second change
+  that day) is headed by [18] Target buffs (all), placed by its top left `STACKS.far.lift` (48) over
+  the far base, and [17] Target debuffs (all) hangs under it, TOPLEFT on BOTTOMLEFT, both growing
+  down; a TIERS entry's `under` names the later head, and `P.Realize` links that forward reference
+  through the consecutive ids both writers hand out, refusing a writer that breaks them.
+- **Names and the bar look** (spec section 17.3 and 17.4). `Build` writes `[n] ` in front of each
+  role's localized name, `n` its index in the tier's list in two digits (`[01]`, so a name sort keeps it), so creation order (`containerOrder`) is
+  the numbering: each tier lists its roles in the owner's order (advanced-source.md's brackets), a
+  shorter tier numbers 1..N with no gap, and a role the owner's profile lacks stands in the slot of
+  the one it replaces. Add mode's " (2)" suffix still follows the whole name. `sizeTo` writes the
+  bar look with the width on every bars container; an Icons preset has none.
+- **The picker opens where the skin picker does, unlocked.** `place` mirrors the LibKa0s skin
+  picker's `place()`: its CENTER 75% of the way up from `UIParent`'s BOTTOM, centered across, on
+  `UIParent`'s height read at each showing, and the bare `CENTER` when it cannot be read.
+  `Placement(W, H)` answers that rectangle, as tall as `ROOM.pickerHeight`, and reads no preset's
+  call-outs; the call-out block starts at its top (spec section 18.3).
+  Opening records the lock and unlocks through the seam `/am unlock` writes (`NS.SetByPath`
+  `"locked"`); its two buttons show and flip the lock and test mode, and turning test mode off with
+  a preview up ends it with a restore. Every pick of a preset or a style leaves the containers
+  unlocked and test mode on, whatever the buttons were set to (spec section 19.1), and Empty is a
+  preview like the others: the snapshot is taken and every container leaves the screen until Apply
+  keeps the empty profile or a dismissal restores the player's own (spec section 19.2). Apply locks and turns test mode off; Not now, the close
+  control, Escape and this addon's own hides put back the lock the window found and turn test mode
+  off. Every preset's call-out block starts at the picker's top and runs down behind the window,
+  which the owner accepts (spec section 18.3; `docs/known-limitations.md`).
+- **The unlock hint** (spec section 17.5). Every close the player makes of the picker (Apply, Not
+  now, the close control, Escape, and `/am preset <name>` with the window up, once its confirm is
+  answered) prints one chat line, through `NS.Print` and its prefix, telling the player that `/am
+  unlock` enters unlock mode. `state.open` marks a showing not yet closed, so a stray `OnHide` after
+  the close prints no second line; `NS.HidePresetPicker` (a profile event, the stand-down) is this
+  addon's hide, not the player's, and prints none.
+
+## Per-client features
+
+The addon serves Retail and WoW Forever from one codebase (clients-§1; the roster's Clients value is
+`Retail · Forever`; `## Interface: 120105, 16001`). The client is asked in one place, `core/Compat.lua`,
+through `LibKa0s-Compat-1.0`'s `IsForever`, `IsRetail`, `ClientKey` and `ForClient` (clients-§3);
+without the library every answer is Retail's. Nothing else reads `WOW_PROJECT_*` or compares an
+interface number. The headless suite runs under both kit profiles (clients-§6), and the kit's
+missing-globals suite checks the tracked source against both clients' API sets.
+
+**The spell categories are the per-client data, not per-client features.** Every category serves both
+clients; what differs is the `spells` lists (clients-§5). Retail's are hand-curated in
+`defaults/Categories_Retail.lua` (`NS.CategorySeedsRetail`, one `seed("<key>", "<HELPFUL|HARMFUL>", { ... })` list per
+category, re-validated per build by `tools/spell-research/retail.py`). WoW Forever's are generated by
+`tools/spell-research/forever.py` from Forever's own DB2 data into `defaults/Categories_Forever.lua`, which publishes
+`NS.CategorySeedsForever`. Both load first. `defaults/Categories.lua` defines the categories with no ids of
+their own, reads `ClientKey()` once at file load and fills each `spells` definition from the client's seed table,
+never a filtered Retail one, so nothing that reads `Cat` asks which client it is on. **The gate** (clients-§4): a `spells` key in
+`NS.CategorySeedsForever.EMPTY` is declared `clients = { "retail" }`, and `Cat.HELPFUL` / `Cat.HARMFUL`
+are rebuilt through `ForClient`, so a gated category never enters the Filters grid, General > Spell
+categories, `DefaultStates`, the schema rows or the compiler. On build 1.60.1.70938 **`EMPTY` is empty**:
+every one of the 15 `spells` categories has a Forever list, so the gate removes nothing today. A re-run
+that empties a category gates it with no code change.
+
+| Feature | Retail | WoW Forever | Where |
+|---|---|---|---|
+| The 15 `spells` categories (Defensive cooldowns, Active mitigation, Raid cooldowns, Offensive cooldowns, Healing, Support, Group buffs, Movement, Utility, Stances, Racials; CC Loss of Control, CC Root, CC Snare, the Racials debuffs) | yes, Retail's own lists (`defaults/Categories_Retail.lua`) | yes, Forever's own lists (452 ids, every rank of each spell, under the nine Forever class keys plus `ALL` for the racials), derived offline from build 1.60.1.70938; a key in `EMPTY` would be absent (none is) | `defaults/Categories.lua` (`SEEDS`, `FOREVER_EMPTY`), `defaults/Categories_Retail.lua`, `defaults/Categories_Forever.lua` |
+| The token and flag categories (Big defensives, External defensives, Important, Castable/Dispellable by you, Cancelable, Stealable / purgeable, Crowd control, Boss debuffs, Role debuffs, Priority, the Raid and dispellable rows, the source rows) | yes | yes, the same engine strings; whether each ever matches on Forever is unmeasured offline, so each has a FOREVER smoke check, and one the owner finds never matches is gated `retail` as a follow-up | `defaults/Categories.lua`; `docs/smoke-tests.md` |
+| Dispel types, Weapon enchants, both Uncategorized rows | yes | yes (Forever has temporary weapon enchants: oils and stones) | `defaults/Categories.lua` |
+| The cast-to-aura table (an add box's typed cast id rewritten to its aura, or a list of choices) | `defaults/CastToAura.lua` | `defaults/CastToAura_Forever.lua`, generated from the Forever build; its selector replaces `NS.CastToAura` once at load | `modules/CastAura.lua` (unchanged, reads `NS.CastToAura`) |
+| The default skin of a fresh profile | Ka0s Default | WoW Forever | `NS.DEFAULT_SKIN = Skin:DefaultSkin()`, `core/SkinSetup.lua` |
+| Containers, the aura engine, styles, anchors, General's hide-Blizzard-buffs/debuffs, settings panel, slash verbs, launcher, diagnostics, profiles | yes | yes (Forever ships the same `Blizzard_AuraContainer`; `BuffFrame` and `DebuffFrame` exist, and the smoke checks the hide) | `modules/`, `settings/`, `core/` |
 
 ## Libraries
 

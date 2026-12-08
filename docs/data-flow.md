@@ -305,7 +305,7 @@ player switched off. There is no `StandUp()` to call; the only route out is rele
 **What survives, because it is setup and not a feature:** the chat command registration, the
 dispatcher and `NS.COMMANDS`; the settings-category registration and the panel body; the AceDB
 handle, `NS.SetByPath` and AceDB's three profile callbacks; the launcher's registration. The slash
-surface is unchanged — see `docs/ARCHITECTURE.md` → *Slash Commands*.
+surface is unchanged — see `docs/slash-dispatch.md` → *While the addon is disabled*.
 
 **The combat carve-out.** Hiding a container's anchor is hiding an aura engine's ancestry, and
 reparenting a Blizzard frame is refused under lockdown, so neither is attempted in combat. The
