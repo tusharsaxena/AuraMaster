@@ -56,17 +56,26 @@ local function assertBarColorMode(spec, what)
     return 0
 end
 
+--- The role key behind each stored container name a preset builds, by the role's localized name
+--- (the "[NN] " prefix stripped), read from the build itself so no role name is kept here by hand.
+local function roleByName(P, name)
+    local map = {}
+    for _, spec in ipairs(P.Build(name, "bars", 1920, 1080)) do
+        map[spec.overrides.name:match("^%[%d+%] (.+)$")] = spec.role
+    end
+    return map
+end
+
 --- The color mode a stored bars container must carry after Apply: dispel for a debuff role the owner
---- did not color, static for every other.
-local function storedColorMode(env, c)
-    local role = c.name:match("^%[%d+%] (.+)$")
-    local colored = role == env.L["Target special (mine)"]
-        or role == env.L["Target crowd control"] or role == env.L["Target cooldowns, players"]
-        or role == env.L["Weapon enchants"]
+--- did not color (no OWNER_BAR_COLOR entry), static for every other.
+local function storedColorMode(roles, c)
+    local role = roles[c.name:match("^%[%d+%] (.+)$")]
+    assertTrue(role ~= nil, c.name .. ": the stored container maps back to a built role")
+    local colored = OWNER_BAR_COLOR[role] ~= nil
     return (c.auraType == "HARMFUL" and not colored) and "dispel" or "static"
 end
 
-test("presets data: debuff bars color by dispel type", function()
+test("presets data: built debuff bars color by dispel type, owner-colored roles by one color", function()
     local P = NS.PresetData
     local n = 0
     for _, name in ipairs(NAMES) do
@@ -77,15 +86,22 @@ test("presets data: debuff bars color by dispel type", function()
         end
     end
     assertTrue(n > 0, "the case saw debuff bars")
-    -- What is stored after Apply: the template's "static" does not win over it.
+end)
+
+test("presets data: owner one-color roles stay static after Apply, other debuff bars stay dispel", function()
+    -- What is stored after Apply: the template's "static" does not win over dispel, and dispel does
+    -- not win over an owner-colored role. red under: a role dropped from OWNER_BAR_COLOR
     local env = freshEnv()
     env.Helpers.SkinPicker = function() return nil end
     assertTrue(env.Presets.Apply("advanced", "bars", "replace"))
+    local roles, n = roleByName(NS.PresetData, "advanced"), 0
     for _, c in ipairs(env.Database.GetContainers()) do
         if c.style == "bars" then
-            assertEqual(c.bars.colorMode, storedColorMode(env, c), c.name)
+            n = n + 1
+            assertEqual(c.bars.colorMode, storedColorMode(roles, c), c.name)
         end
     end
+    assertTrue(n > 0, "the case saw stored bars")
 end)
 
 test("presets data: Player buffs, short keeps the template's blue", function()

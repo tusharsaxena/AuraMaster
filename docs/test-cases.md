@@ -2684,9 +2684,10 @@ Total.
 - presets data: the call-out block starts at about the picker's top
 - presets data: Advanced on the owner's screen is their SmokeTest profile
 
-### test_presets_look.lua (4)
+### test_presets_look.lua (5)
 
-- presets data: debuff bars color by dispel type
+- presets data: built debuff bars color by dispel type, owner-colored roles by one color
+- presets data: owner one-color roles stay static after Apply, other debuff bars stay dispel
 - presets data: Player buffs, short keeps the template's blue
 - presets data: bar backgrounds are 50% opaque
 - presets data: names are numbered 1..N in the owner's order
@@ -3189,7 +3190,7 @@ Total.
 | test_defaults.lua | 31 |
 | test_presets_data.lua | 27 |
 | test_presets_cluster.lua | 13 |
-| test_presets_look.lua | 4 |
+| test_presets_look.lua | 5 |
 | test_database_restack.lua | 13 |
 | test_preset_icon_time.lua | 7 |
 | test_presets_apply.lua | 11 |
@@ -3217,4 +3218,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2623** |
+| **Total** | **2624** |
