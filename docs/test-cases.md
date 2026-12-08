@@ -522,7 +522,7 @@ Total.
 - container: an engine whose frame level reads secret leaves the blocker at level 0, never raising (E)
 - container: ApplyVisibility records the hang mode for test mode, unlocked and locked; Park and Destroy reset it
 
-### test_container_views.lua (20)
+### test_container_views.lua (21)
 
 - container views: a target buff container is built on the view its unit's reaction picks
 - container views: player debuffs are always built on the blizzard view, player buffs on the ids view
@@ -532,6 +532,7 @@ Total.
 - container views: an update that finds the reaction changed sends the new view's values
 - container views: an update that leaves the plan's view values alone still sends the view switch
 - container views: a view change writes one [Filter] line, and an unchanged view none
+- container views: with logging off a view change builds no [Filter] line
 - container views: a setter the engine refuses is caught, and logged once
 - container views: a target swap switches the view BEFORE it refreshes the engine
 - container views: a focus swap moves focus containers only
@@ -3087,7 +3088,7 @@ Total.
 | test_situations_settings.lua | 11 |
 | test_unitfilter_settings.lua | 7 |
 | test_container.lua | 52 |
-| test_container_views.lua | 20 |
+| test_container_views.lua | 21 |
 | test_container_situations.lua | 16 |
 | test_container_zones.lua | 8 |
 | test_container_unitfilter.lua | 14 |
@@ -3214,4 +3215,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2620** |
+| **Total** | **2621** |

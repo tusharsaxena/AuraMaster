@@ -378,7 +378,7 @@ replacement: the `AuraContainer` widget (`CustomAuraContainerTemplate`), which r
 itself, gathers auras against declared groups, and creates and fills `AuraButton`s in secure code.
 `SecureAuraHeaderTemplate` is no longer available on Retail.
 
-**What this addon does.** Every container is one main `AuraContainer` engine (`modules/Container.lua:450`). A Text
+**What this addon does.** Every container is one main `AuraContainer` engine (`modules/Container.lua:452`). A Text
 container with Glow on adds `C.TEXT_GLOW_TWINS` twin engines with the same groups, which draw only
 its glow (*A glyph glow needs twin engines*, below). The addon
 declares groups — `AddAuraGroup(key, filterString, { candidateFilters, sortMethod, sortDirection,
@@ -467,7 +467,7 @@ addon can no longer anchor it. Another frame may only anchor **to** an aura cont
 their geometry can be secret.
 
 **What this addon does.** The engine is anchored to its container's anchor frame *before* the first
-`AddAuraGroup` (`modules/Container.lua:458-461`). Every anchor frame, and the frame picker's outline,
+`AddAuraGroup` (`modules/Container.lua:460-463`). Every anchor frame, and the frame picker's outline,
 inherits `DisableUntrustedLayoutScriptsTemplate`, so a container can attach to another container's
 engine (`modules/Anchors.lua`) and the picker can outline one. Positions are computed from settings,
 never read back off an engine frame; the anchor is sized to one element from config.
@@ -549,7 +549,7 @@ spell category is not drawn in the blizzard view. The empty-container prediction
 ids, so a container whose only aura is a blacklisted `NeverSecret` one (a blacklisted Sated on a
 debuff container) is predicted not empty while the engine draws nothing. That costs only a
 placeholder hang on an unlocked container, and is accepted.
-`ContainerClass:ApplyView` (`modules/Container.lua:381`) sends `SetAuraGroupFilterString` and
+`ContainerClass:ApplyView` (`modules/Container.lua:383`) sends `SetAuraGroupFilterString` and
 `SetAuraGroupCandidateFilters` only where the two views differ. Blizzard's Lua checks neither combat
 nor secrecy in either setter and both end in `UpdateAllAuras`, so the switch runs in combat. It runs at
 every build and update, on `PLAYER_TARGET_CHANGED` and `PLAYER_FOCUS_CHANGED` before the refresh, and
@@ -780,7 +780,7 @@ frames are never freed, so a rebuild per run would leak one engine frame per con
   creating a container, and tearing one down. A container that leaves the registry in combat is
   parked (engine disabled, anchor untouched) and destroyed once combat ends.
 - **Visibility in combat is the engine's `SetEnabled`**, not `Show`/`Hide` on an ancestry holding
-  aura buttons (`modules/Container.lua:765`).
+  aura buttons (`modules/Container.lua:767`).
 
 ## An unknown event name raises
 
@@ -1099,7 +1099,7 @@ does not set the flag.
   #22) hangs it from `UIParent` before it moves, out of combat only, so the move never starts from
   the parent's geometry, which may read secret.
 - **The engine is anchored before its first `AddAuraGroup`**; after that an addon can no longer
-  anchor it (`modules/Container.lua:458-461`).
+  anchor it (`modules/Container.lua:460-463`).
 - **A twin engine is moved only through its holder, and only out of combat.** A glow twin hangs from
   a plain frame of ours pinned to the anchor (`modules/Container_Twins.lua`); a thickness or offset
   change re-points the holder in `Apply`, which never runs under `MustDefer`, so an engine's
@@ -1109,7 +1109,7 @@ does not set the flag.
   (`modules/ContainerManager.lua:217`) holds every build, update and restyle; aura buttons refuse addon
   access while auras are secret.
 - **Visibility in combat goes through the engine's `SetEnabled`**, never `Show`/`Hide` on an aura
-  button's ancestry (`modules/Container.lua:765`).
+  button's ancestry (`modules/Container.lua:767`).
 - **The font primer's frame hangs from `UIParent`, not from any anchor**, so nothing it does reaches
   an aura engine's ancestry. Its one engine call, the follow-up `UpdateAllAuras`, is not protected,
   reads no aura, and skips a disabled engine, which it would clear (`modules/FontPrimer.lua`).

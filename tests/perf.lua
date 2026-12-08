@@ -221,6 +221,40 @@ assert_(swap.apiPerIter == targets,
     ("unitSwap makes %.1f engine calls, expected %d (one UpdateAllAuras per target container)")
         :format(swap.apiPerIter, targets))
 
+-- 6b. A view-moving swap with logging off: the target container flips between the ids view and its
+--     blizzard or every view as the target's reaction flips. NoteView's [Filter] line must build
+--     nothing while logging is off (debug-logging-§4), so the pass allocates no more than the same
+--     loop with NoteView reduced to its bookkeeping and no trace at all.
+local viewInst
+for id, inst in pairs(CM.instances) do
+    local c = NS.Database.FindContainer(id)
+    if c and c.unit == "target" then viewInst = inst end
+end
+assert_(viewInst ~= nil, "viewSwap: no target container among the starters")
+if viewInst then
+    NS.State.debug = false
+    local moved = 0
+    local function flip(i)
+        mocks.__canAssist.target = (i % 2) == 1
+        if viewInst:ApplyView() then moved = moved + 1 end
+    end
+    flip(1); flip(2)   -- warm: the first switch of a run settles its one-time state
+    moved = 0
+    local viewOff = measure("viewSwap", 1000, flip)
+    assert_(moved == 1000, ("viewSwap: %d of 1000 flips moved the view"):format(moved))
+    local noteView = viewInst.NoteView
+    viewInst.NoteView = function(self, view, _, auraType, situation)
+        self.view, self.auraType, self.situation = view, auraType, situation
+    end
+    local viewAbsent = measure("viewSwapAbsent", 1000, flip)
+    viewInst.NoteView = noteView
+    mocks.__canAssist.target = nil
+    -- red under: NoteView building the [Filter] line's arguments before NS.Debug's gate.
+    assert_(viewOff.bytesPerIter <= viewAbsent.bytesPerIter,
+        ("viewSwap: logging off allocated %.1f B/iter vs %.1f with no trace")
+            :format(viewOff.bytesPerIter, viewAbsent.bytesPerIter))
+end
+
 -- 7. Probe overhead: the instrumentation must be free when capture is off. "Free" is measured
 --    against the same bodies with no brackets at all (performance-§9): probeAbsent is exactly
 --    CM.ApplyVisibility plus addon:OnUnitSwap("PLAYER_TARGET_CHANGED") minus their brackets.
