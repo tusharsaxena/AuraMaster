@@ -1,0 +1,1 @@
+M5 review r2: pass; luacheck 0/0 (239 files); retail 2624 passed/0 failed/1 skipped; forever 2623 passed/0 failed/2 skipped; pytest 458 passed; complexity 0 warnings (max CCN 15); test-cases.md == --list; badge 2624
