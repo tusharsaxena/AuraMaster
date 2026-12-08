@@ -42,7 +42,7 @@ out of test mode. The full pipeline is in `docs/data-flow.md`.
 ### Libraries
 
 Everything is vendored under `libs/`: LibStub and CallbackHandler, the Ace3 stack, LibSharedMedia,
-the optional LibDataBroker and LibDBIcon, and LibKa0s with fifteen modules bound by name, every
+the optional LibDataBroker and LibDBIcon, and LibKa0s with fifteen modules bound by name (as measured on 2026-12-08; the table in `docs/module-map.md` → *Libraries* names them), every
 one of which degrades to a stub or a fallback when the library is absent. What each library is used for, and
 what each LibKa0s setup file publishes: `docs/module-map.md` → *Libraries*.
 
@@ -159,15 +159,15 @@ pass on.
 | `Ka0s_AuraMaster_VisibilityChanged` (`NS.MSG.VISIBILITY_CHANGED`) | `core/AuraMaster.lua` — entering the world, combat start and end; `modules/Preview.lua` — `Preview.SetTestMode`, when test mode switches on or off | none | `modules/ContainerManager.lua:923` — `ApplyVisibility()` over every container |
 | `Ka0s_AuraMaster_TimedSpellsChanged` (`NS.MSG.TIMED_SPELLS_CHANGED`) | `modules/TimedSpells.lua` — a scan learned timed spells, or `/am forgettimed` emptied the set | none from a scan; `{ byPlayer = true }` from `/am forgettimed` | `modules/ContainerManager.lua` `CM.Init` — `RequestApply(nil, system)` over every container (their excluded ids moved); a scan's request is the addon's own, so a deferral of it prints no notice |
 
-Four messages, well under the more-than-ten trigger for a separate `message-bus.md`.
+Four messages, the four rows above (as measured on 2026-12-08), well under the more-than-ten trigger for a separate `message-bus.md`.
 
 ## Slash Commands
 
 `/am` with `/auramaster` as the long alias, dispatched by `LibKa0s-Slash-1.0` over the addon's own
-ordered `NS.COMMANDS` (`settings/Slash.lua:39`). Twenty-seven verbs; `options` is an alias of `config`.
-A bare `/am` runs `config`, opening the settings panel on its landing page (slash-commands-§4); `/am
+ordered `NS.COMMANDS` (`settings/Slash.lua:39`). Twenty-seven verbs as measured on 2026-12-08, each named in
+`docs/slash-dispatch.md` → *The verbs*; `options` is an alias of `config`. A bare `/am` runs `config`, opening the settings panel on its landing page (slash-commands-§4); `/am
 help` prints the list. `enable` and `disable` write the Master controls Enable row's own path, and the
-dispatcher is never torn down, so while the addon is disabled the eleven feature verbs refuse on one
+dispatcher is never torn down, so while the addon is disabled the eleven feature verbs (as measured on 2026-12-08) refuse on one
 tagged line naming `/am enable` and every other verb keeps answering (slash-commands-§2). The command
 table, the test mode's verb and strip, the disabled surface, dispatch, the host verbs, the
 container-relative paths and the degraded path: `docs/slash-dispatch.md`.
@@ -331,12 +331,12 @@ span bundle is `<date>-v<A>-v<B>/`, and the one untagged bundle is `docs/revendo
 | Doc | Status | Trigger |
 |---|---|---|
 | `perf-analysis/README.md` | Present | The performance harness is wired (`core/PerfSetup.lua`) |
-| `slash-dispatch.md` | Present | 27 commands in `NS.COMMANDS`, over the eight-or-more threshold |
+| `slash-dispatch.md` | Present | 27 commands in `NS.COMMANDS` (as measured on 2026-12-08), over the eight-or-more threshold |
 | `midnight-quirks.md` | Present | Clients includes Retail (documentation-§3, client-quirks-§1): the vendored `client-quirks` catalog block, then the addon's own client-version workarounds: 12.1 aura secrecy and the aura container engine, and the taint notes that follow from them |
 | `forever-quirks.md` | Present | Clients includes Forever (`Retail · Forever`; documentation-§3, forever-quirks-§1): the vendored `forever-quirks` catalog block, then the addon's own WoW Forever section, which is empty |
 | `forever-probes.md` | Present | Clients includes Forever and the port carries unanswered probes (documentation-§3, forever-quirks-§1): P1 to P5, whether each Blizzard token and aura flag category ever matches on WoW Forever (FOREVER-6 to FOREVER-10) |
-| `compat-layer.md` | Present | 30 shims in `core/Compat.lua`, over the three-or-more threshold |
-| `message-bus.md` | Not applicable | 4 messages in `NS.MSG`; the trigger is more than ten. The table lives in `## Message Bus` above |
+| `compat-layer.md` | Present | 30 shims in `core/Compat.lua` (as measured on 2026-12-08), over the three-or-more threshold |
+| `message-bus.md` | Not applicable | 4 messages in `NS.MSG` (as measured on 2026-12-08); the trigger is more than ten. The table lives in `## Message Bus` above |
 | `profiles.md` | Present | AceDB profiles are user-visible: the Profiles sub-page is a profile control in the options UI |
 | `debug.md` | Present | `/am diagnostics` (or `/am debug diagnostics`), the diagnostic report `modules/Diagnostics.lua` writes to the console |
 | `known-limitations.md` | Present | `## Known Limitations` passed roughly 60 lines (documentation-§3's spill rule): every known limitation, what the player sees, why the client or the engine forces it, and the owner's ruling where one was made; the hub keeps a summary |

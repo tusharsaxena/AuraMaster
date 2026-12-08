@@ -1,6 +1,6 @@
 # Slash dispatch
 
-`/am` and its long form `/auramaster`. Required because `NS.COMMANDS` carries 27 commands, over the
+`/am` and its long form `/auramaster`. Required because `NS.COMMANDS` carries 27 commands (as measured on 2026-12-08), over the
 eight-or-more trigger (documentation-§3).
 
 ## Registration and dispatch
@@ -37,7 +37,7 @@ eight-or-more trigger (documentation-§3).
 ## The command list
 
 What each verb does, in `NS.COMMANDS` order, as a player reads it; the handler behind each is
-*The verbs*, below. Twenty-seven verbs; `options` is an alias of `config`.
+*The verbs*, below. Twenty-seven verbs as measured on 2026-12-08; `options` is an alias of `config`.
 
 | Command | What it does |
 |---|---|
