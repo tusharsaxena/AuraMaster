@@ -448,6 +448,74 @@ test("slash verbs: /am test in combat refuses on one gray line and starts nothin
     assertTrue(lines[1]:find("|cff808080", 1, true) and lines[1]:find("Test mode can't start in combat.", 1, true) ~= nil, lines[1])
 end)
 
+-- ── /am test full (TS-4 of docs/test-sim/2026-12-09) ────────────────────────────────────────────
+
+--- How many placeholders container `id` draws, from its pool for its style.
+local function drawn(NS2, id)
+    local inst = NS2.ContainerManager.instances[id]
+    local pool = inst.previewPools and inst.previewPools[NS2.Style.StyleKey(inst:Cfg())]
+    if not pool then return 0 end
+    local _, n = NS2.Pool.Counts(pool)
+    return n
+end
+
+--- Container 1 (the fixture's Player buffs bars) laid out one column of `perLine`, capped at `cap`.
+local function shape(NS2, mocks, perLine, cap)
+    local c = NS2.Database.FindContainer(1)
+    c.layout.axis, c.layout.perLine, c.layout.lineSpacing = "vertical", perLine, 0
+    c.filter.maxAuras = cap
+    NS2.ContainerManager.RequestApply(1)
+    mocks.__fireTimers()
+    return c
+end
+
+test("slash verbs: /am test full fills a container to 16 placeholders under its cap, wrapping at Per line; /am test puts the default set back (TS-4)", function()
+    local NS2, mocks = fresh()
+    local lines = capture(mocks)
+    local c = shape(NS2, mocks, 0, 0)
+    local p = slash(NS2, lines, "test full")
+    mocks.__fireTimers()
+    -- red under: `full` printing the usage line and changing nothing
+    assertTrue(NS2.State.testMode, "test mode is on: " .. dump(p))
+    assertTrue(NS2.State.testFull, "held full")
+    assertEqual(drawn(NS2, 1), 16, "16 placeholders with no cap")
+    assertTrue(said(p, NS2.L["Test mode on — every container shows as many placeholder auras as it can hold"]), dump(p))
+    shape(NS2, mocks, 0, 4)
+    assertEqual(drawn(NS2, 1), 4, "capped by Max auras")
+    shape(NS2, mocks, 8, 0)
+    local w = NS2.Style.ElementSize(c)
+    -- red under: the full set never reaching a second line (at most six placeholders)
+    assertEqual(NS2.ContainerManager.instances[1].previewExtent.width, 2 * w, "Per line 8 wraps 16 into two columns")
+    slash(NS2, lines, "test")
+    mocks.__fireTimers()
+    assertTrue(NS2.State.testMode, "bare /am test while full stays on")
+    assertFalse(NS2.State.testFull, "and goes back to the default set")
+    assertEqual(drawn(NS2, 1), #NS2.Constants.PREVIEW_AURAS.HELPFUL, "the default five")
+    slash(NS2, lines, "test full")
+    slash(NS2, lines, "test on")
+    mocks.__fireTimers()
+    assertFalse(NS2.State.testFull, "`on` goes back to the default set")
+    slash(NS2, lines, "test full")
+    slash(NS2, lines, "test off")
+    assertFalse(NS2.State.testMode)
+    -- red under: the held count outliving the mode
+    assertFalse(NS2.State.testFull, "the mode ending clears it")
+    slash(NS2, lines, "test full")
+    NS2.Preview.SetTestMode(false, "combat started")
+    assertFalse(NS2.State.testFull, "combat ending the mode clears it too")
+end)
+
+test("slash verbs: /am test full in combat refuses on the one gray line and holds nothing (TS-4)", function()
+    local NS2, mocks = fresh()
+    local lines = capture(mocks)
+    mocks.__lockdown = true
+    NS2.Slash:OnSlash("test full")
+    assertFalse(NS2.State.testMode)
+    -- red under: the held count set before the switch refused
+    assertFalse(NS2.State.testFull)
+    assertEqual(#lines, 1, "one line")
+end)
+
 --- Drive the frame picker's overlay the way the client would.
 local function pickOverlay(mocks)
     local target = mocks.__stubFrame()

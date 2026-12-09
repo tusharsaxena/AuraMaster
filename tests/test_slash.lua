@@ -148,7 +148,7 @@ test("slash: /am preview is an unknown verb; /am test switches test mode and lea
     assertTrue(NS2.State.testMode)
     assertTrue(NS2.db.profile.locked, "the lock is untouched")
     NS2.Slash:OnSlash("test sideways")
-    assertTrue(said(lines, "Usage: /am test [on|off]"), lastLine(lines))
+    assertTrue(said(lines, "Usage: /am test [on|off|full]"), lastLine(lines))
 end)
 
 test("slash: /am help and the landing page list test, and not preview (B1)", function()
@@ -394,10 +394,6 @@ end
 
 test("slash: /am resetall in combat resets the profile and parks what it drops (options-ui-§12)", function()
     resetsUnderLockdown(function(NS2) NS2.Slash:OnSlash("resetall") end)
-end)
-
-test("slash: the General Reset-all popup in combat resets the profile and parks what it drops (options-ui-§12)", function()
-    resetsUnderLockdown(function(_, mocks) mocks.StaticPopupDialogs.AURAMASTER_RESET_ALL.OnAccept() end)
 end)
 
 test("slash: /am new in combat refuses in gray and creates nothing", function()

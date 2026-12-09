@@ -111,6 +111,12 @@ Suites worth knowing by name:
   outside `libs/`, `tests/` and the frozen bundles (preview-mode *Sample characters*, rule 6): every
   named sample person comes from LibKa0s-Sim-1.0's `Sim.Sample` and `Sim.SampleCrowd`. Aura Master
   draws none today, and this keeps a list of its own from arriving unseen.
+- **`tests/test_preview_currency.lua`** — every test-mode placeholder and Text sample names a spell its
+  client has, with that client's own name and icon (preview-mode, *Kept current at every release*;
+  clients-§5). Each client's sets in `core/Constants.lua` are read against the newest
+  `docs/spell-research/<date>-<client>/raw/` bundle's `SpellName` and `SpellMisc`, so both clients'
+  sets are checked on either kit profile, and the running client must publish its own. A planted
+  missing id, wrong name and wrong icon prove the scan can fail.
 - **`tests/test_lintconfig.lua`** — `.luacheckrc` carries no blanket suppression, so `0/0` is a
   statement about the code, and every `read_globals` name is one some authored file reads as a
   global, so a retired API (anti-pattern #10) cannot be declared back into lint-clean.

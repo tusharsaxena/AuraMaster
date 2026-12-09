@@ -56,7 +56,7 @@ test("presets tab: listed on the General page after Master controls", function()
     P.show("General")
     -- red under: the tab left on the Containers page (spec 16.4), or not second on General
     assertEqual(table.concat(P.tabKeys("general"), ","),
-        "Master controls,Presets,Blizzard frames,Spell categories,Dispel colors,Appearance")
+        "Master controls,Presets,Spell categories,Dispel colors,Appearance")
     local tabs = P.drawnTabs(NS.Helpers.__pageCtx.general)
     assertEqual(tabs[2].label, NS.L["Presets"])
     assertEqual(NS.Helpers.__pageCtx.general.activeTab, "Master controls", "the page opens on Master controls")

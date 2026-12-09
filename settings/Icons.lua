@@ -16,6 +16,9 @@ local _, NS = ...
 -- so the icon's box and its swipe, the icon's core look, are one tab. It is a GROUP change only: the
 -- library partitions a section's strip by group, so the Cooldown rows keep their declaration place
 -- after Border and still draw under Size.
+--
+--     Border   [Show border] / [Border style] [Border thickness (px)] / ... / [Color the border by
+--              dispel type], under no heading of its own (the tab names it)
 
 local L = NS.L
 local H = NS.Helpers
@@ -42,8 +45,11 @@ NS.RegisterSchemaRows({
       label = L["Icon zoom"], desc = L["Crop the icon's border art."] },
 })
 
+-- No `subgroup`: the tab holds one subject, the icon's border, and a heading would only restate the
+-- tab's name (options-ui-§7; settings rework 2026-12-09, D-2). The composer copies the spec's subgroup,
+-- so a spec with none draws its rows unheaded.
 local border = H.BorderGroup({
-    prefix = P, page = PAGE, group = G_BORDER, subgroup = L["Border"], show = true, classColor = UNIT, fromSkin = "icon",
+    prefix = P, page = PAGE, group = G_BORDER, show = true, classColor = UNIT, fromSkin = "icon",
     extra = {
         NS.FollowRow(P .. "borderColorFromSkin", L["Border color"]),
         { path = P .. "dispelBorder", type = "bool", label = L["Color the border by dispel type"],
@@ -123,10 +129,11 @@ NS.RegisterSchemaRows({
     -- Palette definitions (options-ui-§17 exemption): each identifies a state, not a player.
     { path = P .. "expiringColor", page = PAGE, group = G_PANDEMIC, subgroup = S_TIME, type = "color",
       startsLine = true, label = L["Pandemic-window time color"], desc = L["The time text's color in the pandemic window."] },
-    -- engine-only: as on settings/Bars.lua, the window is the engine's to find and a placeholder has
-    -- none (tests/test_render_coverage.lua).
+    -- The window is the engine's to find (CustomAuraButton's pandemic window, a per-spell rule Lua
+    -- cannot read); a placeholder flagged `pandemic` stands inside an invented one, so the wash and
+    -- its color show in test mode (core/Constants.lua, TS-3).
     { path = P .. "pandemic", page = PAGE, group = G_PANDEMIC, subgroup = S_HIGHLIGHT, type = "bool",
-      startsLine = true, label = L["Highlight the pandemic window"], coverage = "engine-only",
+      startsLine = true, label = L["Highlight the pandemic window"],
       desc = L["Wash the icon while the aura can be refreshed without losing any of its duration. The game finds this window for each spell; the seconds set above do not change it."] },
     { path = P .. "pandemicColor", page = PAGE, group = G_PANDEMIC, subgroup = S_HIGHLIGHT, type = "color",
       label = L["Pandemic-window highlight color"], desc = L["The highlight's color."] },

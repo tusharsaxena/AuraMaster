@@ -1105,7 +1105,7 @@ Total.
 - strip: in test mode the outline encloses the whole placeholder block only while unlocked; locked, none
 - strip: the test-mode outline moves no follower: the seam is the same locked and in test mode (SS-3)
 
-### test_anchors_teststrip.lua (8)
+### test_anchors_teststrip.lua (10)
 
 - test strip: a locked test mode docks the library's amber strip on each root's placeholder block
 - test strip: test mode off hides it, and a container never previewed builds none
@@ -1115,6 +1115,8 @@ Total.
 - test strip: a pass that moves nothing re-places it and docks nothing
 - test strip: the drop of a drag places it again, and a parked container hides it
 - test strip: a block whose edges read secret still carries its strip, unflipped, as wide as its block
+- test strip: with LibKa0s absent, test mode marks each previewing root with a TEST badge, gone when it ends
+- test strip: with the library present no badge is built, the strip is the marker
 
 ### test_anchors_place.lua (13)
 
@@ -1675,12 +1677,12 @@ Total.
 - text glow: copies are hidden while off, on an engine button, past the pieces and on a stacked literal
 - text glow: a new template shape re-anchors the copies to the new chain's strings
 - text glow: a container with only the glow's class-color companion on is class-colored
-- text glow: the docs name every glow leaf on the Font tab row and the twins' limits
+- text glow: the docs name every glow leaf on the Text tab row and the twins' limits
 - text glow: no living doc still describes the removed glow textures
 - text glow: docs/midnight-quirks.md records the 12.1 glow probe
 - text glow: the glyph glow's smoke checks are written and signed off by the owner
 
-### test_preview.lua (32)
+### test_preview.lua (37)
 
 - preview: every placeholder aura is drawn, each where Preview.Offset puts it against the anchor
 - preview: the per-group cap limits the placeholders
@@ -1711,9 +1713,20 @@ Total.
 - preview: the debuff set covers every dispel type plus one with none, and runs out, stacks and lasts forever (TD-2)
 - preview: a container showing only Weapon enchants previews the enchant set, one per slot (SEP-4)
 - preview: a Text container's Size to fit measures the enchant names too, so an enchant placeholder fits its box
+- preview: every placeholder set flags exactly one placeholder in the pandemic window, the running-out one (TS-3)
+- preview: the bars placeholder in the window shows the pandemic wash in its color while the option is on, and none while off (TS-3)
+- preview: the icons placeholder in the window shows the pandemic wash in its color while the option is on, and none while off (TS-3)
+- preview: the full set is the default set repeated in order to 16, the same table on every ask (TS-4)
+- preview: the full set past the default set carries two-digit stacks and a two-hour timer, and an icon draws the 12 (TS-5)
 - preview: a LOCKED test mode draws its placeholders with no TEST marker over them
 - preview: an UNLOCKED test mode keeps the TEST tag on the strip, and locking again adds no marker
 - preview: a parked container hides its placeholders
+
+### test_preview_currency.lua (3)
+
+- preview currency: each client's placeholder sets and text samples name spells that client has, with its own name and icon
+- preview currency: the running client draws its own sets, through Preview.AurasFor and the text sample
+- preview currency: the check is falsifiable, a planted missing id, a wrong name and a wrong icon are caught
 
 ### test_render_coverage.lua (3)
 
@@ -1783,7 +1796,7 @@ Total.
 - disabled: a profile switch while disabled builds nothing until enable
 - disabled: a profile switch while down, then a stand-up in combat, keeps a reused id parked
 
-### test_slash.lua (35)
+### test_slash.lua (34)
 
 - slash: every command is a positional {name, desc, fn} triple
 - slash: the reserved verbs are all present
@@ -1808,7 +1821,6 @@ Total.
 - slash: a name two containers share is refused, not guessed
 - slash: /am delete in combat refuses in gray and keeps the container
 - slash: /am resetall in combat resets the profile and parks what it drops (options-ui-§12)
-- slash: the General Reset-all popup in combat resets the profile and parks what it drops (options-ui-§12)
 - slash: /am new in combat refuses in gray and creates nothing
 - slash: /am pick starts the frame picker for the selected container
 - slash: /am resetall and the General reset print the same line
@@ -1821,7 +1833,7 @@ Total.
 - slash: /am profile in combat refuses and switches nothing
 - slash: /am profile answers while disabled, and the switch re-reads the new profile's enabled flag
 
-### test_slash_verbs.lua (62)
+### test_slash_verbs.lua (64)
 
 - slash verbs: /am help prints the alias header, then one row per NS.COMMANDS verb in order
 - slash verbs: the landing page's rows are /am help's rows without the chat indent
@@ -1851,6 +1863,8 @@ Total.
 - slash verbs: /am lock and /am unlock go through the seam: unlocked shows the handle, and live auras keep drawing (B1)
 - slash verbs: /am enable, /am disable, /am lock, /am unlock echo the stored value in the set shape
 - slash verbs: /am test in combat refuses on one gray line and starts nothing (B1)
+- slash verbs: /am test full fills a container to 16 placeholders under its cap, wrapping at Per line; /am test puts the default set back (TS-4)
+- slash verbs: /am test full in combat refuses on the one gray line and holds nothing (TS-4)
 - slash verbs: /am pick with no containers, or in combat, never starts the picker
 - slash verbs: /am pick attaches the container selected when it began, even if the selection moves
 - slash verbs: /am set on a free-text row stores every word typed after the path
@@ -1969,7 +1983,7 @@ Total.
 - bulklog: Bulk.Run stays silent only when its act sets info.profileReset, the profile reset's signal
 - bulklog: a library Defaults a row's onChange stops counts the write it stored
 
-### test_debug_coverage.lua (10)
+### test_debug_coverage.lua (11)
 
 - coverage: a held apply is traced once while the hold lasts, however many edges flush it (quiet steady state)
 - coverage: with logging off a hold builds and records nothing, so turning logging on traces it
@@ -1978,6 +1992,7 @@ Total.
 - coverage: the checkbox's test-mode start refused while disabled names the guard
 - coverage: a Blizzard-frame toggle held by combat writes its flush line once combat ends, and only then
 - coverage: test mode switched outside the seam says who switched it; the checkbox's row does not repeat its [Set] line
+- coverage: the FULL state's flips while on are switches too: a line and a VISIBILITY_CHANGED each (TS-4)
 - coverage: the stand-down and the stand-up are one [Lifecycle] line each, the library's, naming the holds
 - coverage: a stand-down combat holds says so, and its finish after combat is traced
 - coverage: the [Init] line names a missing optional library and a stand-down, once per enable
@@ -2002,7 +2017,7 @@ Total.
 - options: General and Containers register, in TOC order; the former sub-pages do not, and Profiles opts out without AceDBOptions
 - options: the Profiles page SHOWS the container AceConfigDialog fills, even a pooled (hidden) one
 - options: every page renders without a reported error
-- options: the General page leads with Master controls, in canonical order
+- options: the General page leads with Master controls, in canonical order, then its two extras
 - options: the Filters page offers the Overrides tab only for a buff or debuff container, never an unknown type
 - options: a container page's tabs are its schema groups, with a bespoke tab placed where it asks; a stale tab falls back
 - options: the banner is the picker — choosing a container retargets every page
@@ -2042,7 +2057,7 @@ Total.
 - options descriptor: OpenOptionsPage opens a registered page's category, a section's through Containers, and falls back to the panel otherwise
 - options descriptor: every stub composer answers an empty row list
 
-### test_pages_general.lua (37)
+### test_pages_general.lua (38)
 
 - general: the Enable checkbox writes the master switch through the seam
 - general: the four show-or-hide master rows are visibility passes; Master scale re-applies
@@ -2051,8 +2066,9 @@ Total.
 - general: the Test mode checkbox shows the placeholders without unlocking, and reads the mode back (B1)
 - general: a Test mode start in combat is refused and the checkbox reads false again (B1)
 - general: combat starting ends test mode, and Reset all settings ends it too (B1)
+- general: the Test mode row's default is the composer's, not a host patch (OptionsComposeMaster minor 2)
 - general: Hide Blizzard buffs reparents BuffFrame away, and back to where it was
-- general: the Blizzard frames tab draws its two rows under no heading of its own (AUR-L01b)
+- general: the Blizzard-frame rows draw on Master controls, after Test mode and before the reset pair, under no heading
 - general: the Blizzard-frame rows re-apply no container
 - general: Reset position puts every container back on the screen
 - general: Reset all settings asks first and resets nothing until the answer
@@ -2060,7 +2076,7 @@ Total.
 - general: the Reset-all popup carries options-ui-§12's wording and cannot be clicked through
 - general: Defaults restores the General rows of the profile and no container setting, now that Containers is its own page
 - general: the page's Defaults tooltip no longer mentions a container's identity (N-1: Containers is its own page)
-- general: the tab strip reads Master controls, Presets, Blizzard frames, Spell categories, Dispel colors, Skin — Containers is gone from it
+- general: the tab strip reads Master controls, Presets, Spell categories, Dispel colors, Skin — Containers is gone from it
 - general → spell categories: the list is ordered by name, case-insensitively, ids the client cannot name last (owner 2026-09-20)
 - general → spell categories: the list draws two columns, filled row-major, in the by-name order (owner 2026-09-20)
 - general → spell categories: a dropdown of the fifteen spell categories plus Weapon enchants, opening on the first
@@ -2324,8 +2340,8 @@ Total.
 ### test_pages_containers.lua (35)
 
 - containers: registers its own top-level Blizzard category, its General section one General tab (N-1, options-ui-§14)
-- containers: Unit, Aura type and Style sit under their own subsection; Name and Enabled do not
-- containers: the subsection heading is drawn between Enabled and Unit, not anywhere else
+- containers: Name, Unit, Aura type and Style sit under Name and what it shows; Enable leads unheaded and alone
+- containers: Enable this container draws first, then the heading, then Name and Unit
 - containers: NS.OpenOptionsPage('containers') opens its own category, not the main one (N-3)
 - containers: the picker and New container sit in the band above the strip, drawn before it (feedback #2)
 - containers: the picker retargets the tab and every page
@@ -2407,6 +2423,21 @@ Total.
 - flush notes: Layout > Position and growth has none under either Growth note, and no doubled gap
 - flush notes: Text > General has none under the Justify note or the Size to fit note
 
+### test_pages_stray_rows.lua (2)
+
+- stray rows: every General tab draws no row under another subsection's heading
+- stray rows: every Containers section draws none, for a container drawn as bars, icons and text
+
+### test_settings_refuse_combat.lua (7)
+
+- refuse in combat: Delete container refuses on the press and on the accept, in the library's words
+- refuse in combat: the attach confirmation's accept writes nothing
+- refuse in combat: Delete this category refuses on the press and on the accept
+- refuse in combat: Forget unreadable categories refuses on the press and on the accept
+- refuse in combat: Reset all settings refuses on the press and on the accept; /am resetall does not
+- refuse in combat: the Presets tab refuses on the press, and its confirm's accept; /am preset's keeps Apply's own
+- refuse in combat: out of combat every act runs, and nothing is refused
+
 ### test_pages_filters_overrides.lua (17)
 
 - filters: Overrides replaces Always / never, with a Whitelist and a Blacklist section
@@ -2441,9 +2472,10 @@ Total.
 - situations tab: Which units is the first section, with Unit type and Reaction on a target or focus, then Show in
 - situations tab: a player or pet container says it is always your own character or pet, with no Unit type dropdowns
 
-### test_pages_layout.lua (52)
+### test_pages_layout.lua (53)
 
 - layout: the tabs are Scale and strata, Position and growth, Mouse, Label, in that order (AUR-L09, AUR-L10)
+- layout: the Label tab reads Show name label, then Font, then Placement with Justify and the offsets
 - layout: the Label rows write the selected container's label, dimmed while it is off but the swatch (NL-4)
 - layout: Label > Justify shows the justify in effect with no pick, stores a pick, and Defaults clears it (B9 LJ-1)
 - layout: the Label Justify row is dimmed while the label is off
@@ -2496,35 +2528,38 @@ Total.
 - layout: Mouse opens on Click-through, unheaded, then Tooltips and Clicks (AUR-L11)
 - layout: Scale and strata names the container and says what multiplies it (AUR-L-new3, AUR-L-new4, AUR-L25)
 
-### test_pages_bars.lua (14)
+### test_pages_bars.lua (15)
 
 - bars: the Icon tab holds the icon's four rows, then the composed icon-border block (B-1)
 - bars: with Icon position Hidden every Icon row but the position is dropped, and comes back (options-ui-§22)
-- bars: the General tab's Spark subsection turns the spark off on auras without a duration (B-3)
-- bars: the seven tabs are drawn in order, whatever the container shows (S-1: Size folded into General)
-- bars: General opens on Size (Width, Height) ahead of Fill, with paths unchanged (S-1)
+- bars: the Bar tab's Spark subsection turns the spark off on auras without a duration (B-3)
+- bars: the six tabs are drawn in order, whatever the container shows (settings rework: Background and border folded into Bar)
+- bars: the Bar tab reads Size, Fill, Background, Border, then Spark, its Spark rows after the Border block
+- bars: Bar opens on Size (Width, Height) ahead of Fill, with paths unchanged (S-1)
 - bars: Width writes the selected container, and the page re-reads after the banner moves
 - bars: a confirmed fill color is stored on the selected container, as a table of its own
 - bars: Pandemic carries no dispel swatches, and Color by points at the General page > Dispel colors (B-6)
 - bars: the Pandemic tab holds the time color and the highlight, in pandemic-window words, paths unchanged (B2-1)
-- bars: Background and border offers Color by beside the background, writing bgColorMode (feedback #7)
+- bars: the Bar tab's Background offers Color by beside the background, writing bgColorMode (feedback #7)
 - pages: every Border style row says Solid redraws at once and another texture after a /reload (B2-3)
 - bars: Defaults restores the selected container's bar look and leaves its icon look alone
 - pages: every text-element tab opens on its Show switch, alone and unheaded, ahead of the Font block (AUR-L12, AUR-L13)
 - bars: the Name text tab draws Show above the Font heading, with no heading over it (AUR-L12)
 
-### test_pages_icons.lua (6)
+### test_pages_icons.lua (7)
 
 - icons: the five tabs are drawn in order, General first as on Bar style and Text style (AUR-L15)
+- icons: the Border tab's rows carry no subsection and draw under no heading
 - icons: General holds Size, then Cooldown, each under its heading (AUR-L15, AUR-L16)
 - icons: Width on the Icons page writes the icon width, never the bar width
 - icons: the Cooldown rows write the selected container's swipe
 - icons: the Pandemic tab holds the time color and the highlight, in pandemic-window words, paths unchanged (B2-1)
 - icons: Defaults restores the selected container's icon look and leaves its bar look alone
 
-### test_pages_text.lua (34)
+### test_pages_text.lua (35)
 
 - text page: the five tabs are drawn in order, Pandemic before Animation (B2-1)
+- text page: the Text tab reads Font, Glow, Dispel type; the Icon tab Size and position, then Border
 - text page: General holds Size, the Template dropdown, box, Time format and Preview, then Placement, then the cheat sheet (AUR-L17, AUR-L19)
 - text page: the section is named Text template (Task 20, owner: rename this section)
 - text page: the Preview is a disabled EditBox labeled Preview, PrettyChat's own shape (Task 20)
@@ -2540,7 +2575,7 @@ Total.
 - text page: the Pandemic tab holds the time color and the blink, in pandemic-window words, paths unchanged (B2-1)
 - text page: with Icon position Hidden every Icon row but the position is dropped, under a note, and comes back (options-ui-§22)
 - text page: Icon position and Effect redraw an open page on the next frame, through the library's watch
-- text page: the blink row is engine-only, and the Font tab carries the composed font block, Glow and Dispel type
+- text page: the blink row is engine-only, and the Text tab carries the composed font block, Glow and Dispel type
 - text page: Defaults restores the selected container's text look and nothing else
 - text page: the Template dropdown lists the aura type's built-ins, then Custom (feedback #5)
 - text page: picking a built-in writes its template, and the centered one Center; the box stays hidden (feedback #5)
@@ -2552,10 +2587,10 @@ Total.
 - text page: a literal | in a custom template is doubled in the Preview box, not left to break it (final review)
 - text page: an already-doubled || in a custom template still doubles each pipe (final review)
 - text page: a colored dispel word's |cff...|r run survives escapeStrayPipes intact (final review)
-- text page: Font carries the three dispel-type options, all off, each dimmed until it can show (feedback #7, item 5)
+- text page: Text carries the three dispel-type options, all off, each dimmed until it can show (feedback #7, item 5)
 - text page: Size to fit leads Size; while it is on Width and Height dim under a note, and say why
 - text page: /am set container.text.autoSize reaches the same seam
-- text page: Font carries the Glow subgroup between the font block and Countdown, in order (TG-03)
+- text page: Text carries the Glow subgroup between the font block and Countdown, in order (TG-03)
 - text page: the glow's rows dim while it is off, the toggle and the color pair excepted (TG-03)
 - text page: /am set container.text.glow... reaches every glow row through the one seam (TG-03)
 
@@ -2922,11 +2957,11 @@ Total.
 - sample names: the scan is falsifiable, a planted Sample or Mock person is caught
 - sample names: no Sample or Mock person literal lives outside tests/ (libs/ and frozen docs aside)
 
-### test_prose.lua (18)
+### test_prose.lua (19)
 
 - prose: no authored file carries a British spelling from localization-§5's published list
 - prose: the gate carries localization-§5's two lists whole, and nothing of its own
-- prose: the exclusions this repository declared suppressed 19 of 289 tracked authored file(s), by: docs/spell-research/ [skipDirs in tests/prose_waivers.lua] (19): docs/spell-research/2026-09-20/ANALYSIS.md, docs/spell-research/2026-09-20/DIFF.md, docs/spell-research/2026-09-20/SOURCES.md, and 16 more (list bounded)
+- prose: the exclusions this repository declared suppressed 19 of 292 tracked authored file(s), by: docs/spell-research/ [skipDirs in tests/prose_waivers.lua] (19): docs/spell-research/2026-09-20/ANALYSIS.md, docs/spell-research/2026-09-20/DIFF.md, docs/spell-research/2026-09-20/SOURCES.md, and 16 more (list bounded)
 - prose: no path this repository narrows the gate by is loaded by a TOC
 - prose: every path this repository narrows the gate by is one .pkgmeta keeps out of the zip
 - prose self-test: the carve-out suppresses the named generated folder, and only it
@@ -2941,6 +2976,7 @@ Total.
 - prose self-test: the scan and the refusals read the added exclusions through one reader
 - prose self-test: a narrowing is refused by what it suppresses, not by how it is written
 - prose self-test: the disclosure names what each entry suppressed, and says when it is bounded
+- prose self-test: the seed-research, test-sim and settings-rework bundles are skipped, docs/testing.md is not
 - prose self-test: a malformed waived is a failure, not a silence
 
 ### test_surface_parity.lua (12)
@@ -3133,7 +3169,7 @@ Total.
 | test_anchors_settings.lua | 5 |
 | test_anchors_label.lua | 23 |
 | test_anchors_strip.lua | 7 |
-| test_anchors_teststrip.lua | 8 |
+| test_anchors_teststrip.lua | 10 |
 | test_anchors_place.lua | 13 |
 | test_anchors_column.lua | 21 |
 | test_anchors_points.lua | 18 |
@@ -3156,22 +3192,23 @@ Total.
 | test_style_text_icon.lua | 8 |
 | test_style_text_autosize.lua | 18 |
 | test_style_text_glow.lua | 27 |
-| test_preview.lua | 32 |
+| test_preview.lua | 37 |
+| test_preview_currency.lua | 3 |
 | test_render_coverage.lua | 3 |
 | test_blizzardframes.lua | 8 |
 | test_framepicker.lua | 15 |
 | test_layers.lua | 8 |
 | test_disabled.lua | 19 |
-| test_slash.lua | 35 |
-| test_slash_verbs.lua | 62 |
+| test_slash.lua | 34 |
+| test_slash_verbs.lua | 64 |
 | test_diagnostics.lua | 50 |
 | test_diagnostics_situations.lua | 4 |
 | test_bulklog.lua | 20 |
-| test_debug_coverage.lua | 10 |
+| test_debug_coverage.lua | 11 |
 | test_debug_library_lines.lua | 11 |
 | test_optionssetup.lua | 21 |
 | test_options_descriptor.lua | 19 |
-| test_pages_general.lua | 37 |
+| test_pages_general.lua | 38 |
 | test_skinsetup.lua | 21 |
 | test_skin_surfaces.lua | 7 |
 | test_skin_hud.lua | 12 |
@@ -3190,12 +3227,14 @@ Total.
 | test_pages_containers.lua | 35 |
 | test_pages_filters.lua | 36 |
 | test_pages_flush_notes.lua | 6 |
+| test_pages_stray_rows.lua | 2 |
+| test_settings_refuse_combat.lua | 7 |
 | test_pages_filters_overrides.lua | 17 |
 | test_pages_situations.lua | 11 |
-| test_pages_layout.lua | 52 |
-| test_pages_bars.lua | 14 |
-| test_pages_icons.lua | 6 |
-| test_pages_text.lua | 34 |
+| test_pages_layout.lua | 53 |
+| test_pages_bars.lua | 15 |
+| test_pages_icons.lua | 7 |
+| test_pages_text.lua | 35 |
 | test_pages_tabs.lua | 6 |
 | test_pages_rail.lua | 20 |
 | test_pages_about.lua | 3 |
@@ -3220,7 +3259,7 @@ Total.
 | test_locale.lua | 10 |
 | test_docs.lua | 7 |
 | test_sample_names.lua | 2 |
-| test_prose.lua | 18 |
+| test_prose.lua | 19 |
 | test_surface_parity.lua | 12 |
 | test_vendor_sync.lua | 3 |
 | test_lintconfig.lua | 5 |
@@ -3233,4 +3272,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2635** |
+| **Total** | **2662** |

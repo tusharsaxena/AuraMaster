@@ -221,3 +221,68 @@ test("test strip: a block whose edges read secret still carries its strip, unfli
     assertEqual(width, i.stripExtent.span, "the block's span, from configuration")
     assertTrue((width or 0) > 0, "a strip the player can see")
 end)
+
+-- ── the TEST badge when LibKa0s is absent (TS-2 of docs/test-sim/2026-12-09) ────────────────────
+--
+-- Without LibKa0s-Widgets-1.0 there is no strip, yet `/am test` still runs through the slash stub and
+-- the placeholders draw. preview-mode: in a load with no Widgets library the header word, or a badge,
+-- remains the marker (anti-pattern #97). The host's badge is that marker, and only then.
+
+--- Every container drawing placeholders in `NS2`, at least one, or the case proves nothing.
+local function previewingIn(NS2)
+    local out = {}
+    for _, i in pairs(NS2.ContainerManager.instances) do
+        if i.previewShown then out[#out + 1] = i end
+    end
+    assertTrue(#out > 0, "some container previews")
+    return out
+end
+
+test("test strip: with LibKa0s absent, test mode marks each previewing root with a TEST badge, gone when it ends", function()
+    local saved = rawget(_G, "AuraMasterDB")
+    local NS2, mocks2 = dofile("tests/degraded_env.lua")()
+    local restore = dofile("tests/_kit/mock_paint.lua")(mocks2)
+    rawset(_G, "AuraMasterDB", nil)
+    NS2.addon:OnInitialize()
+    NS2.addon:OnEnable()
+    mocks2.__fireTimers()
+    NS2.Preview.SetTestMode(true)
+    mocks2.__fireTimers()
+    local marked = 0
+    for _, i in ipairs(previewingIn(NS2)) do
+        local where = "container " .. tostring(i.id)
+        assertTrue(i.testStrip == nil, where .. ": no library, no strip")
+        if NS2.Anchors.CarriesTestStrip(i) then
+            marked = marked + 1
+            local b = i.testBadge
+            -- red under: no badge in the library-absent branch (buildTestStrip's `return nil` left
+            -- the placeholders unmarked)
+            assertTrue(b ~= nil and b:IsShown(), where .. ": a TEST badge is shown")
+            assertTrue((b.text:GetText() or ""):find(NS2.L["TEST"], 1, true) ~= nil, where .. ": it reads TEST")
+            assertTrue(b:IsIgnoringParentAlpha(), where .. ": a faded container still reads as a test")
+        end
+    end
+    assertTrue(marked > 0, "some previewing container is a root that carries the marker")
+    NS2.Preview.SetTestMode(false)
+    mocks2.__fireTimers()
+    for _, i in pairs(NS2.ContainerManager.instances) do
+        -- red under: a badge left up once the mode ends
+        assertFalse(i.testBadge ~= nil and i.testBadge:IsShown(), "container " .. tostring(i.id) .. ": hidden again")
+    end
+    restore()
+    rawset(_G, "AuraMasterDB", saved)
+end)
+
+test("test strip: with the library present no badge is built, the strip is the marker", function()
+    local NS, mocks = fresh()
+    testMode(NS, mocks)
+    local seen = 0
+    for _, i in pairs(NS.ContainerManager.instances) do
+        if i.previewShown and i.testStripShown then
+            seen = seen + 1
+            -- red under: the badge built beside the strip (two markers for one mode, anti-pattern #118)
+            assertTrue(i.testBadge == nil, "container " .. tostring(i.id) .. " builds no badge")
+        end
+    end
+    assertTrue(seen > 0, "some container carries the strip")
+end)

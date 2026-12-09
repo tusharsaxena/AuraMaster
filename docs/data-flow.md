@@ -245,12 +245,13 @@ be dragged", or, before a frame name is set, "Set to a named frame, so it cannot
 
 ## Preview
 
-While previewing, the engine is disabled and `Preview.Show` (`modules/Preview.lua:180`) acquires one
+While previewing, the engine is disabled and `Preview.Show` (`modules/Preview.lua:264`) acquires one
 addon-owned button per placeholder aura from a pool, dresses it through the same `Style.Element` with
 `engine = false`, fills in the placeholder set for the container (`Preview.AurasFor`: weapon enchants,
 one per slot, for a container showing only Weapon enchants (batch 9 SEP-4); debuffs of every dispel
-type for a debuff container; buffs otherwise; the client's own names and icons by spell id, invented
-times and stacks), and positions it with `Preview.Offset`'s copy of the flow rules. In test mode the
+type for a debuff container; buffs otherwise; each client's own set (TS-1), the client's own names
+and icons by spell id, invented times and stacks, and the running-out one inside an invented pandemic
+window, so the wash shows while the option is on (TS-3)), and positions it with `Preview.Offset`'s copy of the flow rules. In test mode the
 container's outline encloses the whole placeholder block (`ContainerClass:ApplyOutline` on the preview
 extent, SEP-1), unlocked only (owner, 2026-09-27), so each block of a chain reads as its own. Bars in preview size their fill directly. The placeholders
 are dressed again only after an apply of the container's settings (which marks the preview dirty) or

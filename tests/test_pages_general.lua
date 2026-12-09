@@ -1,5 +1,5 @@
 -- tests/test_pages_general.lua — settings/General.lua, GeneralSpells.lua and GeneralDispel.lua, driven
--- through their widgets: what each Master control and Display row writes, what each one's effect is,
+-- through their widgets: what each Master control and its two Blizzard-frame extras write, what each one's effect is,
 -- the two buttons the composer adds, the page's Defaults, the Spell categories ID list and its
 -- restore, and the Dispel colors rows. The top-level Containers page — its picker and New container
 -- in the band above the strip (options-ui-§14), its identity rows and the acts on the selected
@@ -119,8 +119,29 @@ test("general: combat starting ends test mode, and Reset all settings ends it to
     assertFalse(NS.State.testMode)
 end)
 
+test("general: the Test mode row's default is the composer's, not a host patch (OptionsComposeMaster minor 2)", function()
+    local NS = general()
+    -- What the library's MasterControls emits for a testModePath, before any host touches it.
+    local rows = NS.Helpers.MasterControls({ prefix = "", page = "general", testModePath = "state.testMode" })
+    local composed
+    for _, row in ipairs(rows) do
+        if row.path == "state.testMode" then composed = row end
+    end
+    assertTrue(composed ~= nil, "the composer emits the Test mode row")
+    -- red under: a payload before OptionsComposeMaster minor 2 (LibKa0s v1.130.0, G-11)
+    assertEqual(composed.default, false, "the composer declares the default")
+    assertTrue(composed.sessionOnly == true, "a session row")
+    -- red under: settings/General.lua overriding the composer's default with a different one
+    assertEqual(NS.FindSchemaRow("state.testMode").default, false, "the registered row keeps it")
+    local src = assert(io.open("settings/General.lua", "rb")):read("*a")
+    local _, patches = src:gsub("row%.default = false", "")
+    -- red under: the host still patching the Test mode row (one patch left: the debug console row's,
+    -- which the composer gives no default)
+    assertEqual(patches, 1, "only the console row is patched")
+end)
+
 test("general: Hide Blizzard buffs reparents BuffFrame away, and back to where it was", function()
-    local NS, m, P, _, tab = general()
+    local NS, m, P, ws = general()
     local original = m.UIParent
     local buffs = m.CreateFrame("Frame", "BuffFrame")
     local debuffs = m.CreateFrame("Frame", "DebuffFrame")
@@ -129,7 +150,6 @@ test("general: Hide Blizzard buffs reparents BuffFrame away, and back to where i
         rawset(f, "SetParent", function(self, p) self.__parent = p end)
         rawset(f, "GetParent", function(self) return self.__parent end)
     end
-    local ws = tab(NS.L["Blizzard frames"])
     P.row(ws, "hideBlizzardBuffs"):__fire("OnValueChanged", true)
     -- red under: dropping applyBlizzardFrames from the row's onChange
     assertTrue(NS.db.profile.hideBlizzardBuffs)
@@ -139,17 +159,26 @@ test("general: Hide Blizzard buffs reparents BuffFrame away, and back to where i
     assertEqual(buffs.__parent, original, "unticking puts it back where it was")
 end)
 
-test("general: the Blizzard frames tab draws its two rows under no heading of its own (AUR-L01b)", function()
-    local NS, _, P, _, tab = general()
-    local ws = tab(NS.L["Blizzard frames"])
-    -- red under: the rows keeping `subgroup = Blizzard frames`, a heading that only repeats the tab
-    assertEqual(#P.all(ws, "Heading"), 0, "no heading on the tab")
-    assertTrue(P.row(ws, "hideBlizzardBuffs") ~= nil and P.row(ws, "hideBlizzardDebuffs") ~= nil)
+-- Settings rework 2026-12-09 (Q1): the Blizzard frames tab, one line of two checkboxes, is gone; its
+-- rows are Master controls' two extras, drawn on the first tab under no heading.
+test("general: the Blizzard-frame rows draw on Master controls, after Test mode and before the reset pair, under no heading", function()
+    local _, _, P, ws = general()
+    local function at(w)
+        for i, x in ipairs(ws) do if x == w then return i end end
+    end
+    local testRow, buffs, debuffs = P.row(ws, "state.testMode"), P.row(ws, "hideBlizzardBuffs"), P.row(ws, "hideBlizzardDebuffs")
+    assertTrue(testRow ~= nil and buffs ~= nil and debuffs ~= nil, "all three draw on the first tab")
+    local reset = P.find(ws, "Button", "Reset position")
+    assertTrue(reset ~= nil, "the reset pair is drawn")
+    -- red under: the extras declared ahead of the canonical rows, or drawn after the afterGroup pair
+    assertTrue(at(testRow) < at(buffs) and at(buffs) < at(debuffs) and at(debuffs) < at(reset),
+        "Test mode, Hide Blizzard buffs, Hide Blizzard debuffs, then Reset position")
+    assertEqual(#P.all(ws, "Heading"), 0, "no heading on Master controls")
+    for _, k in ipairs(P.tabKeys("general")) do assertTrue(k ~= "Blizzard frames", "no Blizzard frames tab") end
 end)
 
 test("general: the Blizzard-frame rows re-apply no container", function()
-    local NS, _, P, _, tab = general()
-    local ws = tab(NS.L["Blizzard frames"])
+    local NS, _, P, ws = general()
     local calls = spyApply(NS)
     P.row(ws, "hideBlizzardBuffs"):__fire("OnValueChanged", true)
     P.row(ws, "hideBlizzardDebuffs"):__fire("OnValueChanged", true)
@@ -235,14 +264,15 @@ test("general: the page's Defaults tooltip no longer mentions a container's iden
         NS.L["Restore every General setting on this profile to its addon default. The Minimap button is left alone — whether the button is shown is a per-installation preference, like where you dragged it. The spell categories' lists are not rows; each category has its own restore."])
 end)
 
-test("general: the tab strip reads Master controls, Presets, Blizzard frames, Spell categories, Dispel colors, Skin — Containers is gone from it", function()
+test("general: the tab strip reads Master controls, Presets, Spell categories, Dispel colors, Skin — Containers is gone from it", function()
     local NS, m, P = general()
     local keys = P.tabKeys("general")
     -- red under: the Containers tab left behind on General after N-1's move, or dropped without the
     -- Spell categories / Dispel colors tabs shifting up to take its old place
     -- The Skin tab (skinning-§3) is last: the library's O.AppearanceTab, keyed by the Appearance group.
     -- The Presets tab (settings/GeneralPresets.lua, AM-PR14) is second, after Master controls.
-    assertEqual(table.concat(keys, ","), "Master controls,Presets,Blizzard frames,Spell categories,Dispel colors,Appearance")
+    -- red under: the Blizzard frames group left behind (settings rework 2026-12-09, Q1)
+    assertEqual(table.concat(keys, ","), "Master controls,Presets,Spell categories,Dispel colors,Appearance")
     local seen = {}
     for _, k in ipairs(keys) do
         assertNil(seen[k], "tab " .. k .. " drawn twice")
@@ -648,7 +678,7 @@ test("general → dispel colors: five profile-wide swatches, no None, no class-c
     -- 2026-09-20: the one paragraph is now a lead-in and four bullets, each its own Label line
     -- (settings/Filters.lua's priority block, same shape). The FACTS are unchanged.
     assertTrue(P.hasText(ws, NS.L["One color per dispel type, shared by every container:"]))
-    assertTrue(P.hasText(ws, "- " .. NS.L["Read by bars colored by dispel type, and by a text line's dispel type word, backdrop or edge (Text style > Font)."]))
+    assertTrue(P.hasText(ws, "- " .. NS.L["Read by bars colored by dispel type, and by a text line's dispel type word, backdrop or edge (Text style > Text)."]))
     -- Split in two: at panel width the single ~170-char fact wrapped, and its second line landed
     -- flush under the "- " with no hanging indent, so the block read 1/2/1 lines instead of 1/1/1.
     assertTrue(P.hasText(ws, "- " .. NS.L["Buffs and many debuffs have no dispel type at all, class debuffs such as Judgment or Consecration included."]))

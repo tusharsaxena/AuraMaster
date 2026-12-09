@@ -410,7 +410,7 @@ test("preview: a text container's placeholders read its template, each bracket's
     end
     -- tests/text_apis.lua's formatter writes whole seconds as "<n>s"
     assertEqual(lines[1], "Power Word: Fortitude - 3540s")
-    assertEqual(lines[4], "Ignore Pain x3 - 11s", "stacks from two up, with their bracket text")
+    assertEqual(lines[4], NS.Constants.PREVIEW_AURAS.HELPFUL[4].name .. " x3 - 11s", "stacks from two up, with their bracket text")
     -- red under: the duration piece writing " - " for a timeless placeholder
     assertEqual(lines[5], "Well Fed", "a timeless aura: the name alone")
 end)
@@ -603,6 +603,119 @@ test("preview: a Text container's Size to fit measures the enchant names too, so
         if l:find(P.ENCHANT[1].name, 1, true) then found = true end
     end
     assertTrue(found, "measured: " .. P.ENCHANT[1].name)
+end)
+
+-- ── the pandemic wash on a placeholder (TS-3 of docs/test-sim/2026-12-09) ────────────────────────
+--
+-- *Highlight the pandemic window* washes a live aura only while the engine finds the window. A
+-- placeholder has no engine, so its set flags one placeholder (the running-out one) as inside an
+-- invented window, and FillPreview shows that placeholder's wash while the option is on.
+
+test("preview: every placeholder set flags exactly one placeholder in the pandemic window, the running-out one (TS-3)", function()
+    for client, sets in pairs(NS.Constants.PREVIEW_AURAS_BY_CLIENT) do
+        for kind, set in pairs(sets) do
+            local flagged = {}
+            for i, a in ipairs(set) do
+                if a.pandemic then flagged[#flagged + 1] = i end
+            end
+            local where = client .. " " .. kind
+            -- red under: no placeholder in the window, so the wash has nothing to show on
+            assertEqual(#flagged, 1, where .. ": one placeholder in the window")
+            local a = set[flagged[1]]
+            assertTrue(a.duration > 0 and a.remaining > 0 and a.remaining < D.bars.expiringThreshold,
+                where .. ": the running-out one")
+        end
+    end
+end)
+
+--- Each drawn placeholder's wash, in order, as "shown" or "hidden".
+local function washes(k, style)
+    local out = {}
+    for i, f in ipairs(k.previewPools[style].active) do
+        out[i] = f.__am.pandemic:IsShown() and "shown" or "hidden"
+    end
+    return out
+end
+
+for _, style in ipairs({ "bars", "icons" }) do
+    test("preview: the " .. style .. " placeholder in the window shows the pandemic wash in its color while the option is on, and none while off (TS-3)", function()
+        local color = { r = 0.2, g = 0.4, b = 0.6, a = 1 }
+        local c = cfg({ style = style, auraType = "HARMFUL", [style] = { pandemic = true, pandemicColor = color } })
+        local k = container(c)
+        NS.Preview.Show(k)
+        -- Recorders for the regions, so a wash's Show and Hide are read back (tests/region_recorder.lua).
+        for _, f in ipairs(k.frames) do
+            for key in pairs(f.__am) do f.__am[key] = R() end
+        end
+        k.previewDirty = true
+        NS.Preview.Show(k)
+        local set = NS.Constants.PREVIEW_AURAS.HARMFUL
+        local got = washes(k, style)
+        assertEqual(#got, #set, "every placeholder drawn")
+        for i, a in ipairs(set) do
+            -- red under: FillPreview leaving the wash to the engine (hidden on every placeholder)
+            assertEqual(got[i], a.pandemic and "shown" or "hidden", "on: placeholder " .. i)
+            if a.pandemic then
+                local want = table.concat({ NS.Style.Color(color, false) }, ",")
+                assertEqual(k.previewPools[style].active[i].__am.pandemic:__joined("SetVertexColor"), want,
+                    "the wash in the picked color")
+            end
+        end
+        local shown = 0
+        for _, w in ipairs(got) do
+            if w == "shown" then shown = shown + 1 end
+        end
+        -- red under: no placeholder in the window, so the option shows nothing in test mode
+        assertEqual(shown, 1, "on: one placeholder carries the wash")
+        c[style].pandemic = false
+        k.previewDirty = true
+        NS.Preview.Show(k)
+        -- red under: a wash left up once the option is off
+        for i, w in ipairs(washes(k, style)) do assertEqual(w, "hidden", "off: placeholder " .. i) end
+    end)
+end
+
+test("preview: the full set is the default set repeated in order to 16, the same table on every ask (TS-4)", function()
+    for kind, set in pairs(NS.Constants.PREVIEW_AURAS) do
+        local full = NS.Preview.FullSet(set)
+        -- red under: no full set (the held state has nothing to draw)
+        assertEqual(#full, NS.Preview.FULL_COUNT, kind)
+        assertEqual(NS.Preview.FULL_COUNT, 16)
+        for i = 1, #set do assertTrue(full[i] == set[i], kind .. " " .. i .. ": the default set first, unchanged") end
+        for i = #set + 1, #full do
+            assertEqual(full[i].spellId, set[(i - 1) % #set + 1].spellId, kind .. " " .. i .. ": repeated in order")
+        end
+        -- red under: a set rebuilt on each toggle (screenshots and smoke rows could not be compared)
+        assertTrue(NS.Preview.FullSet(set) == full, kind .. ": built once")
+    end
+end)
+
+test("preview: the full set past the default set carries two-digit stacks and a two-hour timer, and an icon draws the 12 (TS-5)", function()
+    for kind, set in pairs(NS.Constants.PREVIEW_AURAS) do
+        local stacked, long = 0, 0
+        for _, a in ipairs(NS.Preview.FullSet(set)) do
+            if a.stacks >= 10 then stacked = stacked + 1 end
+            if a.remaining >= 3600 and a.duration >= a.remaining then long = long + 1 end
+        end
+        -- red under: a full set that only repeats (3 stacks and 59 minutes at most)
+        assertTrue(stacked >= 1, kind .. ": a row with ten stacks or more")
+        assertTrue(long >= 1, kind .. ": a row with an hour or more left")
+    end
+    local NS2 = fresh()
+    NS2.State.testFull = true
+    local k = container(cfg({ style = "icons", auraType = "HARMFUL" }, NS2))
+    NS2.Preview.Show(k)
+    for _, f in ipairs(k.frames) do
+        for key in pairs(f.__am) do f.__am[key] = R() end
+    end
+    k.previewDirty = true
+    NS2.Preview.Show(k)
+    local texts = {}
+    for i, f in ipairs(k.previewPools.icons.active) do texts[i] = (f.__am.stacks:__last("SetText") or {})[1] end
+    assertEqual(#texts, NS2.Preview.FULL_COUNT, "the full set drawn")
+    local found = false
+    for _, t in ipairs(texts) do found = found or t == "12" end
+    assertTrue(found, "an icon placeholder's stack text reads 12: " .. table.concat(texts, ","))
 end)
 
 -- ── no TEST marker on the display (D-14 of the 2026-10-30 skin fonts run) ────────────────────────

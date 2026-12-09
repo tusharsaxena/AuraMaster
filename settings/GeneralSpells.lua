@@ -4,7 +4,7 @@ local _, NS = ...
 -- (schema v2 made them the profile's). Its sibling set, General → Dispel colors, is
 -- settings/GeneralDispel.lua (issue #16).
 --
---     [ Master controls ][ Blizzard frames ][ Spell categories ][ Dispel colors ]
+--     [ Master controls ][ Presets ][ Spell categories ][ Dispel colors ][ Skin ]
 --     Spell categories  [Category ▾]  [Restore this category's starter list]
 --                       -- one of the eleven shipped spell lists, Weapon enchants, or one the
 --                          player made -- which reads "(yours)" and is drawn no Restore. Every
@@ -73,8 +73,8 @@ local _, NS = ...
 --
 -- This file registers no SCHEMA ROWS of its own and no StaticPopupDialogs entry -- the delete
 -- confirmation is settings/GeneralUserCategories.lua's. settings/General.lua registers ENCHANT_ROWS
--- after the Blizzard frames rows and settings/GeneralDispel.lua's rows after those, so Spell categories
--- takes the third strip position and Dispel colors the fourth, and draws this tab through TABS. It
+-- after the Master controls rows and settings/GeneralDispel.lua's rows after those, so Spell categories
+-- takes the third strip position (after the Presets host tab) and Dispel colors the fourth, and draws this tab through TABS. It
 -- loads after settings/GeneralUserCategories.lua, whose table it reads at file load; before
 -- GeneralDispel.lua, which reads BULLET and BULLET_GAP from here, and before General.lua for the
 -- rows; and before settings/Filters.lua, whose Overrides lists read `candidates`, `ID_STRINGS` and

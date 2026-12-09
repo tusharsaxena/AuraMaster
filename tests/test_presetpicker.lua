@@ -133,8 +133,10 @@ test("picker: the footer names the General page's Presets tab, and the body says
     m.__fireEvent("PLAYER_ENTERING_WORLD")
     local f = NS.PresetPicker.frame
     -- red under: the footer still sending the player to Containers > General > Presets (spec 16.4)
-    -- (the line is the library footer's left text since LibKa0s#89, `f.footer.left`)
-    assertEqual(f.footer.left:GetText(), NS.L["Change it later on General > Presets."])
+    -- (the line is the library footer's left text since LibKa0s#89, `f.footer.left`); and under the
+    -- bare "General > Presets", which the General rail entry and General tabs make ambiguous
+    -- (options-ui-§21's location strings; settings rework 2026-12-09, S-1)
+    assertEqual(f.footer.left:GetText(), NS.L["Change it later on the General page > Presets."])
     -- red under: the second sentence riding the footer's one unwrapped line, cut to "..." (the
     -- review of AD-89-AM): it is a body line of its own, shown while the skin picker is due
     assertTrue(f.nextHint:IsShown(), "the first-run showing says what opens next")
@@ -142,15 +144,17 @@ test("picker: the footer names the General page's Presets tab, and the body says
     f.notNow:__fire("OnClick")
     NS.SkinPickerDue = function() return false end
     NS.ShowPresetPicker()
-    assertEqual(f.footer.left:GetText(), NS.L["Change it later on General > Presets."], "with the skin picker no longer due")
+    assertEqual(f.footer.left:GetText(), NS.L["Change it later on the General page > Presets."], "with the skin picker no longer due")
     assertFalse(f.nextHint:IsShown(), "and no next-window line")
     NS.HidePresetPicker()
     restore()
 end)
 
 -- The footer's left line is one line with word wrap off, LEFT+8 to RIGHT-8 (FOOTER.PAD): 284 px on
--- this 300 px window. The mock measures no glyphs, so the budget is a character count: 45 characters
--- of GameFontHighlightSmall (about 5.5 px each at its 10 pt, wider than its average) is under 250 px.
+-- this 300 px window. The mock measures no glyphs, so the budget is a character count: 48 characters
+-- of GameFontHighlightSmall (about 5.5 px each at its 10 pt, wider than its average) is about 264 px,
+-- 20 px inside the line. It was 45 (under 250 px) until options-ui-§21's "the General page" form took
+-- the line to 46 characters (settings rework 2026-12-09, S-1).
 test("picker: every footer line the window can show fits the footer's single line", function()
     local NS, m = fresh()
     local restore = dofile("tests/_kit/mock_paint.lua")(m)
@@ -164,7 +168,7 @@ test("picker: every footer line the window can show fits the footer's single lin
     restore()
     for _, line in ipairs(seen) do
         -- red under: the 65-character two-sentence line of a first-run showing (about 330-360 px)
-        assertTrue(#line > 0 and #line <= 45, "the footer line is " .. #line .. " characters: " .. line)
+        assertTrue(#line > 0 and #line <= 48, "the footer line is " .. #line .. " characters: " .. line)
     end
 end)
 

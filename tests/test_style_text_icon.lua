@@ -83,7 +83,7 @@ test("text style: a left icon with its border on draws the border at its edge si
     local _, am = dressed(text({ height = 20, icon = "LEFT", iconSize = 20, iconBorderShow = true,
         iconBorderStyle = "Solid", iconBorderSize = 3, iconBorderColor = { r = 1, g = 0, b = 0, a = 1 },
         useClassColorIconBorder = false }), true)
-    -- red under: nothing painting am.iconBorder on a Text line (the Icon border rows reach no region)
+    -- red under: nothing painting am.iconBorder on a Text line (the Icon tab's Border rows reach no region)
     BS.assertSolid(am.iconBorder, 3, "1,0,0,1", "the icon border")
     assertEqual(am.iconBorder:__joined("SetSize"), "20,20", "the border takes the icon's whole box")
     local b = am.iconBorder:__last("SetPoint")

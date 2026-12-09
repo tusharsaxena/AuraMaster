@@ -356,8 +356,9 @@ test("bulklog: Bulk.Run stays silent only when its act sets info.profileReset, t
             rawset(_G, "AuraMasterDB", nil)
             NS2.addon:OnInitialize()
         end
-        -- A hand-written row, present in both builds: the degraded one has no composed rows.
-        local PATH = "hideBlizzardBuffs"
+        -- A hand-written row, present in both builds: the degraded one has no composed rows, extras
+        -- included (the Blizzard-frame switches leave with the hollow composer, options-ui-§1).
+        local PATH = "enchantSlots.mainHand"
         NS2.SetByPath(PATH, false)
         local lines = capture(NS2)
         NS2.Bulk.Run("reset", "whole", function(info)
@@ -366,7 +367,7 @@ test("bulklog: Bulk.Run stays silent only when its act sets info.profileReset, t
         end)
         -- red under: Run ignoring info.profileReset (the act logs beside the profile handler's line)
         assertEqual(#lines, 0, build .. ": " .. dump(lines))
-        assertEqual(NS2.db.profile[PATH], true, build .. ": the write still happened, muted")
+        assertEqual(NS2.GetSetting(PATH), true, build .. ": the write still happened, muted")
         NS2.Bulk.Run("reset", "returned", function()
             NS2.SetByPath(PATH, false)
             return true

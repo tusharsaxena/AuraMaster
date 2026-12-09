@@ -250,6 +250,9 @@ StaticPopupDialogs["AURAMASTER_DELETE_CATEGORY"] = {
     whileDead    = true,
     hideOnEscape = true,
     OnAccept     = function(_, data)
+        -- Refused in combat through the library, as every settings-page confirmation is
+        -- (options-ui-§2): the act re-applies every container.
+        if H.RefuseInCombat("delete", "category") then return end
         -- `data` is the KEY, never the definition: the popup outlives the render that showed it, and
         -- a definition captured then may have been torn down and rebuilt by a sync since. The act
         -- refuses a key it does not find, which is exactly the answer a stale popup deserves.
@@ -291,6 +294,7 @@ local function deleteCell(def)
         btn:SetText(L["Delete this category…"])
         btn:SetRelativeWidth(H.BUTTON_PAIR_REL)
         btn:SetCallback("OnClick", function()
+            if H.RefuseInCombat("delete", "category") then return end
             local popup = StaticPopup_Show("AURAMASTER_DELETE_CATEGORY", Cat.LabelOf(def))
             if popup then popup.data = def.key end
         end)
@@ -330,6 +334,8 @@ StaticPopupDialogs["AURAMASTER_FORGET_BROKEN_CATEGORIES"] = {
     whileDead    = true,
     hideOnEscape = true,
     OnAccept     = function()
+        -- Refused in combat through the library (options-ui-§2), like Delete's.
+        if H.RefuseInCombat("forget", "categories") then return end
         -- The list is re-read by the act rather than carried on the popup: the popup outlives the
         -- render that showed it, and the answer to "which records are unreadable" is the store's.
         local gone = Cat.ForgetUnusableUserRecords()
@@ -359,6 +365,7 @@ local function renderBroken(ctx)
         btn:SetText(L["Forget unreadable categories…"])
         btn:SetRelativeWidth(H.BUTTON_PAIR_REL)
         btn:SetCallback("OnClick", function()
+            if H.RefuseInCombat("forget", "categories") then return end
             StaticPopupDialogs["AURAMASTER_FORGET_BROKEN_CATEGORIES"].text = count == 1
                 and L["Forget the saved category Aura Master cannot read? It is in no list and cannot be repaired from here, and whatever it held is discarded. Your other categories are not affected."]
                 or L["Forget the %d saved categories Aura Master cannot read? They are in no list and cannot be repaired from here, and whatever they held is discarded. Your other categories are not affected."]

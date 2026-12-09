@@ -174,17 +174,18 @@ test("options descriptor: the degraded Reset all resets the profile whole and wa
     rawset(_G, "AuraMasterDB", nil)
     NS2.addon:OnInitialize()
     local walked = { 0 }
-    -- A hand-written profile row: the degraded build registers no composed one (options-ui-§1).
-    local PATH = "hideBlizzardBuffs"
+    -- A hand-written profile row: the degraded build registers no composed one, extras included
+    -- (options-ui-§1). Its default is true, so the write below is the change the reset undoes.
+    local PATH = "enchantSlots.mainHand"
     NS2.FindSchemaRow(PATH).onChange = function() walked[1] = walked[1] + 1 end
-    NS2.SetByPath(PATH, true)
+    NS2.SetByPath(PATH, false)
     walked[1] = 0
     local resets = counter(NS2.db, "ResetProfile")
     NS2.Helpers.RestoreAllDefaults()
     -- red under: the stub's loop dropping the `not row.sessionOnly` veto (the row is written, then discarded)
     assertEqual(walked[1], 0)
     assertEqual(resets[1], 1)
-    assertEqual(NS2.db.profile[PATH], false)
+    assertEqual(NS2.GetSetting(PATH), true)
 end)
 
 -- ── the banner, the picker, the page renderer ─────────────────────────────────────────────────
@@ -375,10 +376,10 @@ test("options descriptor: a bespoke tab with `before` is drawn ahead of the tab 
     -- The General page's Skin rows (the Appearance group, every row skipRender) stay a group of the
     -- page, so a spec with no tab keyed by it still draws its tab, last of the groups.
     -- red under: RenderPage dropping `before` (every bespoke tab appended after the schema groups)
-    assertEqual(strip("Blizzard frames"), "Master controls,Extra,Blizzard frames,Spell categories,Dispel colors,Appearance")
+    assertEqual(strip("Spell categories"), "Master controls,Extra,Spell categories,Dispel colors,Appearance")
     -- red under: a tab whose `before` names nothing this render draws being dropped
-    assertEqual(strip("No such tab"), "Master controls,Blizzard frames,Spell categories,Dispel colors,Appearance,Extra")
-    assertEqual(strip(nil), "Master controls,Blizzard frames,Spell categories,Dispel colors,Appearance,Extra")
+    assertEqual(strip("No such tab"), "Master controls,Spell categories,Dispel colors,Appearance,Extra")
+    assertEqual(strip(nil), "Master controls,Spell categories,Dispel colors,Appearance,Extra")
 end)
 
 test("options descriptor: RenderWarnings draws one orange line per thing the engine will not do", function()

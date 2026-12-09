@@ -24,6 +24,27 @@ test("icons: the five tabs are drawn in order, General first as on Bar style and
         L["Time text"], L["Stack text"], L["Pandemic"] }, ","))
 end)
 
+-- The settings rework's strip-order case for Icon style (2026-12-09, amendment 4): the strip is
+-- unchanged, and the Border tab's rows carry no subsection, so nothing restates the tab.
+-- red under: the Border block keeping `subgroup = Border` (a Border heading under the Border tab,
+-- options-ui-§7), or a Border row moved onto another tab
+test("icons: the Border tab's rows carry no subsection and draw under no heading", function()
+    local NS, _, P = icons()
+    local L = NS.L
+    local n = 0
+    for _, row in ipairs(NS.SchemaForPage("icons")) do
+        if row.group == L["Border"] then
+            n = n + 1
+            assertEqual(row.subgroup, nil, row.path)
+        end
+    end
+    assertTrue(n >= 5, "the composed border block and the dispel border row")
+    local ws = P.tab("icons", L["Border"])
+    assertEqual(#P.all(ws, "Heading"), 0, "no heading on the Border tab")
+    assertTrue(P.row(ws, "container.icons.borderShow") ~= nil and P.row(ws, "container.icons.dispelBorder") ~= nil,
+        "the block and the dispel border row draw")
+end)
+
 test("icons: General holds Size, then Cooldown, each under its heading (AUR-L15, AUR-L16)", function()
     local NS, _, _, ws = icons()
     local L = NS.L

@@ -15,7 +15,8 @@ local _, NS = ...
 --                                     [Grow vertically] / [Spacing (px)] [Line spacing (px)]
 --     Mouse       [Click-through] / -- Tooltips -- [Show tooltips] [Tooltips in combat] / [Tooltip position]
 --                 / -- Clicks -- [Right-click to cancel]
---     Label       [Show name label] / [X offset] [Y offset] / -- Font -- (the six font leaves)
+--     Label       [Show name label] / -- Font -- (the six font leaves) / -- Placement -- [Justify]
+--                 [X offset] / [Y offset]
 --
 -- ITEM 020 (settings layout, AUR-L09/L10/L11): Anchor and Growth were two tabs editing one thing,
 -- where the block starts and which way it runs, and each sent the player to the other ("on the Growth
@@ -166,11 +167,9 @@ StaticPopupDialogs[ATTACH_POPUP] = {
     whileDead    = true,
     hideOnEscape = true,
     OnAccept     = function(_, data)
-        -- The same gate as the Delete popup: one accepted after combat started writes nothing.
-        if InCombatLockdown() then
-            if NS.Debug then NS.Debug("Anchor", "attach refused (in combat)") end
-            return NS.Printf("|cff808080%s|r", L["cannot attach a container during combat; try again when combat ends"])
-        end
+        -- One accepted after combat started writes nothing, refused through the library as every
+        -- settings-page confirmation is (options-ui-§2): its gray notice once per combat, its Cfg line.
+        if H.RefuseInCombat("attach", "container") then return end
         if not data then return end
         -- The popup has no timeout, so its target may have been deleted while it was up; the row's
         -- validate would let a missing id through (a loop check finds no loop), and the write would
@@ -394,7 +393,8 @@ NS.RegisterSchemaRows({
     {
         -- The selector of the switched subsections below: the library redraws the tab when it
         -- changes, from the panel, `/am set` or a reset alike. Its onChange only starts or ends an
-        -- attachment (the new one's default side, E5).
+        -- attachment (the new one's default side, E5). It leads the tab unheaded as a governing
+        -- selector (options-ui-§7, U-05b (b)): Growth always shows, so it is no master switch.
         path = MODE, page = PAGE, group = G_POSITION, type = "string", onChange = modeChanged,
         -- Asks first when a stored target would change how it flows (GC-1): panel only.
         confirmWrite = confirmMode,
@@ -560,24 +560,6 @@ NS.RegisterSchemaRows({
         label = L["Show name label"],
         desc = L["Show this container's name where its drag handle sits, locked or unlocked: outside the container, on the side its auras do not grow into, or beside its first aura when it is attached to another container. While unlocked, the drag handle moves out past it."],
     },
-    -- Stored AUTO until the player picks (B9 E7); the dropdown shows the justify in effect through
-    -- panelGet, never AUTO itself, and the row's reset writes AUTO back (the template's value).
-    {
-        path = "container.label.justifyH", page = PAGE, group = G_LABEL, type = "string",
-        values = NS.Choices(C.JUSTIFY, C.JUSTIFY_LABELS), label = L["Justify"],
-        desc = L["How the name lines up in its space. Until you pick one, Bars and Text containers center it and Icons containers line it up with the first icon."],
-        validate = function(v) return v == C.LABEL_JUSTIFY_AUTO or JUSTIFY_OK[v] == true end,
-        panelGet = function() return NS.Anchors.LabelJustify(NS.ActiveContainer()) end,
-        disabledIf = labelOff,
-    },
-    {
-        path = "container.label.x", page = PAGE, group = G_LABEL, type = "number", min = -200, max = 200, step = 1,
-        label = L["X offset"], desc = L["Move the name label left or right, in pixels."], disabledIf = labelOff,
-    },
-    {
-        path = "container.label.y", page = PAGE, group = G_LABEL, type = "number", min = -200, max = 200, step = 1,
-        label = L["Y offset"], desc = L["Move the name label up or down, in pixels."], disabledIf = labelOff,
-    },
 })
 -- The composer carries no disabledIf, so the font rows take it here (settings/Bars.lua's tooltips
 -- are set the same way). Not the color swatch: a swatch is never grayed (anti-pattern #74). The face
@@ -597,6 +579,30 @@ for _, row in ipairs(labelFont) do
     end
 end
 NS.RegisterSchemaRows(labelFont)
+
+-- Placement after the font block, so the tab reads Show / Font / Placement like every text tab on
+-- Bar style and Icon style (settings rework 2026-12-09, D-3): the rows were unheaded under Show name
+-- label, and options-ui-§7 lets only one setting row, the governing row (U-05b), lead a tab unheaded.
+NS.RegisterSchemaRows({
+    -- Stored AUTO until the player picks (B9 E7); the dropdown shows the justify in effect through
+    -- panelGet, never AUTO itself, and the row's reset writes AUTO back (the template's value).
+    {
+        path = "container.label.justifyH", page = PAGE, group = G_LABEL, subgroup = L["Placement"], type = "string",
+        values = NS.Choices(C.JUSTIFY, C.JUSTIFY_LABELS), label = L["Justify"],
+        desc = L["How the name lines up in its space. Until you pick one, Bars and Text containers center it and Icons containers line it up with the first icon."],
+        validate = function(v) return v == C.LABEL_JUSTIFY_AUTO or JUSTIFY_OK[v] == true end,
+        panelGet = function() return NS.Anchors.LabelJustify(NS.ActiveContainer()) end,
+        disabledIf = labelOff,
+    },
+    {
+        path = "container.label.x", page = PAGE, group = G_LABEL, subgroup = L["Placement"], type = "number", min = -200, max = 200, step = 1,
+        label = L["X offset"], desc = L["Move the name label left or right, in pixels."], disabledIf = labelOff,
+    },
+    {
+        path = "container.label.y", page = PAGE, group = G_LABEL, subgroup = L["Placement"], type = "number", min = -200, max = 200, step = 1,
+        label = L["Y offset"], desc = L["Move the name label up or down, in pixels."], disabledIf = labelOff,
+    },
+})
 
 -- ---------------------------------------------------------------------------
 -- The frame picker
@@ -739,13 +745,15 @@ local PAIR_WITH = {
     ["container.attach.frame"] = pickButton,
 }
 
---- A per-render copy of `row` without its subgroup, for a block whose heading renderPosition draws
---- itself. The schema row keeps `subgroup = Growth`, so `/am list`, Defaults and the descriptor see
---- it unchanged.
-local function withoutSubgroup(row)
+--- A copy of `row` the flow engine draws nothing for but its subsection heading (RenderRows emits a
+--- subgroup's heading before it looks at skipRender), as settings/Text.lua draws Text template's.
+--- The heading is the flow's own, so the engine knows the Growth subsection is open, and the growth
+--- rows after the note keep their subgroup: a row stripped of it reads to the engine as a stray under
+--- the last subsection it drew (OptionsFlow minor 4, LibKa0s v1.130.0, options-ui-§7).
+local function headingOnly(row)
     local copy = {}
     for k, v in pairs(row) do copy[k] = v end
-    copy.subgroup = nil
+    copy.skipRender = true
     return copy
 end
 
@@ -757,7 +765,7 @@ local function renderPosition(ctx, cfg, rows)
     local placement, growth = {}, {}
     for _, row in ipairs(rows or {}) do
         if row.subgroup == S_GROW then
-            growth[#growth + 1] = withoutSubgroup(row)
+            growth[#growth + 1] = row
         else
             placement[#placement + 1] = row
         end
@@ -765,7 +773,7 @@ local function renderPosition(ctx, cfg, rows)
     H.RenderRows(ctx, placement, nil, PAIR_WITH, { noHeadings = true })
     growsBackNote(ctx)
     if not growth[1] then return end
-    H.Section(ctx, S_GROW)
+    H.RenderRows(ctx, { headingOnly(growth[1]) }, nil, nil, { noHeadings = true })
     growthNote(ctx, cfg)
     H.RenderRows(ctx, growth, nil, nil, { noHeadings = true })
 end

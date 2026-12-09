@@ -13,12 +13,17 @@ local _, NS = ...
 --                      written only by modules/Preview.lua's Preview.SetTestMode. Unlocking no
 --                      longer previews: it makes containers draggable while live auras keep drawing
 --                      (B1, 2026-09-19).
+--   testFull           the FULL state of test mode (`/am test full`, TS-4 of docs/test-sim/2026-12-09):
+--                      every container draws up to 16 placeholders. Only while testMode is on;
+--                      written only by Preview.SetTestMode, which clears it whenever the mode ends
+--                      or starts any other way.
 NS.State = NS.State or {}
 local State = NS.State
 
 State.debug = false
 State.activeContainerId = nil
 State.testMode = false
+State.testFull = false
 
 --- Point every container-relative settings path at `id` (or nil for "the first container").
 --- The ONE writer of the pointer: the settings banner, Containers' create/duplicate/delete

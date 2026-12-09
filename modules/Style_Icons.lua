@@ -199,6 +199,8 @@ function Icons.FillPreview(frame, aura, cfg)
     am.icon:SetTexture(aura.icon)
     Style.PreviewTime(am.time, aura, (cfg and cfg.icons) or {}, D.icons)
     am.stacks:SetText(aura.stacks > 1 and tostring(aura.stacks) or "")
+    -- The wash the engine shows inside the window (TS-3): a placeholder flagged in an invented one.
+    am.pandemic:SetShown((cfg and cfg.icons and cfg.icons.pandemic and aura.pandemic) and true or false)
     if am.cd.SetCooldown and aura.duration > 0 then
         am.cd:SetCooldown((GetTime() or 0) - (aura.duration - aura.remaining), aura.duration)
     elseif am.cd.Clear then

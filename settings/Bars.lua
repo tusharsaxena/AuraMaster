@@ -3,7 +3,7 @@ local _, NS = ...
 -- settings/Bars.lua — how a container drawn as BARS looks (modules/Style_Bars.lua draws it).
 --
 --     band   [Container ▾]
---     [ General ][ Background and border ][ Name text ][ Time text ][ Stack text ][ Icon ][ Pandemic ]
+--     [ Bar ][ Name text ][ Time text ][ Stack text ][ Icon ][ Pandemic ]
 --
 -- A section of the Containers page (#6): its nav rail lists Bars only for a container drawn as bars,
 -- so these rows are never drawn for a container whose style leaves them unused.
@@ -24,29 +24,32 @@ local PAGE = "bars"
 local P = "container.bars."
 local UNIT = { source = "unit" }
 
-local G_GENERAL, G_ICON, G_BG = L["General"], L["Icon"], L["Background and border"]
+local G_BAR, G_ICON = L["Bar"], L["Icon"]
 local G_NAME, G_TIME, G_STACK, G_PANDEMIC = L["Name text"], L["Time text"], L["Stack text"], L["Pandemic"]
 local S_TIME, S_HIGHLIGHT = L["Time color"], L["Highlight"]
 
 local POINTS = NS.Choices(C.POINTS, C.POINT_LABELS)
 local JUSTIFY = NS.Choices(C.JUSTIFY, C.JUSTIFY_LABELS)
 
--- ── General ───────────────────────────────────────────────────────────────────────────────────
--- S-1: a whole tab for two sliders did not earn its place, so Size is this tab's first subsection
--- rather than a tab of its own; the old Bar tab (Fill, Spark) follows it, and the tab itself is
--- renamed General to cover both.
+-- ── Bar ───────────────────────────────────────────────────────────────────────────────────────
+-- The bar's whole look on one tab, in options-ui-§16's block order: Size, Fill, Background, Border,
+-- then the Spark effect (settings rework 2026-12-09, D-1). S-1 had already folded a two-slider Size tab
+-- in here; the rework folds the old Background and border tab in too, which takes the strip to six
+-- tabs, the most a rail entry may carry (options-ui-§13), and names the tab Bar (options-ui-§16, Q3).
+-- The entry is itself the styled surface, with no switch, identity or acts of its own, so its first
+-- tab is Bar and not General (options-ui-§13, "The first tab is General where it holds the basics").
 
 NS.RegisterSchemaRows({
-    { path = P .. "width", page = PAGE, group = G_GENERAL, subgroup = L["Size"], type = "number", min = 40, max = 600, step = 1,
+    { path = P .. "width", page = PAGE, group = G_BAR, subgroup = L["Size"], type = "number", min = 40, max = 600, step = 1,
       label = L["Width (px)"], desc = L["The width of one bar, icon included."] },
-    { path = P .. "height", page = PAGE, group = G_GENERAL, subgroup = L["Size"], type = "number", min = 6, max = 80, step = 1,
+    { path = P .. "height", page = PAGE, group = G_BAR, subgroup = L["Size"], type = "number", min = 6, max = 80, step = 1,
       label = L["Height (px)"], desc = L["The height of one bar."] },
 })
 
 -- `fromSkin`: the composer's "Use the skin's texture" companion (bars.barTextureFromSkin, default on
 -- from the template, X3), which draws the fill in the skin's `bar.texture` and dims the picker.
 NS.RegisterSchemaRows(H.BarGroup({
-    prefix = P, page = PAGE, group = G_GENERAL, subgroup = L["Fill"], classColor = UNIT, fromSkin = true,
+    prefix = P, page = PAGE, group = G_BAR, subgroup = L["Fill"], classColor = UNIT, fromSkin = true,
     extra = {
         { path = P .. "colorMode", type = "string", values = NS.Choices(C.BAR_COLOR_MODES, C.BAR_COLOR_MODE_LABELS),
           label = L["Color by"], desc = L["One color, or each debuff's dispel type (colors on the General page > Dispel colors). Buffs and many debuffs have no dispel type, class debuffs such as Judgment or Consecration included: those keep the bar color."] },
@@ -60,36 +63,13 @@ NS.RegisterSchemaRows(H.BarGroup({
     },
 }))
 
-NS.RegisterSchemaRows({
-    { path = P .. "spark", page = PAGE, group = G_GENERAL, subgroup = L["Spark"], type = "bool",
-      label = L["Show spark"], desc = L["A bright line at the bar's moving edge."] },
-    { path = P .. "sparkWidth", page = PAGE, group = G_GENERAL, subgroup = L["Spark"], type = "number", min = 1, max = 32, step = 1,
-      label = L["Spark width (px)"], desc = L["How wide the spark is."] },
-})
--- `colorFromSkin = false`: no "Use the skin's color" companion (OptionsCompose minor 20 emits one by
--- default). The spark is a desaturated additive highlight on game art, under the A6 Leave, and no skin
--- token describes it (owner U-11, 2026-11-20).
-NS.RegisterSchemaRows(H.ColorPair({
-    prefix = P, page = PAGE, group = G_GENERAL, subgroup = L["Spark"], key = "sparkColor",
-    companionKey = "useClassColorSpark", label = L["Spark color"], classColor = UNIT, colorFromSkin = false,
-}))
--- Off: a live bar's spark rides a clip frame bounded by the elapsed region, which a timeless aura
--- leaves empty (modules/Style_Bars.lua's wireSpark).
-NS.RegisterSchemaRows({
-    { path = P .. "sparkTimeless", page = PAGE, group = G_GENERAL, subgroup = L["Spark"], type = "bool", startsLine = true,
-      label = L["Show the spark on auras without a duration"],
-      desc = L["A permanent aura's bar is full and never moves. Turn this off to hide its spark; a timed bar's spark then sits just inside its moving edge."] },
-})
-
--- ── Background and border ─────────────────────────────────────────────────────────────────────
-
 -- The background is a bar group, not options-ui-§16's "group over a background": that clause is for
 -- a surface with no texture, and this one has a live texture (modules/Style_Bars.lua paints it). The
 -- composer's own tooltips describe a fill, so each row's is replaced, found by path.
 -- Its own "Use the skin's texture" companion (bars.bgTextureFromSkin): the background follows the
 -- skin's `bar.texture` apart from the fill.
 local bg = H.BarGroup({
-    prefix = P, page = PAGE, group = G_BG, subgroup = L["Background"], classColor = UNIT, fromSkin = true,
+    prefix = P, page = PAGE, group = G_BAR, subgroup = L["Background"], classColor = UNIT, fromSkin = true,
     keys = { barTexture = "bgTexture", barAlpha = "bgAlpha", barColor = "bgColor", useClassColorBar = "useClassColorBg" },
     labels = { barTexture = L["Background texture"], barAlpha = L["Background opacity"], barColor = L["Background color"] },
     -- feedback #7: the background colors by dispel type as the fill does, from the same palette.
@@ -109,13 +89,35 @@ local BG_TOOLTIPS = {
 for _, row in ipairs(bg) do row.tooltip = BG_TOOLTIPS[row.path] or row.tooltip end
 NS.RegisterSchemaRows(bg)
 local border = H.BorderGroup({
-    prefix = P, page = PAGE, group = G_BG, subgroup = L["Border"], show = true, classColor = UNIT, fromSkin = "bar",
+    prefix = P, page = PAGE, group = G_BAR, subgroup = L["Border"], show = true, classColor = UNIT, fromSkin = "bar",
     extra = { NS.FollowRow(P .. "borderColorFromSkin", L["Border color"]) },
 })
 for _, row in ipairs(border) do
     if row.path == P .. "borderStyle" then row.tooltip = L["The border texture. Solid redraws at once; any other texture, and a new thickness for one, reaches the aura buttons already on screen after a /reload."] end
 end
 NS.RegisterSchemaRows(border)
+
+-- The Spark, after the Border block: an effect closes the tab's block order (options-ui-§16).
+NS.RegisterSchemaRows({
+    { path = P .. "spark", page = PAGE, group = G_BAR, subgroup = L["Spark"], type = "bool",
+      label = L["Show spark"], desc = L["A bright line at the bar's moving edge."] },
+    { path = P .. "sparkWidth", page = PAGE, group = G_BAR, subgroup = L["Spark"], type = "number", min = 1, max = 32, step = 1,
+      label = L["Spark width (px)"], desc = L["How wide the spark is."] },
+})
+-- `colorFromSkin = false`: no "Use the skin's color" companion (OptionsCompose minor 20 emits one by
+-- default). The spark is a desaturated additive highlight on game art, under the A6 Leave, and no skin
+-- token describes it (owner U-11, 2026-11-20).
+NS.RegisterSchemaRows(H.ColorPair({
+    prefix = P, page = PAGE, group = G_BAR, subgroup = L["Spark"], key = "sparkColor",
+    companionKey = "useClassColorSpark", label = L["Spark color"], classColor = UNIT, colorFromSkin = false,
+}))
+-- Off: a live bar's spark rides a clip frame bounded by the elapsed region, which a timeless aura
+-- leaves empty (modules/Style_Bars.lua's wireSpark).
+NS.RegisterSchemaRows({
+    { path = P .. "sparkTimeless", page = PAGE, group = G_BAR, subgroup = L["Spark"], type = "bool", startsLine = true,
+      label = L["Show the spark on auras without a duration"],
+      desc = L["A permanent aura's bar is full and never moves. Turn this off to hide its spark; a timed bar's spark then sits just inside its moving edge."] },
+})
 
 -- ── Text ──────────────────────────────────────────────────────────────────────────────────────
 
@@ -171,20 +173,20 @@ textRows("stacks", G_STACK)
 local ICON_SHOWN = { path = P .. "icon", equals = { "LEFT", "RIGHT" } }
 
 NS.RegisterSchemaRows({
-    { path = P .. "icon", page = PAGE, group = G_ICON, subgroup = L["Icon"], type = "string",
+    { path = P .. "icon", page = PAGE, group = G_ICON, subgroup = L["Size and position"], type = "string",
       values = NS.Choices(C.ICON_POSITIONS, C.ICON_POSITION_LABELS), label = L["Icon position"],
       desc = L["Where the aura's icon sits, or hide it."] },
-    { path = P .. "iconSize", page = PAGE, group = G_ICON, subgroup = L["Icon"], type = "number", min = 0, max = 80, step = 1,
+    { path = P .. "iconSize", page = PAGE, group = G_ICON, subgroup = L["Size and position"], type = "number", min = 0, max = 80, step = 1,
       shownWhen = ICON_SHOWN, label = L["Icon size (0 = bar height)"], desc = L["A square icon this many pixels wide."] },
-    { path = P .. "iconGap", page = PAGE, group = G_ICON, subgroup = L["Icon"], type = "number", min = 0, max = 20, step = 1,
+    { path = P .. "iconGap", page = PAGE, group = G_ICON, subgroup = L["Size and position"], type = "number", min = 0, max = 20, step = 1,
       shownWhen = ICON_SHOWN, label = L["Icon gap (px)"], desc = L["Space between the icon and the bar."] },
-    { path = P .. "iconZoom", page = PAGE, group = G_ICON, subgroup = L["Icon"], type = "number", min = 0, max = 0.3, step = 0.01,
+    { path = P .. "iconZoom", page = PAGE, group = G_ICON, subgroup = L["Size and position"], type = "number", min = 0, max = 0.3, step = 0.01,
       shownWhen = ICON_SHOWN, label = L["Icon zoom"], desc = L["Crop the icon's border art."] },
 })
 -- The composed border block (options-ui-§16) on the icon's own leaves; modules/Style_Bars.lua draws
 -- it around the icon's box and insets the art inside it.
 local iconBorder = H.BorderGroup({
-    prefix = P, page = PAGE, group = G_ICON, subgroup = L["Icon border"], show = true, classColor = UNIT, fromSkin = "icon",
+    prefix = P, page = PAGE, group = G_ICON, subgroup = L["Border"], show = true, classColor = UNIT, fromSkin = "icon",
     keys = { borderShow = "iconBorderShow", borderStyle = "iconBorderStyle", borderSize = "iconBorderSize",
              borderColor = "iconBorderColor", useClassColorBorder = "useClassColorIconBorder" },
     extra = { NS.FollowRow(P .. "iconBorderColorFromSkin", L["Border color"]) },
@@ -216,11 +218,11 @@ NS.RegisterSchemaRows({
     -- Palette definition (options-ui-§17 exemption): identifies a state, not a player.
     { path = P .. "expiringColor", page = PAGE, group = G_PANDEMIC, subgroup = S_TIME, type = "color",
       startsLine = true, label = L["Pandemic-window time color"], desc = L["The time text's color in the pandemic window."] },
-    -- engine-only: the window is the engine's to find (CustomAuraButton's pandemic window, a
-    -- per-spell rule Lua cannot read); a placeholder is a made-up aura with none (the color below
-    -- still reaches the wash on both).
+    -- The window is the engine's to find (CustomAuraButton's pandemic window, a per-spell rule Lua
+    -- cannot read); a placeholder flagged `pandemic` stands inside an invented one, so the wash and
+    -- its color show in test mode (core/Constants.lua, TS-3).
     { path = P .. "pandemic", page = PAGE, group = G_PANDEMIC, subgroup = S_HIGHLIGHT, type = "bool",
-      startsLine = true, label = L["Highlight the pandemic window"], coverage = "engine-only",
+      startsLine = true, label = L["Highlight the pandemic window"],
       desc = L["Wash the bar while the aura can be refreshed without losing any of its duration. The game finds this window for each spell; the seconds set above do not change it."] },
     { path = P .. "pandemicColor", page = PAGE, group = G_PANDEMIC, subgroup = S_HIGHLIGHT, type = "color",
       label = L["Pandemic-window highlight color"], desc = L["The highlight's color."] },

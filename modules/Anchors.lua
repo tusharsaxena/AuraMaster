@@ -1235,6 +1235,47 @@ local function buildTestStrip(container)
     return strip
 end
 
+-- THE BADGE WITHOUT THE LIBRARY (TS-2 of docs/test-sim/2026-12-09). Without LibKa0s-Widgets-1.0
+-- there is no strip, yet `/am test` still runs through the slash stub and the placeholders draw.
+-- preview-mode: in a load with no Widgets library a header word or a badge remains the marker
+-- (anti-pattern #97). So a container that would carry the strip carries a small TEST in its place:
+-- the strip's TEST tag (Preview.TestTag: plain where the skin has no color to give), on the preview
+-- extent's top edge, outside the block, in the HANDLE band (frame-layering-§2), ignoring the anchor's
+-- alpha and taking no mouse. With the library present it is never built, so a normal install has one
+-- marker for the mode (anti-pattern #118).
+
+--- Build `container`'s badge, born hidden.
+local function buildTestBadge(container)
+    local host = CreateFrame("Frame", nil, container.anchor)
+    host:EnableMouse(false)
+    if host.SetIgnoreParentAlpha then host:SetIgnoreParentAlpha(true) end
+    host.text = host:CreateFontString(nil, "OVERLAY")
+    host.text:SetPoint("BOTTOMLEFT", host, "BOTTOMLEFT", 0, 0)
+    host:Hide()
+    return host
+end
+
+--- Show `container`'s TEST badge while `on` (it previews, carries a strip and has none), placed on its
+--- preview extent's top edge, and hide it otherwise. Built on the first show.
+function Anchors.UpdateTestBadge(container, on)
+    local badge = container.testBadge
+    if on and not badge then
+        badge = buildTestBadge(container)
+        container.testBadge = badge
+    end
+    if not badge then return end
+    if on then
+        local cfg, font = container:Cfg(), D.label.font
+        NS.Style.ApplyFont(badge.text, font, font, false)
+        badge.text:SetText(NS.Preview.TestTag())
+        badge:SetFrameLevel(levelOf(container.anchor, cfg) + LEVEL.HANDLE)
+        badge:ClearAllPoints()
+        badge:SetPoint("BOTTOMLEFT", container.previewExtent, "TOPLEFT", 0, STRIP_GAP)
+        badge:SetSize(NS.Style.ElementSize(cfg), STRIP_H)
+    end
+    badge:SetShown(on)
+end
+
 --- Whether an enabled container joins `container`'s after side: what sits on its top edge growing up.
 local function hasAfterFollower(container)
     local CM = NS.ContainerManager
@@ -1260,18 +1301,25 @@ function Anchors.CarriesTestStrip(container)
     return not hasAfterFollower(container)
 end
 
+--- Whether `container` shows its test-mode strip on this pass: `on`, a placeholder block to sit on,
+--- and nothing joined to its top edge.
+local function testStripWanted(container, on)
+    return not not (on and container.previewExtent and Anchors.CarriesTestStrip(container))
+end
+
 --- Show `container`'s test-mode strip while `on` (it previews) and it carries one, docked on its
 --- drag strip, and hide it otherwise. Run from Container:ApplyVisibility after the drag strip and the
 --- label, which it stacks beyond. While the drag strip is hidden (locked) nothing else placed the
 --- extent this pass, so the stack is placed here (Anchors.PlaceStrips).
 function Anchors.UpdateTestStrip(container, on)
-    on = (on and container.previewExtent and Anchors.CarriesTestStrip(container)) and true or false
+    on = testStripWanted(container, on)
     local strip = container.testStrip
     if on and not strip then
         strip = buildTestStrip(container)
         container.testStrip = strip
     end
-    container.testStripShown = (on and strip) and true or false
+    container.testStripShown = on and not not strip
+    Anchors.UpdateTestBadge(container, on and not strip)
     if not strip then return end
     if on and not container.testStripDocked then
         container.testStripDocked = true

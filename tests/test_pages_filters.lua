@@ -570,14 +570,15 @@ test("filters: the four tabs read General, Categories, Overrides, Situations (ba
     assertEqual(table.concat(P.tabKeys("filters"), ","),
         table.concat({ L["General"], L["Categories"], "overrides", L["Situations"] }, ","))
     -- red under: tabs keyed globally rather than per page, which would fuse this General with the
-    -- Text and Bars pages' own General tabs (the library's O.RenderTabbedSchema builds a strip
+    -- Text and Icons pages' own General tabs (the library's O.RenderTabbedSchema builds a strip
     -- out of NS.SchemaForPage(pageKey) alone, so the name is the PAGE's)
     NS.Helpers.SelectContainer(4)                   -- the starter drawn as text
     P.show("Text")
     assertEqual(P.tabKeys("text")[1], L["General"], "the Text page keeps its own General tab")
-    NS.Helpers.SelectContainer(1)                   -- back to the bars starter
-    P.show("Bars")
-    assertEqual(P.tabKeys("bars")[1], L["General"], "so does the Bars page")
+    -- Bar style opens on Bar since the settings rework (2026-12-09, Q3), so Icon style stands in.
+    NS.Helpers.SelectContainer(2)                   -- the starter drawn as icons
+    P.show("Icons")
+    assertEqual(P.tabKeys("icons")[1], L["General"], "so does the Icons page")
 end)
 
 -- Fix round 2 (batch 7): "Only these categories" (D8/R-8..R-11) is retired — the owner chose one

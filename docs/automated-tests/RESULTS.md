@@ -32,6 +32,8 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 | Run | Commit | Tree | Version | Lint w/e | Files | Tests | Perf | NLOC | Funcs | Avg NLOC | Avg CCN | Max CCN | CCN warn | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| [`20261209-221736`](20261209-221736/) | `2fef346` | clean | 1.1.0 | 0/0 | 243 | 2662/1/2663 | pass | 68022 | 7174 | 8.4 | 2.4 | 15 | 0 | **green** |
+| [`20261209-191535`](20261209-191535/) | `f096c4e` | clean | 1.1.0 | 0/0 | 243 | 2661/1/2662 | pass | 67995 | 7168 | 8.4 | 2.4 | 23 | 2 | **green** |
 | [`20261115-144535`](20261115-144535/) | `acb5545` | clean | 1.1.0 | 0/0 | 226 | 2519/1/2520 | pass | 63807 | 6723 | 8.4 | 2.4 | 15 | 0 | **green** |
 | [`20261115-123413`](20261115-123413/) | `317a515` | clean | 1.1.0 | 0/0 | 226 | 2508/1/2509 | pass | 63489 | 6698 | 8.3 | 2.4 | 15 | 0 | **green** |
 | [`20261115-050232`](20261115-050232/) | `ffc8e8e` | clean | 1.1.0 | 0/0 | 224 | 2499/1/2500 | pass | 63065 | 6664 | 8.3 | 2.4 | 15 | 0 | **green** |
@@ -65,18 +67,18 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 ## Test suite
 
-**2520 cases** — 2519 passed, 0 failed, 1 skipped. The generated inventory
-[`20261115-144535/test-cases.md`](20261115-144535/test-cases.md) is the authority on which cases existed at this run;
+**2663 cases** — 2662 passed, 0 failed, 1 skipped. The generated inventory
+[`20261209-221736/test-cases.md`](20261209-221736/test-cases.md) is the authority on which cases existed at this run;
 `docs/test-cases.md` is that same list at HEAD.
 
-Moved **2509 → 2520** since the previous run.
+Moved **2662 → 2663** since the previous run.
 
 **1 case(s) reported a `skip`.** A skip is counted in the total and never in `passed`, and at
 the release gate it is NOT EVALUATED rather than passed (`automated-tests-§3`).
 
 ## Lint
 
-**0 warnings / 0 errors over 226 files** (`luacheck .`).
+**0 warnings / 0 errors over 243 files** (`luacheck .`).
 
 Read that figure with its scope attached: `.luacheckrc` excludes 6 path(s) from it — `libs/`, `tests/_kit/`, `docs/audits/`, `docs/reviews/`, `docs/automated-tests/`, `_dev/` —
 so nothing under them is in the count above. A `0/0` that never moves is partly a statement about
@@ -85,22 +87,24 @@ to whoever thinks to open `.luacheckrc`.
 
 ## Perf
 
-**12 scenarios** from `tests/perf.lua`; the measurements are in
-[`20261115-144535/perf.json`](20261115-144535/perf.json).
+**14 scenarios** from `tests/perf.lua`; the measurements are in
+[`20261209-221736/perf.json`](20261209-221736/perf.json).
 
 | `scenario` | `iters` | `ms/iter` | `api/iter` | `bytes/iter` |
 |---|---|---|---|---|
-| `compile` | 2000 | 0.00911 | 0.0 | 4136.0 |
-| `applyPass` | 200 | 1.45826 | 30.0 | 107062.5 |
-| `restyle` | 200 | 1.23572 | 0.0 | 50646.1 |
-| `restyleText` | 200 | 0.71616 | 0.0 | 32067.7 |
-| `restyleTextGlow` | 200 | 3.08664 | 0.0 | 144963.7 |
-| `visibilityPass` | 1000 | 0.02104 | 8.0 | 384.0 |
-| `unitSwap` | 1000 | 0.00316 | 1.0 | 0.0 |
-| `probeOverheadOff` | 1000 | 0.02129 | 9.0 | 384.0 |
-| `probeOverheadOn` | 1000 | 0.02231 | 9.0 | 384.5 |
-| `probeAbsent` | 1000 | 0.01748 | 9.0 | 384.0 |
-| `unitAuraFiltered` | 1000 | 0.00021 | 0.0 | 0.0 |
+| `compile` | 2000 | 0.00964 | 0.0 | 4136.0 |
+| `applyPass` | 200 | 1.81384 | 30.0 | 107077.0 |
+| `restyle` | 200 | 1.47494 | 0.0 | 50682.0 |
+| `restyleText` | 200 | 0.85996 | 0.0 | 32067.6 |
+| `restyleTextGlow` | 200 | 3.26406 | 0.0 | 144963.6 |
+| `visibilityPass` | 1000 | 0.02282 | 8.0 | 384.0 |
+| `unitSwap` | 1000 | 0.00322 | 1.0 | 0.0 |
+| `viewSwap` | 1000 | 0.00215 | 0.0 | 0.0 |
+| `viewSwapAbsent` | 1000 | 0.00202 | 0.0 | 0.0 |
+| `probeOverheadOff` | 1000 | 0.02270 | 9.0 | 384.0 |
+| `probeOverheadOn` | 1000 | 0.02491 | 9.0 | 384.5 |
+| `probeAbsent` | 1000 | 0.01893 | 9.0 | 384.0 |
+| `unitAuraFiltered` | 1000 | 0.00025 | 0.0 | 0.0 |
 | `emptyWatchAura` | 1000 | 0.00005 | 0.0 | 0.0 |
 
 `perf` never fails a run and never blocks a commit — it is recorded, read and compared, not
@@ -108,8 +112,8 @@ thresholded (`performance-§9`). It does gate the **tag** (`automated-tests-§3`
 
 ## Complexity watch list
 
-Current as of [`20261115-144535`](20261115-144535/) — **this run's measurement, not its diff.** Max CCN **15** across 6723
-functions, **0** of them warned on; 11 file(s) in the 1000–1500 band and 0 over the 1500 cap
+Current as of [`20261209-221736`](20261209-221736/) — **this run's measurement, not its diff.** Max CCN **15** across 7174
+functions, **0** of them warned on; 12 file(s) in the 1000–1500 band and 0 over the 1500 cap
 (`layout-§1`).
 
 Every row below is generated from this run's own `lizard` output. **The `Disposition` column is
@@ -128,17 +132,18 @@ None.
 
 | Band | File | LOC | Disposition |
 |---|---|---|---|
-| 1000–1500 (on notice) | `core/Database_Migrations.lua` | 1214 | Accepted — in the band since the skin steps through v15 (935 → 1076), now 1213 lines with the v19 step (AM-PR04); 16 frozen `Database.MigrateV` step bodies (v2–v15, v17, v19) with their private helpers, 56 functions, max CCN 15 (`Database.MigrateV15`, at the threshold, not over it). Steps are independent and frozen once shipped, so the size is ladder length, not tangle |
-| 1000–1500 (on notice) | `defaults/Categories.lua` | 1399 | Re-ruled 2026-12-08 (AMS-14): out of the band, no register row needed. This cell used to cite a `layout-§1` row (FX-AM-SIZE) in `docs/ARCHITECTURE.md` → `## Documented deviations`; no such row exists, and FX-AM-SIZE names the 2026-10-31 file-split remediation (`docs/smoke-tests.md` INSTALL-11, STYLE-31), not a deviation. Since RS-02 (`d3f48d0`) moved the Retail seed lists to `defaults/Categories_Retail.lua`, the file measured 675 lines on 2026-12-08, so it leaves this list at the next run |
-| 1000–1500 (on notice) | `modules/Anchors.lua` | 1081 | Accepted — newly in the band at this run (982 → 1068, the skin seam on the unlock furniture); 72 functions, max CCN 13 (`Anchors.FlowRoot`). One concern, where a container sits and its drag handle; the join and snap code are already peeled into `modules/Anchors_Attach.lua` and `modules/Anchors_Snap.lua` |
-| 1000–1500 (on notice) | `modules/Anchors_Snap.lua` | 1156 | Accepted — newly in the band at the 1.1.0 release run (a new file: the snap core for drag to attach, #22); 60 functions, max CCN 15 (`classify`, at the threshold, not over it). One concern, the pair pick and its geometry; `modules/Anchors_SnapRect.lua` already holds the rect reads, and the pick is the next seam if it grows |
-| 1000–1500 (on notice) | `modules/Container.lua` | 1021 | Accepted — newly in the band at this run (928 → 1020), just inside it; 64 functions, max CCN 15 (`ContainerClass.ApplyHang`, at the threshold, not over it). One cohesive class, a live container's anchor, handle and engine lifecycle, with the twin engines already in `modules/Container_Twins.lua` |
+| 1000–1500 (on notice) | `core/Database_Migrations.lua` | 1298 | Accepted — in the band since the skin steps through v15 (935 → 1076), now 1213 lines with the v19 step (AM-PR04); 16 frozen `Database.MigrateV` step bodies (v2–v15, v17, v19) with their private helpers, 56 functions, max CCN 15 (`Database.MigrateV15`, at the threshold, not over it). Steps are independent and frozen once shipped, so the size is ladder length, not tangle |
+| 1000–1500 (on notice) | `defaults/Presets.lua` | 1009 | Accepted — newly in the band at this run (858 → 1009, the APR and PIT-1 preset rounds), at the band floor; preset data tables plus the pure builder, max CCN 15 (`place`, at the threshold, not over it). The role tables are data, so size is preset count, not tangle; the builder (`sizeTo`, `place`, `P.Build`) is the seam to peel into its own file if it grows |
+| 1000–1500 (on notice) | `modules/Anchors.lua` | 1377 | Accepted — newly in the band at this run (982 → 1068, the skin seam on the unlock furniture); 72 functions, max CCN 13 (`Anchors.FlowRoot`). One concern, where a container sits and its drag handle; the join and snap code are already peeled into `modules/Anchors_Attach.lua` and `modules/Anchors_Snap.lua` |
+| 1000–1500 (on notice) | `modules/Anchors_Snap.lua` | 1164 | Accepted — newly in the band at the 1.1.0 release run (a new file: the snap core for drag to attach, #22); 60 functions, max CCN 15 (`classify`, at the threshold, not over it). One concern, the pair pick and its geometry; `modules/Anchors_SnapRect.lua` already holds the rect reads, and the pick is the next seam if it grows |
+| 1000–1500 (on notice) | `modules/Container.lua` | 1027 | Accepted — newly in the band at this run (928 → 1020), just inside it; 64 functions, max CCN 15 (`ContainerClass.ApplyHang`, at the threshold, not over it). One cohesive class, a live container's anchor, handle and engine lifecycle, with the twin engines already in `modules/Container_Twins.lua` |
 | 1000–1500 (on notice) | `modules/ContainerManager.lua` | 1000 | Accepted — newly in the band at this run (956 → 1000, the preview snapshot and its exact restore, AM-PR03), at the band floor; 68 functions, max CCN 13 (`CM.FlushPending`). One concern, the live containers' lifecycle and the coalesced apply; the preview snapshot and restore is the next seam to peel if it grows |
-| 1000–1500 (on notice) | `settings/Filters.lua` | 1018 | Accepted — newly in the band at this run (971 → 1018), just inside it; 49 functions, max CCN 11 (`viewWhich`). One settings page: its four tabs, their grids and the per-category help text, so size rather than tangle |
+| 1000–1500 (on notice) | `settings/Filters.lua` | 1019 | Accepted — newly in the band at this run (971 → 1018), just inside it; 49 functions, max CCN 11 (`viewWhich`). One settings page: its four tabs, their grids and the per-category help text, so size rather than tangle |
 | 1000–1500 (on notice) | `settings/Schema.lua` | 1025 | Re-ruled 2026-12-08 (AMS-14): split planned, not accepted. Accepted at three release runs since it first entered the band at `20260926-160451`; back in at 975 → 1017 (the follow rows and the tinted choices of FS-AM-FLIP and FS-AM-FIX), 1025 lines measured 2026-12-08. The plan: the bulk bracket (`-- The bulk bracket`, debug-logging-§10) and stored-value equality move to `settings/Schema_Bulk.lua`, loaded before this file, leaving the write seam, the read seam and the carve-outs here. Trigger: the first change that adds lines to this file, or the next release run that finds it still in the band |
-| 1000–1500 (on notice) | `tests/test_presetpicker.lua` | 1074 | Accepted — newly in the band at this run (932 → 1074, the six once-per-account picker cases of AM-PR20 and the reworded call-out case of AM-PR19); a suite file, so case count, not tangle: 48 cases, 99 functions, max CCN 9. Split by concern (the once-per-account latch, the call-out geometry) if it grows again |
-| 1000–1500 (on notice) | `tests/test_presets_data.lua` | 1366 | Accepted — in the band since 20261115-050232 (971 → 1365, the six round-2 layout cases of AM-PR13), now 1359 lines after round 3 (AM-PR16, AM-PR17); a suite file, so case count, not tangle: 29 cases, 67 functions, max CCN 14. The round-3 cluster cases went to their own file, `tests/test_presets_cluster.lua`, with the shared span helpers in `tests/presets_spans.lua`; split further by concern (layout, call-outs, snap range) if it grows again |
-| 1000–1500 (on notice) | `tests/test_slash_verbs.lua` | 1034 | Accepted — newly in the band at this run (950 → 1034, the five `/am preset` cases of AM-PR05); a suite file, so case count, not tangle: 88 functions, max CCN 5. Split by verb family if it grows again |
+| 1000–1500 (on notice) | `tests/test_pages_layout.lua` | 1009 | Accepted — newly in the band at this run (979 → 1009, the settings rework and the combat-refusal cases), at the band floor; a suite file, so case count, not tangle: 53 cases, max CCN 13. Split by tab (Position and growth, Scale and strata) if it grows again |
+| 1000–1500 (on notice) | `tests/test_presetpicker.lua` | 1197 | Accepted — newly in the band at this run (932 → 1074, the six once-per-account picker cases of AM-PR20 and the reworded call-out case of AM-PR19); a suite file, so case count, not tangle: 48 cases, 99 functions, max CCN 9. Split by concern (the once-per-account latch, the call-out geometry) if it grows again |
+| 1000–1500 (on notice) | `tests/test_presets_data.lua` | 1404 | Accepted — in the band since 20261115-050232 (971 → 1365, the six round-2 layout cases of AM-PR13), now 1359 lines after round 3 (AM-PR16, AM-PR17); a suite file, so case count, not tangle: 29 cases, 67 functions, max CCN 14. The round-3 cluster cases went to their own file, `tests/test_presets_cluster.lua`, with the shared span helpers in `tests/presets_spans.lua`; split further by concern (layout, call-outs, snap range) if it grows again |
+| 1000–1500 (on notice) | `tests/test_slash_verbs.lua` | 1151 | Accepted — newly in the band at this run (950 → 1034, the five `/am preset` cases of AM-PR05); a suite file, so case count, not tangle: 88 functions, max CCN 5. Split by verb family if it grows again |
 
 `lizard` counts every `and`/`or` short-circuit as a decision, so in Lua a run of
 `t.k = rec.k or D.k` defaulting lines scores high with no visible branching at all: a large CCN

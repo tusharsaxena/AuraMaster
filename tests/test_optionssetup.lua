@@ -86,19 +86,26 @@ test("options: every page renders without a reported error", function()
     assertTrue(NS2.Helpers ~= nil)
 end)
 
-test("options: the General page leads with Master controls, in canonical order", function()
+test("options: the General page leads with Master controls, in canonical order, then its two extras", function()
     local rows = NS.SchemaForPage("general")
+    -- The canonical eight, then the host's two extras (options-ui-§15's `extra` slot; settings rework
+    -- 2026-12-09, Q1): the Blizzard-frame switches, after Test mode.
     local want = { "enabled", "visibility", "scale", "alpha", "locked", "state.debugConsole",
-                   "global.minimap.shown", "state.testMode" }
+                   "global.minimap.shown", "state.testMode", "hideBlizzardBuffs", "hideBlizzardDebuffs" }
     for i, path in ipairs(want) do
         assertEqual(rows[i].path, path)
         assertEqual(rows[i].group, NS.Helpers.MASTER_GROUP)
     end
     -- red under: settings/General.lua without its testModePath (B1: unlocking no longer previews,
     -- so the test mode has a row of its own, beside Minimap button: options-ui-§15, anti-pattern #80)
-    assertTrue(rows[9] == nil or rows[9].group ~= NS.Helpers.MASTER_GROUP, "Master controls has eight rows")
+    -- red under: a third extra, or the Blizzard-frame rows left in a group of their own
+    assertTrue(rows[11] == nil or rows[11].group ~= NS.Helpers.MASTER_GROUP, "Master controls has ten rows")
     assertTrue(rows[8].sessionOnly, "Test mode is session state")
     assertNil(rows[8].startsLine, "it pairs beside Minimap button")
+    -- red under: the first extra without `startsLine` (it would pair beside Test mode, which already
+    -- sits in the second column, and push Hide Blizzard debuffs onto a line alone)
+    assertTrue(rows[9].startsLine, "Hide Blizzard buffs opens its own line")
+    assertNil(rows[10].startsLine, "Hide Blizzard debuffs pairs beside it")
     assertEqual(NS.Helpers.MASTER_GROUP, "Master controls")
 end)
 
@@ -249,8 +256,8 @@ test("options: opening a page in combat refuses with the canonical gray line", f
         1, true) ~= nil, "canonical: " .. lines[1])
 end)
 
--- The Reset-all popup is not refused in combat: it is Profiles → Reset Profile (options-ui-§12), and
--- tests/test_slash.lua drives it under lockdown through the parked teardown.
+-- Every settings-page confirmation refuses in combat through the library (options-ui-§2, LibKa0s
+-- v1.130.0's O.RefuseInCombat); tests/test_settings_refuse_combat.lua covers each one.
 test("options: the Delete popup refuses in combat", function()
     local NS2, m = fresh()
     local lines = {}
@@ -259,12 +266,11 @@ test("options: the Delete popup refuses in combat", function()
     end)
     m.__lockdown = true
     m.StaticPopupDialogs.AURAMASTER_DELETE_CONTAINER.OnAccept(nil, 2)
-    -- red under: the Delete popup's OnAccept without its InCombatLockdown gate
+    -- red under: the Delete popup's OnAccept without its combat refusal
     assertTrue(NS2.Database.FindContainer(2) ~= nil, "the registry is intact")
     assertEqual(#NS2.Database.GetContainers(), #AM_TEST.STARTERS)
     assertEqual(#lines, 1, "one refusal")
-    assertTrue(lines[1]:find("|cff808080", 1, true) and lines[1]:find("cannot delete a container during combat",
-        1, true) ~= nil, lines[1] or "")
+    assertTrue(lines[1]:find("settings are locked during combat", 1, true) ~= nil, lines[1] or "")
 end)
 
 test("options: the Background block is composed in canonical order, and its tooltips name the background", function()
@@ -385,7 +391,10 @@ test("options: the degraded stub completes the load — every page's rows still 
 end)
 
 --- A full load whose Options instance records every row its five composers answer, so the rows the
---- library-absent build lacks are DERIVED from what the live composers emitted, never typed.
+--- library-absent build lacks are DERIVED from what the live composers emitted, never typed. Extras
+--- included: a row the host hands a composer's `extra` slot (settings/General.lua's two Blizzard-frame
+--- switches, MasterControls' extras) is a composed row and leaves with the hollow composer, never
+--- re-registered by hand (options-ui-§1, v2.129.0), like every other composer's extras.
 local COMPOSERS = { "ColorPair", "FontGroup", "BorderGroup", "BarGroup", "MasterControls" }
 local function loadRecordingComposers()
     local Loader     = dofile("tests/_kit/loader.lua")
@@ -431,6 +440,10 @@ test("options: the library-absent schema is the full one minus exactly the compo
         assertEqual(not have[row.path], composed[row.path] ~= nil, "row " .. tostring(row.path))
     end
     assertEqual(NS2.ValidateSchema(), 0, "the smaller schema still validates")
+    -- red under: settings/General.lua re-registering the Master controls extras when the hollow
+    -- composer emitted none (options-ui-§1's MUST NOT, v2.129.0)
+    assertEqual(composed.hideBlizzardBuffs, "MasterControls", "the extra counts as composed")
+    assertFalse(have.hideBlizzardBuffs or have.hideBlizzardDebuffs, "and leaves with the hollow composer")
 end)
 
 -- ── the help-mark art (LibKa0s#42) ──────────────────────────────────────────────────────────────

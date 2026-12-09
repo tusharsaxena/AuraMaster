@@ -422,4 +422,6 @@ function Bars.FillPreview(frame, aura, cfg)
     am.spark:ClearAllPoints()
     am.spark:SetPoint("CENTER", am.fill, fromRight and "LEFT" or "RIGHT", 0, 0)
     am.spark:SetShown(previewSparkShown(b, aura))
+    -- The wash the engine shows inside the window (TS-3): a placeholder flagged in an invented one.
+    am.pandemic:SetShown((b.pandemic and aura.pandemic) and true or false)
 end

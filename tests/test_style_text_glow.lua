@@ -533,12 +533,13 @@ local function readDoc(path)
     return (body:gsub("\r", ""))
 end
 
-test("text glow: the docs name every glow leaf on the Font tab row and the twins' limits", function()
-    local fontRow = readDoc("docs/settings-panel.md"):match("\n| Font | ([^\n]*)")
-    assertTrue(fontRow ~= nil, "docs/settings-panel.md has the Text section's Font row")
+-- The tab was Font until the settings rework 2026-12-09 renamed it Text (options-ui-§16).
+test("text glow: the docs name every glow leaf on the Text tab row and the twins' limits", function()
+    local fontRow = readDoc("docs/settings-panel.md"):match("\n| Text | ([^\n]*)")
+    assertTrue(fontRow ~= nil, "docs/settings-panel.md has the Text section's Text row")
     for _, key in ipairs(LEAVES) do
-        -- red under: the Font row without its Glow paths (spec G6)
-        assertTrue(fontRow:find("`" .. key .. "`", 1, true) ~= nil, "the Font row names " .. key)
+        -- red under: the Text row without its Glow paths (spec G6)
+        assertTrue(fontRow:find("`" .. key .. "`", 1, true) ~= nil, "the Text row names " .. key)
     end
     local bullet = readDoc("docs/known-limitations.md"):match("\n%- %*%*A glowing Text container(.-)\n%- ")
     -- red under: docs/known-limitations.md still on the halo's bullet (the glyph glow addendum's limits)

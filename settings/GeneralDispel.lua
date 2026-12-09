@@ -4,7 +4,7 @@ local _, NS = ...
 -- container (schema v2 made the set the profile's). Peeled whole out of settings/GeneralSpells.lua
 -- (issue #16, layout-§1), with no change to what it draws or stores.
 --
---     [ Master controls ][ Blizzard frames ][ Spell categories ][ Dispel colors ]
+--     [ Master controls ][ Presets ][ Spell categories ][ Dispel colors ][ Skin ]
 --     Dispel colors     the lead-in and its four bullets, then one swatch per dispel type,
 --                       Magic … Bleed
 --
@@ -48,7 +48,7 @@ end
 -- between them, drawn from helpers that already exist. The WORDING is the paragraph's, split.
 local DISPEL_LEAD = L["One color per dispel type, shared by every container:"]
 local DISPEL_FACTS = {
-    L["Read by bars colored by dispel type, and by a text line's dispel type word, backdrop or edge (Text style > Font)."],
+    L["Read by bars colored by dispel type, and by a text line's dispel type word, backdrop or edge (Text style > Text)."],
     -- Split in two (the paragraph's one long sentence): at panel width a ~170-character bullet wraps,
     -- and its second line lands flush under the "- " with no hanging indent, so a three-bullet block
     -- reads as 1/2/1 lines and loses the shape the bullets were asked for. Two short facts instead.
