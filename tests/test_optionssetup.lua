@@ -391,10 +391,10 @@ test("options: the degraded stub completes the load — every page's rows still 
 end)
 
 --- A full load whose Options instance records every row its five composers answer, so the rows the
---- library-absent build lacks are DERIVED from what the live composers emitted, never typed. A row the
---- host hands MasterControls as an `extra` is the host's own (settings/General.lua's two Blizzard-frame
---- switches), and the library-absent build registers it directly, so it is not counted as composed.
---- Every other composer's extras are block-local and leave with the block.
+--- library-absent build lacks are DERIVED from what the live composers emitted, never typed. Extras
+--- included: a row the host hands a composer's `extra` slot (settings/General.lua's two Blizzard-frame
+--- switches, MasterControls' extras) is a composed row and leaves with the hollow composer, never
+--- re-registered by hand (options-ui-§1, v2.129.0), like every other composer's extras.
 local COMPOSERS = { "ColorPair", "FontGroup", "BorderGroup", "BarGroup", "MasterControls" }
 local function loadRecordingComposers()
     local Loader     = dofile("tests/_kit/loader.lua")
@@ -409,19 +409,8 @@ local function loadRecordingComposers()
         for _, name in ipairs(COMPOSERS) do
             local compose = inst[name]
             inst[name] = function(...)
-                local extras = {}
-                for i = 1, select("#", ...) do
-                    local spec = select(i, ...)
-                    if name == "MasterControls" and type(spec) == "table" and type(spec.extra) == "table" then
-                        for _, row in ipairs(spec.extra) do
-                            if row.path then extras[row.path] = true end
-                        end
-                    end
-                end
                 local rows, tail = compose(...)
-                for _, row in ipairs(rows) do
-                    if not extras[row.path] then composed[row.path] = name end
-                end
+                for _, row in ipairs(rows) do composed[row.path] = name end
                 return rows, tail
             end
         end
@@ -451,6 +440,10 @@ test("options: the library-absent schema is the full one minus exactly the compo
         assertEqual(not have[row.path], composed[row.path] ~= nil, "row " .. tostring(row.path))
     end
     assertEqual(NS2.ValidateSchema(), 0, "the smaller schema still validates")
+    -- red under: settings/General.lua re-registering the Master controls extras when the hollow
+    -- composer emitted none (options-ui-§1's MUST NOT, v2.129.0)
+    assertEqual(composed.hideBlizzardBuffs, "MasterControls", "the extra counts as composed")
+    assertFalse(have.hideBlizzardBuffs or have.hideBlizzardDebuffs, "and leaves with the hollow composer")
 end)
 
 -- ── the help-mark art (LibKa0s#42) ──────────────────────────────────────────────────────────────

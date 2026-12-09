@@ -25,8 +25,9 @@ local _, NS = ...
 -- checkboxes, under options-ui-§13's two-line minimum. Both are addon-wide, player-facing switches, so
 -- they sit beside Enable, after Test mode and before the reset pair, the first opening its own line;
 -- two is the most the slot takes. Their paths, words, onChange and effect are the host's own, as
--- before. On a load without LibKa0s the hollow composer emits no rows, so they are registered as
--- plain host rows in the same group instead (below), and `/am set` still reaches them.
+-- before. On a load without LibKa0s they leave with the hollow composer like every composed row
+-- (options-ui-§1, v2.129.0: a row handed to a composer goes with it, never re-registered by hand);
+-- their stored values keep their AceDB defaults, and no host verb writes them.
 --
 -- MASTER CONTROLS LEADS AND IS COMPOSED (options-ui-§15): H.MasterControls emits the canonical
 -- rows from one declaration. Every row applies — containers are movable frames — so nothing is
@@ -105,25 +106,6 @@ local masterRows, masterTail = H.MasterControls({
     end,
     extra            = BLIZZARD_FRAME_ROWS,
 })
-
--- WITHOUT LibKa0s the hollow composer emits no rows, its extras included (options-ui-§1). The two
--- extras are the host's own rows, not composed ones, so they are registered directly then, in the same
--- group: `/am set` and the resets keep reaching both paths on such a load, as they did while the rows
--- had a tab of their own (settings rework 2026-12-09, T-2).
-local function emitted(path)
-    for _, row in ipairs(masterRows) do
-        if row.path == path then return true end
-    end
-    return false
-end
-if not emitted(BLIZZARD_FRAME_ROWS[1].path) then
-    for _, row in ipairs(BLIZZARD_FRAME_ROWS) do
-        local copy = {}
-        for k, v in pairs(row) do copy[k] = v end
-        copy.page, copy.group = "general", H.MASTER_GROUP
-        masterRows[#masterRows + 1] = copy
-    end
-end
 
 -- The composer emits DATA; the host attaches behavior, keyed by PATH so an upstream reorder cannot
 -- move a handler onto the wrong row. Lock frame needs no onChange of its own: ContainerClass:ShouldShow

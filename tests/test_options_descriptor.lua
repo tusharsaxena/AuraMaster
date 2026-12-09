@@ -174,17 +174,18 @@ test("options descriptor: the degraded Reset all resets the profile whole and wa
     rawset(_G, "AuraMasterDB", nil)
     NS2.addon:OnInitialize()
     local walked = { 0 }
-    -- A hand-written profile row: the degraded build registers no composed one (options-ui-§1).
-    local PATH = "hideBlizzardBuffs"
+    -- A hand-written profile row: the degraded build registers no composed one, extras included
+    -- (options-ui-§1). Its default is true, so the write below is the change the reset undoes.
+    local PATH = "enchantSlots.mainHand"
     NS2.FindSchemaRow(PATH).onChange = function() walked[1] = walked[1] + 1 end
-    NS2.SetByPath(PATH, true)
+    NS2.SetByPath(PATH, false)
     walked[1] = 0
     local resets = counter(NS2.db, "ResetProfile")
     NS2.Helpers.RestoreAllDefaults()
     -- red under: the stub's loop dropping the `not row.sessionOnly` veto (the row is written, then discarded)
     assertEqual(walked[1], 0)
     assertEqual(resets[1], 1)
-    assertEqual(NS2.db.profile[PATH], false)
+    assertEqual(NS2.GetSetting(PATH), true)
 end)
 
 -- ── the banner, the picker, the page renderer ─────────────────────────────────────────────────

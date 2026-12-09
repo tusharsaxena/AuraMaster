@@ -193,9 +193,9 @@ settings rework 2026-12-09, Q1). They had a tab of their own, *Display* and then
 after item 020 (AUR-L01b), one line of two checkboxes, under options-ui-§13's two-line minimum. Both
 are addon-wide, player-facing switches, and two is the most the slot takes. They follow Test mode and
 come before the reset pair, Hide Blizzard buffs opening the line. Their paths, words, `onChange` and
-`effect = "none"` are the host's own. On a load without LibKa0s the hollow composer emits no rows, so
-`settings/General.lua` registers the two as plain host rows in the same group, and `/am set` still
-reaches them.
+`effect = "none"` are the host's own. On a load without LibKa0s they leave with the hollow composer
+like every composed row (options-ui-§1: a row handed to a composer goes with it, never re-registered
+by hand); their values keep their AceDB defaults, and no host verb writes them.
 
 **The id has to be the AURA's.** This addon filters on the id an aura carries, and a great many
 abilities are *cast* as one id and *land* as another — Renewing Mist is cast as `115151` and lands as
@@ -1065,9 +1065,9 @@ composer answers an **empty row list** (`MasterControls` answers `{}` and a no-o
 files finish loading and register their hand-written rows while every composed row (the Master
 controls block, the font, border, bar and color-pair blocks) is absent from that build's schema: a
 host copy of a composed block in the stub is anti-pattern #73. The two rows the host hands
-`MasterControls` as extras, Hide Blizzard buffs and Hide Blizzard debuffs, are the host's own and not
-composed, so `settings/General.lua` registers them directly when the composer emitted none, and they
-stay in that build's schema. `/am set` on a composed path, like
+`MasterControls` as extras, Hide Blizzard buffs and Hide Blizzard debuffs, count as composed and are
+absent with the block: the suite's composed delta includes them, and no host fallback re-registers
+them (options-ui-§1, v2.129.0). `/am set` on a composed path, like
 every schema verb in that build, prints the library-absent line (`/am set is unavailable: the LibKa0s
 library did not load.`). `/am enable`, `/am disable`, `/am lock` and `/am unlock` keep working: their
 two paths, `enabled` and `locked`, are declared in `NS.WRITE_THROUGH` (`settings/Schema.lua`), and

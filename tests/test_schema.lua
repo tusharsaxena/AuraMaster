@@ -454,11 +454,11 @@ test("schema: without LibKa0s the host arm still answers", function()
     rawset(_G, "AuraMasterDB", nil)
     NS2.addon:OnInitialize()
     assertNil(NS2.SchemaRuntime, "no instance without the library")
-    -- A hand-written row: the composed ones (Master controls' alpha among them) are absent from this
-    -- build (options-ui-§1).
-    local PATH = "hideBlizzardBuffs"
+    -- A hand-written row: the composed ones (Master controls' alpha and its extras among them) are
+    -- absent from this build (options-ui-§1).
+    local PATH = "enchantSlots.mainHand"
     assertTrue(NS2.SetByPath(PATH, true))
-    assertEqual(NS2.db.profile[PATH], true)
+    assertEqual(NS2.GetSetting(PATH), true)
     assertTrue(NS2.FindSchemaRow(PATH) ~= nil)
     local lines = captureSet(NS2)
     NS2.Bulk.Run("copy", "degraded", function()
@@ -505,7 +505,7 @@ end)
 test("schema: a duplicate path answers the first row registered, and an appended row answers at once, the library's and the host's (#21)", function()
     for _, build in ipairs({ "live", "degraded" }) do
         local NS2 = inBuild(build)
-        local PATH = "hideBlizzardBuffs"
+        local PATH = "enchantSlots.mainHand"   -- hand-written, on both builds (options-ui-§1)
         local original = NS2.FindSchemaRow(PATH)
         assertTrue(original ~= nil, build .. ": the shipped row")
         local dup = { path = PATH, page = "general", group = "Display", type = "bool" }
@@ -526,7 +526,7 @@ end)
 test("schema: the bracket nests, survives a raise and ignores a stray End, the library's and the host's (#21)", function()
     for _, build in ipairs({ "live", "degraded" }) do
         local NS2 = inBuild(build)
-        local PATH = "hideBlizzardBuffs"
+        local PATH = "enchantSlots.mainHand"   -- hand-written, on both builds (options-ui-§1)
         NS2.SetByPath(PATH, false)
         local lines = captureSet(NS2)
         NS2.Bulk.End("reset", "stray")                     -- no bracket open
@@ -591,7 +591,7 @@ test("schema: a duplicate path fails validation, the library's and the host's (#
         local printed = {}
         NS2.Print = function(line) table.insert(printed, line) end
         assertEqual(NS2.ValidateSchema(), 0, build .. ": clean before the duplicate")
-        local dup = { path = "hideBlizzardBuffs", page = "general", group = "Display", type = "bool" }
+        local dup = { path = "enchantSlots.mainHand", page = "general", group = "Display", type = "bool" }
         NS2.RegisterSchemaRows({ dup })
         -- red under: the host loop never comparing paths (LibKa0s-Schema's Validate reports it)
         assertEqual(NS2.ValidateSchema(), 1, build .. ": " .. table.concat(printed, " | "))
