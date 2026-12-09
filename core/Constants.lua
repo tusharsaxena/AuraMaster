@@ -420,40 +420,81 @@ C.TEXT_BUILTIN_SETS = {
     HARMFUL = { "name", "nameTime", "nameStacksTime", "timeOfMax", "nameType", "nameTypeTime", "centered" },
 }
 
+-- Each client draws its own sample and placeholder sets (clients-§5; TS-1 of docs/test-sim/2026-12-09):
+-- WoW Forever has none of Ignore Pain, Bloodlust, Hex, Frost Fever, Mortal Wounds or Retail's enchant
+-- ids, and drew Unknown spell or a question mark for them. Every id, name and icon below is the
+-- client's own, checked against its frozen DB2 tables (docs/spell-research/<date>-<client>/raw/) by
+-- tests/test_preview_currency.lua. The Forever rows keep their Retail counterparts' timings, so the
+-- two sets differ only in what they name. The running client's sets are published under the plain
+-- names, picked once at file load (the client seam, core/Compat.lua, loads first).
+local CLIENT = NS.Compat.ForClient({ "forever" }) and "forever" or "retail"
+
 -- The sample aura the Text section's Preview box renders a template against, per aura type: readable,
 -- invented values (preview-mode). The buff has stacks and no dispel type; the debuff a type and none.
-C.TEXT_SAMPLE_AURAS = {
-    HELPFUL = { name = "Ignore Pain", icon = 1377132, remaining = 11, duration = 12, stacks = 3 },
-    HARMFUL = { name = "Shadow Word: Pain", icon = 136207, remaining = 11, duration = 16, stacks = 0, dispel = "Magic" },
+C.TEXT_SAMPLE_AURAS_BY_CLIENT = {
+    retail = {
+        HELPFUL = { spellId = 190456, name = "Ignore Pain", icon = 1377132, remaining = 11, duration = 12, stacks = 3 },
+        HARMFUL = { spellId = 589, name = "Shadow Word: Pain", icon = 136207, remaining = 11, duration = 16, stacks = 0, dispel = "Magic" },
+    },
+    forever = {
+        HELPFUL = { spellId = 324, name = "Lightning Shield", icon = 136051, remaining = 11, duration = 12, stacks = 3 },
+        HARMFUL = { spellId = 589, name = "Shadow Word: Pain", icon = 136207, remaining = 11, duration = 16, stacks = 0, dispel = "Magic" },
+    },
 }
+C.TEXT_SAMPLE_AURAS = C.TEXT_SAMPLE_AURAS_BY_CLIENT[CLIENT]
 
 -- Placeholder auras for preview mode (preview-mode), per aura type: real render path, invented data.
 -- `name` and `icon` are fallbacks: modules/Preview.lua asks the client for its own by `spellId`, once
 -- per session. HARMFUL covers every C.DISPEL_TYPES entry plus one with no type, so the dispel border,
 -- the bar tint and the Text dispel word can all be checked (batch 8 TD-1, TD-2). Enrage stays out: it
 -- is on enemy buffs, not in the palette, and no debuff container shows it. Each set has one aura under
--- the default running-out threshold, one with stacks and one with no timer.
-C.PREVIEW_AURAS = {
-    HELPFUL = {
-        { spellId = 21562,  name = "Power Word: Fortitude", icon = 135987,  remaining = 3540, duration = 3600, stacks = 0 },
-        { spellId = 2825,   name = "Bloodlust",   icon = 136012,  remaining = 28, duration = 40, stacks = 0, dispel = "Magic" },
-        { spellId = 871,    name = "Shield Wall", icon = 132362,  remaining = 4,  duration = 8,  stacks = 0 },
-        { spellId = 190456, name = "Ignore Pain", icon = 1377132, remaining = 11, duration = 12, stacks = 3 },
-        { spellId = 19705,  name = "Well Fed",    icon = 136000,  remaining = 0,  duration = 0,  stacks = 0 },
+-- the default running-out threshold, one with stacks and one with no timer. ENCHANT is for a container
+-- showing only Weapon enchants (batch 9 SEP-4, E4): one per weapon slot, in slot order (main hand, off
+-- hand, ranged), so it previews enchants, not its parent's buffs.
+C.PREVIEW_AURAS_BY_CLIENT = {
+    retail = {
+        HELPFUL = {
+            { spellId = 21562,  name = "Power Word: Fortitude", icon = 135987,  remaining = 3540, duration = 3600, stacks = 0 },
+            { spellId = 2825,   name = "Bloodlust",   icon = 136012,  remaining = 28, duration = 40, stacks = 0, dispel = "Magic" },
+            { spellId = 871,    name = "Shield Wall", icon = 132362,  remaining = 4,  duration = 8,  stacks = 0 },
+            { spellId = 190456, name = "Ignore Pain", icon = 1377132, remaining = 11, duration = 12, stacks = 3 },
+            { spellId = 19705,  name = "Well Fed",    icon = 136000,  remaining = 0,  duration = 0,  stacks = 0 },
+        },
+        HARMFUL = {
+            { spellId = 589,    name = "Shadow Word: Pain", icon = 136207, remaining = 11, duration = 16, stacks = 0, dispel = "Magic" },
+            { spellId = 51514,  name = "Hex",           icon = 237579, remaining = 42, duration = 60, stacks = 0, dispel = "Curse" },
+            { spellId = 55095,  name = "Frost Fever",   icon = 237522, remaining = 18, duration = 24, stacks = 0, dispel = "Disease" },
+            { spellId = 2818,   name = "Deadly Poison", icon = 132290, remaining = 9,  duration = 12, stacks = 3, dispel = "Poison" },
+            { spellId = 1943,   name = "Rupture",       icon = 132302, remaining = 4,  duration = 24, stacks = 0, dispel = "Bleed" },
+            { spellId = 115804, name = "Mortal Wounds", icon = 132109, remaining = 0,  duration = 0,  stacks = 0 },
+        },
+        ENCHANT = {
+            { spellId = 33757,  name = "Windfury Weapon",    icon = 462329, remaining = 1740, duration = 3600, stacks = 0 },
+            { spellId = 318038, name = "Flametongue Weapon", icon = 135814, remaining = 4,    duration = 3600, stacks = 0 },
+            { spellId = 315584, name = "Instant Poison",     icon = 132273, remaining = 0,    duration = 0,    stacks = 0 },
+        },
     },
-    HARMFUL = {
-        { spellId = 589,    name = "Shadow Word: Pain", icon = 136207, remaining = 11, duration = 16, stacks = 0, dispel = "Magic" },
-        { spellId = 51514,  name = "Hex",           icon = 237579, remaining = 42, duration = 60, stacks = 0, dispel = "Curse" },
-        { spellId = 55095,  name = "Frost Fever",   icon = 237522, remaining = 18, duration = 24, stacks = 0, dispel = "Disease" },
-        { spellId = 2818,   name = "Deadly Poison", icon = 132290, remaining = 9,  duration = 12, stacks = 3, dispel = "Poison" },
-        { spellId = 1943,   name = "Rupture",       icon = 132302, remaining = 4,  duration = 24, stacks = 0, dispel = "Bleed" },
-        { spellId = 115804, name = "Mortal Wounds", icon = 132355, remaining = 0,  duration = 0,  stacks = 0 },
-    },
-    -- A container showing only Weapon enchants (batch 9 SEP-4, E4): one per weapon slot, in slot
-    -- order (main hand, off hand, ranged), so it previews enchants, not its parent's buffs.
-    ENCHANT = {
-        { spellId = 33757,  name = "Windfury Weapon",    icon = 462329, remaining = 1740, duration = 3600, stacks = 0 },
-        { spellId = 318038, name = "Flametongue Weapon", icon = 135814, remaining = 4,    duration = 3600, stacks = 0 },
-        { spellId = 315584, name = "Instant Poison",     icon = 132273, remaining = 0,    duration = 0,    stacks = 0 },
+    forever = {
+        HELPFUL = {
+            { spellId = 1243,  name = "Power Word: Fortitude", icon = 135987, remaining = 3540, duration = 3600, stacks = 0 },
+            { spellId = 10060, name = "Power Infusion",   icon = 135939, remaining = 28, duration = 40, stacks = 0, dispel = "Magic" },
+            { spellId = 871,   name = "Shield Wall",      icon = 132362, remaining = 4,  duration = 8,  stacks = 0 },
+            { spellId = 324,   name = "Lightning Shield", icon = 136051, remaining = 11, duration = 12, stacks = 3 },
+            { spellId = 19705, name = "Well Fed",         icon = 136000, remaining = 0,  duration = 0,  stacks = 0 },
+        },
+        HARMFUL = {
+            { spellId = 589,   name = "Shadow Word: Pain", icon = 136207, remaining = 11, duration = 16, stacks = 0, dispel = "Magic" },
+            { spellId = 1714,  name = "Curse of Tongues", icon = 136140, remaining = 42, duration = 60, stacks = 0, dispel = "Curse" },
+            { spellId = 2944,  name = "Devouring Plague", icon = 252997, remaining = 18, duration = 24, stacks = 0, dispel = "Disease" },
+            { spellId = 2818,  name = "Deadly Poison",    icon = 132290, remaining = 9,  duration = 12, stacks = 3, dispel = "Poison" },
+            { spellId = 1943,  name = "Rupture",          icon = 132302, remaining = 4,  duration = 24, stacks = 0, dispel = "Bleed" },
+            { spellId = 12294, name = "Mortal Strike",    icon = 132355, remaining = 0,  duration = 0,  stacks = 0 },
+        },
+        ENCHANT = {
+            { spellId = 8232, name = "Windfury Weapon",    icon = 136018, remaining = 1740, duration = 3600, stacks = 0 },
+            { spellId = 8024, name = "Flametongue Weapon", icon = 135814, remaining = 4,    duration = 3600, stacks = 0 },
+            { spellId = 8679, name = "Instant Poison",     icon = 132273, remaining = 0,    duration = 0,    stacks = 0 },
+        },
     },
 }
+C.PREVIEW_AURAS = C.PREVIEW_AURAS_BY_CLIENT[CLIENT]

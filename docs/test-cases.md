@@ -1715,6 +1715,12 @@ Total.
 - preview: an UNLOCKED test mode keeps the TEST tag on the strip, and locking again adds no marker
 - preview: a parked container hides its placeholders
 
+### test_preview_currency.lua (3)
+
+- preview currency: each client's placeholder sets and text samples name spells that client has, with its own name and icon
+- preview currency: the running client draws its own sets, through Preview.AurasFor and the text sample
+- preview currency: the check is falsifiable, a planted missing id, a wrong name and a wrong icon are caught
+
 ### test_render_coverage.lua (3)
 
 - coverage: every Bars row reaches a drawn region, on a live button and on the preview
@@ -2930,7 +2936,7 @@ Total.
 
 - prose: no authored file carries a British spelling from localization-§5's published list
 - prose: the gate carries localization-§5's two lists whole, and nothing of its own
-- prose: the exclusions this repository declared suppressed 19 of 293 tracked authored file(s), by: docs/spell-research/ [skipDirs in tests/prose_waivers.lua] (19): docs/spell-research/2026-09-20/ANALYSIS.md, docs/spell-research/2026-09-20/DIFF.md, docs/spell-research/2026-09-20/SOURCES.md, and 16 more (list bounded)
+- prose: the exclusions this repository declared suppressed 19 of 296 tracked authored file(s), by: docs/spell-research/ [skipDirs in tests/prose_waivers.lua] (19): docs/spell-research/2026-09-20/ANALYSIS.md, docs/spell-research/2026-09-20/DIFF.md, docs/spell-research/2026-09-20/SOURCES.md, and 16 more (list bounded)
 - prose: no path this repository narrows the gate by is loaded by a TOC
 - prose: every path this repository narrows the gate by is one .pkgmeta keeps out of the zip
 - prose self-test: the carve-out suppresses the named generated folder, and only it
@@ -3161,6 +3167,7 @@ Total.
 | test_style_text_autosize.lua | 18 |
 | test_style_text_glow.lua | 27 |
 | test_preview.lua | 32 |
+| test_preview_currency.lua | 3 |
 | test_render_coverage.lua | 3 |
 | test_blizzardframes.lua | 8 |
 | test_framepicker.lua | 15 |
@@ -3237,4 +3244,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2639** |
+| **Total** | **2642** |

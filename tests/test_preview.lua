@@ -410,7 +410,7 @@ test("preview: a text container's placeholders read its template, each bracket's
     end
     -- tests/text_apis.lua's formatter writes whole seconds as "<n>s"
     assertEqual(lines[1], "Power Word: Fortitude - 3540s")
-    assertEqual(lines[4], "Ignore Pain x3 - 11s", "stacks from two up, with their bracket text")
+    assertEqual(lines[4], NS.Constants.PREVIEW_AURAS.HELPFUL[4].name .. " x3 - 11s", "stacks from two up, with their bracket text")
     -- red under: the duration piece writing " - " for a timeless placeholder
     assertEqual(lines[5], "Well Fed", "a timeless aura: the name alone")
 end)

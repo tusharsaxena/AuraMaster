@@ -10,6 +10,8 @@ local fresh = dofile("tests/fresh_env.lua")
 local pages = dofile("tests/page_helpers.lua")
 
 local P_ = "container.text."
+-- The buff text sample's name, the running client's own (core/Constants.lua, TS-1 of docs/test-sim/2026-12-09).
+local BUFF = T.NS.Constants.TEXT_SAMPLE_AURAS.HELPFUL.name
 
 --- The Template dropdown (feedback #5): the built-ins and Custom. Not a schema row, found by label.
 local function picker(NS, P, ws) return P.find(ws, "Dropdown", NS.L["Template"]) end
@@ -196,7 +198,7 @@ end)
 test("text page: the Preview box refreshes after a template change (Task 20)", function()
     local NS, m, P, ws = textPage()
     -- red under: the box seeded once and never rebuilt (nothing to refresh FROM)
-    assertTrue(preview(NS, P, ws).text:find("Ignore Pain x3", 1, true) ~= nil, "the default template's line")
+    assertTrue(preview(NS, P, ws).text:find(BUFF .. " x3", 1, true) ~= nil, "the default template's line")
     NS.SetByPath(P_ .. "template", "$spellname$", 1)
     m.__fireTimers()
     ws = P.rerender("Text")
@@ -289,7 +291,7 @@ test("text page: Center on a multi-piece template draws the note naming its rows
     -- red under: the Preview not showing the stack it will draw, or joining its rows with a raw
     -- "\n" (final review: a single-line EditBox does not lay a newline out as a break) instead of a
     -- visible " / " separator
-    assertTrue(preview(NS, P, ws).text:find("Ignore Pain /  x3 /  - 11s", 1, true) ~= nil, preview(NS, P, ws).text)
+    assertTrue(preview(NS, P, ws).text:find(BUFF .. " /  x3 /  - 11s", 1, true) ~= nil, preview(NS, P, ws).text)
     assertFalse(preview(NS, P, ws).text:find("\n", 1, true) ~= nil, "no raw newline reaches the EditBox")
     NS.SetByPath(P_ .. "template", "$spellname$ :: $stacks$", 1)
     ws = P.rerender("Text")
@@ -570,16 +572,16 @@ end)
 test("text page: the Preview box renders the sample aura, brackets filled and empty ones hidden (feedback #5)", function()
     local NS, m, P, ws = textPage()
     local L = NS.L
-    -- The buff sample: Ignore Pain, 3 stacks, 11 of 12 s, no dispel type. The harness has no seconds
-    -- formatter, so a time reads as whole seconds ("11s").
+    -- The buff sample (Ignore Pain on Retail, Lightning Shield on WoW Forever): 3 stacks, 11 of 12 s,
+    -- no dispel type. The harness has no seconds formatter, so a time reads as whole seconds ("11s").
     -- red under: no Preview box, or one not filled from the sample
-    assertTrue(preview(NS, P, ws).text:find("Ignore Pain x3 - 11s", 1, true) ~= nil)
+    assertTrue(preview(NS, P, ws).text:find(BUFF .. " x3 - 11s", 1, true) ~= nil)
     NS.SetByPath(P_ .. "template", "$spellname$[ ($remainingpercent$%)][ ($dispeltype$)]", 1)
     m.__fireTimers()
     ws = P.rerender("Text")
     -- red under: an empty bracket drawn (the dispel type of a typeless aura), or a percent carrying
     -- its own "%" beside the one typed
-    assertTrue(preview(NS, P, ws).text:find("Ignore Pain (92%)", 1, true) ~= nil)
+    assertTrue(preview(NS, P, ws).text:find(BUFF .. " (92%)", 1, true) ~= nil)
     -- The debuff sample: Shadow Word: Pain, no stacks, a Magic type.
     NS.SetByPath("container.style", "text", 2)
     NS.Helpers.SelectContainer(2)
@@ -595,7 +597,7 @@ test("text page: the centered built-in's Preview joins its two rows with a visib
     ws = pick(NS, m, P, ws, "centered")
     -- red under: the stacked rows still joined by a raw "\n" (a single-line EditBox swallows it)
     -- instead of the controller's " / " separator
-    assertTrue(preview(NS, P, ws).text:find("Ignore Pain / 11s", 1, true) ~= nil, preview(NS, P, ws).text)
+    assertTrue(preview(NS, P, ws).text:find(BUFF .. " / 11s", 1, true) ~= nil, preview(NS, P, ws).text)
     assertFalse(preview(NS, P, ws).text:find("\n", 1, true) ~= nil, "no raw newline reaches the EditBox")
 end)
 
@@ -637,7 +639,7 @@ test("text page: a literal | in a custom template is doubled in the Preview box,
     box:__fire("OnEnterPressed", "$spellname$|extra")
     ws = P.rerender("Text")
     -- red under: escapeStrayPipes leaving a lone "|" from the player's own template text undoubled
-    assertTrue(preview(NS, P, ws).text:find("Ignore Pain||extra", 1, true) ~= nil, preview(NS, P, ws).text)
+    assertTrue(preview(NS, P, ws).text:find(BUFF .. "||extra", 1, true) ~= nil, preview(NS, P, ws).text)
 end)
 
 test("text page: an already-doubled || in a custom template still doubles each pipe (final review)", function()
@@ -648,7 +650,7 @@ test("text page: an already-doubled || in a custom template still doubles each p
     ws = P.rerender("Text")
     -- red under: escapeStrayPipes treating an existing "||" as already-escaped and leaving it alone
     -- (each of the two literal pipes must double on its own, to "||||")
-    assertTrue(preview(NS, P, ws).text:find("Ignore Pain||||extra", 1, true) ~= nil, preview(NS, P, ws).text)
+    assertTrue(preview(NS, P, ws).text:find(BUFF .. "||||extra", 1, true) ~= nil, preview(NS, P, ws).text)
 end)
 
 test("text page: a colored dispel word's |cff...|r run survives escapeStrayPipes intact (final review)", function()

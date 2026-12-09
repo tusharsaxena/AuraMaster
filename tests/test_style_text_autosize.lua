@@ -108,7 +108,7 @@ end)
 
 test("autosize: a placeholder's name is the client's own when it has one", function()
     local NS, _, _, textCfg = env(nil, function(m)
-        m.__spells[21562] = { name = "Power Word: Fortitude of the Ages", iconID = 135987 }
+        m.__spells[T.NS.Constants.PREVIEW_AURAS.HELPFUL[1].spellId] = { name = "Power Word: Fortitude of the Ages", iconID = 135987 }
     end)
     -- red under: measuring the fixed English fallbacks while the preview draws the client's names
     assertEqual(NS.Style.ElementSize(textCfg({ template = "$spellname$", x = 0 })), 33 * 6 + 2 + 2)

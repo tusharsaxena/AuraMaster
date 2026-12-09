@@ -33,7 +33,7 @@ check's number is not reused. Checks with no recorded pass, and checks new or co
 | DEGRADED-1 | Library-absent install | The launcher libraries missing |
 | LOC-1 to LOC-2 | Non-English client | Spell names from the client, adding a spell by its localized name |
 | PRESETS-1 to PRESETS-54 | Presets | Each client: a new profile's Simple seed at the real screen size, the first-run preset picker before the skin picker (Escape, Not now, Empty), each preset in each style, Apply in Replace and Add, Stop preview, leaving the tab, closing the panel, a `/reload`, a profile switch and combat mid-preview, `/am preset` and its confirm, another Ka0s addon's skin picker, the cost of a swap, an existing profile after schema v19; the owner's round 1: the side stacks growing up, the corner group's place, the call-outs' look and place, the picker on the skin picker's spot with the call-outs clear of it, the side stacks' lower base, opened unlocked, its lock and test buttons, Apply locking, Not now putting the lock back; the owner's round 2: the call-outs' glow, the focus stack of its own and its clearance from the far stack, Player debuffs lined up with the focus column, the Presets tab on the General page; the owner's round 3: the right-hand cluster lined up, Player debuffs attached to Player buffs, equal bar widths, debuff bars colored by dispel type over a 50% background, the numbered names, the unlock hint in chat; the owner's round 4: the player stack nearer the center, the target cluster mirroring it, the call-outs at the picker's top, the picker once per account for existing players and never twice for a new one; the owner's round 5: every pick unlocking and turning test mode on, Empty previewing an empty screen; the SmokeTest baseline (Advanced), an icon row's side follower; the picker's footer on the library's (LibKa0s#89); the picker's title marks, settings and close (LibKa0s#86); the owner's 2026-11-23 restack: the towers' new order and colors in the preview, a fresh Advanced and Intermediate, bars 240 on every screen, an existing profile after schema v23 on each client; the picker keeping its gear under the companion rule (standard v2.119.0); its dropdown's selected preset reading apart in every skin (standard v2.120.0); a preset's icon rows without time text, fresh and after schema v25 |
-| FOREVER-1 to FOREVER-15 | WoW Forever | Each check names its client: the AddOns list and a clean load on Forever, the default skin per client, a rank-1 aura in a buff container, Forever's own spell lists, each Blizzard token and flag row measured on Forever, the gate on an empty category, hiding the Blizzard buff and debuff frames, weapon enchants, a typed cast id rewritten, and the Retail regression |
+| FOREVER-1 to FOREVER-16 | WoW Forever | Each check names its client: the AddOns list and a clean load on Forever, the default skin per client, a rank-1 aura in a buff container, Forever's own spell lists, each Blizzard token and flag row measured on Forever, the gate on an empty category, hiding the Blizzard buff and debuff frames, weapon enchants, a typed cast id rewritten, the Retail regression, and the test-mode placeholders naming Forever's own spells |
 
 ## Before you start
 
@@ -3831,6 +3831,17 @@ still holds Retail's spells, Retail-only names such as Die by the Sword, Iceboun
 Fortifying Brew, Blur and Obsidian Scales included. FILT-20's Corruption still becomes 146739. A fresh profile wears Ka0s Default
 (FOREVER-3). Result:
 
+**FOREVER-16. Placeholder names and icons (TS-1 of `docs/test-sim/2026-12-09/`). Client: WoW
+Forever.** With a buff, a debuff and an enchants-only container (`/am new enchants`), `/am test` →
+every placeholder shows a WoW Forever spell's name and its own icon, and none is a question mark, a
+blank icon or *Unknown spell*: Power Word: Fortitude, Power Infusion, Shield Wall, Lightning Shield and
+Well Fed on the buffs; Shadow Word: Pain, Curse of Tongues, Devouring Plague, Deadly Poison, Rupture
+and Mortal Strike on the debuffs; Windfury Weapon, Flametongue Weapon and Instant Poison on the
+enchants. On a debuff Icons container, turn **Dispel border** on → each typed placeholder draws its
+type's edge, Rupture's Bleed included (record the Bleed edge's color: it answers the palette question
+on this client). Open a Text container's Text tab → its Preview box reads Lightning Shield. CONT-19
+and CONT-21 stay Retail rows. Result:
+
 ## Library-absent install
 
 **DEGRADED-1. Without the launcher libraries.** Rename `libs/LibDBIcon-1.0` aside, `/reload` → one
@@ -4070,6 +4081,10 @@ SKIN-9, SKIN-31, SKIN-38, SKIN-40, SKIN-44, SKIN-45, SKIN-54, PRESETS-27, PRESET
 only had their step paths moved to the new tab names and keep what they recorded. PRESETS-2 and
 PRESETS-40 only had their quoted footer text brought in step with the new line and keep what they
 recorded.
+
+Open from the test and sim mode re-look of 2026-12-09 (`docs/test-sim/2026-12-09/`, Ka0sAddonsCommonTasks
+`docs/2026-12-09-ADDON_POLISH/`): FOREVER-16 is new, the test-mode placeholders naming WoW Forever's
+own spells. Its `Result:` line is empty until the owner runs it.
 
 ## Help glyph (2026-11-27)
 

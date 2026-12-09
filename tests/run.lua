@@ -166,6 +166,7 @@ Kit.run{
         "test_style_text_autosize",
         "test_style_text_glow",
         "test_preview",
+        "test_preview_currency",
         "test_render_coverage",
         "test_blizzardframes",
         "test_framepicker",
