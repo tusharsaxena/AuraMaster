@@ -3806,8 +3806,8 @@ container.filter.categories.stances` → it answers a state. Once a key is gated
 list do not show it, `/am get container.filter.categories.<key>` answers "Setting not found", and a
 profile copied from Retail that set it loads with no error. Result:
 
-**FOREVER-12. Hiding the Blizzard buff and debuff frames. Client: WoW Forever.** General → Blizzard
-frames → **Hide Blizzard buffs** → Forever's default buff frame goes, with its weapon enchants;
+**FOREVER-12. Hiding the Blizzard buff and debuff frames. Client: WoW Forever.** General → Master
+controls → **Hide Blizzard buffs** → Forever's default buff frame goes, with its weapon enchants;
 **Hide Blizzard debuffs** → its default debuff frame goes. Untick → both return. In combat, `/am set
 hideBlizzardBuffs true` → chat prints the "will apply when combat ends" line once and it applies when
 combat ends (PANEL-20). `/reload` with both ticked → both stay hidden. Result:
@@ -4065,7 +4065,7 @@ Open from the settings rework of 2026-12-09 (`docs/settings-rework/2026-12-09/`,
 rewritten, SETLAYOUT-10 is new, and PRESETS-44 needs a fresh in-game sign-off: its footer line grew
 to "Change it later on the General page > Presets." and must still fit whole on one line. Their `Result:`
 lines are empty until the owner runs them. PANEL-8,
-PANEL-20, FILT-36, LAYER-1, STYLE-3, STYLE-6, STYLE-9, TEXT-6, TEXT-19, TEXT-30, TEXT-38, SETLAYOUT-7,
+PANEL-20, FOREVER-12, FILT-36, LAYER-1, STYLE-3, STYLE-6, STYLE-9, TEXT-6, TEXT-19, TEXT-30, TEXT-38, SETLAYOUT-7,
 SKIN-9, SKIN-31, SKIN-38, SKIN-40, SKIN-44, SKIN-45, SKIN-54, PRESETS-27, PRESETS-30 and PRESETS-34
 only had their step paths moved to the new tab names and keep what they recorded. PRESETS-2 and
 PRESETS-40 only had their quoted footer text brought in step with the new line and keep what they

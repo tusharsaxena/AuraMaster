@@ -427,8 +427,9 @@ NS.RegisterSchemaRows({
       values = NS.Choices(C.TIME_FORMATS, C.TIME_FORMAT_LABELS), label = L["Time format"],
       desc = L["How the duration tokens write a time."] },
     -- Color by dispel type (feedback #7): three opt-in stand-ins, all off, since no engine binding
-    -- colors a whole line by the aura's type (modules/Style_Text.lua's header). On the Font tab since
-    -- smoke batch 2, item 5 (they color the text); paths and stored values unchanged.
+    -- colors a whole line by the aura's type (modules/Style_Text.lua's header). On the Text tab (the
+    -- settings rework of 2026-12-09, D-2; the Font tab since smoke batch 2, item 5) since they color
+    -- the text; paths and stored values unchanged.
     { path = P .. "dispelTypeColor", page = PAGE, group = G_TEXT, subgroup = S_DISPEL, type = "bool",
       startsLine = true, disabledIf = noDispel,
       label = L["Color the dispel type"],
