@@ -1084,4 +1084,4 @@ The panel itself (`CreateOptionsPanel`, `OpenOptionsPanel`) answers one line nam
 library. `tests/degraded_env.lua` builds that environment for the suite,
 `tests/test_surface_parity.lua` compares its member set against the live instance, and
 `tests/test_optionssetup.lua` pins the full row count, the library-absent count and the delta, derived
-from what the live composers emit, the `MasterControls` extras not counted as composed.
+from what the live composers emit, the `MasterControls` extras counted as composed.
