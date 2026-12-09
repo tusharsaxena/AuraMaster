@@ -313,15 +313,6 @@ local function previewBox(cfg)
     end }
 end
 
---- A per-render copy of `row` without its subgroup, for a row drawn inside a subsection whose heading
---- is already on screen. The schema row keeps its subgroup for `/am list` and the descriptor.
-local function withoutSubgroup(row)
-    local copy = {}
-    for k, v in pairs(row) do copy[k] = v end
-    copy.subgroup = nil
-    return copy
-end
-
 --- A copy of `row` the flow engine draws nothing for but its subsection heading (RenderRows emits a
 --- subgroup's heading before it looks at skipRender).
 local function headingOnly(row)
@@ -343,7 +334,10 @@ local function renderTemplate(ctx, cfg, row, formatRow)
     if row then H.RenderRows(ctx, { headingOnly(row) }, nil, nil, { noHeadings = true }) end
     H.RenderGrid(ctx, { templatePicker(cfg, id) })
     if row and isCustom(cfg, id) then H.RenderRows(ctx, { row }, nil, nil, { noHeadings = true }) end
-    if formatRow then H.RenderRows(ctx, { withoutSubgroup(formatRow) }, nil, nil, { noHeadings = true }) end
+    -- Time format keeps its subgroup: the heading above opened Text template for the flow engine, so
+    -- the row draws no second heading, and a row stripped of it would be reported as a stray under
+    -- that subsection (OptionsFlow minor 4, LibKa0s v1.130.0, options-ui-§7).
+    if formatRow then H.RenderRows(ctx, { formatRow }, nil, nil, { noHeadings = true }) end
     H.RenderGrid(ctx, { previewBox(cfg) })
 end
 

@@ -371,6 +371,10 @@ if not lib then
             Pending = function() return false end,
         }
     end
+    -- The combat refusal a host's own confirmation asks (LibKa0s v1.130.0, Options minor 41,
+    -- options-ui-§2). Without the library no settings page is drawn, so no confirmation opens from
+    -- one, and there is no lock to refuse under: false, "not refused".
+    Helpers.RefuseInCombat = function() return false end
     Helpers.CreateOptionsPanel = sayMissing
     Helpers.OpenOptionsPanel = sayMissing
 

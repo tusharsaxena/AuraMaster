@@ -746,13 +746,15 @@ local PAIR_WITH = {
     ["container.attach.frame"] = pickButton,
 }
 
---- A per-render copy of `row` without its subgroup, for a block whose heading renderPosition draws
---- itself. The schema row keeps `subgroup = Growth`, so `/am list`, Defaults and the descriptor see
---- it unchanged.
-local function withoutSubgroup(row)
+--- A copy of `row` the flow engine draws nothing for but its subsection heading (RenderRows emits a
+--- subgroup's heading before it looks at skipRender), as settings/Text.lua draws Text template's.
+--- The heading is the flow's own, so the engine knows the Growth subsection is open, and the growth
+--- rows after the note keep their subgroup: a row stripped of it reads to the engine as a stray under
+--- the last subsection it drew (OptionsFlow minor 4, LibKa0s v1.130.0, options-ui-§7).
+local function headingOnly(row)
     local copy = {}
     for k, v in pairs(row) do copy[k] = v end
-    copy.subgroup = nil
+    copy.skipRender = true
     return copy
 end
 
@@ -764,7 +766,7 @@ local function renderPosition(ctx, cfg, rows)
     local placement, growth = {}, {}
     for _, row in ipairs(rows or {}) do
         if row.subgroup == S_GROW then
-            growth[#growth + 1] = withoutSubgroup(row)
+            growth[#growth + 1] = row
         else
             placement[#placement + 1] = row
         end
@@ -772,7 +774,7 @@ local function renderPosition(ctx, cfg, rows)
     H.RenderRows(ctx, placement, nil, PAIR_WITH, { noHeadings = true })
     growsBackNote(ctx)
     if not growth[1] then return end
-    H.Section(ctx, S_GROW)
+    H.RenderRows(ctx, { headingOnly(growth[1]) }, nil, nil, { noHeadings = true })
     growthNote(ctx, cfg)
     H.RenderRows(ctx, growth, nil, nil, { noHeadings = true })
 end

@@ -2422,6 +2422,11 @@ Total.
 - flush notes: Layout > Position and growth has none under either Growth note, and no doubled gap
 - flush notes: Text > General has none under the Justify note or the Size to fit note
 
+### test_pages_stray_rows.lua (2)
+
+- stray rows: every General tab draws no row under another subsection's heading
+- stray rows: every Containers section draws none, for a container drawn as bars, icons and text
+
 ### test_pages_filters_overrides.lua (17)
 
 - filters: Overrides replaces Always / never, with a Whitelist and a Blacklist section
@@ -2941,11 +2946,11 @@ Total.
 - sample names: the scan is falsifiable, a planted Sample or Mock person is caught
 - sample names: no Sample or Mock person literal lives outside tests/ (libs/ and frozen docs aside)
 
-### test_prose.lua (18)
+### test_prose.lua (19)
 
 - prose: no authored file carries a British spelling from localization-§5's published list
 - prose: the gate carries localization-§5's two lists whole, and nothing of its own
-- prose: the exclusions this repository declared suppressed 19 of 298 tracked authored file(s), by: docs/spell-research/ [skipDirs in tests/prose_waivers.lua] (19): docs/spell-research/2026-09-20/ANALYSIS.md, docs/spell-research/2026-09-20/DIFF.md, docs/spell-research/2026-09-20/SOURCES.md, and 16 more (list bounded)
+- prose: the exclusions this repository declared suppressed 19 of 291 tracked authored file(s), by: docs/spell-research/ [skipDirs in tests/prose_waivers.lua] (19): docs/spell-research/2026-09-20/ANALYSIS.md, docs/spell-research/2026-09-20/DIFF.md, docs/spell-research/2026-09-20/SOURCES.md, and 16 more (list bounded)
 - prose: no path this repository narrows the gate by is loaded by a TOC
 - prose: every path this repository narrows the gate by is one .pkgmeta keeps out of the zip
 - prose self-test: the carve-out suppresses the named generated folder, and only it
@@ -2960,6 +2965,7 @@ Total.
 - prose self-test: the scan and the refusals read the added exclusions through one reader
 - prose self-test: a narrowing is refused by what it suppresses, not by how it is written
 - prose self-test: the disclosure names what each entry suppressed, and says when it is bounded
+- prose self-test: the seed-research, test-sim and settings-rework bundles are skipped, docs/testing.md is not
 - prose self-test: a malformed waived is a failure, not a silence
 
 ### test_surface_parity.lua (12)
@@ -3210,6 +3216,7 @@ Total.
 | test_pages_containers.lua | 35 |
 | test_pages_filters.lua | 36 |
 | test_pages_flush_notes.lua | 6 |
+| test_pages_stray_rows.lua | 2 |
 | test_pages_filters_overrides.lua | 17 |
 | test_pages_situations.lua | 11 |
 | test_pages_layout.lua | 53 |
@@ -3240,7 +3247,7 @@ Total.
 | test_locale.lua | 10 |
 | test_docs.lua | 7 |
 | test_sample_names.lua | 2 |
-| test_prose.lua | 18 |
+| test_prose.lua | 19 |
 | test_surface_parity.lua | 12 |
 | test_vendor_sync.lua | 3 |
 | test_lintconfig.lua | 5 |
@@ -3253,4 +3260,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2651** |
+| **Total** | **2654** |
