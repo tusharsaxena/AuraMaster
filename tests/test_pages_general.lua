@@ -119,6 +119,27 @@ test("general: combat starting ends test mode, and Reset all settings ends it to
     assertFalse(NS.State.testMode)
 end)
 
+test("general: the Test mode row's default is the composer's, not a host patch (OptionsComposeMaster minor 2)", function()
+    local NS = general()
+    -- What the library's MasterControls emits for a testModePath, before any host touches it.
+    local rows = NS.Helpers.MasterControls({ prefix = "", page = "general", testModePath = "state.testMode" })
+    local composed
+    for _, row in ipairs(rows) do
+        if row.path == "state.testMode" then composed = row end
+    end
+    assertTrue(composed ~= nil, "the composer emits the Test mode row")
+    -- red under: a payload before OptionsComposeMaster minor 2 (LibKa0s v1.130.0, G-11)
+    assertEqual(composed.default, false, "the composer declares the default")
+    assertTrue(composed.sessionOnly == true, "a session row")
+    -- red under: settings/General.lua overriding the composer's default with a different one
+    assertEqual(NS.FindSchemaRow("state.testMode").default, false, "the registered row keeps it")
+    local src = assert(io.open("settings/General.lua", "rb")):read("*a")
+    local _, patches = src:gsub("row%.default = false", "")
+    -- red under: the host still patching the Test mode row (one patch left: the debug console row's,
+    -- which the composer gives no default)
+    assertEqual(patches, 1, "only the console row is patched")
+end)
+
 test("general: Hide Blizzard buffs reparents BuffFrame away, and back to where it was", function()
     local NS, m, P, ws = general()
     local original = m.UIParent

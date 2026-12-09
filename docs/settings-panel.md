@@ -170,7 +170,8 @@ unlocking, and each container's engine is disabled while it is on. It is bound t
 `NS.State.testMode` through `Preview.SetTestMode`, the one writer `/am test` and the launcher menu's
 *Test mode* entry also use: off after a reload, ended when combat starts (`PLAYER_REGEN_DISABLED`), and a
 start in combat is refused with one gray line, the checkbox reading false again. Its default is
-false, so *Reset all settings* ends it too.
+false, declared by the composer itself since OptionsComposeMaster minor 2 (LibKa0s v1.130.0), so
+*Reset all settings* ends it too.
 
 **Two rows in the Master controls group draw nothing** (skipRender): the first-run preset picker's
 latches, `presets.pickerSeen` (this profile has closed the picker) and `global.presets.pickerSeen`

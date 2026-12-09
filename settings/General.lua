@@ -40,7 +40,8 @@ local _, NS = ...
 -- own. The composer emits it from `testModePath` beside Minimap button; it is a SESSION row bound to
 -- NS.State.testMode through modules/Preview.lua's Preview.SetTestMode, the one writer `/am test` and
 -- the launcher menu's Test mode entry also use. Off after a reload, ended when combat starts, refused in
--- combat, and ended by Reset all settings (the row's default is false).
+-- combat, and ended by Reset all settings: the composed row declares `default = false` itself
+-- (OptionsComposeMaster minor 2, LibKa0s v1.130.0), so the host no longer patches it on.
 --
 -- THE MINIMAP ROW'S PATH IS UNPREFIXED AND ABSOLUTE, `global.minimap.shown` (NS.MINIMAP_PATH,
 -- published by settings/Schema.lua), and that is not an oversight of the empty prefix above: the
@@ -165,7 +166,6 @@ for _, row in ipairs(masterRows) do
             end
             NS.Preview.SetTestMode(v)
         end
-        row.default = false
         row.onChange = function() end
     end
 end

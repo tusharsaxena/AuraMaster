@@ -2056,7 +2056,7 @@ Total.
 - options descriptor: OpenOptionsPage opens a registered page's category, a section's through Containers, and falls back to the panel otherwise
 - options descriptor: every stub composer answers an empty row list
 
-### test_pages_general.lua (37)
+### test_pages_general.lua (38)
 
 - general: the Enable checkbox writes the master switch through the seam
 - general: the four show-or-hide master rows are visibility passes; Master scale re-applies
@@ -2065,6 +2065,7 @@ Total.
 - general: the Test mode checkbox shows the placeholders without unlocking, and reads the mode back (B1)
 - general: a Test mode start in combat is refused and the checkbox reads false again (B1)
 - general: combat starting ends test mode, and Reset all settings ends it too (B1)
+- general: the Test mode row's default is the composer's, not a host patch (OptionsComposeMaster minor 2)
 - general: Hide Blizzard buffs reparents BuffFrame away, and back to where it was
 - general: the Blizzard-frame rows draw on Master controls, after Test mode and before the reset pair, under no heading
 - general: the Blizzard-frame rows re-apply no container
@@ -3206,7 +3207,7 @@ Total.
 | test_debug_library_lines.lua | 11 |
 | test_optionssetup.lua | 21 |
 | test_options_descriptor.lua | 19 |
-| test_pages_general.lua | 37 |
+| test_pages_general.lua | 38 |
 | test_skinsetup.lua | 21 |
 | test_skin_surfaces.lua | 7 |
 | test_skin_hud.lua | 12 |
@@ -3270,4 +3271,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2660** |
+| **Total** | **2661** |
