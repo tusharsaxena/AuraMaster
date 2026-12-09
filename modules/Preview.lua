@@ -20,6 +20,32 @@ local Preview = NS.Preview
 
 local C = NS.Constants
 
+--- Whether a START must be refused because combat is on: traced and said in gray when it is.
+local function refusedInCombat(on)
+    if not (on and InCombatLockdown()) then return false end
+    if NS.Debug then NS.Debug("Preview", "test mode refused (in combat)") end
+    NS.Printf("|cff808080%s|r", NS.L["Test mode can't start in combat."])
+    return true
+end
+
+--- Hold `full` as the FULL state, and whether that changed it. A change dresses every container
+--- again, the same containers previewing with their other set.
+local function holdFull(full)
+    if NS.State.testFull == full then return false end
+    NS.State.testFull = full
+    local CM = NS.ContainerManager
+    for _, inst in pairs(CM and CM.instances or {}) do
+        inst.previewDirty = true
+    end
+    return true
+end
+
+--- The [Preview] line's word for the mode switched to.
+local function modeWord(on, full)
+    if not on then return "off" end
+    return full and "on, full" or "on"
+end
+
 --- Turn test mode on or off: every container shows its placeholder auras while it is on
 --- (preview-mode, options-ui-§15). Session-only, never saved. A START in combat is refused with one
 --- gray line and changes nothing (the checkbox then reads false again); combat ending it is
@@ -36,30 +62,19 @@ local C = NS.Constants
 --- start, and the mode ending, puts the default set back (NS.State.testFull).
 --- @return boolean  whether test mode is now what was asked for
 function Preview.SetTestMode(on, why, full)
-    on = on and true or false
-    full = (on and full) and true or false
-    if on and InCombatLockdown() then
-        if NS.Debug then NS.Debug("Preview", "test mode refused (in combat)") end
-        NS.Printf("|cff808080%s|r", NS.L["Test mode can't start in combat."])
-        return false
-    end
+    on = not not on
+    full = on and not not full
+    if refusedInCombat(on) then return false end
     local moved = NS.State.testMode ~= on
-    if NS.State.testFull ~= full then
-        NS.State.testFull = full
-        -- The same containers keep previewing, so each is dressed again with its other set.
-        for _, inst in pairs(NS.ContainerManager and NS.ContainerManager.instances or {}) do
-            inst.previewDirty = true
-        end
-        moved = moved or on
-    end
+    -- A FULL flip while on is a switch too; while off it only clears the held state.
+    if holdFull(full) then moved = moved or on end
     if moved then
         NS.State.testMode = on
-        if why and NS.Debug then
-            NS.Debug("Preview", "test mode %s (%s)", on and (full and "on, full" or "on") or "off", why)
-        end
+        if why and NS.Debug then NS.Debug("Preview", "test mode %s (%s)", modeWord(on, full), why) end
         NS.bus:SendMessage(NS.MSG.VISIBILITY_CHANGED)
     end
-    if NS.Helpers and NS.Helpers.RefreshScalars then NS.Helpers.RefreshScalars() end
+    local H = NS.Helpers
+    if H and H.RefreshScalars then H.RefreshScalars() end
     return true
 end
 

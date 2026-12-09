@@ -173,6 +173,25 @@ test("coverage: test mode switched outside the seam says who switched it; the ch
     assertEqual(dump(lines), "[Preview] test mode on (/am test) | [Preview] test mode off (combat started)")
 end)
 
+test("coverage: the FULL state's flips while on are switches too: a line and a VISIBILITY_CHANGED each (TS-4)", function()
+    local NS = fresh()
+    local lines = record(NS, { Preview = true })
+    local sent = { 0 }
+    NS.NewBusTarget():RegisterMessage(NS.MSG.VISIBILITY_CHANGED, function() sent[1] = sent[1] + 1 end)
+    assertTrue(NS.Preview.SetTestMode(true, "/am test", true))
+    -- red under: a repeated full start written again
+    assertTrue(NS.Preview.SetTestMode(true, "/am test", true))
+    assertTrue(NS.Preview.SetTestMode(true, "/am test"))
+    assertTrue(NS.Preview.SetTestMode(true, "/am test"))
+    assertTrue(NS.Preview.SetTestMode(false, "/am test", true))
+    assertFalse(NS.State.testFull, "`full` with off holds nothing")
+    assertTrue(NS.Preview.SetTestMode(false, "/am test"))
+    -- red under: a full flip while on sending nothing (the placeholders keep the other set)
+    assertEqual(dump(lines), "[Preview] test mode on, full (/am test) | [Preview] test mode on (/am test)"
+        .. " | [Preview] test mode off (/am test)")
+    assertEqual(sent[1], 3, "one VISIBILITY_CHANGED per switch")
+end)
+
 test("coverage: the stand-down and the stand-up are one [Lifecycle] line each, the library's, naming the holds", function()
     local NS = fresh()
     local lines = record(NS, { State = true, Lifecycle = true })

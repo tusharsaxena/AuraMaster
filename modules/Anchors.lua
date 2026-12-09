@@ -1301,18 +1301,24 @@ function Anchors.CarriesTestStrip(container)
     return not hasAfterFollower(container)
 end
 
+--- Whether `container` shows its test-mode strip on this pass: `on`, a placeholder block to sit on,
+--- and nothing joined to its top edge.
+local function testStripWanted(container, on)
+    return not not (on and container.previewExtent and Anchors.CarriesTestStrip(container))
+end
+
 --- Show `container`'s test-mode strip while `on` (it previews) and it carries one, docked on its
 --- drag strip, and hide it otherwise. Run from Container:ApplyVisibility after the drag strip and the
 --- label, which it stacks beyond. While the drag strip is hidden (locked) nothing else placed the
 --- extent this pass, so the stack is placed here (Anchors.PlaceStrips).
 function Anchors.UpdateTestStrip(container, on)
-    on = (on and container.previewExtent and Anchors.CarriesTestStrip(container)) and true or false
+    on = testStripWanted(container, on)
     local strip = container.testStrip
     if on and not strip then
         strip = buildTestStrip(container)
         container.testStrip = strip
     end
-    container.testStripShown = (on and strip) and true or false
+    container.testStripShown = on and not not strip
     Anchors.UpdateTestBadge(container, on and not strip)
     if not strip then return end
     if on and not container.testStripDocked then

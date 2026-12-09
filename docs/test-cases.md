@@ -1983,7 +1983,7 @@ Total.
 - bulklog: Bulk.Run stays silent only when its act sets info.profileReset, the profile reset's signal
 - bulklog: a library Defaults a row's onChange stops counts the write it stored
 
-### test_debug_coverage.lua (10)
+### test_debug_coverage.lua (11)
 
 - coverage: a held apply is traced once while the hold lasts, however many edges flush it (quiet steady state)
 - coverage: with logging off a hold builds and records nothing, so turning logging on traces it
@@ -1992,6 +1992,7 @@ Total.
 - coverage: the checkbox's test-mode start refused while disabled names the guard
 - coverage: a Blizzard-frame toggle held by combat writes its flush line once combat ends, and only then
 - coverage: test mode switched outside the seam says who switched it; the checkbox's row does not repeat its [Set] line
+- coverage: the FULL state's flips while on are switches too: a line and a VISIBILITY_CHANGED each (TS-4)
 - coverage: the stand-down and the stand-up are one [Lifecycle] line each, the library's, naming the holds
 - coverage: a stand-down combat holds says so, and its finish after combat is traced
 - coverage: the [Init] line names a missing optional library and a stand-down, once per enable
@@ -3203,7 +3204,7 @@ Total.
 | test_diagnostics.lua | 50 |
 | test_diagnostics_situations.lua | 4 |
 | test_bulklog.lua | 20 |
-| test_debug_coverage.lua | 10 |
+| test_debug_coverage.lua | 11 |
 | test_debug_library_lines.lua | 11 |
 | test_optionssetup.lua | 21 |
 | test_options_descriptor.lua | 19 |
@@ -3271,4 +3272,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2661** |
+| **Total** | **2662** |
