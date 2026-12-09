@@ -40,11 +40,11 @@ local PAGE = "containers"
 local GROUP = L["General"]
 
 -- options-ui-§7: the tab is the GROUP's heading, and a subgroup is what breaks a tab up inside
--- itself. Only one setting row may lead a tab unheaded, the master switch, so Enable this container
--- leads alone (`solo`) and Name joins Unit, Aura type and Style under one subsection (settings rework
--- 2026-12-09, D-5, Q2). The subsection had carried Unit, Aura type and Style since batch 8 (owner,
--- from a screenshot), worded the way a player would ask it rather than after the field names, which
--- would only repeat the labels immediately under it.
+-- itself. Only one setting row may lead a tab unheaded, the governing row (U-05b), which here is the
+-- master switch, so Enable this container leads alone (`solo`) and Name joins Unit, Aura type and
+-- Style under one subsection (settings rework 2026-12-09, D-5, Q2). The subsection had carried Unit,
+-- Aura type and Style since batch 8 (owner, from a screenshot), worded the way a player would ask it
+-- rather than after the field names, which would only repeat the labels immediately under it.
 local S_SHOWS = L["Name and what it shows"]
 
 -- Changing what a container IS changes which rows other pages offer (buff categories are not

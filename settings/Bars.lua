@@ -36,6 +36,8 @@ local JUSTIFY = NS.Choices(C.JUSTIFY, C.JUSTIFY_LABELS)
 -- then the Spark effect (settings rework 2026-12-09, D-1). S-1 had already folded a two-slider Size tab
 -- in here; the rework folds the old Background and border tab in too, which takes the strip to six
 -- tabs, the most a rail entry may carry (options-ui-§13), and names the tab Bar (options-ui-§16, Q3).
+-- The entry is itself the styled surface, with no switch, identity or acts of its own, so its first
+-- tab is Bar and not General (options-ui-§13, "The first tab is General where it holds the basics").
 
 NS.RegisterSchemaRows({
     { path = P .. "width", page = PAGE, group = G_BAR, subgroup = L["Size"], type = "number", min = 40, max = 600, step = 1,

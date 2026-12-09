@@ -475,7 +475,7 @@ selected, with the page moved to General/General) on one row. With no container,
 
 | Row | Path | Type | Behavior |
 |---|---|---|---|
-| Enable this container | `container.enabled` | bool | The tab's master switch: first, alone on its line (`solo`) and unheaded, the one setting row options-ui-§7 lets lead a tab without a heading. A disabled container keeps its settings. Labeled *Enabled* until item 020 (AUR-L-new5, options-ui-§21's act names) |
+| Enable this container | `container.enabled` | bool | The tab's master switch: first, alone on its line (`solo`) and unheaded, the tab's one unheaded setting row, a governing row of options-ui-§7's kind (a) (U-05b). A disabled container keeps its settings. Labeled *Enabled* until item 020 (AUR-L-new5, options-ui-§21's act names) |
 | *Name and what it shows* | — | subsection | An options-ui-§7 subgroup heading over the four rows below. Unit, Aura type and Style took it in batch 8 (as *What it shows, and how*); the settings rework 2026-12-09 (D-5, Q2) moved Name under it too, where it had sat unheaded beside Enable |
 | Name | `container.name` | string, edit box | Non-blank; Enter applies; made unique; renames the handle and every picker; never reset (`noReset`) |
 | Unit | `container.unit` | string | `player` / `target` / `focus` / `pet`, each in its own color (`C.UNIT_TOKENS`, drawn through `NS.PanelEscape`, so they follow the skin with the Scope cleared); structural |
@@ -495,7 +495,9 @@ are never copied: the Layout choice copies `container.layout` alone, the Scale a
 Growth subsection, never where the container sits or what it attaches to, and its label says so since
 item 020 (AUR-L30). The page's **Defaults** tooltip reads "Restore every tab of the entry selected on
 the left, for the container in the band, to its defaults. On General: Enable this container, Unit,
-Aura type and Style; its name is kept." (AUR-L-new6).
+Aura type and Style; its name is kept." (AUR-L-new6). The fixed sentence opens it and the second
+sentence follows it, which options-ui-§13 allows: a sentence after the opening may name a row reset
+here that is drawn elsewhere, or a value kept.
 
 ### Filters (57 rows, `settings/Filters.lua`) — a section of Containers (#6)
 
@@ -697,7 +699,7 @@ note under its heading.
 
 | Row | Path | Type | Behavior |
 |---|---|---|---|
-| Attach to | `container.attach.mode` | string | Screen / Another container / Named frame; structural. Switching to Another container with a target already stored asks first when that target's chain flows differently (GC-1, below). While unlocked, a drag's drop writes the whole `container.attach` section (issue #22, `docs/data-flow.md` → *Drag to attach*): dropped near another container it attaches there, asking first the same way, and an attached one dropped away from every container goes back to Screen at the drop |
+| Attach to | `container.attach.mode` | string | Screen / Another container / Named frame; structural. Leads the tab unheaded as a governing row of options-ui-§7's kind (b), a selector whose value picks the subsections drawn below it (U-05b); it is no master switch, because Growth always shows. Switching to Another container with a target already stored asks first when that target's chain flows differently (GC-1, below). While unlocked, a drag's drop writes the whole `container.attach` section (issue #22, `docs/data-flow.md` → *Drag to attach*): dropped near another container it attaches there, asking first the same way, and an attached one dropped away from every container goes back to Screen at the drop |
 | *Screen:* Screen anchor point / This container anchor point | `container.position.relativePoint` / `.point` | string | The screen point the position is measured from, on the left / the corner of the container's **first aura** placed there, on the right; set by dragging. The same order and names as the two attached modes since AUR-L08 (they read *Point* / *Relative point*, this container first, until then); `/am list` follows the order |
 | *Screen:* X position / Y position | `container.position.x` / `.y` | number −2000–2000 | Measured from the screen anchor point (*X* / *Y* until AUR-L08) |
 | *Another container:* Parent container | `container.attach.container` | number (dropdown) | Labeled "Parent container" (the owner, 2026-09-26; the banner picker keeps "Container"). None, then every other container by name (B2-2); a choice that would loop is refused; one whose chain flows differently asks first (GC-1, below); structural, and it re-applies the container it left. Beside it (`pairWith`) a read-only line, "Its *point* joins the *relative point* of '*target*'", names the two points in effect, picked or Automatic (`Anchors.AttachPoints`, batch 11 G2) |
@@ -883,6 +885,7 @@ or `Cooldown` it would have landed arbitrarily. Item 020 (AUR-L15) answers that 
 first tab is **General**, as on Text style, holding *Size* and then *Cooldown*. It is a group change
 only (`settings/Icons.lua`); the section has five tabs, from six. Bar style's first tab is *Bar* since
 the settings rework 2026-12-09 (Q3): it holds the bar's whole look, and options-ui-§16 names it. The
+entry has no switch, identity or acts of its own, so options-ui-§13 names its first tab Bar, not General. The
 same rework took the *Border* heading off the Border tab (D-2): the tab holds one subject, so a heading
 would only restate it. Icon style keeps the Border tab where Bar style folded its border into Bar
 (T-5): there is no tab-count pressure, and the status-bar clause does not reach an icon.

@@ -393,7 +393,8 @@ NS.RegisterSchemaRows({
     {
         -- The selector of the switched subsections below: the library redraws the tab when it
         -- changes, from the panel, `/am set` or a reset alike. Its onChange only starts or ends an
-        -- attachment (the new one's default side, E5).
+        -- attachment (the new one's default side, E5). It leads the tab unheaded as a governing
+        -- selector (options-ui-§7, U-05b (b)): Growth always shows, so it is no master switch.
         path = MODE, page = PAGE, group = G_POSITION, type = "string", onChange = modeChanged,
         -- Asks first when a stored target would change how it flows (GC-1): panel only.
         confirmWrite = confirmMode,
@@ -581,7 +582,7 @@ NS.RegisterSchemaRows(labelFont)
 
 -- Placement after the font block, so the tab reads Show / Font / Placement like every text tab on
 -- Bar style and Icon style (settings rework 2026-12-09, D-3): the rows were unheaded under Show name
--- label, and options-ui-§7 lets only the master switch lead a tab unheaded.
+-- label, and options-ui-§7 lets only one setting row, the governing row (U-05b), lead a tab unheaded.
 NS.RegisterSchemaRows({
     -- Stored AUTO until the player picks (B9 E7); the dropdown shows the justify in effect through
     -- panelGet, never AUTO itself, and the row's reset writes AUTO back (the template's value).
