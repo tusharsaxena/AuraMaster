@@ -137,11 +137,10 @@ StaticPopupDialogs["AURAMASTER_DELETE_CONTAINER"] = {
     whileDead    = true,
     hideOnEscape = true,
     OnAccept     = function(_, data)
-        -- The same gate as /am delete: a popup accepted after combat started must not tear down.
-        if InCombatLockdown() then
-            if NS.Debug then NS.Debug("Containers", "delete %s refused (in combat)", data) end
-            return printf("|cff808080%s|r", L["cannot delete a container during combat — its display cannot be torn down until combat ends"])
-        end
+        -- A popup accepted after combat started must not tear down. The settings page's refusal is
+        -- the library's (options-ui-§2): its one gray notice per combat and its Cfg line. `/am delete`
+        -- is a slash verb and keeps this addon's own sentence (settings/Slash.lua).
+        if H.RefuseInCombat("delete", "container") then return end
         if data and CM.Delete(data) then H.RefreshAllPanels() end
     end,
 }
@@ -149,6 +148,8 @@ StaticPopupDialogs["AURAMASTER_DELETE_CONTAINER"] = {
 local function doDelete()
     local cfg, id = NS.ActiveContainer()
     if not id then return end
+    -- Refused on the press too, so no confirmation opens in combat (options-ui-§2).
+    if H.RefuseInCombat("delete", "container") then return end
     local popup = StaticPopup_Show("AURAMASTER_DELETE_CONTAINER", tostring(cfg.name))
     if popup then popup.data = id end
 end

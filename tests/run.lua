@@ -201,6 +201,7 @@ Kit.run{
         "test_pages_filters",
         "test_pages_flush_notes",
         "test_pages_stray_rows",
+        "test_settings_refuse_combat",
         "test_pages_filters_overrides",
         "test_pages_situations",
         "test_pages_layout",

@@ -396,10 +396,6 @@ test("slash: /am resetall in combat resets the profile and parks what it drops (
     resetsUnderLockdown(function(NS2) NS2.Slash:OnSlash("resetall") end)
 end)
 
-test("slash: the General Reset-all popup in combat resets the profile and parks what it drops (options-ui-§12)", function()
-    resetsUnderLockdown(function(_, mocks) mocks.StaticPopupDialogs.AURAMASTER_RESET_ALL.OnAccept() end)
-end)
-
 test("slash: /am new in combat refuses in gray and creates nothing", function()
     local NS2, mocks = fresh()
     local lines = capture(mocks)

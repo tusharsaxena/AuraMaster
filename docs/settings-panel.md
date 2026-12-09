@@ -75,6 +75,17 @@ layout after it; the earlier names are noted where a row moved.
   closed. At `PLAYER_REGEN_ENABLED` the cover lifts and the page draws from current state, so a value
   `/am set` changed in combat shows. This addon adds no page or tab guard of its own. Opening the
   window or a category is refused under lockdown with the library's gray notice.
+- **A confirmation a settings control opens is refused in combat through the library** (LibKa0s
+  v1.130.0, `O.RefuseInCombat`, options-ui-§2). A StaticPopup sits above the cover, so it can be
+  accepted mid-pull. Every one this addon opens from a page asks `H.RefuseInCombat(kind, subject)` on
+  its press and again at the top of its `OnAccept`, and a refused act writes nothing: Delete
+  container (`delete container`), the attach question (`set <path>` on the press, `attach container`
+  on the accept), Delete this category (`delete category`), Forget unreadable categories (`forget
+  categories`), Reset all settings (`reset all`) and the Presets tab's Apply preset… (`preset
+  <name>`). The refusal is the library's: one gray notice per combat and one `Cfg` line per act,
+  never a sentence of this addon's. The slash verbs keep their own rules: `/am delete` refuses with
+  its own line, `/am resetall` resets in combat and parks what the reset drops, and the preset confirm
+  `/am preset` or the first-run window opened keeps `NS.Presets.Apply`'s own refusal.
 
 ## The container banner and the one-row band
 
@@ -450,8 +461,8 @@ the library draws itself through the page's chrome) and the panel's `OnHide` all
 `settings/OptionsSetup.lua`'s leave record, and a profile change restores through
 `modules/Presets.lua`'s own profile-event path. The tab ends only a preview it started
 (`NS.Presets.Previewed`'s token), so a preview the first-run picker has up is the picker's. In combat
-a pick and Apply preset… are refused on a gray combat line; combat's start has already ended the
-preview by then (`docs/module-map.md` → *Presets*).
+a pick is refused on a gray combat line and Apply preset… by the library's refusal (above); combat's
+start has already ended the preview by then (`docs/module-map.md` → *Presets*).
 
 ### Containers (5 rows, `settings/Containers.lua`)
 
@@ -735,8 +746,9 @@ vertically), nothing is written: the rows' `confirmWrite` hands the write to the
 on the stored value. The popup reads "Attach '*child*' to '*target*'? '*child*' will fill and grow
 like '*root*' (*the changed settings*). Its own Growth settings are kept and come back if you detach
 it.", plus " *n* container(s) attached to it follow too." when others follow it. **Attach** writes
-through the seam, whose validate checks the loop again; in combat, or once its target has been
-deleted while the popup was up, it is refused with a gray line.
+through the seam, whose validate checks the loop again. In combat it is refused through the library
+(`O.RefuseInCombat`, above), and once its target has been deleted while the popup was up it is
+refused with a gray line.
 **Cancel** writes nothing. It asks on the Parent container row in container mode, and on Attach to when
 switching to Another container with a target already stored; a matching flow, None and every other
 write attach at once. `/am set` and the resets never ask: an attachment they make that changes the

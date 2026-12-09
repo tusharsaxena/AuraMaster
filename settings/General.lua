@@ -97,7 +97,12 @@ local masterRows, masterTail = H.MasterControls({
     minimapPath      = MINIMAP_PATH,
     testModePath     = TEST_MODE_PATH,
     onResetPosition  = function() NS.ContainerManager.ResetPositions() end,
-    onResetAll       = function() StaticPopup_Show("AURAMASTER_RESET_ALL") end,
+    -- Refused on the press in combat (options-ui-§2), so no confirmation opens; `/am resetall`
+    -- keeps this addon's own rule.
+    onResetAll       = function()
+        if H.RefuseInCombat("reset", "all") then return end
+        StaticPopup_Show("AURAMASTER_RESET_ALL")
+    end,
     extra            = BLIZZARD_FRAME_ROWS,
 })
 
@@ -295,7 +300,9 @@ NS.RegisterSchemaRows({
 })
 
 -- Reset all settings: options-ui-§12's one wording, verbatim, and the same act as Profiles →
--- Reset Profile.
+-- Reset Profile. Its accept is refused in combat through the library, as every settings-page
+-- confirmation is (options-ui-§2, LibKa0s v1.130.0). `/am resetall` is a slash verb, not the options
+-- surface, so it keeps this addon's own rule: it resets in combat and parks what the reset drops.
 StaticPopupDialogs["AURAMASTER_RESET_ALL"] = {
     text         = L["Reset this profile to the addon's defaults? Everything you have configured or added in it is discarded — your other profiles are not affected."],
     button1      = L["Yes"],
@@ -304,7 +311,7 @@ StaticPopupDialogs["AURAMASTER_RESET_ALL"] = {
     whileDead    = true,
     hideOnEscape = true,
     OnAccept     = function()
-        -- Not refused in combat, like /am resetall: Reset Profile takes the parked teardown there.
+        if H.RefuseInCombat("reset", "all") then return end
         if NS.Helpers and NS.Helpers.RestoreAllDefaults then
             NS.Helpers.RestoreAllDefaults()
             print(L["All settings reset to defaults."])

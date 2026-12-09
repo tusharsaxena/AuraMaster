@@ -19,7 +19,7 @@ check's number is not reused. Checks with no recorded pass, and checks new or co
 | PANEL-1 to PANEL-29 | Settings panel and launcher | The tree, landing page, General page, the Containers band and rail, the Blizzard-frame switches, the minimap button and broker |
 | PROFILE-1 to PROFILE-13 | Profiles | The Profiles page, the `/am profile` verb, and what a profile holds |
 | STATE-1 to STATE-5 | Master switch | Enable and disable, visibility, the inert disabled addon |
-| COMBAT-1 to COMBAT-7 | Combat and restrictions | Deferred changes, the settings lock, resets in combat, Mythic+ keys |
+| COMBAT-1 to COMBAT-8 | Combat and restrictions | Deferred changes, the settings lock, resets in combat, Mythic+ keys, the settings confirmations refused in combat |
 | DIAG-1 to DIAG-22 | Debug, diagnostics, perf | The debug console, bulk `[Set]` lines, `/am diagnostics`, `/am perf`, the event trace, resizing the console, its copy window and the perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own lines (a slash refusal, a stand-down edge, the launcher's at-enable line) |
 | CONT-1 to CONT-38 | Containers | Create, duplicate, delete, rename, copy; handles, strips, the close mark and the settings mark, their order and tints, the strip's right-click; test mode (no TEST marker on a locked container, the strip's TEST tag, the docked test-mode strip); unit swaps; empty placeholders; the library's unlock anchor (PS-AM: where the strip sits on every move, the test strip docked on it, the flip off the screen's top, secret geometry); a full container in test mode (`/am test full`) |
 | FILT-1 to FILT-67 | Filters and spell categories | Cast by, the category grids, Overrides, the add-a-spell box, aura ids, your own categories, weapon enchants and their names, the help marks' art, where spell lists apply, the Situations tab, its zones and its Unit type gate |
@@ -514,7 +514,8 @@ Result: pass (owner-marked 2026-10-10)
 **COMBAT-6. Reset all in combat.** In combat, `/am resetall` → the profile resets, its
 acknowledgment prints, and no gray line. Open General → **Reset all settings** before a pull, leave
 the popup up, pull, then **Yes** in combat → the same. Clicking the button itself in combat is
-refused by the settings lock. Result: pass (owner-marked 2026-10-10)
+refused by the settings lock. The popup half is superseded by COMBAT-8 from LibKa0s v1.130.0.
+Result: pass (owner-marked 2026-10-10)
 
 **COMBAT-7. A reload inside a key.** In a Mythic+ key, out of combat between pulls, `/reload` →
 every container draws right after the loading screen (the buffs you carry show), not only once the
@@ -522,6 +523,17 @@ key ends. `/am debug on`, then `/am diagnostics` → `apply queue: all=false`, a
 reads `engine=yes`. Pull the next pack → auras appear and time down in every container as usual.
 This needs auras secret out of combat at login, which a key between pulls gives (a PvP match may
 too; unverified). Result: pass (owner-marked 2026-10-10)
+
+**COMBAT-8. Settings confirmations refuse in combat (LibKa0s v1.130.0).** For each of these, open
+its confirmation out of combat, leave it up, pull a dummy, then click **Yes**: Containers → General →
+**Delete container…**; Layout → *Attach to* a container that flows differently (the attach
+question); General → Spell categories → **Delete this category…** on one of yours; General →
+**Reset all settings**; General → Presets → pick a preset → **Apply preset…**. Each time nothing
+changes, and the first refusal of the combat prints the library's one gray "settings are locked
+during combat" line. A second refusal in the same combat prints nothing more. No "cannot delete a
+container during combat" line comes from the popup. `/am delete` in combat still prints that line,
+`/am resetall` in combat still resets, and `/am preset intermediate` → **Yes** in combat still prints
+"cannot apply a preset during combat". Result:
 
 ## Debug, diagnostics and perf
 
@@ -686,7 +698,8 @@ so these run from chat and from a popup opened before the pull. In combat, `/am 
 "cannot create a container during combat — it would not be drawn or placed until combat ends" line.
 Out of combat click **Delete** and leave the popup up, pull a dummy, then click the popup's **Yes** →
 the gray "cannot delete a container during combat — its display cannot be torn down until combat ends"
-line; `/am delete` in combat → the same line. Nothing is created or removed. Result: pass (owner-marked 2026-10-10)
+line; `/am delete` in combat → the same line. Nothing is created or removed. The popup half is
+superseded by COMBAT-8 from LibKa0s v1.130.0. Result: pass (owner-marked 2026-10-10)
 
 **CONT-4. Copy settings from.** Containers → General → **Copy settings from** → pick a source and
 *Bar style* → the selected container takes only the source's bar look; its name and position are

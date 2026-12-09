@@ -833,10 +833,11 @@ test("layout: canceling the attach popup stores nothing, and accepting it in com
     local chat = P.chat()
     m.__lockdown = true
     dialog.OnAccept(popups[1], popups[1].data)
-    -- red under: OnAccept without its InCombatLockdown gate
+    -- red under: OnAccept without its combat refusal
     assertEqual(NS.Database.FindContainer(2).attach.container, 0, "refused in combat")
     assertEqual(#chat, 1, "one refusal")
-    assertTrue(chat[1]:find("|cff808080", 1, true) ~= nil, "gray: " .. chat[1])
+    -- The library's words since LibKa0s v1.130.0 (O.RefuseInCombat, options-ui-§2), never this addon's.
+    assertTrue(chat[1]:find("settings are locked during combat", 1, true) ~= nil, "the library's notice: " .. chat[1])
     m.__lockdown = false
 end)
 

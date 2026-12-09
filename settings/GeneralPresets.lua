@@ -89,9 +89,13 @@ local function stop()
     redraw()
 end
 
+--- Apply: refused on the press in combat through the library, so no confirmation opens, and the
+--- confirm it opens is marked as the settings page's, so its accept is refused the same way
+--- (options-ui-§2).
 local function apply()
-    if owns() then return NS.ConfirmPreview(state.sel, state.look, state.mode) end
-    return NS.ConfirmPreset(state.sel, state.look, state.mode)
+    if H.RefuseInCombat("preset", state.sel) then return end
+    if owns() then return NS.ConfirmPreview(state.sel, state.look, state.mode, true) end
+    return NS.ConfirmPreset(state.sel, state.look, state.mode, true)
 end
 
 -- ---------------------------------------------------------------------------

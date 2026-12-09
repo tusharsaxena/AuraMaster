@@ -142,6 +142,12 @@ local function confirmFirst(path, value)
     local _, id = NS.ActiveContainer()
     local which, text = row.confirmWrite(value, id)
     if not which then return false end
+    -- No confirmation opens in combat: the press is refused through the library (options-ui-§2),
+    -- and the panel redraws to the stored value.
+    if NS.Helpers.RefuseInCombat("set", path) then
+        NS.RequestPanelRefresh()
+        return true
+    end
     local popup = StaticPopup_Show(which, text)
     if popup then popup.data = { path = path, value = value, id = id } end
     NS.RequestPanelRefresh()

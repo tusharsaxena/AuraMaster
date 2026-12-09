@@ -1796,7 +1796,7 @@ Total.
 - disabled: a profile switch while disabled builds nothing until enable
 - disabled: a profile switch while down, then a stand-up in combat, keeps a reused id parked
 
-### test_slash.lua (35)
+### test_slash.lua (34)
 
 - slash: every command is a positional {name, desc, fn} triple
 - slash: the reserved verbs are all present
@@ -1821,7 +1821,6 @@ Total.
 - slash: a name two containers share is refused, not guessed
 - slash: /am delete in combat refuses in gray and keeps the container
 - slash: /am resetall in combat resets the profile and parks what it drops (options-ui-§12)
-- slash: the General Reset-all popup in combat resets the profile and parks what it drops (options-ui-§12)
 - slash: /am new in combat refuses in gray and creates nothing
 - slash: /am pick starts the frame picker for the selected container
 - slash: /am resetall and the General reset print the same line
@@ -2427,6 +2426,16 @@ Total.
 - stray rows: every General tab draws no row under another subsection's heading
 - stray rows: every Containers section draws none, for a container drawn as bars, icons and text
 
+### test_settings_refuse_combat.lua (7)
+
+- refuse in combat: Delete container refuses on the press and on the accept, in the library's words
+- refuse in combat: the attach confirmation's accept writes nothing
+- refuse in combat: Delete this category refuses on the press and on the accept
+- refuse in combat: Forget unreadable categories refuses on the press and on the accept
+- refuse in combat: Reset all settings refuses on the press and on the accept; /am resetall does not
+- refuse in combat: the Presets tab refuses on the press, and its confirm's accept; /am preset's keeps Apply's own
+- refuse in combat: out of combat every act runs, and nothing is refused
+
 ### test_pages_filters_overrides.lua (17)
 
 - filters: Overrides replaces Always / never, with a Whitelist and a Blacklist section
@@ -2950,7 +2959,7 @@ Total.
 
 - prose: no authored file carries a British spelling from localization-§5's published list
 - prose: the gate carries localization-§5's two lists whole, and nothing of its own
-- prose: the exclusions this repository declared suppressed 19 of 291 tracked authored file(s), by: docs/spell-research/ [skipDirs in tests/prose_waivers.lua] (19): docs/spell-research/2026-09-20/ANALYSIS.md, docs/spell-research/2026-09-20/DIFF.md, docs/spell-research/2026-09-20/SOURCES.md, and 16 more (list bounded)
+- prose: the exclusions this repository declared suppressed 19 of 292 tracked authored file(s), by: docs/spell-research/ [skipDirs in tests/prose_waivers.lua] (19): docs/spell-research/2026-09-20/ANALYSIS.md, docs/spell-research/2026-09-20/DIFF.md, docs/spell-research/2026-09-20/SOURCES.md, and 16 more (list bounded)
 - prose: no path this repository narrows the gate by is loaded by a TOC
 - prose: every path this repository narrows the gate by is one .pkgmeta keeps out of the zip
 - prose self-test: the carve-out suppresses the named generated folder, and only it
@@ -3188,7 +3197,7 @@ Total.
 | test_framepicker.lua | 15 |
 | test_layers.lua | 8 |
 | test_disabled.lua | 19 |
-| test_slash.lua | 35 |
+| test_slash.lua | 34 |
 | test_slash_verbs.lua | 64 |
 | test_diagnostics.lua | 50 |
 | test_diagnostics_situations.lua | 4 |
@@ -3217,6 +3226,7 @@ Total.
 | test_pages_filters.lua | 36 |
 | test_pages_flush_notes.lua | 6 |
 | test_pages_stray_rows.lua | 2 |
+| test_settings_refuse_combat.lua | 7 |
 | test_pages_filters_overrides.lua | 17 |
 | test_pages_situations.lua | 11 |
 | test_pages_layout.lua | 53 |
@@ -3260,4 +3270,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2654** |
+| **Total** | **2660** |

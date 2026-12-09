@@ -167,11 +167,9 @@ StaticPopupDialogs[ATTACH_POPUP] = {
     whileDead    = true,
     hideOnEscape = true,
     OnAccept     = function(_, data)
-        -- The same gate as the Delete popup: one accepted after combat started writes nothing.
-        if InCombatLockdown() then
-            if NS.Debug then NS.Debug("Anchor", "attach refused (in combat)") end
-            return NS.Printf("|cff808080%s|r", L["cannot attach a container during combat; try again when combat ends"])
-        end
+        -- One accepted after combat started writes nothing, refused through the library as every
+        -- settings-page confirmation is (options-ui-§2): its gray notice once per combat, its Cfg line.
+        if H.RefuseInCombat("attach", "container") then return end
         if not data then return end
         -- The popup has no timeout, so its target may have been deleted while it was up; the row's
         -- validate would let a missing id through (a loop check finds no loop), and the write would

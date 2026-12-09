@@ -23,13 +23,14 @@ local addonName, NS = ...
 --                              not leave the window claiming it is still up.
 --   NS.PresetPickerHolding()   true while the window is up or a start is held: core/SkinSetup.lua's
 --                              skin picker waits behind it, so the two never show at once.
---   NS.ConfirmPreset(n, l, m)  apply preset `n` in style `l`, mode `m`, behind the confirm that names
+--   NS.ConfirmPreset(n, l, m, p) apply preset `n` in style `l`, mode `m`, behind the confirm that names
 --                              the count it removes (Replace) or adds (Add): `/am preset <name>`, and
 --                              the Presets tab with no preview of its own up. With the window up, it
 --                              is the player's close of it: latch set, skin picker offered once the
---                              confirm is answered.
---   NS.ConfirmPreview(n, l, m) the same confirm over a preview that stays up while it is open, then
---                              kept: the General page's Presets tab (settings/GeneralPresets.lua).
+--                              confirm is answered. `p` true marks the settings page as the opener,
+--                              so the confirm's accept is refused in combat through the library.
+--   NS.ConfirmPreview(n, l, m, p) the same confirm over a preview that stays up while it is open,
+--                              then kept: the General page's Presets tab (settings/GeneralPresets.lua).
 --   NS.PresetPicker            { frame, Placement }: the window once built, for the suites, and
 --                              Placement(w, h), where it opens on a w x h UIParent (below).
 --
@@ -157,7 +158,12 @@ StaticPopupDialogs[POPUP] = {
     whileDead    = true,
     hideOnEscape = true,
     OnAccept     = function(_, data)
-        if type(data) == "table" and type(data.run) == "function" then data.run() end
+        if type(data) ~= "table" then return end
+        -- Opened from the settings page (the Presets tab), an accept in combat is refused through the
+        -- library, as every settings-page confirmation is (options-ui-§2). `/am preset` and this
+        -- window are not the options surface: their accept keeps NS.Presets.Apply's own refusal.
+        if data.panel and NS.Helpers.RefuseInCombat("preset", data.name) then return end
+        if type(data.run) == "function" then data.run() end
     end,
     -- Every answer hides it (Apply, Cancel, Escape): what waits on the answer runs here, once.
     OnHide       = function(self, data)
@@ -171,7 +177,8 @@ StaticPopupDialogs[POPUP] = {
 --- Ask before `run` when the count is worth asking about: `count` containers the player would lose
 --- (Replace) or the preset's count added (Add). `ask` false runs at once. `after`, when given, runs
 --- once the question is settled: after `run`, or when the confirm hides, whatever the answer.
-local function confirmThen(name, mode, count, ask, run, after)
+--- `panel` true: the settings page opened it (the popup's OnAccept, above).
+local function confirmThen(name, mode, count, ask, run, after, panel)
     if not ask then
         local r = run()
         if after then after() end
@@ -187,7 +194,7 @@ local function confirmThen(name, mode, count, ask, run, after)
     end
     local popup = StaticPopup_Show(POPUP, a1, a2)
     if popup then
-        pending = { run = run, after = after }
+        pending = { run = run, after = after, name = name, panel = panel or nil }
         popup.data = pending
     elseif after then
         after()
@@ -222,8 +229,9 @@ end
 --- restore) first, so the write lands on the player's own containers. With the window up this is the
 --- player's close of it: it goes down with its preview restored, the latch is set, and the skin
 --- picker gets its turn once the confirm is answered (not under it). Refused in combat with Apply's
---- own line. Answers true when the write ran now, nil when it waits for the answer.
-function NS.ConfirmPreset(name, look, mode)
+--- own line. Answers true when the write ran now, nil when it waits for the answer. `fromPanel`: the
+--- settings page asked (confirmThen's `panel`).
+function NS.ConfirmPreset(name, look, mode, fromPanel)
     if InCombatLockdown() then
         return sayGray(L["cannot apply a preset during combat — its containers would not be drawn or placed until combat ends"])
     end
@@ -246,7 +254,7 @@ function NS.ConfirmPreset(name, look, mode)
         if NS.RefreshOptionsPanel then NS.RefreshOptionsPanel() end
         sayApplied(name, look, mode)
         return true
-    end, after)
+    end, after, fromPanel)
 end
 
 --- Keep the preview of preset `name` in style `look`, `mode` "replace" or "add", behind the same
@@ -255,9 +263,9 @@ end
 --- kept (EndPreview(true, mode)) when it is still the one asked about; one ended or swapped since
 --- (the tab left, combat) is restored and the preset applied afresh, so the answer always writes what
 --- the confirm named. With no preview up this is NS.ConfirmPreset. Answers as it does.
-function NS.ConfirmPreview(name, look, mode)
+function NS.ConfirmPreview(name, look, mode, fromPanel)
     local P = NS.Presets
-    if not P.IsPreviewing() then return NS.ConfirmPreset(name, look, mode) end
+    if not P.IsPreviewing() then return NS.ConfirmPreset(name, look, mode, fromPanel) end
     if InCombatLockdown() then
         return sayGray(L["cannot apply a preset during combat — its containers would not be drawn or placed until combat ends"])
     end
@@ -275,7 +283,7 @@ function NS.ConfirmPreview(name, look, mode)
         if NS.RefreshOptionsPanel then NS.RefreshOptionsPanel() end
         sayApplied(name, look, mode)
         return true
-    end)
+    end, nil, fromPanel)
 end
 
 -- ── the lock and test mode ───────────────────────────────────────────────────────────────────

@@ -256,8 +256,8 @@ test("options: opening a page in combat refuses with the canonical gray line", f
         1, true) ~= nil, "canonical: " .. lines[1])
 end)
 
--- The Reset-all popup is not refused in combat: it is Profiles → Reset Profile (options-ui-§12), and
--- tests/test_slash.lua drives it under lockdown through the parked teardown.
+-- Every settings-page confirmation refuses in combat through the library (options-ui-§2, LibKa0s
+-- v1.130.0's O.RefuseInCombat); tests/test_settings_refuse_combat.lua covers each one.
 test("options: the Delete popup refuses in combat", function()
     local NS2, m = fresh()
     local lines = {}
@@ -266,12 +266,11 @@ test("options: the Delete popup refuses in combat", function()
     end)
     m.__lockdown = true
     m.StaticPopupDialogs.AURAMASTER_DELETE_CONTAINER.OnAccept(nil, 2)
-    -- red under: the Delete popup's OnAccept without its InCombatLockdown gate
+    -- red under: the Delete popup's OnAccept without its combat refusal
     assertTrue(NS2.Database.FindContainer(2) ~= nil, "the registry is intact")
     assertEqual(#NS2.Database.GetContainers(), #AM_TEST.STARTERS)
     assertEqual(#lines, 1, "one refusal")
-    assertTrue(lines[1]:find("|cff808080", 1, true) and lines[1]:find("cannot delete a container during combat",
-        1, true) ~= nil, lines[1] or "")
+    assertTrue(lines[1]:find("settings are locked during combat", 1, true) ~= nil, lines[1] or "")
 end)
 
 test("options: the Background block is composed in canonical order, and its tooltips name the background", function()
