@@ -32,6 +32,7 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 | Run | Commit | Tree | Version | Lint w/e | Files | Tests | Perf | NLOC | Funcs | Avg NLOC | Avg CCN | Max CCN | CCN warn | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| [`20261209-221736`](20261209-221736/) | `2fef346` | clean | 1.1.0 | 0/0 | 243 | 2662/1/2663 | pass | 68022 | 7174 | 8.4 | 2.4 | 15 | 0 | **green** |
 | [`20261209-191535`](20261209-191535/) | `f096c4e` | clean | 1.1.0 | 0/0 | 243 | 2661/1/2662 | pass | 67995 | 7168 | 8.4 | 2.4 | 23 | 2 | **green** |
 | [`20261115-144535`](20261115-144535/) | `acb5545` | clean | 1.1.0 | 0/0 | 226 | 2519/1/2520 | pass | 63807 | 6723 | 8.4 | 2.4 | 15 | 0 | **green** |
 | [`20261115-123413`](20261115-123413/) | `317a515` | clean | 1.1.0 | 0/0 | 226 | 2508/1/2509 | pass | 63489 | 6698 | 8.3 | 2.4 | 15 | 0 | **green** |
@@ -66,11 +67,11 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 ## Test suite
 
-**2662 cases** — 2661 passed, 0 failed, 1 skipped. The generated inventory
-[`20261209-191535/test-cases.md`](20261209-191535/test-cases.md) is the authority on which cases existed at this run;
+**2663 cases** — 2662 passed, 0 failed, 1 skipped. The generated inventory
+[`20261209-221736/test-cases.md`](20261209-221736/test-cases.md) is the authority on which cases existed at this run;
 `docs/test-cases.md` is that same list at HEAD.
 
-Moved **2520 → 2662** since the previous run.
+Moved **2662 → 2663** since the previous run.
 
 **1 case(s) reported a `skip`.** A skip is counted in the total and never in `passed`, and at
 the release gate it is NOT EVALUATED rather than passed (`automated-tests-§3`).
@@ -87,32 +88,32 @@ to whoever thinks to open `.luacheckrc`.
 ## Perf
 
 **14 scenarios** from `tests/perf.lua`; the measurements are in
-[`20261209-191535/perf.json`](20261209-191535/perf.json).
+[`20261209-221736/perf.json`](20261209-221736/perf.json).
 
 | `scenario` | `iters` | `ms/iter` | `api/iter` | `bytes/iter` |
 |---|---|---|---|---|
-| `compile` | 2000 | 0.01438 | 0.0 | 4136.0 |
-| `applyPass` | 200 | 2.25516 | 30.0 | 107059.0 |
-| `restyle` | 200 | 1.91421 | 0.0 | 50682.0 |
-| `restyleText` | 200 | 1.12059 | 0.0 | 32067.6 |
-| `restyleTextGlow` | 200 | 4.65726 | 0.0 | 144963.6 |
-| `visibilityPass` | 1000 | 0.03566 | 8.0 | 384.0 |
-| `unitSwap` | 1000 | 0.00450 | 1.0 | 0.0 |
-| `viewSwap` | 1000 | 0.00357 | 0.0 | 0.0 |
-| `viewSwapAbsent` | 1000 | 0.00311 | 0.0 | 0.0 |
-| `probeOverheadOff` | 1000 | 0.03145 | 9.0 | 384.0 |
-| `probeOverheadOn` | 1000 | 0.03822 | 9.0 | 384.5 |
-| `probeAbsent` | 1000 | 0.02707 | 9.0 | 384.0 |
-| `unitAuraFiltered` | 1000 | 0.00020 | 0.0 | 0.0 |
-| `emptyWatchAura` | 1000 | 0.00008 | 0.0 | 0.0 |
+| `compile` | 2000 | 0.00964 | 0.0 | 4136.0 |
+| `applyPass` | 200 | 1.81384 | 30.0 | 107077.0 |
+| `restyle` | 200 | 1.47494 | 0.0 | 50682.0 |
+| `restyleText` | 200 | 0.85996 | 0.0 | 32067.6 |
+| `restyleTextGlow` | 200 | 3.26406 | 0.0 | 144963.6 |
+| `visibilityPass` | 1000 | 0.02282 | 8.0 | 384.0 |
+| `unitSwap` | 1000 | 0.00322 | 1.0 | 0.0 |
+| `viewSwap` | 1000 | 0.00215 | 0.0 | 0.0 |
+| `viewSwapAbsent` | 1000 | 0.00202 | 0.0 | 0.0 |
+| `probeOverheadOff` | 1000 | 0.02270 | 9.0 | 384.0 |
+| `probeOverheadOn` | 1000 | 0.02491 | 9.0 | 384.5 |
+| `probeAbsent` | 1000 | 0.01893 | 9.0 | 384.0 |
+| `unitAuraFiltered` | 1000 | 0.00025 | 0.0 | 0.0 |
+| `emptyWatchAura` | 1000 | 0.00005 | 0.0 | 0.0 |
 
 `perf` never fails a run and never blocks a commit — it is recorded, read and compared, not
 thresholded (`performance-§9`). It does gate the **tag** (`automated-tests-§3`).
 
 ## Complexity watch list
 
-Current as of [`20261209-191535`](20261209-191535/) — **this run's measurement, not its diff.** Max CCN **23** across 7168
-functions, **2** of them warned on; 12 file(s) in the 1000–1500 band and 0 over the 1500 cap
+Current as of [`20261209-221736`](20261209-221736/) — **this run's measurement, not its diff.** Max CCN **15** across 7174
+functions, **0** of them warned on; 12 file(s) in the 1000–1500 band and 0 over the 1500 cap
 (`layout-§1`).
 
 Every row below is generated from this run's own `lizard` output. **The `Disposition` column is
@@ -124,8 +125,8 @@ cell is this file saying something crossed and nobody has ruled on it yet.
 
 | Function | CCN | Location | Disposition |
 |---|---|---|---|
-| `Anchors.UpdateTestStrip` | 16 | `modules/Anchors.lua` | **Peel next** — newly over at this run (test-sim TS-2, `07eb0c7`, the TEST badge fallback); blocks the release gate (zero functions above CCN 15). Guard density, not tangle: four `on and … and true or false` normalizations and two `on and not …` tests over straight-line code; fold the shown/docked predicates into a local |
-| `Preview.SetTestMode` | 23 | `modules/Preview.lua` | **Peel next** — newly over at this run (test-sim TS-4, `b6b65a7`, the FULL state); blocks the release gate (zero functions above CCN 15). Mostly defaulting and guarding (`on and true or false`, `NS.Debug and …`, `NS.ContainerManager and … or {}`) around three real branches: the combat refusal, the full-state redress loop and the moved switch; peel the refusal and the full-state redress into locals |
+
+None.
 
 ### Files by `layout-§1` band
 
@@ -133,7 +134,7 @@ cell is this file saying something crossed and nobody has ruled on it yet.
 |---|---|---|---|
 | 1000–1500 (on notice) | `core/Database_Migrations.lua` | 1298 | Accepted — in the band since the skin steps through v15 (935 → 1076), now 1213 lines with the v19 step (AM-PR04); 16 frozen `Database.MigrateV` step bodies (v2–v15, v17, v19) with their private helpers, 56 functions, max CCN 15 (`Database.MigrateV15`, at the threshold, not over it). Steps are independent and frozen once shipped, so the size is ladder length, not tangle |
 | 1000–1500 (on notice) | `defaults/Presets.lua` | 1009 | Accepted — newly in the band at this run (858 → 1009, the APR and PIT-1 preset rounds), at the band floor; preset data tables plus the pure builder, max CCN 15 (`place`, at the threshold, not over it). The role tables are data, so size is preset count, not tangle; the builder (`sizeTo`, `place`, `P.Build`) is the seam to peel into its own file if it grows |
-| 1000–1500 (on notice) | `modules/Anchors.lua` | 1371 | Accepted — newly in the band at this run (982 → 1068, the skin seam on the unlock furniture); 72 functions, max CCN 13 (`Anchors.FlowRoot`). One concern, where a container sits and its drag handle; the join and snap code are already peeled into `modules/Anchors_Attach.lua` and `modules/Anchors_Snap.lua` |
+| 1000–1500 (on notice) | `modules/Anchors.lua` | 1377 | Accepted — newly in the band at this run (982 → 1068, the skin seam on the unlock furniture); 72 functions, max CCN 13 (`Anchors.FlowRoot`). One concern, where a container sits and its drag handle; the join and snap code are already peeled into `modules/Anchors_Attach.lua` and `modules/Anchors_Snap.lua` |
 | 1000–1500 (on notice) | `modules/Anchors_Snap.lua` | 1164 | Accepted — newly in the band at the 1.1.0 release run (a new file: the snap core for drag to attach, #22); 60 functions, max CCN 15 (`classify`, at the threshold, not over it). One concern, the pair pick and its geometry; `modules/Anchors_SnapRect.lua` already holds the rect reads, and the pick is the next seam if it grows |
 | 1000–1500 (on notice) | `modules/Container.lua` | 1027 | Accepted — newly in the band at this run (928 → 1020), just inside it; 64 functions, max CCN 15 (`ContainerClass.ApplyHang`, at the threshold, not over it). One cohesive class, a live container's anchor, handle and engine lifecycle, with the twin engines already in `modules/Container_Twins.lua` |
 | 1000–1500 (on notice) | `modules/ContainerManager.lua` | 1000 | Accepted — newly in the band at this run (956 → 1000, the preview snapshot and its exact restore, AM-PR03), at the band floor; 68 functions, max CCN 13 (`CM.FlushPending`). One concern, the live containers' lifecycle and the coalesced apply; the preview snapshot and restore is the next seam to peel if it grows |
