@@ -255,7 +255,9 @@ end
 --- over the placeholders: the owner removed that marker (D-14 of Ka0sAddonsCommonTasks
 --- docs/2026-10-30-SKIN_FONTS_AND_FEEDBACK, image-35, where it covered a bar's name). The test mode's
 --- marker is the library's strip, docked outside the block (Anchors.UpdateTestStrip, AD-88-AM;
---- preview-mode's *Where the strip sits*, v2.110.0), and this tag is the drag strip's lock chrome.
+--- preview-mode's *Where the strip sits*, v2.110.0), and this tag is the drag strip's lock chrome. It is
+--- also the whole of the badge that marks the mode when the library is absent and there is no strip
+--- (Anchors.UpdateTestBadge, TS-2), which sits outside the block too.
 function Preview.TestTag()
     return (NS.SkinEscape("sem.warn") or "") .. NS.L["TEST"] .. "|r"
 end

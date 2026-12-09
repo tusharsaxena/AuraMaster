@@ -60,8 +60,8 @@ The lead answered none of them, and left each to Claude's judgment:
 
 | Fix | What | Status | Commit |
 |---|---|---|---|
-| TS-1 | Forever placeholder and text-sample sets, the currency suite, FOREVER-16 | Done | this commit (TS: TS-1) |
-| TS-2 | The library-absent TEST badge, DEGRADED-2 | Planned | |
+| TS-1 | Forever placeholder and text-sample sets, the currency suite, FOREVER-16 | Done | 1626dbb |
+| TS-2 | The library-absent TEST badge, DEGRADED-2 | Done | the "TS: TS-2" commit |
 | TS-3 | The pandemic wash on the running-out placeholder, STYLE-32 | Planned | |
 | TS-4 | `/am test full`, CONT-38 | Planned | |
 | TS-5 | Two-digit stacks and two-hour timers in the full state, CONT-38's step | Planned | |

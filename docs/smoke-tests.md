@@ -30,7 +30,7 @@ check's number is not reused. Checks with no recorded pass, and checks new or co
 | LAYER-1 to LAYER-6 | Frame layering | Bar borders over the fill, the outline and the name label over the auras, the snap highlight over a Dialog container, the strip at low opacity, the Strata tooltip |
 | SETLAYOUT-1 to SETLAYOUT-10 | Settings layout (item 020, settings rework 2026-12-09) | Every settings page item 020 moved, regrouped or relabeled, read as `docs/settings-panel.md` describes, with no setting lost, moved or reset; the confirm buttons' ellipsis |
 | SKIN-1 to SKIN-59 | Skins | The skinning rollout: the one-time HUD reset under Ka0s Default, Ka0s Default otherwise unchanged, the Skin tab, each skin on the HUD, the unlock furniture, the settings pages and the tool windows, other addons stock, the font and texture companions and overrides, combat, EllesmereUI on, off and back, the copy, profiles, tooltips and popups, the first-run skin picker; the library follow-ups (each skin's HUD face, Ignore fonts on the HUD, the picker's title, the strings newly in the skin's face); the skin fonts run (the Font outline, From skin flags, `/am skin`, width parity, the HUD size scale, the own faces and glow back, the strips' re-fit); the LibKa0s v1.108.0 re-vendor (the strip edge on a switch, the spark's row); the six colors kept off the skin and v21's move undone (owner 2026-11-22); High Contrast's 1 px HUD shadow (LibKa0s v1.112.0) |
-| DEGRADED-1 | Library-absent install | The launcher libraries missing |
+| DEGRADED-1 to DEGRADED-2 | Library-absent install | The launcher libraries missing; test mode without LibKa0s |
 | LOC-1 to LOC-2 | Non-English client | Spell names from the client, adding a spell by its localized name |
 | PRESETS-1 to PRESETS-54 | Presets | Each client: a new profile's Simple seed at the real screen size, the first-run preset picker before the skin picker (Escape, Not now, Empty), each preset in each style, Apply in Replace and Add, Stop preview, leaving the tab, closing the panel, a `/reload`, a profile switch and combat mid-preview, `/am preset` and its confirm, another Ka0s addon's skin picker, the cost of a swap, an existing profile after schema v19; the owner's round 1: the side stacks growing up, the corner group's place, the call-outs' look and place, the picker on the skin picker's spot with the call-outs clear of it, the side stacks' lower base, opened unlocked, its lock and test buttons, Apply locking, Not now putting the lock back; the owner's round 2: the call-outs' glow, the focus stack of its own and its clearance from the far stack, Player debuffs lined up with the focus column, the Presets tab on the General page; the owner's round 3: the right-hand cluster lined up, Player debuffs attached to Player buffs, equal bar widths, debuff bars colored by dispel type over a 50% background, the numbered names, the unlock hint in chat; the owner's round 4: the player stack nearer the center, the target cluster mirroring it, the call-outs at the picker's top, the picker once per account for existing players and never twice for a new one; the owner's round 5: every pick unlocking and turning test mode on, Empty previewing an empty screen; the SmokeTest baseline (Advanced), an icon row's side follower; the picker's footer on the library's (LibKa0s#89); the picker's title marks, settings and close (LibKa0s#86); the owner's 2026-11-23 restack: the towers' new order and colors in the preview, a fresh Advanced and Intermediate, bars 240 on every screen, an existing profile after schema v23 on each client; the picker keeping its gear under the companion rule (standard v2.119.0); its dropdown's selected preset reading apart in every skin (standard v2.120.0); a preset's icon rows without time text, fresh and after schema v25 |
 | FOREVER-1 to FOREVER-16 | WoW Forever | Each check names its client: the AddOns list and a clean load on Forever, the default skin per client, a rank-1 aura in a buff container, Forever's own spell lists, each Blizzard token and flag row measured on Forever, the gate on an empty category, hiding the Blizzard buff and debuff frames, weapon enchants, a typed cast id rewritten, the Retail regression, and the test-mode placeholders naming Forever's own spells |
@@ -3848,6 +3848,14 @@ and CONT-21 stay Retail rows. Result:
 chat line naming Aura Master and the missing library, no error frame, and the addon otherwise works.
 Rename `libs/LibDataBroker-1.1` aside too, `/reload` → the same. Put both back. Result: pass (owner-marked 2026-10-10)
 
+**DEGRADED-2. Test mode without LibKa0s (TS-2 of `docs/test-sim/2026-12-09/`). Client: Retail, then
+WoW Forever.** Quit the client, rename `libs/LibKa0s` aside, start it and log in → the chat line
+naming the missing library. `/am test` → every container draws its placeholders, and each container
+at the top of its chain shows a small TEST just above its placeholder block, outside it,
+covering no placeholder; a container joined below another shows none of its own. `/am test off` →
+every TEST goes with the placeholders. Quit, put the folder back. Fail: placeholders with no TEST
+above them, a TEST over a placeholder, or a Lua error. Result:
+
 ## Non-English client
 
 Only the enUS locale ships, so the addon's own words stay English on every client; the spell names
@@ -4084,7 +4092,8 @@ recorded.
 
 Open from the test and sim mode re-look of 2026-12-09 (`docs/test-sim/2026-12-09/`, Ka0sAddonsCommonTasks
 `docs/2026-12-09-ADDON_POLISH/`): FOREVER-16 is new, the test-mode placeholders naming WoW Forever's
-own spells. Its `Result:` line is empty until the owner runs it.
+own spells, and DEGRADED-2 is new, test mode marked by a TEST badge when LibKa0s is absent. Their
+`Result:` lines are empty until the owner runs them.
 
 ## Help glyph (2026-11-27)
 

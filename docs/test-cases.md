@@ -1105,7 +1105,7 @@ Total.
 - strip: in test mode the outline encloses the whole placeholder block only while unlocked; locked, none
 - strip: the test-mode outline moves no follower: the seam is the same locked and in test mode (SS-3)
 
-### test_anchors_teststrip.lua (8)
+### test_anchors_teststrip.lua (10)
 
 - test strip: a locked test mode docks the library's amber strip on each root's placeholder block
 - test strip: test mode off hides it, and a container never previewed builds none
@@ -1115,6 +1115,8 @@ Total.
 - test strip: a pass that moves nothing re-places it and docks nothing
 - test strip: the drop of a drag places it again, and a parked container hides it
 - test strip: a block whose edges read secret still carries its strip, unflipped, as wide as its block
+- test strip: with LibKa0s absent, test mode marks each previewing root with a TEST badge, gone when it ends
+- test strip: with the library present no badge is built, the strip is the marker
 
 ### test_anchors_place.lua (13)
 
@@ -2936,7 +2938,7 @@ Total.
 
 - prose: no authored file carries a British spelling from localization-§5's published list
 - prose: the gate carries localization-§5's two lists whole, and nothing of its own
-- prose: the exclusions this repository declared suppressed 19 of 296 tracked authored file(s), by: docs/spell-research/ [skipDirs in tests/prose_waivers.lua] (19): docs/spell-research/2026-09-20/ANALYSIS.md, docs/spell-research/2026-09-20/DIFF.md, docs/spell-research/2026-09-20/SOURCES.md, and 16 more (list bounded)
+- prose: the exclusions this repository declared suppressed 19 of 298 tracked authored file(s), by: docs/spell-research/ [skipDirs in tests/prose_waivers.lua] (19): docs/spell-research/2026-09-20/ANALYSIS.md, docs/spell-research/2026-09-20/DIFF.md, docs/spell-research/2026-09-20/SOURCES.md, and 16 more (list bounded)
 - prose: no path this repository narrows the gate by is loaded by a TOC
 - prose: every path this repository narrows the gate by is one .pkgmeta keeps out of the zip
 - prose self-test: the carve-out suppresses the named generated folder, and only it
@@ -3143,7 +3145,7 @@ Total.
 | test_anchors_settings.lua | 5 |
 | test_anchors_label.lua | 23 |
 | test_anchors_strip.lua | 7 |
-| test_anchors_teststrip.lua | 8 |
+| test_anchors_teststrip.lua | 10 |
 | test_anchors_place.lua | 13 |
 | test_anchors_column.lua | 21 |
 | test_anchors_points.lua | 18 |
@@ -3244,4 +3246,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2642** |
+| **Total** | **2644** |

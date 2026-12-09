@@ -93,7 +93,9 @@ container whose top edge another joins carries none, so the strip sits on the to
 after follower above it), and the seam does not move (SS-3). It is placed again after a drop
 (`Snap.Drop`, `Anchors.PlaceStrips`). The library reads every edge through its guarded measure, so a
 block whose edges read secret (a container on a frame that holds an aura engine) still carries the
-strip, unflipped.
+strip, unflipped. Without LibKa0s-Widgets-1.0 there is no strip, and each container that would carry
+one shows a small TEST on its placeholder block's top edge instead (`Anchors.UpdateTestBadge`,
+TS-2 of `docs/test-sim/2026-12-09/`), so the mode is still marked.
 
 ## The verbs
 
