@@ -313,7 +313,7 @@ Every `.md` under `docs/` appears in exactly one table below (documentation-§3)
 generated directories are named once and never enumerated: `docs/audits/`, `docs/reviews/`,
 `docs/automated-tests/<run>/`, `docs/perf-analysis/<run>/`, `docs/revendor/<date>-v<tag>/` (a
 span bundle is `<date>-v<A>-v<B>/`, and the one untagged bundle is `docs/revendor/2026-09-12/`),
-`docs/superpowers/`, `docs/test-sim/<date>/` (the test and sim mode re-looks of `/dev-copilot:wow-test-sim-mode-data`, whose `04_PLAN.md` ledger alone moves after approval). A new spec and plan pair there takes the documentation-§3 shape,
+`docs/superpowers/`, `docs/test-sim/<date>/` (the test and sim mode re-looks of `/dev-copilot:wow-test-sim-mode-data`, whose `04_PLAN.md` ledger alone moves after approval), `docs/settings-rework/<date>/` (the settings reworks of `/dev-copilot:wow-settings-rework`). The kit's prose gate skips both stores since kit revision 73. A new spec and plan pair in `docs/superpowers/` takes the documentation-§3 shape,
 `specs/<date>-<topic>-design.md` and `plans/<date>-<topic>.md`, with research under `research/`;
 the files added before 2026-12-08 that break it keep their names, as renaming them is forbidden.
 
