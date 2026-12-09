@@ -3105,7 +3105,7 @@ Intermediate - 8 containers, Advanced - 20 containers, Healer - 9 containers) wi
 Bars / Icons switch, one line describing the pick, the buttons **Containers: unlocked** and **Test
 mode: off**, **Apply** and **Not now**, the line "The skin picker opens next." under the
 description (not there when the skin picker is not due, PRESETS-40), and the footer "Change it later
-on General > Presets." along the window's bottom edge, under a thin rule (PRESETS-44). Opening it previews nothing: test mode stays off and Simple is
+on the General page > Presets." along the window's bottom edge, under a thin rule (PRESETS-44). Opening it previews nothing: test mode stays off and Simple is
 on screen. The skin picker does not show while this window is up. Drag the window → it moves and
 stays on screen. Pick **Intermediate** → its containers replace Simple, test mode turns on, and the
 line "On your screen now, filled with sample auras. Nothing is saved until Apply." appears. Pick
@@ -3520,7 +3520,7 @@ Forever.** Copy `WTF/Account/<account>/SavedVariables/AuraMaster.lua` aside firs
 saved by a build before this one, with two or more profiles of your own (as PRESETS-19 sets up, or
 any file whose `global` holds no `presets` entry), log in → the **Choose a preset** window shows
 once, at this login, on the active profile, with your own containers on screen and unchanged, the
-containers unlocked (PRESETS-24), and the footer reads "Change it later on General > Presets." (on
+containers unlocked (PRESETS-24), and the footer reads "Change it later on the General page > Presets." (on
 a profile whose skin picker was already closed, as an existing one's usually was). Opening it previews nothing. Pick **Advanced** → the preview, then **Not
 now** → your containers back, unchanged, and `/am get global.presets.pickerSeen` reads true.
 `/reload` → no picker. Switch to your other profile (`/am profile <other>`) → no picker. Log in
@@ -3574,7 +3574,7 @@ in Icons → the same for their Player debuffs (all). No Lua error. Result:
 **PRESETS-44. The picker's footer is the library's. Client: Retail, then WoW Forever.** `/am preset`
 → along the window's bottom edge a footer about 24 px tall with no band of its own (the window's
 background shows through), a thin rule along its top meeting the window's edges, and the line
-"Change it later on General > Presets." in the muted gray, left-aligned, whole on one line with no
+"Change it later on the General page > Presets." in the muted gray, left-aligned, whole on one line with no
 "..." (the same on a new character's first-run showing, where "The skin picker opens next." is a line
 of its own under the description instead, PRESETS-2). **Apply** and **Not now** end a small gap
 above the rule, nothing drawn under it. Switch the skin (General → Skin) to **Glass** and to **WoW
@@ -4062,10 +4062,14 @@ SKIN-58, recorded as `Retail: passed (owner, 2026-11-24)`.
 
 Open from the settings rework of 2026-12-09 (`docs/settings-rework/2026-12-09/`, Ka0sAddonsCommonTasks
 `docs/2026-12-09-ADDON_POLISH/`): PANEL-2, PANEL-5, SETLAYOUT-1, SETLAYOUT-2 and SETLAYOUT-5 are
-rewritten, and SETLAYOUT-10 is new. Their `Result:` lines are empty until the owner runs them. PANEL-8,
+rewritten, SETLAYOUT-10 is new, and PRESETS-44 needs a fresh in-game sign-off: its footer line grew
+to "Change it later on the General page > Presets." and must still fit whole on one line. Their `Result:`
+lines are empty until the owner runs them. PANEL-8,
 PANEL-20, FILT-36, LAYER-1, STYLE-3, STYLE-6, STYLE-9, TEXT-6, TEXT-19, TEXT-30, TEXT-38, SETLAYOUT-7,
 SKIN-9, SKIN-31, SKIN-38, SKIN-40, SKIN-44, SKIN-45, SKIN-54, PRESETS-27, PRESETS-30 and PRESETS-34
-only had their step paths moved to the new tab names and keep what they recorded.
+only had their step paths moved to the new tab names and keep what they recorded. PRESETS-2 and
+PRESETS-40 only had their quoted footer text brought in step with the new line and keep what they
+recorded.
 
 ## Help glyph (2026-11-27)
 
