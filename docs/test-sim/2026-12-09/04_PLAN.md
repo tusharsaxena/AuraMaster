@@ -73,4 +73,31 @@ The lead answered none of them, and left each to Claude's judgment:
 | TS-2 | The library-absent TEST badge, DEGRADED-2 | Done | 07eb0c7 |
 | TS-3 | The pandemic wash on the running-out placeholder, STYLE-32 | Done | 91c48d3 |
 | TS-4 | `/am test full`, CONT-38 | Done | b6b65a7 |
-| TS-5 | Two-digit stacks and two-hour timers in the full state, CONT-38's step | Done | the "TS: TS-5" commit |
+| TS-5 | Two-digit stacks and two-hour timers in the full state, CONT-38's step | Done | 97eda79 |
+
+## Finish
+
+- **Gate at the last fix:** `luacheck` 0 warnings / 0 errors; `lua tests/run.lua` 2651 passed, 0 failed,
+  1 skipped; under `KA0S_KIT_CLIENT=forever` 2650 passed, 0 failed, 2 skipped;
+  `python3 -m pytest -q tools/spell-research` 458 passed. The baseline before the run was 2639 and
+  2638 passed.
+- **Matrix totals, before and after** (`02_COVERAGE.md`'s 53 rows per client):
+
+  | | `T` / `U` / `P` | `K` only (or `K`+`M`) | `—` | `n/a` |
+  |---|---|---|---|---|
+  | Retail, before | 31 | 14 | 4 | 4 |
+  | Retail, after | 36 | 12 | 1 | 4 |
+  | WoW Forever, before | 28 | 14 | 7 | 4 |
+  | WoW Forever, after | 36 | 12 | 1 | 4 |
+
+  The rows now drawn: 6, 7 and 8 on WoW Forever (TS-1), the Forever half of 47 (TS-1), 36 (TS-2), 12
+  (TS-3), 25 and 26's line spacing (TS-4), 14 and 17 (TS-5). Left: row 40, `—` (TS-7), and row 11,
+  `K` (TS-6).
+- **Rows left for later:** TS-6 and TS-7, for the reasons above.
+- **Side findings:** none.
+- **Upstream items:** none.
+- **Smoke rows owed, each with a blank `Result:`:** FOREVER-16 (WoW Forever), DEGRADED-2, STYLE-32
+  and CONT-38 (each Retail, then WoW Forever).
+- **The release question:** the next `/dev-copilot:bump-version` asks Step 1b's preview and simulation
+  question. This bundle and its five commits are the evidence for a *Refreshed* answer.
+
