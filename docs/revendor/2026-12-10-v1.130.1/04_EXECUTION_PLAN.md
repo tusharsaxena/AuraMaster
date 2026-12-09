@@ -1,0 +1,3 @@
+# 04 Execution plan
+
+Nothing was adopted (03_DECISIONS.md), so there are no candidate commits. The only commit in this run is the re-vendor itself. It carries both payloads (after the prune), the `CLAUDE.md` provenance roll, the `DEPENDENCIES.md` clone-and-verify line and this bundle. Before the commit, the gate ran green: `luacheck` 0/0, `lua tests/run.lua` on both kit profiles (`KA0S_KIT_CLIENT=forever` too, as `CLAUDE.md` names), `python3 -m pytest -q tools/spell-research`, and the 1500-line cap (its `layoutcap` cases). The case count did not move (2663), so `docs/test-cases.md` and the README badge stay as they are.
