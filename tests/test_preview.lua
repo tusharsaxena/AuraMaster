@@ -605,6 +605,76 @@ test("preview: a Text container's Size to fit measures the enchant names too, so
     assertTrue(found, "measured: " .. P.ENCHANT[1].name)
 end)
 
+-- ── the pandemic wash on a placeholder (TS-3 of docs/test-sim/2026-12-09) ────────────────────────
+--
+-- *Highlight the pandemic window* washes a live aura only while the engine finds the window. A
+-- placeholder has no engine, so its set flags one placeholder (the running-out one) as inside an
+-- invented window, and FillPreview shows that placeholder's wash while the option is on.
+
+test("preview: every placeholder set flags exactly one placeholder in the pandemic window, the running-out one (TS-3)", function()
+    for client, sets in pairs(NS.Constants.PREVIEW_AURAS_BY_CLIENT) do
+        for kind, set in pairs(sets) do
+            local flagged = {}
+            for i, a in ipairs(set) do
+                if a.pandemic then flagged[#flagged + 1] = i end
+            end
+            local where = client .. " " .. kind
+            -- red under: no placeholder in the window, so the wash has nothing to show on
+            assertEqual(#flagged, 1, where .. ": one placeholder in the window")
+            local a = set[flagged[1]]
+            assertTrue(a.duration > 0 and a.remaining > 0 and a.remaining < D.bars.expiringThreshold,
+                where .. ": the running-out one")
+        end
+    end
+end)
+
+--- Each drawn placeholder's wash, in order, as "shown" or "hidden".
+local function washes(k, style)
+    local out = {}
+    for i, f in ipairs(k.previewPools[style].active) do
+        out[i] = f.__am.pandemic:IsShown() and "shown" or "hidden"
+    end
+    return out
+end
+
+for _, style in ipairs({ "bars", "icons" }) do
+    test("preview: the " .. style .. " placeholder in the window shows the pandemic wash in its color while the option is on, and none while off (TS-3)", function()
+        local color = { r = 0.2, g = 0.4, b = 0.6, a = 1 }
+        local c = cfg({ style = style, auraType = "HARMFUL", [style] = { pandemic = true, pandemicColor = color } })
+        local k = container(c)
+        NS.Preview.Show(k)
+        -- Recorders for the regions, so a wash's Show and Hide are read back (tests/region_recorder.lua).
+        for _, f in ipairs(k.frames) do
+            for key in pairs(f.__am) do f.__am[key] = R() end
+        end
+        k.previewDirty = true
+        NS.Preview.Show(k)
+        local set = NS.Constants.PREVIEW_AURAS.HARMFUL
+        local got = washes(k, style)
+        assertEqual(#got, #set, "every placeholder drawn")
+        for i, a in ipairs(set) do
+            -- red under: FillPreview leaving the wash to the engine (hidden on every placeholder)
+            assertEqual(got[i], a.pandemic and "shown" or "hidden", "on: placeholder " .. i)
+            if a.pandemic then
+                local want = table.concat({ NS.Style.Color(color, false) }, ",")
+                assertEqual(k.previewPools[style].active[i].__am.pandemic:__joined("SetVertexColor"), want,
+                    "the wash in the picked color")
+            end
+        end
+        local shown = 0
+        for _, w in ipairs(got) do
+            if w == "shown" then shown = shown + 1 end
+        end
+        -- red under: no placeholder in the window, so the option shows nothing in test mode
+        assertEqual(shown, 1, "on: one placeholder carries the wash")
+        c[style].pandemic = false
+        k.previewDirty = true
+        NS.Preview.Show(k)
+        -- red under: a wash left up once the option is off
+        for i, w in ipairs(washes(k, style)) do assertEqual(w, "hidden", "off: placeholder " .. i) end
+    end)
+end
+
 -- ── no TEST marker on the display (D-14 of the 2026-10-30 skin fonts run) ────────────────────────
 --
 -- The owner removed the small TEST text a locked test mode drew over every container's placeholders

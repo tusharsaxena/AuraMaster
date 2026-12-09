@@ -25,7 +25,7 @@ check's number is not reused. Checks with no recorded pass, and checks new or co
 | FILT-1 to FILT-67 | Filters and spell categories | Cast by, the category grids, Overrides, the add-a-spell box, aura ids, your own categories, weapon enchants and their names, the help marks' art, where spell lists apply, the Situations tab, its zones and its Unit type gate |
 | LAYOUT-1 to LAYOUT-39 | Layout | Anchor modes, attaching, chains, growth, anchor points, seams, the name label, mouse and tooltips, the tooltip position with no cursor choice |
 | DRAG-1 to DRAG-21 | Layout | Drag to attach (issue #22): dropping a container on another, the highlight on the target's strip, the side a drop picks, Shift, loops, detaching and its leeway (green hold, snap back, red past it), the growth-conflict popup, combat, a parent holding auras, frame-attached containers, the strip's tooltip, a drop between pulls in a key, a dropped side surviving a growth change, a drag cut short, a before-side drop with the line between the two join dots, the strip edge following the mark, the strip's tooltip through the library's placer, then above the strip, then above the nearest readable container for a secret strip |
-| STYLE-1 to STYLE-31 | Bars and Icons style, fonts | Bars and Icons tabs, the spark, borders, dispel colors, pandemic, the font primer |
+| STYLE-1 to STYLE-32 | Bars and Icons style, fonts | Bars and Icons tabs, the spark, borders, dispel colors, pandemic, the font primer, the pandemic wash in test mode |
 | TEXT-1 to TEXT-36 | Text style | Templates and tokens, justify, the icon, dispel type word, backdrop and edge, animation, Size to fit, the glow behind the text |
 | LAYER-1 to LAYER-6 | Frame layering | Bar borders over the fill, the outline and the name label over the auras, the snap highlight over a Dialog container, the strip at low opacity, the Strata tooltip |
 | SETLAYOUT-1 to SETLAYOUT-10 | Settings layout (item 020, settings rework 2026-12-09) | Every settings page item 020 moved, regrouped or relabeled, read as `docs/settings-panel.md` describes, with no setting lost, moved or reset; the confirm buttons' ellipsis |
@@ -2155,6 +2155,14 @@ as the tooltip says. `/am unlock` → the outlines and drag strips draw as befor
 dispel color → its strips still tint. Fail: a missing border, a border that stops following its
 settings, or a Lua error naming `Style_Border.lua`. Result:
 
+**STYLE-32. The pandemic wash on a placeholder (TS-3 of `docs/test-sim/2026-12-09/`). Client: Retail,
+then WoW Forever.** With a bars container and an icons container on your buffs, and a debuff one of
+each, tick Pandemic → **Highlight the pandemic window** on each and pick a bright highlight color.
+`/am test` → on each, the running-out placeholder (Shield Wall on the buffs, Rupture on the debuffs,
+Flametongue Weapon on an enchants-only container) carries the wash in the picked color and no other
+placeholder does. Change the color → the wash follows. Untick the option → the wash goes. Fail: no
+wash, a wash on another placeholder, a wash left after unticking, or a Lua error. Result:
+
 ## Text style
 
 TEXT checks run on a Text container on your buffs (an icon on the left, its border on) and one on the
@@ -4092,8 +4100,8 @@ recorded.
 
 Open from the test and sim mode re-look of 2026-12-09 (`docs/test-sim/2026-12-09/`, Ka0sAddonsCommonTasks
 `docs/2026-12-09-ADDON_POLISH/`): FOREVER-16 is new, the test-mode placeholders naming WoW Forever's
-own spells, and DEGRADED-2 is new, test mode marked by a TEST badge when LibKa0s is absent. Their
-`Result:` lines are empty until the owner runs them.
+own spells; DEGRADED-2 is new, test mode marked by a TEST badge when LibKa0s is absent; and STYLE-32
+is new, the pandemic wash on the running-out placeholder. Their `Result:` lines are empty until the owner runs them.
 
 ## Help glyph (2026-11-27)
 

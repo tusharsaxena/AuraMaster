@@ -216,11 +216,11 @@ NS.RegisterSchemaRows({
     -- Palette definition (options-ui-§17 exemption): identifies a state, not a player.
     { path = P .. "expiringColor", page = PAGE, group = G_PANDEMIC, subgroup = S_TIME, type = "color",
       startsLine = true, label = L["Pandemic-window time color"], desc = L["The time text's color in the pandemic window."] },
-    -- engine-only: the window is the engine's to find (CustomAuraButton's pandemic window, a
-    -- per-spell rule Lua cannot read); a placeholder is a made-up aura with none (the color below
-    -- still reaches the wash on both).
+    -- The window is the engine's to find (CustomAuraButton's pandemic window, a per-spell rule Lua
+    -- cannot read); a placeholder flagged `pandemic` stands inside an invented one, so the wash and
+    -- its color show in test mode (core/Constants.lua, TS-3).
     { path = P .. "pandemic", page = PAGE, group = G_PANDEMIC, subgroup = S_HIGHLIGHT, type = "bool",
-      startsLine = true, label = L["Highlight the pandemic window"], coverage = "engine-only",
+      startsLine = true, label = L["Highlight the pandemic window"],
       desc = L["Wash the bar while the aura can be refreshed without losing any of its duration. The game finds this window for each spell; the seconds set above do not change it."] },
     { path = P .. "pandemicColor", page = PAGE, group = G_PANDEMIC, subgroup = S_HIGHLIGHT, type = "color",
       label = L["Pandemic-window highlight color"], desc = L["The highlight's color."] },

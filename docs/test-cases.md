@@ -1682,7 +1682,7 @@ Total.
 - text glow: docs/midnight-quirks.md records the 12.1 glow probe
 - text glow: the glyph glow's smoke checks are written and signed off by the owner
 
-### test_preview.lua (32)
+### test_preview.lua (35)
 
 - preview: every placeholder aura is drawn, each where Preview.Offset puts it against the anchor
 - preview: the per-group cap limits the placeholders
@@ -1713,6 +1713,9 @@ Total.
 - preview: the debuff set covers every dispel type plus one with none, and runs out, stacks and lasts forever (TD-2)
 - preview: a container showing only Weapon enchants previews the enchant set, one per slot (SEP-4)
 - preview: a Text container's Size to fit measures the enchant names too, so an enchant placeholder fits its box
+- preview: every placeholder set flags exactly one placeholder in the pandemic window, the running-out one (TS-3)
+- preview: the bars placeholder in the window shows the pandemic wash in its color while the option is on, and none while off (TS-3)
+- preview: the icons placeholder in the window shows the pandemic wash in its color while the option is on, and none while off (TS-3)
 - preview: a LOCKED test mode draws its placeholders with no TEST marker over them
 - preview: an UNLOCKED test mode keeps the TEST tag on the strip, and locking again adds no marker
 - preview: a parked container hides its placeholders
@@ -3168,7 +3171,7 @@ Total.
 | test_style_text_icon.lua | 8 |
 | test_style_text_autosize.lua | 18 |
 | test_style_text_glow.lua | 27 |
-| test_preview.lua | 32 |
+| test_preview.lua | 35 |
 | test_preview_currency.lua | 3 |
 | test_render_coverage.lua | 3 |
 | test_blizzardframes.lua | 8 |
@@ -3246,4 +3249,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2644** |
+| **Total** | **2647** |

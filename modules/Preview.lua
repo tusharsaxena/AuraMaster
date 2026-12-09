@@ -111,6 +111,7 @@ local function resolve(a)
         name = (type(name) == "string" and name ~= "") and name or a.name,
         icon = (type(icon) == "number") and icon or a.icon,
         remaining = a.remaining, duration = a.duration, stacks = a.stacks, dispel = a.dispel,
+        pandemic = a.pandemic,
     }
     resolved[a] = r
     return r

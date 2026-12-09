@@ -448,7 +448,9 @@ C.TEXT_SAMPLE_AURAS = C.TEXT_SAMPLE_AURAS_BY_CLIENT[CLIENT]
 -- per session. HARMFUL covers every C.DISPEL_TYPES entry plus one with no type, so the dispel border,
 -- the bar tint and the Text dispel word can all be checked (batch 8 TD-1, TD-2). Enrage stays out: it
 -- is on enemy buffs, not in the palette, and no debuff container shows it. Each set has one aura under
--- the default running-out threshold, one with stacks and one with no timer. ENCHANT is for a container
+-- the default running-out threshold, one with stacks and one with no timer. The running-out one is
+-- also the one inside the pandemic window (`pandemic`, an invented window as its timer is), so the
+-- wash and its color show in test mode (TS-3). ENCHANT is for a container
 -- showing only Weapon enchants (batch 9 SEP-4, E4): one per weapon slot, in slot order (main hand, off
 -- hand, ranged), so it previews enchants, not its parent's buffs.
 C.PREVIEW_AURAS_BY_CLIENT = {
@@ -456,7 +458,7 @@ C.PREVIEW_AURAS_BY_CLIENT = {
         HELPFUL = {
             { spellId = 21562,  name = "Power Word: Fortitude", icon = 135987,  remaining = 3540, duration = 3600, stacks = 0 },
             { spellId = 2825,   name = "Bloodlust",   icon = 136012,  remaining = 28, duration = 40, stacks = 0, dispel = "Magic" },
-            { spellId = 871,    name = "Shield Wall", icon = 132362,  remaining = 4,  duration = 8,  stacks = 0 },
+            { spellId = 871,    name = "Shield Wall", icon = 132362,  remaining = 4,  duration = 8,  stacks = 0, pandemic = true },
             { spellId = 190456, name = "Ignore Pain", icon = 1377132, remaining = 11, duration = 12, stacks = 3 },
             { spellId = 19705,  name = "Well Fed",    icon = 136000,  remaining = 0,  duration = 0,  stacks = 0 },
         },
@@ -465,12 +467,12 @@ C.PREVIEW_AURAS_BY_CLIENT = {
             { spellId = 51514,  name = "Hex",           icon = 237579, remaining = 42, duration = 60, stacks = 0, dispel = "Curse" },
             { spellId = 55095,  name = "Frost Fever",   icon = 237522, remaining = 18, duration = 24, stacks = 0, dispel = "Disease" },
             { spellId = 2818,   name = "Deadly Poison", icon = 132290, remaining = 9,  duration = 12, stacks = 3, dispel = "Poison" },
-            { spellId = 1943,   name = "Rupture",       icon = 132302, remaining = 4,  duration = 24, stacks = 0, dispel = "Bleed" },
+            { spellId = 1943,   name = "Rupture",       icon = 132302, remaining = 4,  duration = 24, stacks = 0, dispel = "Bleed", pandemic = true },
             { spellId = 115804, name = "Mortal Wounds", icon = 132109, remaining = 0,  duration = 0,  stacks = 0 },
         },
         ENCHANT = {
             { spellId = 33757,  name = "Windfury Weapon",    icon = 462329, remaining = 1740, duration = 3600, stacks = 0 },
-            { spellId = 318038, name = "Flametongue Weapon", icon = 135814, remaining = 4,    duration = 3600, stacks = 0 },
+            { spellId = 318038, name = "Flametongue Weapon", icon = 135814, remaining = 4,    duration = 3600, stacks = 0, pandemic = true },
             { spellId = 315584, name = "Instant Poison",     icon = 132273, remaining = 0,    duration = 0,    stacks = 0 },
         },
     },
@@ -478,7 +480,7 @@ C.PREVIEW_AURAS_BY_CLIENT = {
         HELPFUL = {
             { spellId = 1243,  name = "Power Word: Fortitude", icon = 135987, remaining = 3540, duration = 3600, stacks = 0 },
             { spellId = 10060, name = "Power Infusion",   icon = 135939, remaining = 28, duration = 40, stacks = 0, dispel = "Magic" },
-            { spellId = 871,   name = "Shield Wall",      icon = 132362, remaining = 4,  duration = 8,  stacks = 0 },
+            { spellId = 871,   name = "Shield Wall",      icon = 132362, remaining = 4,  duration = 8,  stacks = 0, pandemic = true },
             { spellId = 324,   name = "Lightning Shield", icon = 136051, remaining = 11, duration = 12, stacks = 3 },
             { spellId = 19705, name = "Well Fed",         icon = 136000, remaining = 0,  duration = 0,  stacks = 0 },
         },
@@ -487,12 +489,12 @@ C.PREVIEW_AURAS_BY_CLIENT = {
             { spellId = 1714,  name = "Curse of Tongues", icon = 136140, remaining = 42, duration = 60, stacks = 0, dispel = "Curse" },
             { spellId = 2944,  name = "Devouring Plague", icon = 252997, remaining = 18, duration = 24, stacks = 0, dispel = "Disease" },
             { spellId = 2818,  name = "Deadly Poison",    icon = 132290, remaining = 9,  duration = 12, stacks = 3, dispel = "Poison" },
-            { spellId = 1943,  name = "Rupture",          icon = 132302, remaining = 4,  duration = 24, stacks = 0, dispel = "Bleed" },
+            { spellId = 1943,  name = "Rupture",          icon = 132302, remaining = 4,  duration = 24, stacks = 0, dispel = "Bleed", pandemic = true },
             { spellId = 12294, name = "Mortal Strike",    icon = 132355, remaining = 0,  duration = 0,  stacks = 0 },
         },
         ENCHANT = {
             { spellId = 8232, name = "Windfury Weapon",    icon = 136018, remaining = 1740, duration = 3600, stacks = 0 },
-            { spellId = 8024, name = "Flametongue Weapon", icon = 135814, remaining = 4,    duration = 3600, stacks = 0 },
+            { spellId = 8024, name = "Flametongue Weapon", icon = 135814, remaining = 4,    duration = 3600, stacks = 0, pandemic = true },
             { spellId = 8679, name = "Instant Poison",     icon = 132273, remaining = 0,    duration = 0,    stacks = 0 },
         },
     },
