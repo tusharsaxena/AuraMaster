@@ -6,7 +6,7 @@ eight-or-more trigger (documentation-§3).
 ## Registration and dispatch
 
 - **Registration** is AceConsole's `RegisterChatCommand`, twice, in `Slash.Register`
-  (`settings/Slash.lua:694`), called from `OnInitialize`. There is no `SLASH_*` global. It is
+  (`settings/Slash.lua:698`), called from `OnInitialize`. There is no `SLASH_*` global. It is
   **never torn down**, which is what makes `enable` and `disable` a pair rather than a one-way
   door: every verb still answers while the addon is disabled (slash-commands-§2). The chat command,
   the dispatcher and `NS.COMMANDS` are **setup, not features**, so the stand-down does not reach
@@ -59,7 +59,7 @@ What each verb does, in `NS.COMMANDS` order, as a player reads it; the handler b
 | `/am preset [name] [bars\|icons] [add]` | Open the preset picker, or apply a preset behind its confirm |
 | `/am lock` | Lock every container in place |
 | `/am unlock` | Unlock containers so they can be dragged |
-| `/am test [on\|off]` | Toggle test mode: placeholder auras on every container; refused in combat |
+| `/am test [on\|off\|full]` | Toggle test mode: placeholder auras on every container; `full` fills each to as many as it holds, up to 16; refused in combat |
 | `/am pick` | Attach the selected container to a frame by clicking it |
 | `/am resetposition` | Move every container back to its default screen position |
 | `/am forgettimed` | Forget which buffs were learned to have a duration |
@@ -119,7 +119,7 @@ TS-2 of `docs/test-sim/2026-12-09/`), so the mode is still marked.
 | 16 | `preset [name] [bars\|icons] [add]` | host | `runPreset`: bare opens the preset picker (`NS.ShowPresetPicker()`, `settings/PresetPicker.lua`) whatever `presets.pickerSeen` says, refused in combat on one gray line; a preset name applies it through `NS.ConfirmPreset`, Bars and Replace unless the line says `icons` or `add`, behind the confirm that names the count Replace removes or Add adds (with the picker's window up it is the player's close of it: `pickerSeen` set, the unlock hint printed and the skin picker offered once the confirm is answered); any other word prints the usage line. A feature verb, refused while disabled |
 | 17 | `lock` | host | `NS.SetByPath("locked", true)` — hides the handles and outlines |
 | 18 | `unlock` | host | `NS.SetByPath("locked", false)` — each container's handle and a faint outline; live auras keep drawing |
-| 19 | `test [on\|off]` | host | Bare toggles test mode, `on`/`off` set it, through `Preview.SetTestMode`: placeholder auras on every container; a start in combat is refused on one gray line, and any other word prints `Usage: /am test [on\|off]` |
+| 19 | `test [on\|off\|full]` | host | Bare toggles test mode, `on`/`off` set it, through `Preview.SetTestMode`: placeholder auras on every container; `full` holds the full state (`NS.State.testFull`, TS-4): each container draws its set repeated in order up to `Preview.FULL_COUNT` (16), capped by *Max auras* and an enchants-only container's slots, with edge values past the default set (TS-5); a bare `/am test` while full, or `on`, puts the default set back; a start in combat is refused on one gray line, and any other word prints `Usage: /am test [on\|off\|full]` |
 | 20 | `pick` | host | Starts `FramePicker` for the selected container; refused in combat |
 | 21 | `resetposition` | host | `ContainerManager.ResetPositions()` |
 | 22 | `forgettimed` | host | `TimedSpells.Forget()` |
@@ -225,7 +225,7 @@ changes the target.
 
 A Filters category row (`printLabel`) prints the label the Categories grid shows, Show or Hide
 (schema v3), with the stored value `/am set` takes after it in gray: `Hide (hide)`. The descriptor's
-`format` hook (`formatValue`, `settings/Slash.lua:568`) does it; every other row prints as the
+`format` hook (`formatValue`, `settings/Slash.lua:572`) does it; every other row prints as the
 library formats it.
 
 Examples:
@@ -245,7 +245,7 @@ through the seam but have no row, so `/am list` does not print them; the Filters
 
 ## Degraded path
 
-With `LibKa0s-Slash-1.0` absent, `settings/Slash.lua:488` builds a stub dispatcher: the host verbs keep
+With `LibKa0s-Slash-1.0` absent, `settings/Slash.lua:492` builds a stub dispatcher: the host verbs keep
 working (they never went to the library), a bare `/am` runs `config` as the library's does (the panel's
 own stub then says the library is missing), `help` prints a plain command list, and `list`, `get`, `set`
 and `reset` each print the one library-absent line (`/am set is unavailable: the LibKa0s library did not

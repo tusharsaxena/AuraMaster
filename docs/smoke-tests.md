@@ -21,7 +21,7 @@ check's number is not reused. Checks with no recorded pass, and checks new or co
 | STATE-1 to STATE-5 | Master switch | Enable and disable, visibility, the inert disabled addon |
 | COMBAT-1 to COMBAT-7 | Combat and restrictions | Deferred changes, the settings lock, resets in combat, Mythic+ keys |
 | DIAG-1 to DIAG-22 | Debug, diagnostics, perf | The debug console, bulk `[Set]` lines, `/am diagnostics`, `/am perf`, the event trace, resizing the console, its copy window and the perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own lines (a slash refusal, a stand-down edge, the launcher's at-enable line) |
-| CONT-1 to CONT-37 | Containers | Create, duplicate, delete, rename, copy; handles, strips, the close mark and the settings mark, their order and tints, the strip's right-click; test mode (no TEST marker on a locked container, the strip's TEST tag, the docked test-mode strip); unit swaps; empty placeholders; the library's unlock anchor (PS-AM: where the strip sits on every move, the test strip docked on it, the flip off the screen's top, secret geometry) |
+| CONT-1 to CONT-38 | Containers | Create, duplicate, delete, rename, copy; handles, strips, the close mark and the settings mark, their order and tints, the strip's right-click; test mode (no TEST marker on a locked container, the strip's TEST tag, the docked test-mode strip); unit swaps; empty placeholders; the library's unlock anchor (PS-AM: where the strip sits on every move, the test strip docked on it, the flip off the screen's top, secret geometry); a full container in test mode (`/am test full`) |
 | FILT-1 to FILT-67 | Filters and spell categories | Cast by, the category grids, Overrides, the add-a-spell box, aura ids, your own categories, weapon enchants and their names, the help marks' art, where spell lists apply, the Situations tab, its zones and its Unit type gate |
 | LAYOUT-1 to LAYOUT-39 | Layout | Anchor modes, attaching, chains, growth, anchor points, seams, the name label, mouse and tooltips, the tooltip position with no cursor choice |
 | DRAG-1 to DRAG-21 | Layout | Drag to attach (issue #22): dropping a container on another, the highlight on the target's strip, the side a drop picks, Shift, loops, detaching and its leeway (green hold, snap back, red past it), the growth-conflict popup, combat, a parent holding auras, frame-attached containers, the strip's tooltip, a drop between pulls in a key, a dropped side surviving a growth change, a drag cut short, a before-side drop with the line between the two join dots, the strip edge following the mark, the strip's tooltip through the library's placer, then above the strip, then above the nearest readable container for a secret strip |
@@ -959,6 +959,16 @@ not the bar's 30. Set the width back to 300: both strips span the bar. Then CONT
 the change must leave as it was. Fail: a Lua error, a test strip narrower than the drag strip beside
 it, or either strip drawn as a sliver.
 Result:
+
+**CONT-38. A full container in test mode (TS-4 of `docs/test-sim/2026-12-09/`). Client: Retail, then
+WoW Forever.** On the starter set, `/am test full` → chat says every container shows as many
+placeholder auras as it can hold, and each container draws 16 placeholders (an enchants-only
+container still draws its three slots), with its test strip and every container attached to it moved
+to the end of the longer block. Set a bars container's **Max auras** to 4 → it draws 4. Set it back
+to 0 and its **Per line** to 8 → its 16 wrap into two lines. `/am test` → the usual five come back
+and test mode stays on. `/am test full`, then `/am test off` → test mode ends; `/am test` then starts
+the usual five, not the full set. Fail: fewer than 16 on an uncapped container, a block that does not
+wrap, a follower left over the block, or a Lua error. Result:
 
 ## Filters and spell categories
 
@@ -4100,8 +4110,9 @@ recorded.
 
 Open from the test and sim mode re-look of 2026-12-09 (`docs/test-sim/2026-12-09/`, Ka0sAddonsCommonTasks
 `docs/2026-12-09-ADDON_POLISH/`): FOREVER-16 is new, the test-mode placeholders naming WoW Forever's
-own spells; DEGRADED-2 is new, test mode marked by a TEST badge when LibKa0s is absent; and STYLE-32
-is new, the pandemic wash on the running-out placeholder. Their `Result:` lines are empty until the owner runs them.
+own spells; DEGRADED-2 is new, test mode marked by a TEST badge when LibKa0s is absent; STYLE-32
+is new, the pandemic wash on the running-out placeholder; and CONT-38 is new, `/am test full`. Their
+`Result:` lines are empty until the owner runs them.
 
 ## Help glyph (2026-11-27)
 

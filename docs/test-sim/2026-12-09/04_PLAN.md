@@ -45,7 +45,15 @@ The lead answered none of them, and left each to Claude's judgment:
 - **TS-2's badge sits on the extent's top edge and is a plain font string.** It is built on the
   container's anchor at the chrome band's level, and its text is the existing `L["TEST"]`.
 - **TS-4's held count lives in `NS.State.testFull`**, a boolean beside `NS.State.testMode`, and
-  `Preview.SetTestMode` clears it whenever the mode ends.
+  `Preview.SetTestMode` clears it whenever the mode ends or starts any other way.
+- **A bare `/am test` while full puts the default set back and keeps test mode on**, as the fix row
+  asks (`/am test` afterward draws the default five), rather than toggling the mode off. While the
+  default set is up, a bare `/am test` toggles as before.
+- **The full message is "Test mode on — every container shows as many placeholder auras as it can
+  hold"**, in the shape of the existing "Test mode on" line, rather than the row's draft "Test mode
+  on, full containers". The usage line and the help row read `[on|off|full]`, replacing their keys.
+- **The full set keeps each repeated placeholder's flags**, the `pandemic` flag of TS-3 included, so a
+  full container washes every repeated running-out placeholder while the option is on.
 - **TS-5's edge rows are built from the client's own set**, so on Forever they are Forever spells. The
   first repeated row of each pair takes 12 stacks, the next 7200 s of 7200.
 
@@ -62,6 +70,6 @@ The lead answered none of them, and left each to Claude's judgment:
 |---|---|---|---|
 | TS-1 | Forever placeholder and text-sample sets, the currency suite, FOREVER-16 | Done | 1626dbb |
 | TS-2 | The library-absent TEST badge, DEGRADED-2 | Done | 07eb0c7 |
-| TS-3 | The pandemic wash on the running-out placeholder, STYLE-32 | Done | the "TS: TS-3" commit |
-| TS-4 | `/am test full`, CONT-38 | Planned | |
+| TS-3 | The pandemic wash on the running-out placeholder, STYLE-32 | Done | 91c48d3 |
+| TS-4 | `/am test full`, CONT-38 | Done | the "TS: TS-4" commit |
 | TS-5 | Two-digit stacks and two-hour timers in the full state, CONT-38's step | Planned | |

@@ -30,17 +30,33 @@ local C = NS.Constants
 --- starting), and a switch it makes writes one [Preview] line (debug-logging-§8). The checkbox passes
 --- none: it is a session row, so the seam's [Set] line already records it (§10). A refused start is
 --- traced whoever asked.
+---
+--- `full` holds the FULL state (`/am test full`, TS-4 of docs/test-sim/2026-12-09): every container
+--- draws Preview.FullSet's placeholders, up to what it can hold, instead of its default set. Any other
+--- start, and the mode ending, puts the default set back (NS.State.testFull).
 --- @return boolean  whether test mode is now what was asked for
-function Preview.SetTestMode(on, why)
+function Preview.SetTestMode(on, why, full)
     on = on and true or false
+    full = (on and full) and true or false
     if on and InCombatLockdown() then
         if NS.Debug then NS.Debug("Preview", "test mode refused (in combat)") end
         NS.Printf("|cff808080%s|r", NS.L["Test mode can't start in combat."])
         return false
     end
-    if NS.State.testMode ~= on then
+    local moved = NS.State.testMode ~= on
+    if NS.State.testFull ~= full then
+        NS.State.testFull = full
+        -- The same containers keep previewing, so each is dressed again with its other set.
+        for _, inst in pairs(NS.ContainerManager and NS.ContainerManager.instances or {}) do
+            inst.previewDirty = true
+        end
+        moved = moved or on
+    end
+    if moved then
         NS.State.testMode = on
-        if why and NS.Debug then NS.Debug("Preview", "test mode %s (%s)", on and "on" or "off", why) end
+        if why and NS.Debug then
+            NS.Debug("Preview", "test mode %s (%s)", on and (full and "on, full" or "on") or "off", why)
+        end
         NS.bus:SendMessage(NS.MSG.VISIBILITY_CHANGED)
     end
     if NS.Helpers and NS.Helpers.RefreshScalars then NS.Helpers.RefreshScalars() end
@@ -95,6 +111,34 @@ function Preview.AurasFor(cfg, plan)
     plan = plan or compilePlan(cfg)
     if plan.enchants and not plan.groups[1] then return P.ENCHANT end
     return (cfg.auraType == "HARMFUL") and P.HARMFUL or P.HELPFUL
+end
+
+-- How many placeholders the FULL state draws (TS-4): enough to wrap at any Per line up to 8 and to
+-- show a container's real extent, tuned to the default sizes. 16 bars of 18 are about 320 px tall and
+-- 16 icons of 32 about 550 px in one line, so neither runs off a 1080p screen.
+Preview.FULL_COUNT = 16
+
+-- [default set] = its full set, built once per session.
+local fullSets = {}
+
+--- `set` repeated in order up to FULL_COUNT: the default set first, unchanged, so the full state is
+--- the same on every toggle (no PRNG). Built once per set and never to be written to.
+--- @return table
+function Preview.FullSet(set)
+    local full = fullSets[set]
+    if full then return full end
+    full = {}
+    for i = 1, Preview.FULL_COUNT do full[i] = set[(i - 1) % #set + 1] end
+    fullSets[set] = full
+    return full
+end
+
+--- The placeholders `cfg` draws now: its set (Preview.AurasFor), or that set's full set while the
+--- FULL state is held (NS.State.testFull).
+--- @return table
+function Preview.Placeholders(cfg, plan)
+    local set = Preview.AurasFor(cfg, plan)
+    return NS.State.testFull and Preview.FullSet(set) or set
 end
 
 -- [placeholder entry] = a plain copy of it with the client's own name and icon, built once per session
@@ -153,14 +197,15 @@ local function poolFor(container, style)
     return pool
 end
 
---- How many placeholders `cfg` shows: every placeholder aura of its set, under the per-group cap,
+--- How many placeholders `cfg` shows: every placeholder aura of its set (its full set while the FULL
+--- state is held), under the per-group cap,
 --- and no more than its enchant slots for a container whose plan has no aura group (one showing only Weapon
 --- enchants, schema v5: the engine draws those slots and nothing else). The plan is compiled here
 --- when the caller has none, not read off the container: Show runs only when the preview is dirty,
 --- and a container that has never built an engine has no plan to read.
 local function placeholderCount(cfg, plan)
     plan = plan or compilePlan(cfg)
-    local count = #Preview.AurasFor(cfg, plan)
+    local count = #Preview.Placeholders(cfg, plan)
     local cap = tonumber(cfg.filter and cfg.filter.maxAuras) or 0
     if cap > 0 and cap < count then count = cap end
     if plan.enchants and not plan.groups[1] then
@@ -189,7 +234,7 @@ function Preview.Show(container)
     local styler = NS.Style.Styler(cfg)
     local make = container.previewFactory or factory(container.anchor)
     container.previewFactory = make
-    local auras = Preview.AurasFor(cfg, plan)
+    local auras = Preview.Placeholders(cfg, plan)
     for i = 1, count do
         local f = NS.Pool.Acquire(pool, make)
         NS.Style.Element(f, cfg, false, container.classColor)

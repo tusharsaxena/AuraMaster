@@ -675,6 +675,21 @@ for _, style in ipairs({ "bars", "icons" }) do
     end)
 end
 
+test("preview: the full set is the default set repeated in order to 16, the same table on every ask (TS-4)", function()
+    for kind, set in pairs(NS.Constants.PREVIEW_AURAS) do
+        local full = NS.Preview.FullSet(set)
+        -- red under: no full set (the held state has nothing to draw)
+        assertEqual(#full, NS.Preview.FULL_COUNT, kind)
+        assertEqual(NS.Preview.FULL_COUNT, 16)
+        for i = 1, #set do assertTrue(full[i] == set[i], kind .. " " .. i .. ": the default set first, unchanged") end
+        for i = #set + 1, #full do
+            assertEqual(full[i].spellId, set[(i - 1) % #set + 1].spellId, kind .. " " .. i .. ": repeated in order")
+        end
+        -- red under: a set rebuilt on each toggle (screenshots and smoke rows could not be compared)
+        assertTrue(NS.Preview.FullSet(set) == full, kind .. ": built once")
+    end
+end)
+
 -- ── no TEST marker on the display (D-14 of the 2026-10-30 skin fonts run) ────────────────────────
 --
 -- The owner removed the small TEST text a locked test mode drew over every container's placeholders

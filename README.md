@@ -4,7 +4,7 @@
 ![CurseForge Version](https://img.shields.io/curseforge/v/1698345)
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-2647%2F2647_passing-green)
+![Tests](https://img.shields.io/badge/Tests-2650%2F2650_passing-green)
 
 Supports Retail and WoW Forever. Aura Master lets you build your own buff and debuff displays. Each one is a container. You pick
 whose auras it shows (yours, your target's, your focus's or your pet's), whether it shows buffs,
@@ -54,7 +54,9 @@ the marks turn red and let go; let go sooner and it snaps back. Test mode (`/am 
 checkbox on General → Master controls) fills every container with sample auras, so you can see what
 you're building without waiting for a real buff. While it is on, an amber "Test mode" strip sits just
 outside each container (or each chain of attached ones), above it, or below it when its auras grow
-up, so the samples never pass for your own auras. It switches itself off when combat starts.
+up, so the samples never pass for your own auras. `/am test full` fills each container with as many
+sample auras as it can hold, up to 16, to show how far it reaches and where it wraps; `/am test` puts
+the usual few back. It switches itself off when combat starts.
 
 **Presets** give you a whole set of containers in one go: Simple (3), Intermediate (8), Advanced (20,
 with cooldown call-outs in the middle of the screen, the full target stack and two special lists you

@@ -1682,7 +1682,7 @@ Total.
 - text glow: docs/midnight-quirks.md records the 12.1 glow probe
 - text glow: the glyph glow's smoke checks are written and signed off by the owner
 
-### test_preview.lua (35)
+### test_preview.lua (36)
 
 - preview: every placeholder aura is drawn, each where Preview.Offset puts it against the anchor
 - preview: the per-group cap limits the placeholders
@@ -1716,6 +1716,7 @@ Total.
 - preview: every placeholder set flags exactly one placeholder in the pandemic window, the running-out one (TS-3)
 - preview: the bars placeholder in the window shows the pandemic wash in its color while the option is on, and none while off (TS-3)
 - preview: the icons placeholder in the window shows the pandemic wash in its color while the option is on, and none while off (TS-3)
+- preview: the full set is the default set repeated in order to 16, the same table on every ask (TS-4)
 - preview: a LOCKED test mode draws its placeholders with no TEST marker over them
 - preview: an UNLOCKED test mode keeps the TEST tag on the strip, and locking again adds no marker
 - preview: a parked container hides its placeholders
@@ -1832,7 +1833,7 @@ Total.
 - slash: /am profile in combat refuses and switches nothing
 - slash: /am profile answers while disabled, and the switch re-reads the new profile's enabled flag
 
-### test_slash_verbs.lua (62)
+### test_slash_verbs.lua (64)
 
 - slash verbs: /am help prints the alias header, then one row per NS.COMMANDS verb in order
 - slash verbs: the landing page's rows are /am help's rows without the chat indent
@@ -1862,6 +1863,8 @@ Total.
 - slash verbs: /am lock and /am unlock go through the seam: unlocked shows the handle, and live auras keep drawing (B1)
 - slash verbs: /am enable, /am disable, /am lock, /am unlock echo the stored value in the set shape
 - slash verbs: /am test in combat refuses on one gray line and starts nothing (B1)
+- slash verbs: /am test full fills a container to 16 placeholders under its cap, wrapping at Per line; /am test puts the default set back (TS-4)
+- slash verbs: /am test full in combat refuses on the one gray line and holds nothing (TS-4)
 - slash verbs: /am pick with no containers, or in combat, never starts the picker
 - slash verbs: /am pick attaches the container selected when it began, even if the selection moves
 - slash verbs: /am set on a free-text row stores every word typed after the path
@@ -3171,7 +3174,7 @@ Total.
 | test_style_text_icon.lua | 8 |
 | test_style_text_autosize.lua | 18 |
 | test_style_text_glow.lua | 27 |
-| test_preview.lua | 35 |
+| test_preview.lua | 36 |
 | test_preview_currency.lua | 3 |
 | test_render_coverage.lua | 3 |
 | test_blizzardframes.lua | 8 |
@@ -3179,7 +3182,7 @@ Total.
 | test_layers.lua | 8 |
 | test_disabled.lua | 19 |
 | test_slash.lua | 35 |
-| test_slash_verbs.lua | 62 |
+| test_slash_verbs.lua | 64 |
 | test_diagnostics.lua | 50 |
 | test_diagnostics_situations.lua | 4 |
 | test_bulklog.lua | 20 |
@@ -3249,4 +3252,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2647** |
+| **Total** | **2650** |

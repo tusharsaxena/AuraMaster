@@ -148,7 +148,7 @@ test("slash: /am preview is an unknown verb; /am test switches test mode and lea
     assertTrue(NS2.State.testMode)
     assertTrue(NS2.db.profile.locked, "the lock is untouched")
     NS2.Slash:OnSlash("test sideways")
-    assertTrue(said(lines, "Usage: /am test [on|off]"), lastLine(lines))
+    assertTrue(said(lines, "Usage: /am test [on|off|full]"), lastLine(lines))
 end)
 
 test("slash: /am help and the landing page list test, and not preview (B1)", function()

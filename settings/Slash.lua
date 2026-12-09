@@ -80,7 +80,7 @@ NS.COMMANDS = {
         function() runLock(true) end},
     {"unlock",        L["Unlock containers so they can be dragged"],
         function() runLock(false) end},
-    {"test",          L["Toggle test mode: placeholder auras on every container — /am test [on|off]"],
+    {"test",          L["Toggle test mode: placeholder auras on every container — /am test [on|off|full]"],
         function(rest) runTest(rest) end},
     {"pick",          L["Attach the selected container to a frame by clicking it"],
         function() runPick() end},
@@ -387,19 +387,23 @@ function runLock(locked)
     echo("locked", locked and L["Containers locked"] or L["Containers unlocked — drag a container by its handle"])
 end
 
--- `/am test` toggles; `on` / `off` set. Through Preview.SetTestMode, the switch the Master controls
--- checkbox and the launcher use, which refuses a start in combat with its own line.
-local TEST_WORDS = { on = true, off = false }
+-- `/am test` toggles; `on` / `off` set; `full` holds the full state (TS-4 of docs/test-sim/2026-12-09),
+-- every container drawing as many placeholders as it can hold. A bare `/am test` while full puts the
+-- default set back rather than ending the mode. Through Preview.SetTestMode, the switch the Master
+-- controls checkbox and the launcher use, which refuses a start in combat with its own line.
+local TEST_WORDS = { on = true, off = false, full = true }
 
 function runTest(rest)
     local word = (rest or ""):match("^%s*(%S*)"):lower()
     local want = TEST_WORDS[word]
     if want == nil then
-        if word ~= "" then return print(L["Usage: /am test [on|off]"]) end
-        want = not NS.State.testMode
+        if word ~= "" then return print(L["Usage: /am test [on|off|full]"]) end
+        want = NS.State.testFull or not NS.State.testMode
     end
-    if NS.Preview.SetTestMode(want, "/am test") then
-        print(want and L["Test mode on — every container shows placeholder auras"] or L["Test mode off"])
+    local full = (word == "full")
+    if NS.Preview.SetTestMode(want, full and "/am test full" or "/am test", full) then
+        print(full and L["Test mode on — every container shows as many placeholder auras as it can hold"]
+            or want and L["Test mode on — every container shows placeholder auras"] or L["Test mode off"])
     end
 end
 
