@@ -53,8 +53,10 @@ run plan's fences). Commit subjects start `SR: `.
 ## Side findings left alone
 
 - **S-3** (builder-drawn Filters headings, options-ui-§7): owed as a GitHub issue on this repo,
-  `state:untriaged`, severity low. This run makes no GitHub writes, so the issue is filed by the run
-  lead.
+  `state:untriaged`, severity low. This run makes no GitHub writes, so under the run lead's ruling it
+  is recorded instead as a row in the run's side-findings file
+  (`Ka0sAddonsCommonTasks/docs/2026-12-09-ADDON_POLISH/plan-data/side-findings/AuraMaster.md`),
+  with its evidence at `settings/Filters.lua:965`, `:985` and `:992`.
 - **S-4** (the Containers Defaults tooltip addendum): recorded as standard gap G-3; no code change.
 - **G-1, G-2:** standard gaps, as `02_PROPOSAL.md` records them.
 - **G-4:** the library-absent extras, above.
@@ -69,8 +71,9 @@ run plan's fences). Commit subjects start `SR: `.
 | 4 | Duplicates: none | n/a | |
 | 5 | Words: locale keys, `(Text style > Text)`, S-1 footer | done | e15ded3 |
 | 6 | Tests: layout cases, strip-order cases, case inventory, badge | done | e15ded3 |
-| 7 | Docs: settings-panel, smoke-tests, module-map, common-tasks, midnight-quirks, README | done | SR: settings rework docs and smoke rows |
+| 7 | Docs: settings-panel, smoke-tests, module-map, common-tasks, midnight-quirks, README | done | 0f937ad |
 | 8 | Gate | done | each commit: luacheck 0/0, Retail and Forever runs green, spell-research pytest green |
+| 9 | Side finding S-3 recorded (amendment 3) | done | SR: 03_PLAN records S-3 as a side finding |
 
 ## Smoke rows owed
 
