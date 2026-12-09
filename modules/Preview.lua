@@ -121,14 +121,37 @@ Preview.FULL_COUNT = 16
 -- [default set] = its full set, built once per session.
 local fullSets = {}
 
---- `set` repeated in order up to FULL_COUNT: the default set first, unchanged, so the full state is
---- the same on every toggle (no PRNG). Built once per set and never to be written to.
+-- The values at the edges the default view never draws (TS-5): the rows past the default set
+-- alternate a two-digit stack, which an icon's corner and a bar's stack text must fit, and two hours
+-- left of two, which shows each time format's hour form. Size to fit already measures both (99
+-- stacks, Style.TIME_SAMPLES), so a box sized for them now shows them.
+local EDGE_STACKS, EDGE_SECONDS = 12, 7200
+
+--- A copy of placeholder `a` at one of the two edges: odd `n` the stacks, even `n` the long timer.
+local function edgeOf(a, n)
+    local e = {}
+    for key, v in pairs(a) do e[key] = v end
+    if n % 2 == 1 then
+        e.stacks = EDGE_STACKS
+    else
+        e.remaining, e.duration = EDGE_SECONDS, EDGE_SECONDS
+        e.pandemic = nil   -- two hours left is nowhere near a pandemic window
+    end
+    return e
+end
+
+--- `set` repeated in order up to FULL_COUNT: the default set first, unchanged, then each repeated row
+--- at an edge (edgeOf), so the full state is the same on every toggle (no PRNG). Built once per set
+--- and never to be written to.
 --- @return table
 function Preview.FullSet(set)
     local full = fullSets[set]
     if full then return full end
     full = {}
-    for i = 1, Preview.FULL_COUNT do full[i] = set[(i - 1) % #set + 1] end
+    for i = 1, Preview.FULL_COUNT do
+        local a = set[(i - 1) % #set + 1]
+        full[i] = (i <= #set) and a or edgeOf(a, i - #set)
+    end
     fullSets[set] = full
     return full
 end

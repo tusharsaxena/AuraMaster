@@ -55,7 +55,8 @@ The lead answered none of them, and left each to Claude's judgment:
 - **The full set keeps each repeated placeholder's flags**, the `pandemic` flag of TS-3 included, so a
   full container washes every repeated running-out placeholder while the option is on.
 - **TS-5's edge rows are built from the client's own set**, so on Forever they are Forever spells. The
-  first repeated row of each pair takes 12 stacks, the next 7200 s of 7200.
+  first repeated row of each pair takes 12 stacks, the next 7200 s of 7200. A two-hour row drops the
+  `pandemic` flag, since two hours left is nowhere near a pandemic window.
 
 ## Left for later
 
@@ -71,5 +72,5 @@ The lead answered none of them, and left each to Claude's judgment:
 | TS-1 | Forever placeholder and text-sample sets, the currency suite, FOREVER-16 | Done | 1626dbb |
 | TS-2 | The library-absent TEST badge, DEGRADED-2 | Done | 07eb0c7 |
 | TS-3 | The pandemic wash on the running-out placeholder, STYLE-32 | Done | 91c48d3 |
-| TS-4 | `/am test full`, CONT-38 | Done | the "TS: TS-4" commit |
-| TS-5 | Two-digit stacks and two-hour timers in the full state, CONT-38's step | Planned | |
+| TS-4 | `/am test full`, CONT-38 | Done | b6b65a7 |
+| TS-5 | Two-digit stacks and two-hour timers in the full state, CONT-38's step | Done | the "TS: TS-5" commit |

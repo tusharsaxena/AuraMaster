@@ -965,7 +965,10 @@ WoW Forever.** On the starter set, `/am test full` → chat says every container
 placeholder auras as it can hold, and each container draws 16 placeholders (an enchants-only
 container still draws its three slots), with its test strip and every container attached to it moved
 to the end of the longer block. Set a bars container's **Max auras** to 4 → it draws 4. Set it back
-to 0 and its **Per line** to 8 → its 16 wrap into two lines. `/am test` → the usual five come back
+to 0 and its **Per line** to 8 → its 16 wrap into two lines. Past the usual five, the placeholders
+alternate 12 stacks and two hours left (TS-5): an icons container shows a whole "12" in an icon's
+corner, and a bars container's time reads the hour form of each time format
+you pick. `/am test` → the usual five come back
 and test mode stays on. `/am test full`, then `/am test off` → test mode ends; `/am test` then starts
 the usual five, not the full set. Fail: fewer than 16 on an uncapped container, a block that does not
 wrap, a follower left over the block, or a Lua error. Result:

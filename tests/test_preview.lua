@@ -690,6 +690,34 @@ test("preview: the full set is the default set repeated in order to 16, the same
     end
 end)
 
+test("preview: the full set past the default set carries two-digit stacks and a two-hour timer, and an icon draws the 12 (TS-5)", function()
+    for kind, set in pairs(NS.Constants.PREVIEW_AURAS) do
+        local stacked, long = 0, 0
+        for _, a in ipairs(NS.Preview.FullSet(set)) do
+            if a.stacks >= 10 then stacked = stacked + 1 end
+            if a.remaining >= 3600 and a.duration >= a.remaining then long = long + 1 end
+        end
+        -- red under: a full set that only repeats (3 stacks and 59 minutes at most)
+        assertTrue(stacked >= 1, kind .. ": a row with ten stacks or more")
+        assertTrue(long >= 1, kind .. ": a row with an hour or more left")
+    end
+    local NS2 = fresh()
+    NS2.State.testFull = true
+    local k = container(cfg({ style = "icons", auraType = "HARMFUL" }, NS2))
+    NS2.Preview.Show(k)
+    for _, f in ipairs(k.frames) do
+        for key in pairs(f.__am) do f.__am[key] = R() end
+    end
+    k.previewDirty = true
+    NS2.Preview.Show(k)
+    local texts = {}
+    for i, f in ipairs(k.previewPools.icons.active) do texts[i] = (f.__am.stacks:__last("SetText") or {})[1] end
+    assertEqual(#texts, NS2.Preview.FULL_COUNT, "the full set drawn")
+    local found = false
+    for _, t in ipairs(texts) do found = found or t == "12" end
+    assertTrue(found, "an icon placeholder's stack text reads 12: " .. table.concat(texts, ","))
+end)
+
 -- ── no TEST marker on the display (D-14 of the 2026-10-30 skin fonts run) ────────────────────────
 --
 -- The owner removed the small TEST text a locked test mode drew over every container's placeholders
