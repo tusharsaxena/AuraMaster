@@ -56,7 +56,8 @@ bucket that never fired is absent, not zero.
 
 Then use the debug console's **Copy** button to lift the report and the JSON out. The same record is
 on disk after a `/reload`, in the capture ring `AuraMasterPerfDB` inside
-`_retail_/WTF/Account/ACCOUNT/SavedVariables/AuraMaster.lua`. The ring is a separate top-level global
+`WTF/Account/ACCOUNT/SavedVariables/AuraMaster.lua` under the client's folder (`_retail_/` for
+Retail, `_forever_/` for WoW Forever). The ring is a separate top-level global
 from `AuraMasterDB`, so a profile copy, reset or switch never touches it (performance-§5).
 
 ## Capture index
@@ -66,3 +67,4 @@ from `AuraMasterDB`, so a profile copy, reset or switch never touches it (perfor
 | 20260927-012035 | 0.1.0 | `2026-09-27 01:17` | Two ~52 s combat arms in a five-player party in Murder Row; 0.120 ms of addon Lua per second of combat, 92% `styleElement`; frame-time delta +0.38 ms/frame, unresolved | [20260927-012035](20260927-012035/ANALYSIS.md) |
 | 20260927-013510 | 0.1.0 | `2026-09-27 01:32` | A second reading on a Beast Mastery Hunter, same dungeon and party; two ~35 s arms; 0.336 ms of addon Lua per second of combat, 86% `styleElement`; frame-time delta +0.63 ms/frame, not resolved on arms this short | [20260927-013510](20260927-013510/ANALYSIS.md) |
 | 20260927-214132 | 1.0.0 (post-release build) | `2026-09-27 21:38` | Protection Paladin again, same dungeon and party; 54.5 s / 46.1 s arms with two loading screens between them; 0.262 ms of addon Lua per second of combat, 94% `styleElement`; frame-time delta −0.85 ms/frame, backwards, so the environment moved | [20260927-214132](20260927-214132/ANALYSIS.md) |
+| 20261210-115611 | 1.1.0 | `2026-12-10 11:54` | First capture on **WoW Forever** (interface 16001). Solo level-48 hunter in Desolace, three player bar containers; 23.4 s / 30.0 s arms; 0.0192 ms of addon Lua per second of combat, only `unitSwap` and `visibilityPass` fired — **`styleElement` never ran**, so button creation is unmeasured on Forever; frame-time delta +0.97 ms/frame, not attributable (about 6,400 times the bucket total, on arms shorter than the floor was calibrated on) | [20261210-115611](20261210-115611/ANALYSIS.md) |
