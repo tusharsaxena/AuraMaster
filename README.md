@@ -1,4 +1,4 @@
-# Aura Master
+# Aura Master (Retail and Forever)
 
 ![WoW](https://img.shields.io/badge/WoW-Midnight_12.1.5_and_Forever_1.60.1-purple)
 ![CurseForge Version](https://img.shields.io/curseforge/v/1698345)
@@ -6,7 +6,7 @@
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
 ![Tests](https://img.shields.io/badge/Tests-2662%2F2662_passing-green)
 
-Supports Retail and WoW Forever. Aura Master lets you build your own buff and debuff displays. Each one is a container. You pick
+Aura Master lets you build your own buff and debuff displays. Each one is a container. You pick
 whose auras it shows (yours, your target's, your focus's or your pet's), whether it shows buffs,
 debuffs or your weapon enchants, and whether they draw as timer bars, as icons or as lines of text.
 
@@ -19,6 +19,8 @@ Aura Master is built on the Aura Container API that arrived in 12.1. The game hi
 from addons during combat, so Aura Master never reads your auras at all. It tells the game's own
 aura display what to show and how to style it, and the game does the rest, in combat and out of it.
 A container can sit anywhere on screen, or attach to another container or to any in-game frame.
+
+Supports Retail and WoW Forever.
 
 ## Screenshots
 
@@ -80,10 +82,10 @@ Building your own display takes four steps, all on the Containers page. The Cont
 the top picks which container you're working on, and the list down the left side takes you through
 the rest.
 
-- **Create a container**. Click New container, or type `/am new target debuffs icons` in chat. On General, pick whose auras it shows (yours, your target's, your focus's or your pet's), whether it shows buffs or debuffs, and whether it draws them as bars, icons or text. You can rename, duplicate or delete it there too, or copy another container's settings onto it.
-- **Choose what it shows**. Filters decides which auras make the cut: who cast them, timed or permanent, a maximum duration, how they're sorted and how many show, and the spell categories. Each category is set to Show or Hide, and an aura in any category set to Show gets drawn. The Overrides tab holds a whitelist and a blacklist for single spells, and the whitelist always wins. General → Spell categories is where you change which spells a category holds, or make your own. If a filter can't work where you've put it, an orange line at the top of the page says why.
-- **Place it**. Layout decides where the container lives: anywhere on screen, following another container as that one grows, or attached to a frame such as your unit frame or an action bar. **Pick a frame…** closes the settings so you can just click the one you want. Growth direction and spacing sit on the same Position and growth tab, and scale, strata and the optional name label are on Layout too.
-- **Make it look right**. The last entry in the list is the container's style, Bar style, Icon style or Text style, with its textures, fonts, colors and borders. A Text container draws each aura as one line from a template such as `$spellname$[ x$stacks$][ - $remainingduration$]`, and the page lists every token it understands. Its text can also glow (**Glow behind the text**, on the Text tab): a ring of color around each letter, in the color, strength, thickness and offset you pick, in addition to the font's outline and shadow. General → Dispel colors picks the color for each dispel type.
+- Create a container. Click New container, or type `/am new target debuffs icons` in chat. On General, pick whose auras it shows (yours, your target's, your focus's or your pet's), whether it shows buffs or debuffs, and whether it draws them as bars, icons or text. You can rename, duplicate or delete it there too, or copy another container's settings onto it.
+- Choose what it shows. Filters decides which auras make the cut: who cast them, timed or permanent, a maximum duration, how they're sorted and how many show, and the spell categories. Each category is set to Show or Hide, and an aura in any category set to Show gets drawn. The Overrides tab holds a whitelist and a blacklist for single spells, and the whitelist always wins. General → Spell categories is where you change which spells a category holds, or make your own. If a filter can't work where you've put it, an orange line at the top of the page says why.
+- Place it. Layout decides where the container lives: anywhere on screen, following another container as that one grows, or attached to a frame such as your unit frame or an action bar. **Pick a frame…** closes the settings so you can just click the one you want. Growth direction and spacing sit on the same Position and growth tab, and scale, strata and the optional name label are on Layout too.
+- Make it look right. The last entry in the list is the container's style, Bar style, Icon style or Text style, with its textures, fonts, colors and borders. A Text container draws each aura as one line from a template such as `$spellname$[ x$stacks$][ - $remainingduration$]`, and the page lists every token it understands. Its text can also glow (**Glow behind the text**, on the Text tab): a ring of color around each letter, in the color, strength, thickness and offset you pick, in addition to the font's outline and shadow. General → Dispel colors picks the color for each dispel type.
 
 Spell categories and the Overrides lists don't work everywhere, because the game only filters by
 spell in some places. On your target or focus they work for buffs while you can help that unit (a
@@ -216,5 +218,4 @@ under the MIT license.
 The **?** on each container's handle is drawn from [Phosphor](https://phosphoricons.com) by Phosphor Icons (MIT, the Fill weight). The **X** on each container's handle, the debug console's close, copy and clear buttons,
 the help marks in the settings, and the skin picker's preview and settings buttons are drawn from
 [Open Iconic](https://github.com/iconic/open-iconic) by Waybury (MIT). Only the icons the addon
-draws are shipped. The icons are bundled inside the LibKa0s payload, with their license text
-beside them.
+draws are shipped, each set with its license text beside it.
