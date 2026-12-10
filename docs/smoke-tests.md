@@ -229,7 +229,7 @@ Minimap button | **Test mode** / **Hide Blizzard buffs** | **Hide Blizzard debuf
 position** and **Reset all settings**. (Amended by AM-05, 2026-10-29: item 020's **Blizzard frames**
 label and AM-01's **Skin** tab last. Rewritten by the settings rework 2026-12-09: the Blizzard frames tab
 is gone and its two switches close Master controls; Presets is second.)
-Result:
+Result: pass (owner-marked 2026-12-10)
 
 **PANEL-3. Master scale and alpha.** Change **Master scale** and **Master alpha** → every container
 scales and fades together, multiplying each container's own Layout → Frame scale and opacity.
@@ -246,7 +246,7 @@ the first line with no heading over it, then the subsection heading **Name and w
 Name | Unit / Aura type | Style under it, then Duplicate and Delete, then, with two or more
 containers, Copy settings from. Select a container and **Delete** it → the picker and New container
 are still there, and the picker lists what is left. (Rewritten by the settings rework 2026-12-09:
-Name moved under the heading, and Enable leads alone.) Result:
+Name moved under the heading, and Enable leads alone.) Result: pass (owner-marked 2026-12-10)
 
 **PANEL-6. General Defaults keeps the name.** Rename #1 and change its Unit, then press **Defaults**
 on Containers → General → Enabled, Unit, Aura type and Style go back to their defaults, and the name
@@ -533,7 +533,7 @@ changes, and the first refusal of the combat prints the library's one gray "sett
 during combat" line. A second refusal in the same combat prints nothing more. No "cannot delete a
 container during combat" line comes from the popup. `/am delete` in combat still prints that line,
 `/am resetall` in combat still resets, and `/am preset intermediate` → **Yes** in combat still prints
-"cannot apply a preset during combat". Result:
+"cannot apply a preset during combat". Result: pass (owner-marked 2026-12-10)
 
 ## Debug, diagnostics and perf
 
@@ -984,7 +984,7 @@ corner, and a bars container's time reads the hour form of each time format
 you pick. `/am test` → the usual five come back
 and test mode stays on. `/am test full`, then `/am test off` → test mode ends; `/am test` then starts
 the usual five, not the full set. Fail: fewer than 16 on an uncapped container, a block that does not
-wrap, a follower left over the block, or a Lua error. Result:
+wrap, a follower left over the block, or a Lua error. Result: pass (owner-marked 2026-12-10)
 
 ## Filters and spell categories
 
@@ -2187,7 +2187,7 @@ each, tick Pandemic → **Highlight the pandemic window** on each and pick a bri
 `/am test` → on each, the running-out placeholder (Shield Wall on the buffs, Rupture on the debuffs,
 Flametongue Weapon on an enchants-only container) carries the wash in the picked color and no other
 placeholder does. Change the color → the wash follows. Untick the option → the wash goes. Fail: no
-wash, a wash on another placeholder, a wash left after unticking, or a Lua error. Result:
+wash, a wash on another placeholder, a wash left after unticking, or a Lua error. Result: pass (owner-marked 2026-12-10)
 
 ## Text style
 
@@ -2507,7 +2507,7 @@ Hide Blizzard debuffs on a line of their own, after Test mode and before Reset p
 settings, with no heading over them; each still hides its Blizzard frame out of combat. Master controls
 reads Master opacity beside Master scale. `/reload` → both Hide rows and every Master row keep what you
 set. (Amended by AM-05, 2026-10-29: the strip ends with AM-01's **Skin** tab. Rewritten by the settings
-rework 2026-12-09: the Blizzard frames tab folded into Master controls.) Result:
+rework 2026-12-09: the Blizzard frames tab folded into Master controls.) Result: pass (owner-marked 2026-12-10)
 
 **SETLAYOUT-2. Containers → General (rail).** The rail reads General · Filters · Layout · **Bar
 style** (Icon style on #2, Text style on #4). The General tab reads **Enable this container** alone,
@@ -2518,7 +2518,7 @@ Aura type and Style; its name is kept." With two containers, What to copy offers
 strata and growth**, and copying it moves Scale, Strata and Growth only, never the position. Hover
 Style → "...Each has its own style section on this page's rail." Hover a container's strip X → it
 names Enable this container. `/reload` → nothing changed. (Rewritten by the settings rework
-2026-12-09: Name moved under the heading, renamed from *What it shows, and how*.) Result:
+2026-12-09: Name moved under the heading, renamed from *What it shows, and how*.) Result: pass (owner-marked 2026-12-10)
 
 **SETLAYOUT-3. Containers → Filters.** The strip reads **[ General ][ Categories ][ Overrides ][
 Situations ]**. General: *What to show* (Cast by | Duration / **Maximum duration (seconds, 0 = no
@@ -2553,7 +2553,7 @@ Icon reads *Size and position* (Icon position | Icon size / Icon gap | Icon zoom
 text tab opens with **Show** alone on its line and no heading over it, then *Font*, then *Placement*
 (Justify | **Anchor point** / X offset | Y offset). Change Width, Background opacity and Spark width,
 untick Show on Name text → the names go; `/reload` → all kept. (Rewritten by the settings rework
-2026-12-09: Background and border folded into the first tab, renamed Bar.) Result:
+2026-12-09: Background and border folded into the first tab, renamed Bar.) Result: pass (owner-marked 2026-12-10)
 
 **SETLAYOUT-6. Icon style.** On #2 the strip reads **General** · Border · Time text · Stack text ·
 Pandemic. General holds *Size* (Width | Height / Icon zoom) then *Cooldown* (the five swipe rows);
@@ -2586,7 +2586,7 @@ style and the rest down to Color the border by dispel type, with no heading over
 type*; Icon reads *Size and position*, then *Border* (with Icon position Left). General → **Dispel
 colors** → the first bullet ends "(Text style > Text)". On a new profile the first-run picker's footer
 reads "Change it later on the General page > Presets." on one line, nothing cut off. Change a Label
-Placement row, `/reload` → kept. Result:
+Placement row, `/reload` → kept. Result: pass (owner-marked 2026-12-10)
 
 ## Skins
 
@@ -3874,7 +3874,7 @@ and Mortal Strike on the debuffs; Windfury Weapon, Flametongue Weapon and Instan
 enchants. On a debuff Icons container, turn **Dispel border** on → each typed placeholder draws its
 type's edge, Rupture's Bleed included (record the Bleed edge's color: it answers the palette question
 on this client). Open a Text container's Text tab → its Preview box reads Lightning Shield. CONT-19
-and CONT-21 stay Retail rows. Result:
+and CONT-21 stay Retail rows. Result: pass (owner-marked 2026-12-10)
 
 ## Library-absent install
 
@@ -3888,7 +3888,7 @@ naming the missing library. `/am test` → every container draws its placeholder
 at the top of its chain shows a small TEST just above its placeholder block, outside it,
 covering no placeholder; a container joined below another shows none of its own. `/am test off` →
 every TEST goes with the placeholders. Quit, put the folder back. Fail: placeholders with no TEST
-above them, a TEST over a placeholder, or a Lua error. Result:
+above them, a TEST over a placeholder, or a Lua error. Result: pass (owner-marked 2026-12-10)
 
 ## Non-English client
 
@@ -4129,6 +4129,11 @@ Open from the test and sim mode re-look of 2026-12-09 (`docs/test-sim/2026-12-09
 own spells; DEGRADED-2 is new, test mode marked by a TEST badge when LibKa0s is absent; STYLE-32
 is new, the pandemic wash on the running-out placeholder; and CONT-38 is new, `/am test full`. Their
 `Result:` lines are empty until the owner runs them.
+
+On 2026-12-10 the owner reported these checks of the 2026-12-09 polish run (Ka0sAddonsCommonTasks
+`docs/2026-12-09-ADDON_POLISH/`) passed: PANEL-2, PANEL-5, SETLAYOUT-1, SETLAYOUT-2, SETLAYOUT-5,
+SETLAYOUT-10, COMBAT-8, CONT-38, STYLE-32, FOREVER-16 and DEGRADED-2, each recorded on its `Result:`
+line as `pass (owner-marked 2026-12-10)`. PRESETS-44 is still open.
 
 ## Help glyph (2026-11-27)
 
