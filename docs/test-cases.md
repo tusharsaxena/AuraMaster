@@ -1110,7 +1110,7 @@ Total.
 - test strip: a locked test mode docks the library's amber strip on each root's placeholder block
 - test strip: test mode off hides it, and a container never previewed builds none
 - test strip: growing down, an after follower carries none and the chain's root carries it
-- test strip: growing up, the chain's top carries it and a container with an after follower above carries none
+- test strip: growing up, the chain's root carries it below the block and an after follower carries none
 - test strip: it stacks beyond the drag strip unlocked and beyond the name label locked
 - test strip: a pass that moves nothing re-places it and docks nothing
 - test strip: the drop of a drag places it again, and a parked container hides it

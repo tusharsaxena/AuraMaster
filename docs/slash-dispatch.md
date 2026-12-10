@@ -88,9 +88,10 @@ exemption): since PS-AM (LibKa0s#120) docked by the library on the container's d
 (`dock = "anchor"`): beyond the drag strip unlocked and in its slot locked, so outside the name label
 and the block, as wide as the drag strip, and flipped with it when the stack would leave the
 screen. It takes the mouse, its right-click the drag strip's, only while the drag strip shows. A
-container whose top edge another joins carries none, so the strip sits on the top of each chain
-(growing down, every container but an after follower; growing up, every container with no enabled
-after follower above it), and the seam does not move (SS-3). It is placed again after a drop
+strip sits on a container's before side (above the block growing down, below it growing up), so an
+after follower, whose before side is its parent's seam, carries none, and each chain's strip sits on
+its root: at the chain's top growing down, under its bottom growing up (AuraMaster#29). The seam
+does not move (SS-3). It is placed again after a drop
 (`Snap.Drop`, `Anchors.PlaceStrips`). The library reads every edge through its guarded measure, so a
 block whose edges read secret (a container on a frame that holds an aura engine) still carries the
 strip, unflipped. Without LibKa0s-Widgets-1.0 there is no strip, and each container that would carry

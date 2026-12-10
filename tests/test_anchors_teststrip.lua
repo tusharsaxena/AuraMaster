@@ -106,17 +106,26 @@ test("test strip: growing down, an after follower carries none and the chain's r
     assertFalse(inst(NS, 2).testStrip ~= nil and inst(NS, 2).testStrip:IsShown(), "no strip shown on the follower")
 end)
 
-test("test strip: growing up, the chain's top carries it and a container with an after follower above carries none", function()
+-- AuraMaster#29: growing up, the strip sits BELOW the block (its drag strip's slot, the before side),
+-- so the chain's root at the bottom carries it, and an after follower above, whose before side is
+-- its parent's seam, carries none. Before #29 the top follower carried it and its strip drew on the
+-- seam, under the next container's first row (the presets' side stacks, which grow up).
+test("test strip: growing up, the chain's root carries it below the block and an after follower carries none", function()
     local NS, mocks = fresh()
     flow(NS, "up")
     join(NS, 2, 1)
     NS.ContainerManager.RequestApply()
     testMode(NS, mocks)
-    -- red under: the root's strip between it and the follower above it
-    assertFalse(NS.Anchors.CarriesTestStrip(inst(NS, 1)), "the follower sits on its top edge")
-    assertTrue(NS.Anchors.CarriesTestStrip(inst(NS, 2)), "the follower is the chain's top")
+    assertTrue(NS.Anchors.CarriesTestStrip(inst(NS, 1)), "the root: nothing joins its bottom edge")
+    -- red under: the follower's strip on the seam, over the root's top row (AuraMaster#29)
+    assertFalse(NS.Anchors.CarriesTestStrip(inst(NS, 2)), "its bottom edge is its parent's seam")
+    local root = inst(NS, 1)
+    assertTrue(root.testStrip ~= nil and root.testStrip:IsShown(), "the root's strip shows")
+    assertFalse(inst(NS, 2).testStrip ~= nil and inst(NS, 2).testStrip:IsShown(), "no strip shown on the follower")
+    assertEqual(points(root.testStrip, root.stripExtent)[1], "TOP target BOTTOM 0 -2",
+        "on the extent's bottom edge, the side the auras start from")
     NS.Database.FindContainer(2).enabled = false
-    assertTrue(NS.Anchors.CarriesTestStrip(inst(NS, 1)), "a disabled follower draws nothing above it")
+    assertTrue(NS.Anchors.CarriesTestStrip(inst(NS, 1)), "a disabled follower changes nothing for the root")
 end)
 
 --- The point container `i`'s strip extent is placed at by one PlaceStrips pass.
