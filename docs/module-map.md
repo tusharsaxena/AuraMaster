@@ -344,7 +344,7 @@ The suites, in the order `tests/run.lua` runs them (it is the authority on the l
 
 | File | Responsibility |
 |---|---|
-| `AuraMaster.toc` | Metadata (Interface 120105, 16001: Retail, then WoW Forever; version 1.1.0, `X-Standard`), SavedVariables `AuraMasterDB` and `AuraMasterPerfDB`, the load order |
+| `AuraMaster.toc` | Metadata (Interface 120107, 16001: Retail, then WoW Forever; version 1.1.0, `X-Standard`), SavedVariables `AuraMasterDB` and `AuraMasterPerfDB`, the load order |
 | `.luacheckrc` | Lint config: Lua 5.1, excludes `libs/`, `tests/_kit/` and the frozen `docs/` bundles; the harness global in a `tests/` stanza |
 | `.pkgmeta` | Packager config: no externals; ignores dev files, `docs`, `tests`, `tools` (the committed generators, never loaded in game), `_dev`, and the `.png`/`.jpg` logo sources |
 | `.gitattributes` | The client-bound line-ending policy (line-endings-§5): CRLF working tree, `*.sh` LF, binaries marked |
@@ -534,7 +534,7 @@ shows.
 ## Per-client features
 
 The addon serves Retail and WoW Forever from one codebase (clients-§1; the roster's Clients value is
-`Retail · Forever`; `## Interface: 120105, 16001`). The client is asked in one place, `core/Compat.lua`,
+`Retail · Forever`; `## Interface: 120107, 16001`). The client is asked in one place, `core/Compat.lua`,
 through `LibKa0s-Compat-1.0`'s `IsForever`, `IsRetail`, `ClientKey` and `ForClient` (clients-§3);
 without the library every answer is Retail's. Nothing else reads `WOW_PROJECT_*` or compares an
 interface number. The headless suite runs under both kit profiles (clients-§6), and the kit's

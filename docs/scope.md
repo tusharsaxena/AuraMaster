@@ -55,7 +55,7 @@ client. The player-facing contract is the README; the engineering boundary is th
 - **Profiles** through AceDB, with a Profiles sub-page.
 - **A full CLI** — every schema row is reachable through `/am get|set|reset`, and the registry through
   `/am containers|select|new|delete|preset`.
-- **Retail and WoW Forever**, Interface 120105, 16001 (Midnight 12.1.5 and Forever 1.60.1), one
+- **Retail and WoW Forever**, Interface 120107, 16001 (Midnight 12.1.5 and Forever 1.60.1), one
   codebase, English as the source locale. Forever's spell categories hold its own spells
   (`docs/module-map.md` → *Per-client features*).
 
