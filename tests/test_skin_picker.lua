@@ -183,6 +183,32 @@ test("Skin picker: the player's close marks it seen; this addon's own hide does 
     assertEqual(NS.MaybeShowSkinPicker(), nil, "and it does not show again")
 end)
 
+-- The owner's ruling of 2026-12-10 (PF-LK-04, LibKa0s v1.131.0): a new profile whose picker is
+-- closed with no choice still wears the client's default skin, WoW Forever on Forever and Ka0s
+-- Default on Retail. This addon's get answers the profile's stored skin, which defaults to
+-- Skin:DefaultSkin(), so the library's put-back wears it and its settle finds a skin and writes
+-- nothing more.
+local CLIENT_SKIN = (os.getenv("KA0S_KIT_CLIENT") or "retail") == "forever" and "forever" or "ka0s"
+for _, route in ipairs({
+    { "the close control", function(f) f.close:__fire("OnClick") end },
+    { "Escape", function(f) f:Hide(); f:__fire("OnHide") end },
+}) do
+    test("Skin picker: a new profile closed by " .. route[1] .. " with no choice wears the client's default skin", function()
+        -- red under: a get that answers no skin on a new profile (nothing worn, nothing stored), or a
+        -- profile default that is not Skin:DefaultSkin().
+        local NS, m = fresh({ clientSkin = true })
+        local Skin = m.LibStub("LibKa0s-Skin-1.0")
+        local f = NS.MaybeShowSkinPicker()
+        assertTrue(f ~= nil and f:IsShown(), "the library's picker did not show")
+        quietly(m, function() route[2](f) end)
+        assertFalse(f:IsShown(), route[1] .. " left the picker up")
+        local _, worn = Skin:GetChoice(OWNER)
+        assertEqual(worn, CLIENT_SKIN, "the client's default skin is worn")
+        assertEqual(NS.db.profile.skin.skin, CLIENT_SKIN, "and stored in the profile")
+        assertEqual(NS.GetSetting(PATH), true, "the close marks the picker seen")
+    end)
+end
+
 test("Skin picker: the stand-down takes a shown picker down, unmarked", function()
     local NS, m = fresh()
     local f = NS.MaybeShowSkinPicker()

@@ -1,0 +1,3 @@
+# 04 Execution plan
+
+Nothing was adopted as a candidate (03_DECISIONS.md), so there are no candidate commits. The one commit is the re-vendor (`PF-RV-AM: re-vendor LibKa0s v1.131.0`). It carries both payloads (after the prune), the `CLAUDE.md` provenance roll, the `DEPENDENCIES.md` clone-and-verify line, two host-side cases in `tests/test_skin_picker.lua` pinning the skin picker's close default (the close control and Escape on a fresh profile wear and store the kit profile's client skin), the matching `docs/test-cases.md`, `docs/module-map.md` and README badge counts, and this bundle. The gate runs green before the commit: `luacheck` 0/0, `lua tests/run.lua` on both kit profiles, `python3 -m pytest -q tools/spell-research`, and the 1500-line cap.

@@ -2268,7 +2268,7 @@ Total.
 - skin verb: refused while the addon is disabled, and no picker shows
 - skin verb: without LibKa0s the verb prints the library-absent line
 
-### test_skin_picker.lua (27)
+### test_skin_picker.lua (29)
 
 - Skin picker: the spec names this owner, its seams, General's Skin tab and the eye
 - Skin picker: an unseen profile shows it; a seen one does not
@@ -3221,7 +3221,7 @@ Total.
 | test_skin_glow_restore.lua | 6 |
 | test_skin_outline.lua | 12 |
 | test_skin_verb.lua | 6 |
-| test_skin_picker.lua | 27 |
+| test_skin_picker.lua | 29 |
 | test_glyphs.lua | 1 |
 | test_pages_general_categories.lua | 32 |
 | test_pages_containers.lua | 35 |
@@ -3272,4 +3272,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2662** |
+| **Total** | **2664** |
