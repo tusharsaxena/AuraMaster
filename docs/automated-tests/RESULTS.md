@@ -32,6 +32,7 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 | Run | Commit | Tree | Version | Lint w/e | Files | Tests | Perf | NLOC | Funcs | Avg NLOC | Avg CCN | Max CCN | CCN warn | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| [`20261210-233456`](20261210-233456/) | `1aaa5ea` | clean | 1.1.0 → 2.0.0 | 0/0 | 243 | 2664/1/2665 | pass | 68040 | 7178 | 8.4 | 2.4 | 15 | 0 | **green** |
 | [`20261209-221736`](20261209-221736/) | `2fef346` | clean | 1.1.0 | 0/0 | 243 | 2662/1/2663 | pass | 68022 | 7174 | 8.4 | 2.4 | 15 | 0 | **green** |
 | [`20261209-191535`](20261209-191535/) | `f096c4e` | clean | 1.1.0 | 0/0 | 243 | 2661/1/2662 | pass | 67995 | 7168 | 8.4 | 2.4 | 23 | 2 | **green** |
 | [`20261115-144535`](20261115-144535/) | `acb5545` | clean | 1.1.0 | 0/0 | 226 | 2519/1/2520 | pass | 63807 | 6723 | 8.4 | 2.4 | 15 | 0 | **green** |
@@ -67,11 +68,11 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 ## Test suite
 
-**2663 cases** — 2662 passed, 0 failed, 1 skipped. The generated inventory
-[`20261209-221736/test-cases.md`](20261209-221736/test-cases.md) is the authority on which cases existed at this run;
+**2665 cases** — 2664 passed, 0 failed, 1 skipped. The generated inventory
+[`20261210-233456/test-cases.md`](20261210-233456/test-cases.md) is the authority on which cases existed at this run;
 `docs/test-cases.md` is that same list at HEAD.
 
-Moved **2662 → 2663** since the previous run.
+Moved **2663 → 2665** since the previous run.
 
 **1 case(s) reported a `skip`.** A skip is counted in the total and never in `passed`, and at
 the release gate it is NOT EVALUATED rather than passed (`automated-tests-§3`).
@@ -88,31 +89,31 @@ to whoever thinks to open `.luacheckrc`.
 ## Perf
 
 **14 scenarios** from `tests/perf.lua`; the measurements are in
-[`20261209-221736/perf.json`](20261209-221736/perf.json).
+[`20261210-233456/perf.json`](20261210-233456/perf.json).
 
 | `scenario` | `iters` | `ms/iter` | `api/iter` | `bytes/iter` |
 |---|---|---|---|---|
-| `compile` | 2000 | 0.00964 | 0.0 | 4136.0 |
-| `applyPass` | 200 | 1.81384 | 30.0 | 107077.0 |
-| `restyle` | 200 | 1.47494 | 0.0 | 50682.0 |
-| `restyleText` | 200 | 0.85996 | 0.0 | 32067.6 |
-| `restyleTextGlow` | 200 | 3.26406 | 0.0 | 144963.6 |
-| `visibilityPass` | 1000 | 0.02282 | 8.0 | 384.0 |
-| `unitSwap` | 1000 | 0.00322 | 1.0 | 0.0 |
-| `viewSwap` | 1000 | 0.00215 | 0.0 | 0.0 |
-| `viewSwapAbsent` | 1000 | 0.00202 | 0.0 | 0.0 |
-| `probeOverheadOff` | 1000 | 0.02270 | 9.0 | 384.0 |
-| `probeOverheadOn` | 1000 | 0.02491 | 9.0 | 384.5 |
-| `probeAbsent` | 1000 | 0.01893 | 9.0 | 384.0 |
-| `unitAuraFiltered` | 1000 | 0.00025 | 0.0 | 0.0 |
-| `emptyWatchAura` | 1000 | 0.00005 | 0.0 | 0.0 |
+| `compile` | 2000 | 0.01372 | 0.0 | 4136.0 |
+| `applyPass` | 200 | 2.46752 | 30.0 | 107059.0 |
+| `restyle` | 200 | 2.01471 | 0.0 | 50682.0 |
+| `restyleText` | 200 | 1.08336 | 0.0 | 32067.6 |
+| `restyleTextGlow` | 200 | 4.68929 | 0.0 | 144963.6 |
+| `visibilityPass` | 1000 | 0.03420 | 8.0 | 384.0 |
+| `unitSwap` | 1000 | 0.00340 | 1.0 | 0.0 |
+| `viewSwap` | 1000 | 0.00352 | 0.0 | 0.0 |
+| `viewSwapAbsent` | 1000 | 0.00253 | 0.0 | 0.0 |
+| `probeOverheadOff` | 1000 | 0.03195 | 9.0 | 384.0 |
+| `probeOverheadOn` | 1000 | 0.03506 | 9.0 | 384.5 |
+| `probeAbsent` | 1000 | 0.02709 | 9.0 | 384.0 |
+| `unitAuraFiltered` | 1000 | 0.00022 | 0.0 | 0.0 |
+| `emptyWatchAura` | 1000 | 0.00008 | 0.0 | 0.0 |
 
 `perf` never fails a run and never blocks a commit — it is recorded, read and compared, not
 thresholded (`performance-§9`). It does gate the **tag** (`automated-tests-§3`).
 
 ## Complexity watch list
 
-Current as of [`20261209-221736`](20261209-221736/) — **this run's measurement, not its diff.** Max CCN **15** across 7174
+Current as of [`20261210-233456`](20261210-233456/) — **this run's measurement, not its diff.** Max CCN **15** across 7178
 functions, **0** of them warned on; 12 file(s) in the 1000–1500 band and 0 over the 1500 cap
 (`layout-§1`).
 
@@ -139,7 +140,7 @@ None.
 | 1000–1500 (on notice) | `modules/Container.lua` | 1027 | Accepted — newly in the band at this run (928 → 1020), just inside it; 64 functions, max CCN 15 (`ContainerClass.ApplyHang`, at the threshold, not over it). One cohesive class, a live container's anchor, handle and engine lifecycle, with the twin engines already in `modules/Container_Twins.lua` |
 | 1000–1500 (on notice) | `modules/ContainerManager.lua` | 1000 | Accepted — newly in the band at this run (956 → 1000, the preview snapshot and its exact restore, AM-PR03), at the band floor; 68 functions, max CCN 13 (`CM.FlushPending`). One concern, the live containers' lifecycle and the coalesced apply; the preview snapshot and restore is the next seam to peel if it grows |
 | 1000–1500 (on notice) | `settings/Filters.lua` | 1019 | Accepted — newly in the band at this run (971 → 1018), just inside it; 49 functions, max CCN 11 (`viewWhich`). One settings page: its four tabs, their grids and the per-category help text, so size rather than tangle |
-| 1000–1500 (on notice) | `settings/Schema.lua` | 1025 | Re-ruled 2026-12-08 (AMS-14): split planned, not accepted. Accepted at three release runs since it first entered the band at `20260926-160451`; back in at 975 → 1017 (the follow rows and the tinted choices of FS-AM-FLIP and FS-AM-FIX), 1025 lines measured 2026-12-08. The plan: the bulk bracket (`-- The bulk bracket`, debug-logging-§10) and stored-value equality move to `settings/Schema_Bulk.lua`, loaded before this file, leaving the write seam, the read seam and the carve-outs here. Trigger: the first change that adds lines to this file, or the next release run that finds it still in the band |
+| 1000–1500 (on notice) | `settings/Schema.lua` | 1025 | Re-ruled 2026-12-08 (AMS-14): split planned, not accepted. Accepted at three release runs since it first entered the band at `20260926-160451`; back in at 975 → 1017 (the follow rows and the tinted choices of FS-AM-FLIP and FS-AM-FIX), 1025 lines measured 2026-12-08. The plan: the bulk bracket (`-- The bulk bracket`, debug-logging-§10) and stored-value equality move to `settings/Schema_Bulk.lua`, loaded before this file, leaving the write seam, the read seam and the carve-outs here. Trigger: the first change that adds lines to this file, or the next release run that finds it still in the band. The trigger fired at the 2.0.0 release run (`20261210-233456`, still 1025 lines), so the split is owed before the next release |
 | 1000–1500 (on notice) | `tests/test_pages_layout.lua` | 1009 | Accepted — newly in the band at this run (979 → 1009, the settings rework and the combat-refusal cases), at the band floor; a suite file, so case count, not tangle: 53 cases, max CCN 13. Split by tab (Position and growth, Scale and strata) if it grows again |
 | 1000–1500 (on notice) | `tests/test_presetpicker.lua` | 1197 | Accepted — newly in the band at this run (932 → 1074, the six once-per-account picker cases of AM-PR20 and the reworded call-out case of AM-PR19); a suite file, so case count, not tangle: 48 cases, 99 functions, max CCN 9. Split by concern (the once-per-account latch, the call-out geometry) if it grows again |
 | 1000–1500 (on notice) | `tests/test_presets_data.lua` | 1404 | Accepted — in the band since 20261115-050232 (971 → 1365, the six round-2 layout cases of AM-PR13), now 1359 lines after round 3 (AM-PR16, AM-PR17); a suite file, so case count, not tangle: 29 cases, 67 functions, max CCN 14. The round-3 cluster cases went to their own file, `tests/test_presets_cluster.lua`, with the shared span helpers in `tests/presets_spans.lua`; split further by concern (layout, call-outs, snap range) if it grows again |
