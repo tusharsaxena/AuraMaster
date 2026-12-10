@@ -21,7 +21,7 @@ check's number is not reused. Checks with no recorded pass, and checks new or co
 | STATE-1 to STATE-5 | Master switch | Enable and disable, visibility, the inert disabled addon |
 | COMBAT-1 to COMBAT-8 | Combat and restrictions | Deferred changes, the settings lock, resets in combat, Mythic+ keys, the settings confirmations refused in combat |
 | DIAG-1 to DIAG-22 | Debug, diagnostics, perf | The debug console, bulk `[Set]` lines, `/am diagnostics`, `/am perf`, the event trace, resizing the console, its copy window and the perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own lines (a slash refusal, a stand-down edge, the launcher's at-enable line) |
-| CONT-1 to CONT-38 | Containers | Create, duplicate, delete, rename, copy; handles, strips, the close mark and the settings mark, their order and tints, the strip's right-click; test mode (no TEST marker on a locked container, the strip's TEST tag, the docked test-mode strip); unit swaps; empty placeholders; the library's unlock anchor (PS-AM: where the strip sits on every move, the test strip docked on it, the flip off the screen's top, secret geometry); a full container in test mode (`/am test full`) |
+| CONT-1 to CONT-39 | Containers | Create, duplicate, delete, rename, copy; handles, strips, the close mark and the settings mark, their order and tints, the strip's right-click; test mode (no TEST marker on a locked container, the strip's TEST tag, the docked test-mode strip); unit swaps; empty placeholders; the library's unlock anchor (PS-AM: where the strip sits on every move, the test strip docked on it, the flip off the screen's top, secret geometry); a full container in test mode (`/am test full`) |
 | FILT-1 to FILT-67 | Filters and spell categories | Cast by, the category grids, Overrides, the add-a-spell box, aura ids, your own categories, weapon enchants and their names, the help marks' art, where spell lists apply, the Situations tab, its zones and its Unit type gate |
 | LAYOUT-1 to LAYOUT-39 | Layout | Anchor modes, attaching, chains, growth, anchor points, seams, the name label, mouse and tooltips, the tooltip position with no cursor choice |
 | DRAG-1 to DRAG-21 | Layout | Drag to attach (issue #22): dropping a container on another, the highlight on the target's strip, the side a drop picks, Shift, loops, detaching and its leeway (green hold, snap back, red past it), the growth-conflict popup, combat, a parent holding auras, frame-attached containers, the strip's tooltip, a drop between pulls in a key, a dropped side surviving a growth change, a drag cut short, a before-side drop with the line between the two join dots, the strip edge following the mark, the strip's tooltip through the library's placer, then above the strip, then above the nearest readable container for a secret strip |
@@ -844,13 +844,13 @@ the placeholders. `/am test off` → the placeholders go. Fail: a TEST word on a
 strip without its tag, or a Lua error. Result: Owner reported pass, 2026-10-31
 
 **CONT-28. The test-mode strip on each chain (AD-88-AM, LibKa0s#88). Client: Retail, then WoW
-Forever.** Locked, `/am test` → on top of each container that nothing sits on (a screen container, a
-chain's top), just outside its placeholders and as wide as them, an amber strip with an info mark
+Forever.** Locked, `/am test` → on the start side of each chain's root (above it growing down,
+below it growing up: a screen container, a chain's first), just outside its placeholders and as wide as them, an amber strip with an info mark
 and "Test mode - /am test ends it." (shortened with "..." on a one-icon container); it covers no
 placeholder and no name label (turn a container's label on: the strip sits above the label). A
 container attached under another (growing down) shows no strip of its own, and the chain's top
-carries it; on a chain growing up, the strip is on the topmost container and none sits between two
-containers. `/am unlock` → the strip sits above the drag strip, never over it, and the drag strip
+carries it; on a chain growing up, the strip is under the bottom container (the chain's root) and none
+sits between two containers (AuraMaster#29, CONT-39). `/am unlock` → the strip sits above the drag strip, never over it, and the drag strip
 still reads its name and the orange TEST tag; drag a container toward the screen's top edge and drop
 it near the top → its strip moves under its placeholders. Hover the strip → no tooltip, and a click
 on it reaches the world. Set a container's opacity to 30% → its strip stays fully drawn. `/am test
@@ -985,6 +985,19 @@ you pick. `/am test` → the usual five come back
 and test mode stays on. `/am test full`, then `/am test off` → test mode ends; `/am test` then starts
 the usual five, not the full set. Fail: fewer than 16 on an uncapped container, a block that does not
 wrap, a follower left over the block, or a Lua error. Result: pass (owner-marked 2026-12-10)
+
+**CONT-39. No test strip on a seam of a stack growing up (AuraMaster#29). Client: Retail, then WoW
+Forever.** `/am preset`, pick **Advanced** (Bars), then `/am test` with the picker closed (or keep the
+preview up) → in the player's and target's side stacks, which grow up, every container's placeholders
+read whole: the amber "Test mode - /am test ends it." strip sits once per stack, just under its
+bottom container (Player buffs, short; Target special (mine)), and never in the seam between two
+containers, under the next one's first bar. The focus stack and the far stack likewise carry their strip
+under their bottom container. The stacks growing down (Player buffs (all) with Weapon enchants under
+it, the corner pair) still carry it above their top container, as do side-by-side containers above
+each. Repeat with **Simple** and **Healer** (Bars and Icons), and `/am unlock` → the strip moves out
+beyond the drag strip on the same side. Fail: a strip partly hidden behind a neighbouring container's
+bar or icon, a strip between two containers, a stack with no strip, or a Lua error.
+Result:
 
 ## Filters and spell categories
 
@@ -4134,6 +4147,11 @@ On 2026-12-10 the owner reported these checks of the 2026-12-09 polish run (Ka0s
 `docs/2026-12-09-ADDON_POLISH/`) passed: PANEL-2, PANEL-5, SETLAYOUT-1, SETLAYOUT-2, SETLAYOUT-5,
 SETLAYOUT-10, COMBAT-8, CONT-38, STYLE-32, FOREVER-16 and DEGRADED-2, each recorded on its `Result:`
 line as `pass (owner-marked 2026-12-10)`. PRESETS-44 is still open.
+
+Open from the AuraMaster#29 fix (`fix/2026-12-11-test-strip-up-chain-29`): CONT-39 is new, no test
+strip on a seam of a stack growing up, and CONT-28 is rewritten (on a chain growing up the strip now
+sits under the chain's root, not on its topmost container). Their `Result:` lines are empty until the
+owner runs them.
 
 ## Help glyph (2026-11-27)
 

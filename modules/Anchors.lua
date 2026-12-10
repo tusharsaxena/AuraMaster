@@ -1191,13 +1191,18 @@ end
 -- container and hides with it; it ignores the anchor's alpha as the drag strip does, so a faded
 -- container still reads as a test.
 --
--- WHICH CONTAINERS. A container whose top edge another container joins carries none, and the chain's
--- strip sits on the container at its top: growing down, every container but an after follower (whose
--- top edge is its parent's seam); growing up, every container with no enabled after follower above
--- it. The seam stays as it is locked (SS-3: test mode moves no follower), so a strip on a seam would
--- cover the neighbor's first row, the very thing D-14 removed. An after follower is part of its
--- chain's display (preview-mode: each display the player positions ON ITS OWN carries a strip), as
--- KickCD's anchored cast bar is part of its grid's (KickCD modules/SimStrip.lua).
+-- WHICH CONTAINERS. The strip takes the drag strip's slot, on the container's BEFORE side (above the
+-- block growing down, below it growing up: Anchors.StripPoints). An after follower's before side is
+-- its parent's seam, so it carries none, whichever way the chain grows, and the chain's strip sits on
+-- its root: at the chain's top growing down, at its bottom growing up. Every other container (a root,
+-- a side follower) carries one. The seam stays as it is locked (SS-3: test mode moves no follower),
+-- so a strip on a seam would cover the neighbor's first row, the very thing D-14 removed. Before
+-- AuraMaster#29 a chain growing up gave the strip to its top container, a rule from when the strip
+-- always sat above the block (AD-88-AM), so once PS-AM docked it on the drag strip it drew below
+-- that container, on the seam, under the next one's first row (the presets' side stacks grow up).
+-- An after follower is part of its chain's display (preview-mode: each display the player positions
+-- ON ITS OWN carries a strip), as KickCD's anchored cast bar is part of its grid's (KickCD
+-- modules/SimStrip.lua).
 --
 -- DOCKED ONCE. The strip is docked on its container's drag strip the first time it shows and never
 -- again, so a visibility pass allocates nothing. The library re-places the stack on the strip's own
@@ -1256,7 +1261,8 @@ local function buildTestBadge(container)
 end
 
 --- Show `container`'s TEST badge while `on` (it previews, carries a strip and has none), placed on its
---- preview extent's top edge, and hide it otherwise. Built on the first show.
+--- preview extent's before edge (the top growing down, the bottom growing up: where the strip would
+--- sit, so never on a seam, AuraMaster#29), and hide it otherwise. Built on the first show.
 function Anchors.UpdateTestBadge(container, on)
     local badge = container.testBadge
     if on and not badge then
@@ -1270,39 +1276,29 @@ function Anchors.UpdateTestBadge(container, on)
         badge.text:SetText(NS.Preview.TestTag())
         badge:SetFrameLevel(levelOf(container.anchor, cfg) + LEVEL.HANDLE)
         badge:ClearAllPoints()
-        badge:SetPoint("BOTTOMLEFT", container.previewExtent, "TOPLEFT", 0, STRIP_GAP)
+        local _, growV = NS.Container.Growth(Anchors.EffectiveLayout(cfg) or {})
+        if growV == "down" then
+            badge:SetPoint("BOTTOMLEFT", container.previewExtent, "TOPLEFT", 0, STRIP_GAP)
+        else
+            badge:SetPoint("TOPLEFT", container.previewExtent, "BOTTOMLEFT", 0, -STRIP_GAP)
+        end
         badge:SetSize(NS.Style.ElementSize(cfg), STRIP_H)
     end
     badge:SetShown(on)
 end
 
---- Whether an enabled container joins `container`'s after side: what sits on its top edge growing up.
-local function hasAfterFollower(container)
-    local CM = NS.ContainerManager
-    for _, inst in pairs(CM and CM.instances or {}) do
-        local c = inst ~= container and inst.Cfg and inst:Cfg()
-        local at = c and c.enabled and c.attach
-        if at and at.mode == "container" and tonumber(at.container) == container.id
-            and ownSide(c) == "after" then
-            return true
-        end
-    end
-    return false
-end
-
---- Whether `container`, previewing, carries the test-mode strip: whether nothing joins its top edge
---- (WHICH CONTAINERS, above). Config only, so it reads no geometry.
+--- Whether `container`, previewing, carries the test-mode strip: whether its before side is free,
+--- that is, whether it is no after follower (WHICH CONTAINERS, above), whichever way it grows. Config
+--- only, so it reads no geometry.
 --- @return boolean
 function Anchors.CarriesTestStrip(container)
     local cfg = container and container.Cfg and container:Cfg()
     if not cfg then return false end
-    local _, growV = NS.Container.Growth(Anchors.EffectiveLayout(cfg) or {})
-    if growV == "down" then return ownSide(cfg) ~= "after" end
-    return not hasAfterFollower(container)
+    return ownSide(cfg) ~= "after"
 end
 
 --- Whether `container` shows its test-mode strip on this pass: `on`, a placeholder block to sit on,
---- and nothing joined to its top edge.
+--- and its before side free (no parent's seam there).
 local function testStripWanted(container, on)
     return not not (on and container.previewExtent and Anchors.CarriesTestStrip(container))
 end
