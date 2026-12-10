@@ -16,7 +16,7 @@ marked as such rather than listed as a requirement.
 ## Runtime (in-game) — what a player needs
 
 - **World of Warcraft, Retail or WoW Forever.** The TOC declares the interface for each client:
-  `## Interface: 120105, 16001` in `AuraMaster.toc:1`, Retail's number first and Forever's second
+  `## Interface: 120107, 16001` in `AuraMaster.toc:1`, Retail's number first and Forever's second
   (toc-file-§3). One codebase serves both clients, and the client is asked only through `NS.Compat`
   (clients-§3). WoW Forever ships the same `Blizzard_AuraContainer`. The addon needs the 12.1 aura
   container engine: `CM.Init` asks
