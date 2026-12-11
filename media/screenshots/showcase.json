@@ -469,26 +469,7 @@
         "Nine skins,",
         "one click"
       ],
-      "body": "Containers, handles and the debug console follow the skin you pick.\nPreview each one live with /am skin before you apply it.",
-      "style": "grid",
-      "callouts": [
-        {
-          "title": "Bar textures",
-          "text": "Bars take the skin's own texture."
-        },
-        {
-          "title": "Fonts",
-          "text": "Each skin brings its own faces."
-        },
-        {
-          "title": "Frames and borders",
-          "text": "Handles, strips and the debug console."
-        },
-        {
-          "title": "Your overrides",
-          "text": "Pick a font or texture over any skin."
-        }
-      ]
+      "body": "Containers, handles and the debug console follow the skin you pick.\nPreview each one live with /am skin before you apply it."
     }
   ],
   "skins": {
