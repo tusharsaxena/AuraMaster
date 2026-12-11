@@ -83,7 +83,12 @@
       "id": "01-hero",
       "layout": "title",
       "shot": "01-hero-bars",
-      "crop": "auto",
+      "crop": [
+        1120,
+        50,
+        1960,
+        950
+      ],
       "kicker": "BUFFS AND DEBUFFS",
       "headline": [
         "Build your own",
@@ -95,7 +100,12 @@
       "id": "02-container-types",
       "layout": "callouts",
       "shot": "01-hero-bars",
-      "crop": "auto",
+      "crop": [
+        1120,
+        50,
+        1960,
+        950
+      ],
       "kicker": "CONTAINER TYPES",
       "headline": [
         "One container",
@@ -107,40 +117,40 @@
           "title": "Text call-outs",
           "text": "Offensive, defensive and raid cooldowns as big lines of text",
           "target": [
-            0.5,
-            0.5
+            0.426,
+            0.505
           ]
         },
         {
           "title": "Your stack",
           "text": "Short buffs, cooldowns and a special list you fill",
           "target": [
-            0.5,
-            0.5
+            0.177,
+            0.763
           ]
         },
         {
           "title": "Target stack",
           "text": "Target buffs, debuffs, crowd control and cooldowns",
           "target": [
-            0.5,
-            0.5
+            0.593,
+            0.558
           ]
         },
         {
           "title": "Focus",
           "text": "Focus buffs and debuffs, debuffs colored by dispel type",
           "target": [
-            0.5,
-            0.5
+            0.844,
+            0.605
           ]
         },
         {
           "title": "The corner",
           "text": "All your buffs, all your debuffs and weapon enchants",
           "target": [
-            0.5,
-            0.5
+            0.765,
+            0.228
           ]
         }
       ]
@@ -149,7 +159,12 @@
       "id": "03-icons",
       "layout": "strip",
       "shot": "02-hero-icons",
-      "crop": "auto",
+      "crop": [
+        1120,
+        50,
+        1960,
+        950
+      ],
       "kicker": "ICONS",
       "headline": [
         "The same set,",
@@ -161,32 +176,32 @@
           "title": "Icon rows",
           "text": "Your buffs, cooldowns and special list",
           "target": [
-            0.5,
-            0.5
+            0.104,
+            0.886
           ]
         },
         {
           "title": "Text stays text",
           "text": "The cooldown call-outs keep their lines",
           "target": [
-            0.5,
-            0.5
+            0.425,
+            0.453
           ]
         },
         {
           "title": "Target rows",
           "text": "Debuffs and buffs, stacks in the corner",
           "target": [
-            0.5,
-            0.5
+            0.593,
+            0.837
           ]
         },
         {
           "title": "Focus and corner",
           "text": "Focus, your buffs, debuffs and enchants",
           "target": [
-            0.5,
-            0.5
+            0.844,
+            0.686
           ]
         }
       ]
@@ -195,7 +210,12 @@
       "id": "04-presets",
       "layout": "callouts",
       "shot": "03-presets",
-      "crop": "auto",
+      "crop": [
+        1150,
+        175,
+        1140,
+        810
+      ],
       "kicker": "PRESETS",
       "headline": [
         "A full setup",
@@ -207,32 +227,32 @@
           "title": "Four presets",
           "text": "From 3 containers up to 20, or a healer set",
           "target": [
-            0.5,
-            0.5
+            0.668,
+            0.115
           ]
         },
         {
           "title": "Bars or icons",
           "text": "Each preset comes in both",
           "target": [
-            0.5,
-            0.5
+            0.668,
+            0.159
           ]
         },
         {
           "title": "Live preview",
           "text": "On your screen now, filled with sample auras",
           "target": [
-            0.5,
-            0.5
+            0.858,
+            0.6
           ]
         },
         {
           "title": "Nothing saved until Apply",
           "text": "Not now puts your own containers back",
           "target": [
-            0.5,
-            0.5
+            0.668,
+            0.379
           ]
         }
       ]
@@ -241,7 +261,12 @@
       "id": "05-containers",
       "layout": "callouts",
       "shot": "04-containers",
-      "crop": "auto",
+      "crop": [
+        1227,
+        175,
+        1104,
+        869
+      ],
       "kicker": "CONTAINERS",
       "headline": [
         "Any number,",
@@ -253,32 +278,32 @@
           "title": "Pick a container",
           "text": "Make, rename, duplicate or copy one",
           "target": [
-            0.5,
-            0.5
+            0.331,
+            0.203
           ]
         },
         {
           "title": "Four steps",
           "text": "General, Filters, Layout and style",
           "target": [
-            0.5,
-            0.5
+            0.349,
+            0.391
           ]
         },
         {
           "title": "Whose auras",
           "text": "Player, target, focus or pet",
           "target": [
-            0.5,
-            0.5
+            0.933,
+            0.486
           ]
         },
         {
           "title": "Bars, icons or text",
           "text": "Text lines come from a template",
           "target": [
-            0.5,
-            0.5
+            0.933,
+            0.564
           ]
         }
       ]
@@ -287,7 +312,12 @@
       "id": "06-filters",
       "layout": "callouts",
       "shot": "05-filters",
-      "crop": "auto",
+      "crop": [
+        1227,
+        175,
+        1104,
+        869
+      ],
       "kicker": "FILTERS",
       "headline": [
         "Only the auras",
@@ -299,32 +329,32 @@
           "title": "Categories",
           "text": "Set each one to Show or Hide",
           "target": [
-            0.5,
-            0.5
+            0.593,
+            0.625
           ]
         },
         {
           "title": "Where lists don't apply",
           "text": "Choose what shows on enemies",
           "target": [
-            0.5,
-            0.5
+            0.932,
+            0.443
           ]
         },
         {
           "title": "Overrides",
           "text": "A whitelist that always wins",
           "target": [
-            0.5,
-            0.5
+            0.649,
+            0.276
           ]
         },
         {
           "title": "Situations",
           "text": "Zones, NPCs or players, reaction",
           "target": [
-            0.5,
-            0.5
+            0.808,
+            0.306
           ]
         }
       ]
@@ -333,7 +363,12 @@
       "id": "07-categories",
       "layout": "callouts",
       "shot": "07-categories",
-      "crop": "auto",
+      "crop": [
+        1227,
+        175,
+        1104,
+        869
+      ],
       "kicker": "SPELL CATEGORIES",
       "headline": [
         "Your spells,",
@@ -345,32 +380,32 @@
           "title": "Pick a category",
           "text": "Built-in ones or your own",
           "target": [
-            0.5,
-            0.5
+            0.435,
+            0.364
           ]
         },
         {
           "title": "Its spells",
           "text": "Click X to leave one out",
           "target": [
-            0.5,
-            0.5
+            0.811,
+            0.716
           ]
         },
         {
           "title": "Add a spell",
           "text": "By ID, name or a shift-clicked link",
           "target": [
-            0.5,
-            0.5
+            0.919,
+            0.67
           ]
         },
         {
           "title": "Restore",
           "text": "Brings the starter list back",
           "target": [
-            0.5,
-            0.5
+            0.924,
+            0.334
           ]
         }
       ]
@@ -379,7 +414,12 @@
       "id": "08-unlocked",
       "layout": "strip",
       "shot": "06-unlocked",
-      "crop": "auto",
+      "crop": [
+        1120,
+        50,
+        1960,
+        950
+      ],
       "kicker": "PLACEMENT",
       "headline": [
         "Drag, drop,",
@@ -391,32 +431,32 @@
           "title": "Handles",
           "text": "/am unlock to move, /am lock to hide",
           "target": [
-            0.5,
-            0.5
+            0.177,
+            0.805
           ]
         },
         {
           "title": "Stacks",
           "text": "Each container follows the one below",
           "target": [
-            0.5,
-            0.5
+            0.593,
+            0.8
           ]
         },
         {
           "title": "Gear",
           "text": "Opens that container's settings",
           "target": [
-            0.5,
-            0.5
+            0.844,
+            0.733
           ]
         },
         {
           "title": "Test mode",
           "text": "Sample auras to style against",
           "target": [
-            0.5,
-            0.5
+            0.802,
+            0.034
           ]
         }
       ]
@@ -463,6 +503,66 @@
       "wow": "skin-wow.png",
       "midnight": "skin-midnight.png",
       "forever": "skin-forever.png"
+    },
+    "crop": {
+      "ka0s": [
+        1564,
+        163,
+        370,
+        400
+      ],
+      "obsidian": [
+        1564,
+        163,
+        370,
+        400
+      ],
+      "azeroth": [
+        1564,
+        163,
+        370,
+        400
+      ],
+      "glass": [
+        1565,
+        164,
+        368,
+        398
+      ],
+      "contrast": [
+        1564,
+        164,
+        369,
+        399
+      ],
+      "ember": [
+        1564,
+        163,
+        370,
+        400
+      ],
+      "wow": [
+        1559,
+        160,
+        381,
+        408
+      ],
+      "midnight": [
+        1564,
+        163,
+        370,
+        400
+      ],
+      "forever": [
+        1564,
+        163,
+        370,
+        400
+      ]
     }
+  },
+  "capture": {
+    "commit": "7210eae3dd3ff0343b39c8473e43bb12a6d09251",
+    "date": "2026-12-12"
   }
 }
