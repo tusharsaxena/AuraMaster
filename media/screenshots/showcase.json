@@ -1,0 +1,450 @@
+{
+  "schemaVersion": 1,
+  "addon": {
+    "name": "Aura Master",
+    "tagline": "Your buffs and debuffs, your way",
+    "accent": "#3a8dde"
+  },
+  "shots": [
+    {
+      "id": "01-hero-bars",
+      "file": "01-hero-bars.png",
+      "skin": "ka0s",
+      "setup": [
+        "Hide your name and other players' names (/console UnitNameOwn 0, UnitNameFriendlyPlayerName 0, UnitNameEnemyPlayerName 0)",
+        "Apply the Advanced preset, Bars",
+        "/am lock",
+        "/am test"
+      ],
+      "shows": "Every Advanced container as bars and text, with its Test mode strip; no names or chat in the crop"
+    },
+    {
+      "id": "02-hero-icons",
+      "file": "02-hero-icons.png",
+      "skin": "ka0s",
+      "setup": [
+        "As 01, with the Advanced preset as Icons"
+      ],
+      "shows": "The same containers as icon rows, the text call-outs in the middle"
+    },
+    {
+      "id": "03-presets",
+      "file": "03-presets.png",
+      "skin": "ka0s",
+      "setup": [
+        "/am preset",
+        "Pick Intermediate, Bars (do NOT press Apply)"
+      ],
+      "shows": "The Choose a preset window with its preview containers around it"
+    },
+    {
+      "id": "04-containers",
+      "file": "04-containers.png",
+      "skin": "ka0s",
+      "setup": [
+        "/am, Containers page",
+        "Pick a target debuffs container, General tab"
+      ],
+      "shows": "Container dropdown, the left list, unit, aura type and style"
+    },
+    {
+      "id": "05-filters",
+      "file": "05-filters.png",
+      "skin": "ka0s",
+      "setup": [
+        "Same container: Filters, Categories tab"
+      ],
+      "shows": "Where spell lists don't apply, the Blizzard categories grid, the Overrides and Situations tabs"
+    },
+    {
+      "id": "06-unlocked",
+      "file": "06-unlocked.png",
+      "skin": "ka0s",
+      "setup": [
+        "/am unlock",
+        "/am test"
+      ],
+      "shows": "Unlocked containers with their handles, attached in stacks"
+    }
+  ],
+  "slides": [
+    {
+      "id": "01-hero",
+      "layout": "title",
+      "shot": "01-hero-bars",
+      "crop": [
+        1068,
+        91,
+        1993,
+        900
+      ],
+      "kicker": "BUFFS AND DEBUFFS",
+      "headline": [
+        "Build your own",
+        "aura displays"
+      ],
+      "body": "Timer bars, icon rows or lines of text for your buffs, debuffs\nand weapon enchants, on you, your target, your focus or your pet.\nBuilt on the 12.1 Aura Container API, so it works in combat."
+    },
+    {
+      "id": "02-container-types",
+      "layout": "callouts",
+      "shot": "01-hero-bars",
+      "crop": [
+        1068,
+        91,
+        1993,
+        900
+      ],
+      "kicker": "CONTAINER TYPES",
+      "headline": [
+        "One container",
+        "for every job"
+      ],
+      "body": "Pick whose auras each one shows, buffs, debuffs or weapon enchants,\nand whether it draws bars, icons or text. This is the Advanced preset.",
+      "callouts": [
+        {
+          "title": "Text call-outs",
+          "text": "Offensive, defensive and raid cooldowns as big lines of text",
+          "target": [
+            0.328,
+            0.217
+          ]
+        },
+        {
+          "title": "Your stack",
+          "text": "Short buffs, cooldowns and a special list you fill",
+          "target": [
+            0.123,
+            0.756
+          ]
+        },
+        {
+          "title": "Target stack",
+          "text": "Target buffs, debuffs, crowd control and cooldowns",
+          "target": [
+            0.532,
+            0.444
+          ]
+        },
+        {
+          "title": "Focus",
+          "text": "Focus buffs and debuffs, debuffs colored by dispel type",
+          "target": [
+            0.778,
+            0.578
+          ]
+        },
+        {
+          "title": "The corner",
+          "text": "All your buffs, all your debuffs and weapon enchants",
+          "target": [
+            0.853,
+            0.111
+          ]
+        }
+      ]
+    },
+    {
+      "id": "03-icons",
+      "layout": "strip",
+      "shot": "02-hero-icons",
+      "crop": [
+        1068,
+        91,
+        1993,
+        900
+      ],
+      "kicker": "ICONS",
+      "headline": [
+        "The same set,",
+        "as icons"
+      ],
+      "body": "Every preset comes as bars or as icons. Icon rows fill and wrap\nlike bars do, and the swipe shows the time left.",
+      "callouts": [
+        {
+          "title": "Icon rows",
+          "text": "Your buffs, cooldowns and special list",
+          "target": [
+            0.085,
+            0.889
+          ]
+        },
+        {
+          "title": "Text stays text",
+          "text": "The cooldown call-outs keep their lines",
+          "target": [
+            0.328,
+            0.5
+          ]
+        },
+        {
+          "title": "Target rows",
+          "text": "Debuffs and buffs, stacks in the corner",
+          "target": [
+            0.56,
+            0.833
+          ]
+        },
+        {
+          "title": "Focus and corner",
+          "text": "Focus, your buffs, debuffs and enchants",
+          "target": [
+            0.808,
+            0.678
+          ]
+        }
+      ]
+    },
+    {
+      "id": "04-presets",
+      "layout": "callouts",
+      "shot": "03-presets",
+      "crop": [
+        1155,
+        180,
+        1128,
+        808
+      ],
+      "kicker": "PRESETS",
+      "headline": [
+        "A full setup",
+        "in one click"
+      ],
+      "body": "Simple, Intermediate, Advanced or Healer, as bars or as icons,\nplaced for your screen. See it live before you press Apply.",
+      "callouts": [
+        {
+          "title": "Four presets",
+          "text": "From 3 containers up to 20, or a healer set",
+          "target": [
+            0.501,
+            0.109
+          ]
+        },
+        {
+          "title": "Bars or icons",
+          "text": "Each preset comes in both",
+          "target": [
+            0.572,
+            0.153
+          ]
+        },
+        {
+          "title": "Live preview",
+          "text": "On your screen now, filled with sample auras",
+          "target": [
+            0.85,
+            0.64
+          ]
+        },
+        {
+          "title": "Nothing saved until Apply",
+          "text": "Not now puts your own containers back",
+          "target": [
+            0.449,
+            0.374
+          ]
+        }
+      ]
+    },
+    {
+      "id": "05-containers",
+      "layout": "callouts",
+      "shot": "04-containers",
+      "crop": [
+        1168,
+        139,
+        1102,
+        867
+      ],
+      "kicker": "CONTAINERS",
+      "headline": [
+        "Any number,",
+        "each its own way"
+      ],
+      "body": "Every container picks whose auras it shows, buffs or debuffs,\nand how it draws them, then where it sits and how it looks.",
+      "callouts": [
+        {
+          "title": "Pick a container",
+          "text": "Make, rename, duplicate or copy one",
+          "target": [
+            0.436,
+            0.228
+          ]
+        },
+        {
+          "title": "Four steps",
+          "text": "General, Filters, Layout and style",
+          "target": [
+            0.304,
+            0.352
+          ]
+        },
+        {
+          "title": "Whose auras",
+          "text": "Player, target, focus or pet",
+          "target": [
+            0.799,
+            0.486
+          ]
+        },
+        {
+          "title": "Bars, icons or text",
+          "text": "Text lines come from a template",
+          "target": [
+            0.799,
+            0.564
+          ]
+        }
+      ]
+    },
+    {
+      "id": "06-filters",
+      "layout": "callouts",
+      "shot": "05-filters",
+      "crop": [
+        1168,
+        139,
+        1102,
+        867
+      ],
+      "kicker": "FILTERS",
+      "headline": [
+        "Only the auras",
+        "you care about"
+      ],
+      "body": "Built-in spell categories or your own, a whitelist and blacklist,\nand per-zone and per-unit rules for each container.",
+      "callouts": [
+        {
+          "title": "Categories",
+          "text": "Set each one to Show or Hide",
+          "target": [
+            0.563,
+            0.727
+          ]
+        },
+        {
+          "title": "Where lists don't apply",
+          "text": "Choose what shows on enemies",
+          "target": [
+            0.49,
+            0.444
+          ]
+        },
+        {
+          "title": "Overrides",
+          "text": "A whitelist that always wins",
+          "target": [
+            0.65,
+            0.306
+          ]
+        },
+        {
+          "title": "Situations",
+          "text": "Zones, NPCs or players, reaction",
+          "target": [
+            0.75,
+            0.306
+          ]
+        }
+      ]
+    },
+    {
+      "id": "07-unlocked",
+      "layout": "strip",
+      "shot": "06-unlocked",
+      "crop": [
+        1155,
+        67,
+        1906,
+        921
+      ],
+      "kicker": "PLACEMENT",
+      "headline": [
+        "Drag, drop,",
+        "attach"
+      ],
+      "body": "Unlock to move every container. Drop one beside another and it follows\nas that one grows, or attach it to any frame in the game.",
+      "callouts": [
+        {
+          "title": "Handles",
+          "text": "/am unlock to move, /am lock to hide",
+          "target": [
+            0.079,
+            0.812
+          ]
+        },
+        {
+          "title": "Stacks",
+          "text": "Each container follows the one below",
+          "target": [
+            0.51,
+            0.825
+          ]
+        },
+        {
+          "title": "Gear",
+          "text": "Opens that container's settings",
+          "target": [
+            0.826,
+            0.737
+          ]
+        },
+        {
+          "title": "Test mode",
+          "text": "Sample auras to style against",
+          "target": [
+            0.766,
+            0.017
+          ]
+        }
+      ]
+    },
+    {
+      "id": "08-skins",
+      "layout": "skins",
+      "kicker": "SKINS",
+      "headline": [
+        "Nine skins,",
+        "one click"
+      ],
+      "body": "Containers, handles and the debug console follow the skin you pick.\nPreview each one live with /am skin before you apply it.",
+      "style": "grid",
+      "callouts": [
+        {
+          "title": "Bar textures",
+          "text": "Bars take the skin's own texture."
+        },
+        {
+          "title": "Fonts",
+          "text": "Each skin brings its own faces."
+        },
+        {
+          "title": "Frames and borders",
+          "text": "Handles, strips and the debug console."
+        },
+        {
+          "title": "Your overrides",
+          "text": "Pick a font or texture over any skin."
+        }
+      ]
+    }
+  ],
+  "skins": {
+    "surface": "the skin picker (/am skin) with the test-mode containers beside it",
+    "shots": {
+      "ka0s": "skin-ka0s.png",
+      "obsidian": "skin-obsidian.png",
+      "azeroth": "skin-azeroth.png",
+      "glass": "skin-glass.png",
+      "contrast": "skin-contrast.png",
+      "ember": "skin-ember.png",
+      "wow": "skin-wow.png",
+      "midnight": "skin-midnight.png",
+      "forever": "skin-forever.png"
+    }
+  },
+  "capture": {
+    "commit": "f6f14f1da1984c5246a57423f9a5b5878ff8fb66",
+    "date": "2026-12-11"
+  }
+}
