@@ -6,6 +6,8 @@
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
 ![Tests](https://img.shields.io/badge/Tests-2664%2F2664_passing-green)
 
+![Aura Master: Your buffs and debuffs, your way](https://media.forgecdn.net/attachments/2376/626/auramaster-showcase-gif.gif)
+
 Aura Master lets you build your own buff and debuff displays. Each one is a container. You pick
 whose auras it shows (yours, your target's, your focus's or your pet's), whether it shows buffs,
 debuffs or your weapon enchants, and whether they draw as timer bars, as icons or as lines of text.
@@ -24,22 +26,39 @@ Supports Retail and WoW Forever.
 
 ## Screenshots
 
-**_AuraMaster live in combat_**
+**_Build your own aura displays_**
 
-![AuraMaster live in combat](https://media.forgecdn.net/attachments/1980/662/auramaster-screenshot-01-jpg.jpg)
+![Build your own aura displays](https://media.forgecdn.net/attachments/2376/640/auramaster-showcase-01-jpg.jpg)
+
+**_One container for every job_**
+
+![One container for every job](https://media.forgecdn.net/attachments/2376/641/auramaster-showcase-02-jpg.jpg)
+
+**_The same set, as icons_**
+
+![The same set, as icons](https://media.forgecdn.net/attachments/2376/642/auramaster-showcase-03-jpg.jpg)
+
+**_A full setup in one click_**
+
+![A full setup in one click](https://media.forgecdn.net/attachments/2376/643/auramaster-showcase-04-jpg.jpg)
+
+**_Any number, each its own way_**
+
+![Any number, each its own way](https://media.forgecdn.net/attachments/2376/644/auramaster-showcase-05-jpg.jpg)
+
+**_Only the auras you care about_**
+
+![Only the auras you care about](https://media.forgecdn.net/attachments/2376/645/auramaster-showcase-06-jpg.jpg)
+
+**_Drag, drop, attach_**
+
+![Drag, drop, attach](https://media.forgecdn.net/attachments/2376/646/auramaster-showcase-07-jpg.jpg)
+
+**_Nine skins, one click_**
+
+![Nine skins, one click](https://media.forgecdn.net/attachments/2376/647/auramaster-showcase-08-jpg.jpg)
+
 _[Watch on YouTube](https://www.youtube.com/watch?v=lJoZiVA_SBE)_
-
-**_Unlocked mode_**
-
-![Unlocked mode](https://media.forgecdn.net/attachments/1979/411/auramaster-screenshot-02-jpg.jpg)
-
-**_Unlocked mode with test spells_**
-
-![Unlocked mode with test spells](https://media.forgecdn.net/attachments/1979/412/auramaster-screenshot-03-jpg.jpg)
-
-**_Spell categories_**
-
-![Spell categories](https://media.forgecdn.net/attachments/1979/413/auramaster-screenshot-04-png.png)
 
 ## Usage
 
