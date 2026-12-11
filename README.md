@@ -68,38 +68,34 @@ _[Watch on YouTube](https://www.youtube.com/watch?v=lJoZiVA_SBE)_
 
 ## Usage
 
-A fresh install gives you three containers to start from, the Simple preset: your buffs as bars in
-the top-right corner with your weapon enchants under them, and your debuffs as bars beside them. A
-small window, **Choose a preset**, opens the first time so you can pick a bigger set instead (more on
-presets below). Already had Aura Master before presets? The window opens once at your next login,
-once for your whole account, and your containers stay as they are unless you apply a preset and
-confirm. The containers start locked. `/am unlock` puts a handle on each one so you can drag it where you want it, and
-`/am lock` puts the handles away again. The gear on a handle opens that container's settings. Drop a container next to another one and it attaches there,
-following that one as it grows: the other container's handle lights up with a green edge before you
-let go, and holding Shift as you drop places it without attaching. To detach one, drag it away until
-the marks turn red and let go; let go sooner and it snaps back. Test mode (`/am test`, or the
-checkbox on General → Master controls) fills every container with sample auras, so you can see what
-you're building without waiting for a real buff. While it is on, an amber "Test mode" strip sits just
-outside each container (or each chain of attached ones), above it, or below it when its auras grow
-up, so the samples never pass for your own auras. `/am test full` fills each container with as many
-sample auras as it can hold, up to 16, to show how far it reaches and where it wraps, with a
-two-digit stack count and a two-hour timer among them; `/am test` puts the usual few back. If a bar
-or icon container has **Highlight the pandemic window** turned on, the sample that's running out
-shows the highlight, so you can judge its color. Test mode switches itself off when combat starts.
+A fresh install starts you on the Simple preset: three containers, with your buffs as bars in the
+top-right corner, your weapon enchants under them and your debuffs beside them. A small **Choose a
+preset** window opens the first time so you can pick a bigger set instead. If you used Aura Master
+before presets, it opens once for your account and changes nothing unless you apply a preset.
 
-**Presets** give you a whole set of containers in one go: Simple (3), Intermediate (8), Advanced (20,
+Containers start locked. `/am unlock` puts a handle on each one so you can drag it, and `/am lock`
+puts the handles away; the gear on a handle opens that container's settings. Drop a container next
+to another and it attaches there, following that one as it grows. The other container's handle
+lights up with a green edge before you let go, and holding Shift as you drop places it without
+attaching. To detach one, drag it away until the marks turn red; let go sooner and it snaps back.
+
+Test mode (`/am test`, or the checkbox on General → Master controls) fills every container with
+sample auras, under an amber "Test mode" strip so they never pass for your own. `/am test full`
+fills each container with as many as it holds, up to 16, with a two-digit stack count and a two-hour
+timer among them, to show where it wraps; `/am test` puts the usual few back. With **Highlight the
+pandemic window** on, the sample that's running out shows the highlight so you can judge its color.
+Test mode switches itself off when combat starts.
+
+Presets give you a whole set of containers in one go: Simple (3), Intermediate (8), Advanced (20,
 with cooldown call-outs in the middle of the screen, the full target stack and two special lists you
-fill yourself) or Healer (9, with your heals and what you can dispel on your target and focus), each as
-bars or as icons, placed for your screen size and clear of your action bars and unit frames. Picking
-one shows it on your real screen, filled with sample auras, and nothing is saved until you press
-Apply: close the window, press Escape, leave the tab or get pulled into combat and your own
-containers come back. Every bar is 240 wide whatever your screen size; only where the stacks sit
-follows it. A preset's icon rows draw no time text, since the icons are too small to hold it and the
-swipe shows the time left; turn it back on under Icon style → **Time text** → **Show**. When an update rearranges a preset, the containers you made from it follow, except for
-anything you've changed yourself. Each container's name starts with a number, `[01]`, `[02]` and so on, so
-they're easy to tell apart and sort, and closing the picker reminds you in chat that `/am unlock`
-lets you move them. They live on General → **Presets**, where you also choose whether a
-preset replaces your containers or goes next to them. `/am preset` opens the picker again, and
+fill yourself) or Healer (9, with your heals and what you can dispel on your target and focus), each
+as bars or icons, placed for your screen size and clear of your action bars and unit frames. Picking
+one shows it on your screen with sample auras, and nothing is saved until you press Apply; close the
+window, press Escape or enter combat and your own containers come back. A preset's icon rows draw no
+time text, since the swipe shows the time left (Icon style → **Time text** → **Show** turns it back
+on). When an update rearranges a preset, the containers you made from it follow, except for anything
+you've changed yourself. General → **Presets** holds the picker and whether a preset replaces your
+containers or goes next to them. `/am preset` opens the picker again, and
 `/am preset advanced icons` applies one straight away (add `add` to keep yours); either way it asks
 before it deletes anything.
 
@@ -107,45 +103,38 @@ Building your own display takes four steps, all on the Containers page. The Cont
 the top picks which container you're working on, and the list down the left side takes you through
 the rest.
 
-- Create a container. Click New container, or type `/am new target debuffs icons` in chat. On General, pick whose auras it shows (yours, your target's, your focus's or your pet's), whether it shows buffs or debuffs, and whether it draws them as bars, icons or text. You can rename, duplicate or delete it there too, or copy another container's settings onto it.
-- Choose what it shows. Filters decides which auras make the cut: who cast them, timed or permanent, a maximum duration, how they're sorted and how many show, and the spell categories. Each category is set to Show or Hide, and an aura in any category set to Show gets drawn. The Overrides tab holds a whitelist and a blacklist for single spells, and the whitelist always wins. General → Spell categories is where you change which spells a category holds, or make your own. If a filter can't work where you've put it, an orange line at the top of the page says why.
-- Place it. Layout decides where the container lives: anywhere on screen, following another container as that one grows, or attached to a frame such as your unit frame or an action bar. **Pick a frame…** closes the settings so you can just click the one you want. Growth direction and spacing sit on the same Position and growth tab, and scale, strata and the optional name label are on Layout too.
-- Make it look right. The last entry in the list is the container's style, Bar style, Icon style or Text style, with its textures, fonts, colors and borders. A Text container draws each aura as one line from a template such as `$spellname$[ x$stacks$][ - $remainingduration$]`, and the page lists every token it understands. Its text can also glow (**Glow behind the text**, on the Text tab): a ring of color around each letter, in the color, strength, thickness and offset you pick, in addition to the font's outline and shadow. General → Dispel colors picks the color for each dispel type.
+- Create a container. Click New container, or type `/am new target debuffs icons` in chat. On General, pick whose auras it shows (yours, your target's, your focus's or your pet's), buffs, debuffs or weapon enchants, and bars, icons or text. You can rename, duplicate or delete it there too, or copy another container's settings onto it.
+- Choose what it shows. Filters decides which auras make the cut: who cast them, timed or permanent, a maximum duration, how they're sorted and how many show, and the spell categories. Each category is set to Show or Hide, and an aura in any category set to Show is drawn. The Overrides tab holds a whitelist and a blacklist for single spells, and the whitelist always wins. General → Spell categories is where you change a category's spells or make your own. If a filter can't work where you've put it, an orange line at the top of the page says why.
+- Place it. Layout puts the container anywhere on screen, after another container, or on a frame such as your unit frame or an action bar; **Pick a frame…** closes the settings so you can just click the one you want. Growth direction, spacing, scale, strata and the optional name label are on Layout too.
+- Make it look right. The last entry in the list, Bar style, Icon style or Text style, holds the textures, fonts, colors and borders. A Text container draws each aura as one line from a template such as `$spellname$[ x$stacks$][ - $remainingduration$]`, and the page lists every token it understands; **Glow behind the text** on its Text tab adds a ring of color around each letter, on top of the outline and shadow. General → Dispel colors picks the color for each dispel type.
 
-Spell categories and the Overrides lists don't work everywhere, because the game only filters by
-spell in some places. On your target or focus they work for buffs while you can help that unit (a
-friend, a party member) and for debuffs while you can't (an enemy, or a neutral mob); on your own
-and your pet's buffs they always work, and on your own and your pet's debuffs they never do. Where
-they don't, **Where spell lists don't apply**, at the top of the container's Categories tab, picks
-what shows instead: **Every aura, once** (the default) or **Only my Blizzard categories set to
-Show**. The Situations tab, last on Filters, narrows a container further. **Show in** has six
-checkboxes, all ticked to start with, for open world, dungeons, scenarios and delves, raids,
-battlegrounds and arenas, and **Which units** lets a target or focus container show only for NPCs or
-players, and only for friendly, neutral or hostile ones, following the target as you change it, in
-combat too. Unlocked or in test mode a container always shows, so you can find it. The FAQ below
-goes into each of these.
+Spell categories and Overrides don't work everywhere, because the game only filters by spell in some
+places: on a target or focus, for buffs while you can help it and for debuffs while you can't; on
+your own and your pet's buffs always; on your own and your pet's debuffs never. Where they don't,
+**Where spell lists don't apply**, at the top of the container's Categories tab, picks what shows
+instead: **Every aura, once** (the default) or **Only my Blizzard categories set to Show**. The
+Situations tab, last on Filters, narrows a container further: **Show in** picks the places it shows
+(open world, dungeons, scenarios and delves, raids, battlegrounds, arenas), and **Which units**
+limits a target or focus container to NPCs or players and to friendly, neutral or hostile ones.
+Unlocked or in test mode a container always shows, so you can find it.
 
 `/am skin` opens the skin picker, the small window that also offers the skins the first time you log
-in. Picking one of the nine skins in its list previews it on your containers: the picker turns test
-mode on while it is up, its eye button turns test mode off and on again, and closing it puts test
-mode back as it was. Nothing sticks until you press Apply; the close button or Escape puts back the
-skin you had. The same choices live on General → Skin, which can also follow EllesmereUI's look when
-that addon is loaded. The skin repaints the handles, the debug console and, once you turn off
-**Ignore settings panel** (it starts on), the settings pages. On your containers it sets the fonts
-and their shadows, the bar textures, the border styles and the font colors (a Text container's
-excepted), each unless you untick its **Use the skin's** box on a style tab to keep your own;
-**Ignore fonts** keeps every font as you picked it. Bar, background and border colors stay yours
-unless you tick their **Use the skin's color**. Some skins draw their font a little larger or
-smaller so text is as wide as in Ka0s Default; the size you set is kept, and text in your own font
-draws at it. The rest of the Skin tab is covered in the
-[settings panel guide](https://github.com/tusharsaxena/AuraMaster/blob/master/docs/settings-panel.md).
+in. Picking one of its nine skins previews it on your containers in test mode (the eye button turns
+test mode off and on), and nothing sticks until you press Apply; closing it or pressing Escape puts
+back your old skin and test mode as they were. General → Skin holds the same choice and can follow
+EllesmereUI's look when that addon is loaded. The skin repaints the handles, the debug console and,
+once you untick **Ignore settings panel** (on by default), the settings pages. On your containers it
+sets the fonts and their shadows, bar textures, border styles and font colors (except a Text
+container's), each unless you untick its **Use the skin's** box on a style tab; **Ignore fonts**
+keeps every font as you picked it. Bar, background and border colors stay yours unless you tick
+their **Use the skin's color**. The rest of the Skin tab is covered in the [settings panel
+guide](https://github.com/tusharsaxena/AuraMaster/blob/master/docs/settings-panel.md).
 
-If you change something mid-fight, it waits until combat ends (or until the encounter, key or match
-is over), and chat tells you which. `/am disable` hides every container at once and `/am enable`
-brings them back, `/am redraw` repaints them if one drew wrong, and `/am profile Raid` switches to
-the profile called Raid (`/am profile` on its own lists them). Everything else is on the addon's page
-under Settings → AddOns, which `/am` on its own opens, and `/am help` (or `/auramaster help`) lists
-every command.
+A change made mid-fight waits until combat ends (or until the encounter, key or match is over), and
+chat tells you which. `/am disable` hides every container and `/am enable` brings them back,
+`/am redraw` repaints them if one drew wrong, and `/am profile Raid` switches to the profile called
+Raid (`/am profile` on its own lists them). Everything else is on the addon's page under Settings →
+AddOns, which `/am` on its own opens, and `/am help` (or `/auramaster help`) lists every command.
 
 ## How the containers work
 
@@ -159,18 +148,17 @@ an addon can still show your auras in the middle of a boss fight. The steps go l
 
 - You describe a container: whose auras, which kind, what to filter out and how it should look.
 - Aura Master turns your filters into rules the game understands (one set for each category you set to Show, or a single set when none is) and hands them to the aura display the game added in 12.1.
-- The game watches that unit's auras, in combat too, where addons aren't allowed to look, and keeps
-   the ones that match.
+- The game watches that unit's auras, in combat too, where addons aren't allowed to look, and keeps the ones that match.
 - For each match the game makes a bar, an icon or a line of text, and Aura Master dresses it with your textures, fonts, colors and border. The game fills in the icon, the name, the time left and the stack count, and runs the countdown.
 - When you change a setting, Aura Master rebuilds the rules and redresses what's already on screen as soon as the game allows it.
 
 Two limits come out of this. The game has no rule for "auras without a duration", so for that filter
-Aura Master learns which of your and your pet's buffs carry a timer while you're out of combat, and
-leaves those out. A new timed buff can slip through once before it's learned. The game also only
-accepts spell-by-spell lists for buffs on units you can help and debuffs on units you can't. Where
-it won't, Aura Master switches that container's spell categories and Overrides off and shows what
-its Where spell lists don't apply setting asks for, every aura once or only the Blizzard categories you set to Show, so
-nothing is ever drawn twice. It switches back as soon as the unit changes sides, in combat too. The Filters section warns you when a container is
+Aura Master learns which of your and your pet's buffs carry a timer while you're out of combat and
+leaves those out; a new timed buff can slip through once before it's learned. And the game only
+accepts spell-by-spell lists for buffs on units you can help and debuffs on units you can't.
+Elsewhere Aura Master switches that container's spell categories and Overrides off and shows what
+**Where spell lists don't apply** asks for, so nothing is drawn twice, and it switches back as soon
+as the unit changes sides, in combat too. The Filters section warns you when a container is
 affected.
 
 ## FAQ
@@ -183,14 +171,14 @@ affected.
 | Can I track my party or raid? | Not yet. Player, target, focus and pet work today. Party members are planned, and there's a GitHub issue tracking them. |
 | Can I put a container on my unit frame? | Yes. On Layout → Position and growth use **Pick a frame…** and click it, or set **Attach to** to *Named frame* and type the frame's name. If the frame belongs to an addon that hasn't loaded yet, the container waits at its screen position and moves over once the frame exists. |
 | Why does my spell list do nothing on my debuffs? | Blizzard only allows spell-by-spell filtering for buffs on units you can help and debuffs on units you can't, so spell categories and Overrides never work on your own or your pet's debuffs. The Blizzard categories, dispel types and the other filters work on any unit. Filters → Categories → Where spell lists don't apply → **Your own and your pet's debuffs** picks what shows instead. |
-| Why don't my target's buffs show on enemies? | The game won't filter an enemy's buffs (or a neutral mob's) by spell, so on those targets your spell categories and Overrides are switched off. Filters → Categories → Where spell lists don't apply decides what shows there instead, with one choice for NPCs and one for players. **Every aura, once** (the default) brings back every buff that gets past Cast by, Duration, Maximum duration and the Blizzard rows you set to Hide, each drawn once. **Only my Blizzard categories set to Show** is stricter: a container built only from spell categories then shows nothing on an enemy. On a friendly target everything works as you set it. The same goes the other way for a target debuff container on a friendly target. A Blizzard row set to Hide still hides on enemies, and **Castable/Dispellable by you** also covers enemy buffs you can dispel or remove (a hunter's Tranquilizing Shot on an Enrage, for example), so set it to Show if you want those. |
-| Can I have a target container that only shows on enemy NPCs? | Yes. Filters → Situations → **Which units** has two dropdowns: set **Unit type** to NPCs and **Reaction** to Hostile. On any other target the container stays empty and hidden. It switches as you change targets, in combat too, and it still shows while unlocked or in test mode so you can find it. Containers on yourself or your pet don't have this setting. |
-| Can I hide a container in raids, or only show it in dungeons? | Yes. Filters → Situations → **Show in** has a checkbox for open world, dungeons, scenarios and delves, raids, battlegrounds and arenas. Untick the places you don't want it. It still shows while unlocked or in test mode, so you can always find it to move it. |
+| Why don't my target's buffs show on enemies? | The game won't filter an enemy's (or a neutral mob's) buffs by spell, so on those targets your spell categories and Overrides are switched off. Filters → Categories → Where spell lists don't apply decides what shows instead, with one choice for NPCs and one for players. **Every aura, once** (the default) shows every buff that gets past Cast by, Duration, Maximum duration and the Blizzard rows you set to Hide. **Only my Blizzard categories set to Show** is stricter: a container built only from spell categories then shows nothing on an enemy. A target debuff container on a friendly target works the same way. **Castable/Dispellable by you** also covers enemy buffs you can dispel or remove (a hunter's Tranquilizing Shot on an Enrage, for example), so set it to Show if you want those. |
+| Can I have a target container that only shows on enemy NPCs? | Yes. Filters → Situations → **Which units**: set **Unit type** to NPCs and **Reaction** to Hostile. On any other target the container stays empty and hidden, switching as you change targets, in combat too. Containers on yourself or your pet don't have this setting. |
+| Can I hide a container in raids, or only show it in dungeons? | Yes. Filters → Situations → **Show in** has a checkbox for open world, dungeons, scenarios and delves, raids, battlegrounds and arenas; all start ticked. Untick the places you don't want it. |
 | A timed buff showed up in my "without a duration" container. Why? | That filter learns which buffs have a timer while you're out of combat. A buff you've never seen out of combat can slip through the first time; after that it's known. `/am forgettimed` clears everything it learned. |
 | How do I cancel a buff? | Right-click it in a container that shows your own buffs or weapon enchants. Untick **Right-click to cancel** on Layout → Mouse if you'd rather it didn't. |
 | Can I hide Blizzard's buff frame? | Yes, on General → Master controls (**Hide Blizzard buffs**). Your weapon enchants live in that same Blizzard frame and go with it. If you still want to see them, make sure a player buff container's **Weapon enchants** row on Filters → Categories is set to Show (the default). |
-| Can I make my own category? | Yes. General → Spell categories → **Make a new category**. Name it, pick buffs or debuffs, then add spells to it. It shows up on every container's Filters → Categories grid marked (yours), where you set it to Show or Hide like any other. It starts on Hide in the containers you already have, so turn it on where you want it; containers you make later start on Show. Renaming it keeps your spells and each container's choice. Deleting it throws the spell list away, so it asks first. You can't switch a category between buffs and debuffs after you make it; make another one and delete the old one instead. |
-| Can different characters have different setups? | Yes, through the Profiles page. A profile holds every container, so switching profiles swaps the whole set. `/am profile Raid` in chat switches to a profile called Raid. |
+| Can I make my own category? | Yes. General → Spell categories → **Make a new category**. Name it, pick buffs or debuffs, then add spells. It shows on every container's Filters → Categories grid marked (yours). It starts on Hide in the containers you already have, so turn it on where you want it; containers you make later start on Show. Renaming keeps your spells and each container's choice; deleting asks first. A category can't switch between buffs and debuffs later; make a new one instead. |
+| Can different characters have different setups? | Yes, through the Profiles page. A profile holds every container, so switching profiles swaps the whole set. |
 | Why won't the settings open in combat? | The game protects its settings window during combat, so `/am config` prints a gray line instead of opening it. Try again once combat ends. |
 
 ## Troubleshooting
