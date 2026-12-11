@@ -57,6 +57,17 @@
       "shows": "Where spell lists don't apply, the Blizzard categories grid, the Overrides and Situations tabs"
     },
     {
+      "id": "07-categories",
+      "file": "07-categories.png",
+      "skin": "ka0s",
+      "setup": [
+        "/am, General page, Spell categories tab",
+        "Pick a built-in category with a full spell list (for example Crowd control)",
+        "Leave every dropdown closed and hover nothing"
+      ],
+      "shows": "The Spell categories page: the Category dropdown, Spells in this category with an X on each, the Add a spell box and the Restore button"
+    },
+    {
       "id": "06-unlocked",
       "file": "06-unlocked.png",
       "skin": "ka0s",
@@ -73,10 +84,10 @@
       "layout": "title",
       "shot": "01-hero-bars",
       "crop": [
-        1068,
-        91,
-        1993,
-        900
+        1120,
+        50,
+        1960,
+        950
       ],
       "kicker": "BUFFS AND DEBUFFS",
       "headline": [
@@ -90,10 +101,10 @@
       "layout": "callouts",
       "shot": "01-hero-bars",
       "crop": [
-        1068,
-        91,
-        1993,
-        900
+        1120,
+        50,
+        1960,
+        950
       ],
       "kicker": "CONTAINER TYPES",
       "headline": [
@@ -106,53 +117,53 @@
           "title": "Text call-outs",
           "text": "Offensive, defensive and raid cooldowns as big lines of text",
           "target": [
-            0.328,
-            0.217
+            0.426,
+            0.505
           ]
         },
         {
           "title": "Your stack",
           "text": "Short buffs, cooldowns and a special list you fill",
           "target": [
-            0.123,
-            0.756
+            0.177,
+            0.763
           ]
         },
         {
           "title": "Target stack",
           "text": "Target buffs, debuffs, crowd control and cooldowns",
           "target": [
-            0.532,
-            0.444
+            0.593,
+            0.558
           ]
         },
         {
           "title": "Focus",
           "text": "Focus buffs and debuffs, debuffs colored by dispel type",
           "target": [
-            0.778,
-            0.578
+            0.844,
+            0.605
           ]
         },
         {
           "title": "The corner",
           "text": "All your buffs, all your debuffs and weapon enchants",
           "target": [
-            0.853,
-            0.111
+            0.765,
+            0.228
           ]
         }
       ]
     },
     {
       "id": "03-icons",
-      "layout": "strip",
+      "layout": "callouts",
       "shot": "02-hero-icons",
       "crop": [
-        1068,
-        91,
-        1993,
-        900
+        1120,
+        50,
+        1960,
+        950
       ],
       "kicker": "ICONS",
       "headline": [
@@ -165,32 +176,32 @@
           "title": "Icon rows",
           "text": "Your buffs, cooldowns and special list",
           "target": [
-            0.085,
-            0.889
+            0.104,
+            0.886
           ]
         },
         {
           "title": "Text stays text",
           "text": "The cooldown call-outs keep their lines",
           "target": [
-            0.328,
-            0.5
+            0.425,
+            0.453
           ]
         },
         {
           "title": "Target rows",
           "text": "Debuffs and buffs, stacks in the corner",
           "target": [
-            0.56,
-            0.833
+            0.593,
+            0.837
           ]
         },
         {
           "title": "Focus and corner",
           "text": "Focus, your buffs, debuffs and enchants",
           "target": [
-            0.808,
-            0.678
+            0.844,
+            0.686
           ]
         }
       ]
@@ -200,10 +211,10 @@
       "layout": "callouts",
       "shot": "03-presets",
       "crop": [
-        1155,
-        180,
-        1128,
-        808
+        1150,
+        175,
+        1140,
+        810
       ],
       "kicker": "PRESETS",
       "headline": [
@@ -216,32 +227,32 @@
           "title": "Four presets",
           "text": "From 3 containers up to 20, or a healer set",
           "target": [
-            0.501,
-            0.109
+            0.668,
+            0.115
           ]
         },
         {
           "title": "Bars or icons",
           "text": "Each preset comes in both",
           "target": [
-            0.572,
-            0.153
+            0.668,
+            0.159
           ]
         },
         {
           "title": "Live preview",
           "text": "On your screen now, filled with sample auras",
           "target": [
-            0.85,
-            0.64
+            0.858,
+            0.6
           ]
         },
         {
           "title": "Nothing saved until Apply",
           "text": "Not now puts your own containers back",
           "target": [
-            0.449,
-            0.374
+            0.668,
+            0.379
           ]
         }
       ]
@@ -251,10 +262,10 @@
       "layout": "callouts",
       "shot": "04-containers",
       "crop": [
-        1168,
-        139,
-        1102,
-        867
+        1227,
+        175,
+        1104,
+        869
       ],
       "kicker": "CONTAINERS",
       "headline": [
@@ -267,23 +278,23 @@
           "title": "Pick a container",
           "text": "Make, rename, duplicate or copy one",
           "target": [
-            0.436,
-            0.228
+            0.331,
+            0.203
           ]
         },
         {
           "title": "Four steps",
           "text": "General, Filters, Layout and style",
           "target": [
-            0.304,
-            0.352
+            0.349,
+            0.391
           ]
         },
         {
           "title": "Whose auras",
           "text": "Player, target, focus or pet",
           "target": [
-            0.799,
+            0.933,
             0.486
           ]
         },
@@ -291,7 +302,7 @@
           "title": "Bars, icons or text",
           "text": "Text lines come from a template",
           "target": [
-            0.799,
+            0.933,
             0.564
           ]
         }
@@ -302,10 +313,10 @@
       "layout": "callouts",
       "shot": "05-filters",
       "crop": [
-        1168,
-        139,
-        1102,
-        867
+        1227,
+        175,
+        1104,
+        869
       ],
       "kicker": "FILTERS",
       "headline": [
@@ -318,45 +329,96 @@
           "title": "Categories",
           "text": "Set each one to Show or Hide",
           "target": [
-            0.563,
-            0.727
+            0.593,
+            0.625
           ]
         },
         {
           "title": "Where lists don't apply",
           "text": "Choose what shows on enemies",
           "target": [
-            0.49,
-            0.444
+            0.932,
+            0.443
           ]
         },
         {
           "title": "Overrides",
           "text": "A whitelist that always wins",
           "target": [
-            0.65,
-            0.306
+            0.649,
+            0.276
           ]
         },
         {
           "title": "Situations",
           "text": "Zones, NPCs or players, reaction",
           "target": [
-            0.75,
+            0.808,
             0.306
           ]
         }
       ]
     },
     {
-      "id": "07-unlocked",
-      "layout": "strip",
+      "id": "07-categories",
+      "layout": "callouts",
+      "shot": "07-categories",
+      "crop": [
+        1227,
+        175,
+        1104,
+        869
+      ],
+      "kicker": "SPELL CATEGORIES",
+      "headline": [
+        "Your spells,",
+        "your categories"
+      ],
+      "body": "Change which spells a built-in category holds, or make your own,\nthen set it to Show or Hide on any container.",
+      "callouts": [
+        {
+          "title": "Pick a category",
+          "text": "Built-in ones or your own",
+          "target": [
+            0.435,
+            0.364
+          ]
+        },
+        {
+          "title": "Its spells",
+          "text": "Click X to leave one out",
+          "target": [
+            0.811,
+            0.716
+          ]
+        },
+        {
+          "title": "Add a spell",
+          "text": "By ID, name or a shift-clicked link",
+          "target": [
+            0.919,
+            0.67
+          ]
+        },
+        {
+          "title": "Restore",
+          "text": "Brings the starter list back",
+          "target": [
+            0.924,
+            0.334
+          ]
+        }
+      ]
+    },
+    {
+      "id": "08-unlocked",
+      "layout": "callouts",
       "shot": "06-unlocked",
       "crop": [
-        1155,
-        67,
-        1906,
-        921
+        1120,
+        50,
+        1960,
+        950
       ],
       "kicker": "PLACEMENT",
       "headline": [
@@ -369,64 +431,45 @@
           "title": "Handles",
           "text": "/am unlock to move, /am lock to hide",
           "target": [
-            0.079,
-            0.812
+            0.593,
+            0.805
           ]
         },
         {
           "title": "Stacks",
           "text": "Each container follows the one below",
           "target": [
-            0.51,
-            0.825
+            0.593,
+            0.944
           ]
         },
         {
           "title": "Gear",
           "text": "Opens that container's settings",
           "target": [
-            0.826,
-            0.737
+            0.844,
+            0.733
           ]
         },
         {
           "title": "Test mode",
           "text": "Sample auras to style against",
           "target": [
-            0.766,
-            0.017
+            0.802,
+            0.034
           ]
         }
       ]
     },
     {
-      "id": "08-skins",
+      "id": "09-skins",
       "layout": "skins",
       "kicker": "SKINS",
       "headline": [
         "Nine skins,",
         "one click"
       ],
-      "body": "Containers, handles and the debug console follow the skin you pick.\nPreview each one live with /am skin before you apply it.",
-      "style": "grid",
-      "callouts": [
-        {
-          "title": "Bar textures",
-          "text": "Bars take the skin's own texture."
-        },
-        {
-          "title": "Fonts",
-          "text": "Each skin brings its own faces."
-        },
-        {
-          "title": "Frames and borders",
-          "text": "Handles, strips and the debug console."
-        },
-        {
-          "title": "Your overrides",
-          "text": "Pick a font or texture over any skin."
-        }
-      ]
+      "body": "Containers, handles and the debug console follow the skin you pick.\nPreview each one live with /am skin before you apply it."
     }
   ],
   "skins": {
@@ -441,70 +484,132 @@
       "wow": "skin-wow.png",
       "midnight": "skin-midnight.png",
       "forever": "skin-forever.png"
+    },
+    "crop": {
+      "ka0s": [
+        1564,
+        163,
+        370,
+        400
+      ],
+      "obsidian": [
+        1564,
+        163,
+        370,
+        400
+      ],
+      "azeroth": [
+        1564,
+        163,
+        370,
+        400
+      ],
+      "glass": [
+        1565,
+        164,
+        368,
+        398
+      ],
+      "contrast": [
+        1564,
+        164,
+        369,
+        399
+      ],
+      "ember": [
+        1564,
+        163,
+        370,
+        400
+      ],
+      "wow": [
+        1559,
+        160,
+        381,
+        408
+      ],
+      "midnight": [
+        1564,
+        163,
+        370,
+        400
+      ],
+      "forever": [
+        1564,
+        163,
+        370,
+        400
+      ]
     }
   },
   "capture": {
-    "commit": "f6f14f1da1984c5246a57423f9a5b5878ff8fb66",
-    "date": "2026-12-11"
+    "commit": "7210eae3dd3ff0343b39c8473e43bb12a6d09251",
+    "date": "2026-12-12"
   },
   "published": {
     "curseforge": {
       "projectId": 1698345,
-      "date": "2026-12-11",
+      "date": "2026-12-12",
       "images": [
         {
-          "id": 2376626,
+          "id": 2381176,
           "file": "showcase.gif",
           "title": "Aura Master: Your buffs and debuffs, your way",
-          "url": "https://media.forgecdn.net/attachments/2376/626/auramaster-showcase-gif.gif"
+          "url": "https://media.forgecdn.net/attachments/2381/176/auramaster-showcase-gif.gif"
         },
         {
-          "id": 2376640,
+          "id": 177,
           "file": "01-hero.jpg",
           "title": "Build your own aura displays",
-          "url": "https://media.forgecdn.net/attachments/2376/640/auramaster-showcase-01-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2381/177/auramaster-showcase-01-jpg.jpg"
         },
         {
-          "id": 2376641,
+          "id": 178,
           "file": "02-container-types.jpg",
           "title": "One container for every job",
-          "url": "https://media.forgecdn.net/attachments/2376/641/auramaster-showcase-02-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2381/178/auramaster-showcase-02-jpg.jpg"
         },
         {
-          "id": 2376642,
+          "id": 179,
           "file": "03-icons.jpg",
           "title": "The same set, as icons",
-          "url": "https://media.forgecdn.net/attachments/2376/642/auramaster-showcase-03-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2381/179/auramaster-showcase-03-jpg.jpg"
         },
         {
-          "id": 2376643,
+          "id": 180,
           "file": "04-presets.jpg",
           "title": "A full setup in one click",
-          "url": "https://media.forgecdn.net/attachments/2376/643/auramaster-showcase-04-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2381/180/auramaster-showcase-04-jpg.jpg"
         },
         {
-          "id": 2376644,
+          "id": 181,
           "file": "05-containers.jpg",
           "title": "Any number, each its own way",
-          "url": "https://media.forgecdn.net/attachments/2376/644/auramaster-showcase-05-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2381/181/auramaster-showcase-05-jpg.jpg"
         },
         {
-          "id": 2376645,
+          "id": 182,
           "file": "06-filters.jpg",
           "title": "Only the auras you care about",
-          "url": "https://media.forgecdn.net/attachments/2376/645/auramaster-showcase-06-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2381/182/auramaster-showcase-06-jpg.jpg"
         },
         {
-          "id": 2376646,
-          "file": "07-unlocked.jpg",
+          "id": 183,
+          "file": "07-categories.jpg",
+          "title": "Your spells, your categories",
+          "url": "https://media.forgecdn.net/attachments/2381/183/auramaster-showcase-07-jpg.jpg"
+        },
+        {
+          "id": 184,
+          "file": "08-unlocked.jpg",
           "title": "Drag, drop, attach",
-          "url": "https://media.forgecdn.net/attachments/2376/646/auramaster-showcase-07-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2381/184/auramaster-showcase-08-jpg.jpg"
         },
         {
-          "id": 2376647,
-          "file": "08-skins.jpg",
+          "id": 185,
+          "file": "09-skins.jpg",
           "title": "Nine skins, one click",
-          "url": "https://media.forgecdn.net/attachments/2376/647/auramaster-showcase-08-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2381/185/auramaster-showcase-09-jpg.jpg"
         }
       ]
     }
