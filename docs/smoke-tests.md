@@ -995,7 +995,7 @@ containers, under the next one's first bar. The focus stack and the far stack li
 under their bottom container. The stacks growing down (Player buffs (all) with Weapon enchants under
 it, the corner pair) still carry it above their top container, as do side-by-side containers above
 each. Repeat with **Simple** and **Healer** (Bars and Icons), and `/am unlock` → the strip moves out
-beyond the drag strip on the same side. Fail: a strip partly hidden behind a neighbouring container's
+beyond the drag strip on the same side. Fail: a strip partly hidden behind a neighboring container's
 bar or icon, a strip between two containers, a stack with no strip, or a Lua error.
 Result:
 
