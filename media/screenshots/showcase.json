@@ -446,5 +446,67 @@
   "capture": {
     "commit": "f6f14f1da1984c5246a57423f9a5b5878ff8fb66",
     "date": "2026-12-11"
+  },
+  "published": {
+    "curseforge": {
+      "projectId": 1698345,
+      "date": "2026-12-11",
+      "images": [
+        {
+          "id": 2376626,
+          "file": "showcase.gif",
+          "title": "Aura Master: Your buffs and debuffs, your way",
+          "url": "https://media.forgecdn.net/attachments/2376/626/auramaster-showcase-gif.gif"
+        },
+        {
+          "id": 2376640,
+          "file": "01-hero.jpg",
+          "title": "Build your own aura displays",
+          "url": "https://media.forgecdn.net/attachments/2376/640/auramaster-showcase-01-jpg.jpg"
+        },
+        {
+          "id": 2376641,
+          "file": "02-container-types.jpg",
+          "title": "One container for every job",
+          "url": "https://media.forgecdn.net/attachments/2376/641/auramaster-showcase-02-jpg.jpg"
+        },
+        {
+          "id": 2376642,
+          "file": "03-icons.jpg",
+          "title": "The same set, as icons",
+          "url": "https://media.forgecdn.net/attachments/2376/642/auramaster-showcase-03-jpg.jpg"
+        },
+        {
+          "id": 2376643,
+          "file": "04-presets.jpg",
+          "title": "A full setup in one click",
+          "url": "https://media.forgecdn.net/attachments/2376/643/auramaster-showcase-04-jpg.jpg"
+        },
+        {
+          "id": 2376644,
+          "file": "05-containers.jpg",
+          "title": "Any number, each its own way",
+          "url": "https://media.forgecdn.net/attachments/2376/644/auramaster-showcase-05-jpg.jpg"
+        },
+        {
+          "id": 2376645,
+          "file": "06-filters.jpg",
+          "title": "Only the auras you care about",
+          "url": "https://media.forgecdn.net/attachments/2376/645/auramaster-showcase-06-jpg.jpg"
+        },
+        {
+          "id": 2376646,
+          "file": "07-unlocked.jpg",
+          "title": "Drag, drop, attach",
+          "url": "https://media.forgecdn.net/attachments/2376/646/auramaster-showcase-07-jpg.jpg"
+        },
+        {
+          "id": 2376647,
+          "file": "08-skins.jpg",
+          "title": "Nine skins, one click",
+          "url": "https://media.forgecdn.net/attachments/2376/647/auramaster-showcase-08-jpg.jpg"
+        }
+      ]
+    }
   }
 }
