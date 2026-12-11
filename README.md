@@ -8,7 +8,7 @@
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
 ![Tests](https://img.shields.io/badge/Tests-2664%2F2664_passing-green)
 
-![Aura Master: Your buffs and debuffs, your way](https://media.forgecdn.net/attachments/2376/626/auramaster-showcase-gif.gif)
+![Aura Master: Your buffs and debuffs, your way](https://media.forgecdn.net/attachments/2381/176/auramaster-showcase-gif.gif)
 
 Aura Master lets you build your own buff and debuff displays. Each one is a container. You pick
 whose auras it shows (yours, your target's, your focus's or your pet's), whether it shows buffs,
@@ -30,35 +30,39 @@ Supports Retail and WoW Forever.
 
 **_Build your own aura displays_**
 
-![Build your own aura displays](https://media.forgecdn.net/attachments/2376/640/auramaster-showcase-01-jpg.jpg)
+![Build your own aura displays](https://media.forgecdn.net/attachments/2381/177/auramaster-showcase-01-jpg.jpg)
 
 **_One container for every job_**
 
-![One container for every job](https://media.forgecdn.net/attachments/2376/641/auramaster-showcase-02-jpg.jpg)
+![One container for every job](https://media.forgecdn.net/attachments/2381/178/auramaster-showcase-02-jpg.jpg)
 
 **_The same set, as icons_**
 
-![The same set, as icons](https://media.forgecdn.net/attachments/2376/642/auramaster-showcase-03-jpg.jpg)
+![The same set, as icons](https://media.forgecdn.net/attachments/2381/179/auramaster-showcase-03-jpg.jpg)
 
 **_A full setup in one click_**
 
-![A full setup in one click](https://media.forgecdn.net/attachments/2376/643/auramaster-showcase-04-jpg.jpg)
+![A full setup in one click](https://media.forgecdn.net/attachments/2381/180/auramaster-showcase-04-jpg.jpg)
 
 **_Any number, each its own way_**
 
-![Any number, each its own way](https://media.forgecdn.net/attachments/2376/644/auramaster-showcase-05-jpg.jpg)
+![Any number, each its own way](https://media.forgecdn.net/attachments/2381/181/auramaster-showcase-05-jpg.jpg)
 
 **_Only the auras you care about_**
 
-![Only the auras you care about](https://media.forgecdn.net/attachments/2376/645/auramaster-showcase-06-jpg.jpg)
+![Only the auras you care about](https://media.forgecdn.net/attachments/2381/182/auramaster-showcase-06-jpg.jpg)
+
+**_Your spells, your categories_**
+
+![Your spells, your categories](https://media.forgecdn.net/attachments/2381/183/auramaster-showcase-07-jpg.jpg)
 
 **_Drag, drop, attach_**
 
-![Drag, drop, attach](https://media.forgecdn.net/attachments/2376/646/auramaster-showcase-07-jpg.jpg)
+![Drag, drop, attach](https://media.forgecdn.net/attachments/2381/184/auramaster-showcase-08-jpg.jpg)
 
 **_Nine skins, one click_**
 
-![Nine skins, one click](https://media.forgecdn.net/attachments/2376/647/auramaster-showcase-08-jpg.jpg)
+![Nine skins, one click](https://media.forgecdn.net/attachments/2381/185/auramaster-showcase-09-jpg.jpg)
 
 _[Watch on YouTube](https://www.youtube.com/watch?v=lJoZiVA_SBE)_
 

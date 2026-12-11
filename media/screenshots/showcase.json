@@ -545,5 +545,73 @@
   "capture": {
     "commit": "7210eae3dd3ff0343b39c8473e43bb12a6d09251",
     "date": "2026-12-12"
+  },
+  "published": {
+    "curseforge": {
+      "projectId": 1698345,
+      "date": "2026-12-12",
+      "images": [
+        {
+          "id": 2381176,
+          "file": "showcase.gif",
+          "title": "Aura Master: Your buffs and debuffs, your way",
+          "url": "https://media.forgecdn.net/attachments/2381/176/auramaster-showcase-gif.gif"
+        },
+        {
+          "id": 177,
+          "file": "01-hero.jpg",
+          "title": "Build your own aura displays",
+          "url": "https://media.forgecdn.net/attachments/2381/177/auramaster-showcase-01-jpg.jpg"
+        },
+        {
+          "id": 178,
+          "file": "02-container-types.jpg",
+          "title": "One container for every job",
+          "url": "https://media.forgecdn.net/attachments/2381/178/auramaster-showcase-02-jpg.jpg"
+        },
+        {
+          "id": 179,
+          "file": "03-icons.jpg",
+          "title": "The same set, as icons",
+          "url": "https://media.forgecdn.net/attachments/2381/179/auramaster-showcase-03-jpg.jpg"
+        },
+        {
+          "id": 180,
+          "file": "04-presets.jpg",
+          "title": "A full setup in one click",
+          "url": "https://media.forgecdn.net/attachments/2381/180/auramaster-showcase-04-jpg.jpg"
+        },
+        {
+          "id": 181,
+          "file": "05-containers.jpg",
+          "title": "Any number, each its own way",
+          "url": "https://media.forgecdn.net/attachments/2381/181/auramaster-showcase-05-jpg.jpg"
+        },
+        {
+          "id": 182,
+          "file": "06-filters.jpg",
+          "title": "Only the auras you care about",
+          "url": "https://media.forgecdn.net/attachments/2381/182/auramaster-showcase-06-jpg.jpg"
+        },
+        {
+          "id": 183,
+          "file": "07-categories.jpg",
+          "title": "Your spells, your categories",
+          "url": "https://media.forgecdn.net/attachments/2381/183/auramaster-showcase-07-jpg.jpg"
+        },
+        {
+          "id": 184,
+          "file": "08-unlocked.jpg",
+          "title": "Drag, drop, attach",
+          "url": "https://media.forgecdn.net/attachments/2381/184/auramaster-showcase-08-jpg.jpg"
+        },
+        {
+          "id": 185,
+          "file": "09-skins.jpg",
+          "title": "Nine skins, one click",
+          "url": "https://media.forgecdn.net/attachments/2381/185/auramaster-showcase-09-jpg.jpg"
+        }
+      ]
+    }
   }
 }
