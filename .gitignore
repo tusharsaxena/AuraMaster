@@ -18,5 +18,3 @@ Thumbs.db
 # Dev-only working notes (the scaffold plan of record); excluded from packaging too
 _dev/
 
-# Raw in-game captures for the screenshot showcase; only the rendered deck is committed
-media/screenshots/captures/
