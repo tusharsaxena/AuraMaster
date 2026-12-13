@@ -1,0 +1,9 @@
+AM-REV independent review of feat/2026-12-13-issue-batch (RV-AM, LK-FP adoption, LibKa0s#135 S-3/S-4). Verdict: approved after fixes.
+Payload: libs/LibKa0s and tests/_kit match git archive v1.132.0 (0c70eaf4) apart from the declared 13-icon prune (same set as master) and the pruned voice files; provenance CLAUDE.md:36 and DEPENDENCIES.md:107 name v1.132.0.
+Findings:
+1. CONFIRMED, fixed (c7d6e63): FP.Stop called W.FramePickStop() for any owner, so an Aura Master stand-down ended another addon's pick on the shared overlay with no onCancel; FP.IsActive answered for any owner. Now scoped to this addon's own pick; red-first case.
+2. CONFIRMED, fixed (c60f951): the S-3/S-4 work was left uncommitted by the reboot. Its S-4 test named the wrong font leaf (size, not fontSize) and a nonexistent Icons name tab (red), and left a luacheck W311. Fixed and committed, with smoke rows FILT-68, STYLE-33 and TEXT-39, test-cases.md regenerated, and the README badge at 2665.
+3. CONFIRMED, fixed (c60f951): test_style_text_glow pinned the smoke index at exactly TEXT-36; it now accepts 36 or more (the index also lagged TEXT-37/38).
+4. CONFIRMED, fixed (c7d6e63): the known-limitations citation FramePicker.lua:29 drifted to :34; data-flow stand-down row updated; the re-vendor bundle had no 05_SUMMARY.md.
+Dismissed: #138 not applicable (test mode draws no unit name; pinned by a kit-75 case). GetMouseFoci exists on Forever. No combat or taint hazard (PickFor refuses in combat; the library cancels on combat). No SavedVariables change.
+Gate: Retail 2665 passed/0 failed/1 skipped; Forever 2664/0/2; luacheck 0/0 in 243 files; pytest 458 passed; largest touched file settings/Filters.lua 1040 lines.
