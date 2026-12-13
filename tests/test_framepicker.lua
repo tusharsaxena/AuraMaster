@@ -300,3 +300,28 @@ test("framepicker: PickFor refuses in combat, refuses with no container, and mak
     assertTrue(lines[1]:find(NS.L["No containers yet — /am new creates one"], 1, true) ~= nil, lines[1])
     assertEqual(#writes, 2, "no further writes")
 end)
+
+test("framepicker: the stand-down stops only this addon's pick, never another addon's on the shared picker", function()
+    -- LibKa0s-Widgets' FramePick is one overlay shared by every Ka0s addon on the newest minor, so
+    -- FP.Stop and FP.IsActive answer for this addon's pick alone.
+    local NS, mocks, s = picking()
+    local W = mocks.LibStub("LibKa0s-Widgets-1.0")
+    assertTrue(NS.FramePicker.IsActive(), "this addon's pick")
+    local other = { canceled = 0 }
+    W.FramePick({ owner = "OtherAddon", onPick = function() end,
+        onCancel = function() other.canceled = other.canceled + 1 end })
+    assertEqual(s.canceled, 1, "the other addon's start cancels this addon's pick")
+    -- red under: FP.IsActive answering W.FramePickActive() for any owner
+    assertFalse(NS.FramePicker.IsActive(), "the pick in progress is not this addon's")
+    NS.FramePicker.Stop()   -- this addon stands down
+    -- red under: FP.Stop calling W.FramePickStop() whoever's pick it is
+    assertTrue(W.FramePickActive(), "the other addon's pick goes on")
+    assertEqual(other.canceled, 0)
+    W.FramePickStop()
+    -- This addon's own pick still stops on its stand-down.
+    NS.FramePicker.Start(function() end, function() end)
+    assertTrue(NS.FramePicker.IsActive())
+    NS.FramePicker.Stop()
+    assertFalse(W.FramePickActive(), "this addon's pick stopped")
+    assertFalse(NS.FramePicker.IsActive())
+end)

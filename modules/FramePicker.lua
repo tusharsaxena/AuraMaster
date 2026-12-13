@@ -22,6 +22,11 @@ local FP = NS.FramePicker
 local W = LibStub and LibStub("LibKa0s-Widgets-1.0", true)
 local OWNER = "AuraMaster"
 local WALK = { owner = OWNER }
+-- The library's picker is one overlay shared by every Ka0s addon on the newest minor, so whether the
+-- pick in progress is this addon's is kept here: set when a start succeeds, cleared when the pick
+-- ends (a pick, a cancel, or another addon's start, which cancels this one). FP.Stop and FP.IsActive
+-- answer for this addon's pick alone, so a stand-down never ends another addon's.
+local mine
 
 --- The nearest named ancestor of `f` that can be an anchor target, and its name: never a forbidden
 --- frame, the screen or the world, or one of this addon's own frames.
@@ -36,16 +41,25 @@ end
 function FP.Start(pick, cancel)
     if not (W and W.FramePick) then return false end
     local L = NS.L
-    return W.FramePick({
+    local token = {}
+    local started = W.FramePick({
         owner = OWNER,
         edge = "am.pick",
         L = {
             PICK = L["Left-click to attach, right-click to cancel"],
             POINT = L["Point at a named frame. Right-click to cancel."],
         },
-        onPick = function(name) if pick then pick(name) end end,
-        onCancel = cancel,
+        onPick = function(name)
+            if mine == token then mine = nil end
+            if pick then pick(name) end
+        end,
+        onCancel = function()
+            if mine == token then mine = nil end
+            if cancel then cancel() end
+        end,
     })
+    if started then mine = token end
+    return started
 end
 
 --- The one pick flow, for `/am pick` and Layout's "Pick a frame..." alike: resolve the active
@@ -79,10 +93,12 @@ end
 --- overlay's OnUpdate goes with it, because a stood-down addon runs none; a canceled pick prints
 --- nothing, since the player did not cancel it.
 function FP.Stop()
-    if W and W.FramePickStop then W.FramePickStop() end
+    if not FP.IsActive() then return end
+    mine = nil
+    W.FramePickStop()
 end
 
---- Whether a pick is in progress (a test seam).
+--- Whether this addon's pick is in progress (a test seam).
 function FP.IsActive()
-    return (W and W.FramePickActive and W.FramePickActive()) and true or false
+    return (mine ~= nil and W and W.FramePickActive and W.FramePickActive()) and true or false
 end
