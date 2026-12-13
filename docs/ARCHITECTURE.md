@@ -360,6 +360,7 @@ the files added before 2026-12-08 that break it keep their names, as renaming th
 | Doc | Covers |
 |---|---|
 | `appearance.md` | The skin seam and borders, the frame layering tiers, and every tooltip site and who places it |
+| `curseforge.json` | The CurseForge-only project settings (categories, flags, relations, logo hash) that `/dev-copilot:wow-update-curseforge-project` manages; absent keys are unmanaged |
 | `validate-seeds.md` | The seed-validation contract `/dev-copilot:validate-seeds AuraMaster <retail\|forever>` runs: each client's tools, files, ruling precedent, steps and gate |
 | `spell-research/` | Frozen per-build derivation bundles written by `tools/spell-research/research.py`, with `tools/spell-research/retail.py` (the Retail re-validation) or, for WoW Forever, `tools/spell-research/forever.py`; the dated bundles are not enumerated |
 
