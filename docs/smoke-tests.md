@@ -23,7 +23,7 @@ check's number is not reused. Checks with no recorded pass, and checks new or co
 | DIAG-1 to DIAG-22 | Debug, diagnostics, perf | The debug console, bulk `[Set]` lines, `/am diagnostics`, `/am perf`, the event trace, resizing the console, its copy window and the perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own lines (a slash refusal, a stand-down edge, the launcher's at-enable line) |
 | CONT-1 to CONT-39 | Containers | Create, duplicate, delete, rename, copy; handles, strips, the close mark and the settings mark, their order and tints, the strip's right-click; test mode (no TEST marker on a locked container, the strip's TEST tag, the docked test-mode strip); unit swaps; empty placeholders; the library's unlock anchor (PS-AM: where the strip sits on every move, the test strip docked on it, the flip off the screen's top, secret geometry); a full container in test mode (`/am test full`) |
 | FILT-1 to FILT-67 | Filters and spell categories | Cast by, the category grids, Overrides, the add-a-spell box, aura ids, your own categories, weapon enchants and their names, the help marks' art, where spell lists apply, the Situations tab, its zones and its Unit type gate |
-| LAYOUT-1 to LAYOUT-39 | Layout | Anchor modes, attaching, chains, growth, anchor points, seams, the name label, mouse and tooltips, the tooltip position with no cursor choice |
+| LAYOUT-1 to LAYOUT-40 | Layout | Anchor modes, attaching, chains, growth, anchor points, seams, the name label, mouse and tooltips, the tooltip position with no cursor choice, the library's frame picker |
 | DRAG-1 to DRAG-21 | Layout | Drag to attach (issue #22): dropping a container on another, the highlight on the target's strip, the side a drop picks, Shift, loops, detaching and its leeway (green hold, snap back, red past it), the growth-conflict popup, combat, a parent holding auras, frame-attached containers, the strip's tooltip, a drop between pulls in a key, a dropped side surviving a growth change, a drag cut short, a before-side drop with the line between the two join dots, the strip edge following the mark, the strip's tooltip through the library's placer, then above the strip, then above the nearest readable container for a secret strip |
 | STYLE-1 to STYLE-32 | Bars and Icons style, fonts | Bars and Icons tabs, the spark, borders, dispel colors, pandemic, the font primer, the pandemic wash in test mode |
 | TEXT-1 to TEXT-36 | Text style | Templates and tokens, justify, the icon, dispel type word, backdrop and edge, animation, Size to fit, the glow behind the text |
@@ -1744,6 +1744,21 @@ to the left; Above, to the right; Left; Right) and no "At the cursor". On a prof
 build with a container set to At the cursor, `/reload` → that container reads **Below, to the left**,
 and hovering one of its auras opens the tooltip below its left edge. Other containers keep their own
 pick. Retail and Forever. Result:
+
+**LAYOUT-40. The frame picker is the library's (LibKa0s v1.132.0, LK-FP). Client: Retail, then WoW
+Forever.** Containers → Layout, Anchor to a named frame, **Pick a frame…** → the settings close; a
+2px outline in the skin's pick color (light blue under Ka0s Default) tracks the named frame under the
+cursor, with its name beside the cursor in the skin's accent and the gray "Left-click to attach,
+right-click to cancel" under it; over nothing named the gray "Point at a named frame. Right-click to
+cancel." Hover one of this addon's own containers → its named parent is offered, never an
+`AuraMaster…` frame. Left-click the player frame → attached, the settings reopen on Containers →
+Layout. Repeat and right-click → canceled, nothing attached. Repeat and press **Escape** → canceled,
+the game menu does not open, and the next key you press (W, or Escape again) reaches the game as
+usual. Switch the skin (`/am skin`) to another skin and pick again → the outline and the name wear the
+new skin. `/am pick` does the same from chat; in combat it is refused with the gray "cannot pick a
+frame during combat" line; a pick started before combat ends when combat starts. Fail: an outline
+that does not follow, a pick of an AuraMaster frame, Escape that leaves the keyboard swallowed, or
+a Lua error. Result:
 
 **Drag to attach** (issue #22). These use the chain from [Before you start](#before-you-start), A, B
 and C, plus two screen containers: D, Icons growing right and down, so its growth differs from the
@@ -4152,6 +4167,10 @@ Open from the AuraMaster#29 fix (`fix/2026-12-11-test-strip-up-chain-29`): CONT-
 strip on a seam of a stack growing up, and CONT-28 is rewritten (on a chain growing up the strip now
 sits under the chain's root, not on its topmost container). Their `Result:` lines are empty until the
 owner runs them.
+
+Open from the LibKa0s v1.132.0 re-vendor (RV-AM, Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`):
+LAYOUT-40 is new, the frame picker as LibKa0s-Widgets' `FramePick`. Its `Result:` line is empty until
+the owner runs it.
 
 ## Help glyph (2026-11-27)
 

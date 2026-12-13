@@ -134,7 +134,7 @@ test("layers: the frame picker's overlay is in the cursor tier", function()
     local NS, mocks = fresh()
     local restore = dofile("tests/_kit/mock_layers.lua")(mocks)
     NS.FramePicker.Start(function() end, function() end)
-    local overlay = mocks.__globals.AuraMasterFramePicker
+    local overlay = mocks.LibStub("LibKa0s-Widgets-1.0").__framePick.overlay
     assertEqual(mocks.__layers(overlay).strata, "TOOLTIP")
     NS.FramePicker.Stop()
     restore()

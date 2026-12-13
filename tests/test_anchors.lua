@@ -247,7 +247,7 @@ test("picker: it arms on release, then a left-click on a named frame picks it", 
     local picked, canceled
     mocks.__mouseDown.LeftButton = true   -- the click on "Pick a frame" is still held
     NS.FramePicker.Start(function(name) picked = name end, function() canceled = true end)
-    local overlay = mocks.__globals.AuraMasterFramePicker
+    local overlay = mocks.LibStub("LibKa0s-Widgets-1.0").__framePick.overlay
     mocks.__foci = { target }
     overlay:__fire("OnUpdate")
     assertNil(picked, "the click that started the pick cannot pick the frame behind the button")
@@ -266,7 +266,7 @@ test("picker: combat starting mid-pick cancels it", function()
     local picked, canceled
     NS.FramePicker.Start(function(name) picked = name end, function() canceled = true end)
     mocks.__lockdown = true
-    mocks.__globals.AuraMasterFramePicker:__fire("OnUpdate")
+    mocks.LibStub("LibKa0s-Widgets-1.0").__framePick.overlay:__fire("OnUpdate")
     assertTrue(canceled)
     assertNil(picked)
     assertFalse(NS.FramePicker.IsActive())
@@ -276,7 +276,7 @@ test("picker: Escape cancels", function()
     local NS, mocks = fresh()
     local canceled = false
     NS.FramePicker.Start(function() end, function() canceled = true end)
-    mocks.__globals.AuraMasterFramePicker:__fire("OnKeyDown", "ESCAPE")
+    mocks.LibStub("LibKa0s-Widgets-1.0").__framePick.overlay:__fire("OnKeyDown", "ESCAPE")
     assertTrue(canceled)
     mocks.__fireTimers()
 end)

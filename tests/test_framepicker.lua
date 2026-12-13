@@ -1,6 +1,8 @@
 -- tests/test_framepicker.lua — modules/FramePicker.lua: pointing at a frame on screen to attach a
--- container to it. The named-ancestor walk, the outline and label that track the cursor, and every
--- way a pick ends.
+-- container to it. The picker is LibKa0s-Widgets' FramePick since the v1.132.0 re-vendor (LK-FP); these
+-- cases drive the library's overlay (W.__framePick.overlay) through this addon's adapter, so they pin
+-- what a player sees here: the named-ancestor walk that skips this addon's frames, the outline in
+-- `am.pick` and the label in this addon's words, and every way a pick ends.
 
 local T = _G.AM_TEST
 local test, assertEqual, assertTrue, assertFalse, assertNil =
@@ -35,7 +37,7 @@ local function picking(opts)
     local state = { picked = nil, canceled = 0 }
     NS.FramePicker.Start(function(name) state.picked = name end, function() state.canceled = state.canceled + 1 end)
     mocks.CreateFrame = real
-    local overlay = mocks.__globals.AuraMasterFramePicker
+    local overlay = mocks.LibStub("LibKa0s-Widgets-1.0").__framePick.overlay
     for _, f in ipairs(made) do
         if f.__parent == overlay then state.outline = f end
     end
@@ -156,7 +158,16 @@ test("picker: the outline over a frame of secret size draws strips and never rai
     local ok, err = pcall(s.overlay.__fire, s.overlay, "OnUpdate")
     assertTrue(ok, tostring(err))
     assertTrue(o:IsShown(), "it outlines the frame")
-    BS.assertSolid(o, 2, "0.2,0.8,1,1", "the picker outline")
+    -- The library's four strips (W.__framePick.strips: top, bottom, left, right), 2px, in this
+    -- addon's `am.pick` (0.2, 0.8, 1), not the library's `sem.info` default (0.3, 0.8, 1).
+    local strips = mocks.LibStub("LibKa0s-Widgets-1.0").__framePick.strips
+    assertEqual(#strips, 4, "four strips")
+    for i, strip in ipairs(strips) do
+        -- red under: FramePick started without `edge = "am.pick"`
+        assertEqual(strip:__joined("SetColorTexture"), "0.2,0.8,1,1", "strip " .. i .. " color")
+    end
+    assertEqual(strips[1]:__last("SetHeight")[1], 2, "top thickness")
+    assertEqual(strips[3]:__last("SetWidth")[1], 2, "left thickness")
     -- red under: BackdropTemplate's size script (Backdrop.lua:226 on the secret size)
     assertNil(o:GetScript("OnSizeChanged"), "no size script on the outline")
     local fired, ferr = pcall(o.__fire, o, "OnSizeChanged")
@@ -264,7 +275,7 @@ test("framepicker: PickFor refuses in combat, refuses with no container, and mak
     NS.State.SetActiveContainer(3)   -- the selection moves while the player is picking
     local target = plant(mocks, "FocusFrame")
     mocks.__foci = { target }
-    local overlay = mocks.__globals.AuraMasterFramePicker
+    local overlay = mocks.LibStub("LibKa0s-Widgets-1.0").__framePick.overlay
     overlay:__fire("OnUpdate")       -- arms
     mocks.__mouseDown.LeftButton = true
     overlay:__fire("OnUpdate")

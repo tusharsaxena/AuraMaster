@@ -16,7 +16,7 @@ read_globals = {
     "C_Timer", "C_AddOns",
     "GetTime", "InCombatLockdown", "UnitAffectingCombat", "UnitClass", "RAID_CLASS_COLORS",
     "UnitGUID", "time",   -- the user-category key generator's seed (defaults/UserCategories.lua)
-    "IsMouseButtonDown", "GetCursorPosition",
+    "GetCursorPosition",
     "IsShiftKeyDown",     -- the drag's snap suppression (modules/Anchors_Snap.lua, issue #22)
     "Settings", "SettingsPanel", "StaticPopup_Show", "StaticPopup_Hide",
     "debugprofilestop",   -- the perf bracket's clock (performance-§2)

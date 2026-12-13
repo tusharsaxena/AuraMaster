@@ -689,7 +689,7 @@ Total.
 - apply: an error in one container's Apply does not stop the others or replaceAttached
 - apply: with no client error handler the pass finishes, then the first error is raised
 
-### test_compat.lua (37)
+### test_compat.lua (35)
 
 - compat: the aura engine counts as present only with its sort enum and CreateFrame
 - compat: EnsureAuraContainer loads Blizzard_AuraContainer only when it is not loaded yet
@@ -712,8 +712,6 @@ Total.
 - compat: a rule formatter is built with its breakpoints, and nil without the API or when refused
 - compat: a duration binding writes nothing for a timeless or expired aura, and refreshes only when asked
 - compat: the blink curve alternates the running-out color's alpha every quarter second, then the normal color
-- compat: the mouse focus is the topmost frame GetMouseFoci returns
-- compat: GetMouseFocus answers from GetMouseFoci and has no pre-11.0 rung
 - compat: spell info comes from C_Spell, and the pre-11.0 global only when C_Spell is absent
 - compat: spell info answers name then icon on a hit, and exactly one nil on a C_Spell miss
 - compat: with LibKa0s a spell info hit is the major's six values, and a legacy miss one nil
@@ -1682,7 +1680,7 @@ Total.
 - text glow: docs/midnight-quirks.md records the 12.1 glow probe
 - text glow: the glyph glow's smoke checks are written and signed off by the owner
 
-### test_preview.lua (37)
+### test_preview.lua (38)
 
 - preview: every placeholder aura is drawn, each where Preview.Offset puts it against the anchor
 - preview: the per-group cap limits the placeholders
@@ -1721,6 +1719,7 @@ Total.
 - preview: a LOCKED test mode draws its placeholders with no TEST marker over them
 - preview: an UNLOCKED test mode keeps the TEST tag on the strip, and locking again adds no marker
 - preview: a parked container hides its placeholders
+- preview: test mode and the unlocked strips never draw the player's real name or realm (LibKa0s#138)
 
 ### test_preview_currency.lua (3)
 
@@ -2122,15 +2121,14 @@ Total.
 - Skin seam: a notice asked in combat arms one retry, which claims it once combat ends
 - Skin seam: the notice's retry is the library's SkinNoticeArm, asked through the stand-down predicate
 
-### test_skin_surfaces.lua (7)
+### test_skin_surfaces.lua (6)
 
 - skin surfaces: a skin switch repaints each strip's own edge in the new skin's handle.edge
 - skin surfaces: the strip label's attached gray and TEST tag are the new skin's
 - skin surfaces: the strip and close-mark tooltips draw the skin's gtip colors on each hover
 - skin surfaces: the unlocked outline is repainted in the new skin's guide color
 - skin surfaces: the drag-to-attach mark's colors are the skin's, refreshed in place on a switch
-- skin surfaces: the frame picker's outline, name and hint are the skin's
-- skin surfaces: the frame picker's OnUpdate reads no token: the hints are built by its paint
+- skin surfaces: the frame picker paints its outline, name and hint from this addon's skin at each start
 
 ### test_skin_hud.lua (12)
 
@@ -3150,7 +3148,7 @@ Total.
 | test_container_twins.lua | 32 |
 | test_containermanager.lua | 42 |
 | test_containermanager_queue.lua | 13 |
-| test_compat.lua | 37 |
+| test_compat.lua | 35 |
 | test_clients.lua | 9 |
 | test_categories_clients.lua | 11 |
 | test_secrets.lua | 6 |
@@ -3194,7 +3192,7 @@ Total.
 | test_style_text_icon.lua | 8 |
 | test_style_text_autosize.lua | 18 |
 | test_style_text_glow.lua | 27 |
-| test_preview.lua | 37 |
+| test_preview.lua | 38 |
 | test_preview_currency.lua | 3 |
 | test_render_coverage.lua | 3 |
 | test_blizzardframes.lua | 8 |
@@ -3212,7 +3210,7 @@ Total.
 | test_options_descriptor.lua | 19 |
 | test_pages_general.lua | 38 |
 | test_skinsetup.lua | 21 |
-| test_skin_surfaces.lua | 7 |
+| test_skin_surfaces.lua | 6 |
 | test_skin_hud.lua | 12 |
 | test_skin_flip.lua | 32 |
 | test_defaults_v17.lua | 7 |
@@ -3274,4 +3272,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2664** |
+| **Total** | **2662** |

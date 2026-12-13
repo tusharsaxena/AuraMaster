@@ -138,7 +138,8 @@ NS.SKIN_TOKENS = {
     -- so they read over any bar or icon color.
     ["am.attach"]       = { default = { 0.25, 0.90, 0.35, 1 }, follow = "sem.good" },
     ["am.detach"]       = { default = { 0.95, 0.25, 0.25, 1 }, follow = "sem.bad" },
-    -- AM-G5: the frame picker's outline (modules/FramePicker.lua).
+    -- AM-G5: the frame picker's outline, which LibKa0s-Widgets' FramePick paints in it (`edge`,
+    -- modules/FramePicker.lua) at each pick's start.
     ["am.pick"]         = { default = { 0.2, 0.8, 1, 1 }, follow = "sem.info" },
     -- AM-G6: a container page's plan-warning lines (|cffffa040).
     ["am.planWarn"]     = { default = { byte(0xff), byte(0xa0), byte(0x40), 1 }, follow = "sem.warn" },

@@ -98,8 +98,8 @@ end
 
 --- Draw a Solid edge `size` thick in (r, g, b, a) on any plain frame of ours, with the same four
 --- strips as Style.ApplyBorder's Solid path: no size is read, so the frame may sit under secret
---- geometry. The unlocked outline (modules/Container.lua), the drag handle (modules/Anchors.lua) and
---- the frame picker's outline (modules/FramePicker.lua) draw their edges with it, once, when built:
+--- geometry. The unlocked outline (modules/Container.lua) and the drag handle (modules/Anchors.lua)
+--- draw their edges with it, once, when built:
 --- the strips hang from the frame's corners and follow every later resize on their own.
 function Style.DrawEdge(frame, size, r, g, b, a)
     drawStrips(frame, true, size, r, g, b, a)

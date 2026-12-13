@@ -217,7 +217,7 @@ the rest are trade-offs the owner accepted, each marked where it was ruled on. S
   the leaves cleared and discards each sweep's failure count, so a profile that refuses ITS sweep
   reaches `NS.Debug` and nothing else.
 - **A frame anchor needs a global name.** The picker walks up to the nearest named ancestor
-  (`FP.NamedAncestor`, `modules/FramePicker.lua:26`); an unnamed frame cannot be re-found after a `/reload`.
+  (`FP.NamedAncestor`, `modules/FramePicker.lua:29`, over LibKa0s-Widgets' `FramePickTarget`); an unnamed frame cannot be re-found after a `/reload`.
 - **While unlocked, a container flush with the screen edge on its handle's side is pushed in.** The
   anchor's clamp rect takes the handle in, so the handle can never be dragged off the screen
   (`Anchors.UpdateHandle`). Since PS-AM (LibKa0s#120) the clamp follows the side the library placed

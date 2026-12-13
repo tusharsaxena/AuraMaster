@@ -215,7 +215,8 @@ C.STRATA_LABELS = { BACKGROUND = "Background", LOW = "Low", MEDIUM = "Medium", H
 --   T8 popup             FULLSCREEN_DIALOG      the drag-time snap highlight (STRATA.POPUP); the
 --                                               library's menus, autocomplete and ID suggestions;
 --                                               AceGUI pullouts and the color picker
---   T9 cursor            TOOLTIP                the frame picker (STRATA.CURSOR): it labels the frame
+--   T9 cursor            TOOLTIP                the frame picker (STRATA.CURSOR; the library's overlay, at
+--                                               FRAME_PICK.STRATA, since LK-FP): it labels the frame
 --                                               under the cursor, whose own GameTooltip would cover
 --                                               it from any lower tier; GameTooltip; media picker pullouts
 --
@@ -243,7 +244,7 @@ C.LAYERS = {
         HUD    = "MEDIUM",              -- T1: the default of every container's layout.strata
         MODAL  = "DIALOG",              -- T6: the first-run preset picker, as the skin picker
         POPUP  = "FULLSCREEN_DIALOG",   -- T8: the snap highlight, over every strata a player can pick
-        CURSOR = "TOOLTIP",             -- T9: the frame picker's overlay
+        CURSOR = "TOOLTIP",             -- T9: the frame picker's overlay, LibKa0s-Widgets' FRAME_PICK.STRATA
     },
     LEVEL = {
         -- one container, over its anchor's level L

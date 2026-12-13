@@ -239,25 +239,18 @@ return function(Kit, NS, mocks)
             return unpack(BS.strips(inst.outline))
         end },
         { name = "the frame picker's outline and name", build = function()
-            local made, real = {}, mocks.CreateFrame
-            mocks.CreateFrame = function(...)
-                local f = real(...)
-                made[#made + 1] = f
-                BS.recorderTextures(f)
-                return f
-            end
+            local real = mocks.CreateFrame
+            mocks.CreateFrame = function(...) return BS.recorderTextures(real(...)) end
             NS.FramePicker.Start(function() end, function() end)
             mocks.CreateFrame = real
-            local overlay = mocks.__globals.AuraMasterFramePicker
-            pending = overlay
-            local objects = { overlay }
-            for _, f in ipairs(made) do
-                if f.__parent == overlay then
-                    for _, s in ipairs(BS.strips(f)) do objects[#objects + 1] = s end
-                end
-            end
+            -- LibKa0s-Widgets' FramePick (LK-FP) paints the overlay's label and its outline's four
+            -- strips for this owner at each pick's start, not on a switch: the repaint is a new start.
+            local P = mocks.LibStub("LibKa0s-Widgets-1.0").__framePick
+            pending = P.overlay
+            local objects = { P.overlay }
+            for _, s in ipairs(P.strips) do objects[#objects + 1] = s end
             return unpack(objects)
-        end },
+        end, paint = function() NS.FramePicker.Start(function() end, function() end) end },
         { name = "the preset picker window", build = function()
             -- The window, its title, blurb, hint and status lines, its two buttons and its footer: the
             -- library's primitives under this addon's owner (settings/PresetPicker.lua), which repaint
@@ -308,7 +301,7 @@ return function(Kit, NS, mocks)
         reset = function()
             if NS.State.testMode then NS.Preview.SetTestMode(false) end
             if NS.GetSetting("locked") == false then NS.SetByPath("locked", true) end
-            local overlay = mocks.__globals.AuraMasterFramePicker
+            local overlay = mocks.LibStub("LibKa0s-Widgets-1.0").__framePick.overlay
             if overlay and pending == overlay then overlay:__fire("OnKeyDown", "ESCAPE") end
             if pending == "picker" then NS.HidePresetPicker() end
             pending = nil
