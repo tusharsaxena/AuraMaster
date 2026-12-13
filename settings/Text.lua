@@ -398,20 +398,23 @@ NS.RegisterSchemaRows(H.ColorPair({
     prefix = P, page = PAGE, group = G_TEXT, subgroup = S_GLOW, key = "glowColor",
     companionKey = "useClassColorGlow", label = L["Glow color"], classColor = UNIT,
     extra = { NS.FollowRow(P .. "glowColorFromSkin", L["Glow color"]) },
+    -- options-ui-§21's tail on the composed pair (LibKa0s#135 AuraMaster S-4); the four rows below
+    -- carry it in their own words.
+    needs = L["Glow behind the text"],
 }))
 NS.RegisterSchemaRows({
     { path = P .. "glowIntensity", page = PAGE, group = G_TEXT, subgroup = S_GLOW, type = "number",
       min = 0.05, max = 1, step = 0.05, isPercent = true, disabledIf = unlessOn("glow"), startsLine = true,
-      label = L["Intensity"], desc = L["How strongly the glow shows. It scales the glow color's own opacity."] },
+      label = L["Intensity"], desc = L["How strongly the glow shows. It scales the glow color's own opacity. Needs Glow behind the text."] },
     { path = P .. "glowThickness", page = PAGE, group = G_TEXT, subgroup = S_GLOW, type = "number",
       min = 1, max = 6, step = 1, disabledIf = unlessOn("glow"),
-      label = L["Thickness (px)"], desc = L["How far the glow reaches out from each letter."] },
+      label = L["Thickness (px)"], desc = L["How far the glow reaches out from each letter. Needs Glow behind the text."] },
     { path = P .. "glowX", page = PAGE, group = G_TEXT, subgroup = S_GLOW, type = "number",
       min = -20, max = 20, step = 1, disabledIf = unlessOn("glow"), startsLine = true,
-      label = L["X offset"], desc = L["Nudge the glow off the text, sideways, in pixels."] },
+      label = L["X offset"], desc = L["Nudge the glow off the text, sideways, in pixels. Needs Glow behind the text."] },
     { path = P .. "glowY", page = PAGE, group = G_TEXT, subgroup = S_GLOW, type = "number",
       min = -20, max = 20, step = 1, disabledIf = unlessOn("glow"),
-      label = L["Y offset"], desc = L["Nudge the glow off the text, up or down, in pixels."] },
+      label = L["Y offset"], desc = L["Nudge the glow off the text, up or down, in pixels. Needs Glow behind the text."] },
 })
 NS.RegisterSchemaRows({
     -- Time format shapes the template's duration tokens, so it is General's, under Text template, drawn

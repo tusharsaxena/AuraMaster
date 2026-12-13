@@ -97,12 +97,20 @@ for _, row in ipairs(border) do
 end
 NS.RegisterSchemaRows(border)
 
--- The Spark, after the Border block: an effect closes the tab's block order (options-ui-§16).
+-- The Spark, after the Border block: an effect closes the tab's block order (options-ui-§16). The
+-- rows under Show spark do nothing while it is off, so each tooltip ends "Needs Show spark."
+-- (options-ui-§21, LibKa0s#135 AuraMaster S-4): by hand on the width, through the composer's `needs`
+-- on the color pair. The width dims with it; the swatch never does (anti-pattern #74).
+local function sparkOff()
+    local c = NS.ActiveContainer()
+    return not (c and c.bars and c.bars.spark)
+end
 NS.RegisterSchemaRows({
     { path = P .. "spark", page = PAGE, group = G_BAR, subgroup = L["Spark"], type = "bool",
       label = L["Show spark"], desc = L["A bright line at the bar's moving edge."] },
     { path = P .. "sparkWidth", page = PAGE, group = G_BAR, subgroup = L["Spark"], type = "number", min = 1, max = 32, step = 1,
-      label = L["Spark width (px)"], desc = L["How wide the spark is."] },
+      disabledIf = sparkOff,
+      label = L["Spark width (px)"], desc = L["How wide the spark is. Needs Show spark."] },
 })
 -- `colorFromSkin = false`: no "Use the skin's color" companion (OptionsCompose minor 20 emits one by
 -- default). The spark is a desaturated additive highlight on game art, under the A6 Leave, and no skin
@@ -110,6 +118,7 @@ NS.RegisterSchemaRows({
 NS.RegisterSchemaRows(H.ColorPair({
     prefix = P, page = PAGE, group = G_BAR, subgroup = L["Spark"], key = "sparkColor",
     companionKey = "useClassColorSpark", label = L["Spark color"], classColor = UNIT, colorFromSkin = false,
+    needs = L["Show spark"],
 }))
 -- Off: a live bar's spark rides a clip frame bounded by the elapsed region, which a timeless aura
 -- leaves empty (modules/Style_Bars.lua's wireSpark).
@@ -131,9 +140,11 @@ local function textRows(leaf, group, extras)
         { path = prefix .. "show", page = PAGE, group = group, type = "bool", solo = true,
           label = L["Show"], desc = L["Draw this text."] },
     })
+    -- The Font block does nothing while Show is off: the composer ends each tooltip "Needs Show."
+    -- (options-ui-§21, LibKa0s#135 AuraMaster S-4).
     NS.RegisterSchemaRows(H.FontGroup({
         prefix = prefix, page = PAGE, group = group, subgroup = L["Font"], classColor = UNIT, fromSkin = true,
-        flagsFromSkin = true, extra = NS.FontFollowRows(prefix),
+        flagsFromSkin = true, extra = NS.FontFollowRows(prefix), needs = L["Show"],
     }))
     local rows = {
         { path = prefix .. "justify", page = PAGE, group = group, subgroup = L["Placement"], type = "string",

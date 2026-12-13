@@ -1744,7 +1744,7 @@ Total.
 - blizzard: in combat nothing moves and Apply says it has to wait; with no profile, nothing is waiting
 - blizzard: a profile switch applies the new profile's choice
 
-### test_framepicker.lua (15)
+### test_framepicker.lua (16)
 
 - picker: the screen and the world are never a target, and the walk ends there
 - picker: the walk climbs past one of this addon's own frames to a named frame above it
@@ -1761,6 +1761,7 @@ Total.
 - picker: any other key passes through and the pick continues
 - picker: a new pick waits for the buttons to be released again before it can pick
 - framepicker: PickFor refuses in combat, refuses with no container, and makes exactly the two attach writes
+- framepicker: the stand-down stops only this addon's pick, never another addon's on the shared picker
 
 ### test_layers.lua (8)
 
@@ -2458,7 +2459,7 @@ Total.
 - filters: an uncategorized blacklisted spell warns that no category hides it
 - filters: a whitelisted spell no category claims, on a buff container, names Uncategorized instead of the generic rank-5 wording
 
-### test_pages_situations.lua (11)
+### test_pages_situations.lua (12)
 
 - situations tab: the Filters strip reads General, Categories, Overrides, Situations
 - situations tab: a target or focus buff container draws its unit line, On NPCs and On players, and the honor line at the top of Categories
@@ -2471,6 +2472,7 @@ Total.
 - situations tab: On NPCs writes the npcs setting
 - situations tab: Which units is the first section, with Unit type and Reaction on a target or focus, then Show in
 - situations tab: a player or pet container says it is always your own character or pet, with no Unit type dropdowns
+- situations: the three subsection headings come from their rows' subgroup, each drawn once (LibKa0s#135 AuraMaster S-3)
 
 ### test_pages_layout.lua (53)
 
@@ -2528,7 +2530,7 @@ Total.
 - layout: Mouse opens on Click-through, unheaded, then Tooltips and Clicks (AUR-L11)
 - layout: Scale and strata names the container and says what multiplies it (AUR-L-new3, AUR-L-new4, AUR-L25)
 
-### test_pages_bars.lua (15)
+### test_pages_bars.lua (16)
 
 - bars: the Icon tab holds the icon's four rows, then the composed icon-border block (B-1)
 - bars: with Icon position Hidden every Icon row but the position is dropped, and comes back (options-ui-§22)
@@ -2545,6 +2547,7 @@ Total.
 - bars: Defaults restores the selected container's bar look and leaves its icon look alone
 - pages: every text-element tab opens on its Show switch, alone and unheaded, ahead of the Font block (AUR-L12, AUR-L13)
 - bars: the Name text tab draws Show above the Font heading, with no heading over it (AUR-L12)
+- bars: the rows under Show spark, Show and Glow behind the text say what they need, and Spark width dims (LibKa0s#135 AuraMaster S-4)
 
 ### test_pages_icons.lua (7)
 
@@ -3196,7 +3199,7 @@ Total.
 | test_preview_currency.lua | 3 |
 | test_render_coverage.lua | 3 |
 | test_blizzardframes.lua | 8 |
-| test_framepicker.lua | 15 |
+| test_framepicker.lua | 16 |
 | test_layers.lua | 8 |
 | test_disabled.lua | 19 |
 | test_slash.lua | 34 |
@@ -3230,9 +3233,9 @@ Total.
 | test_pages_stray_rows.lua | 2 |
 | test_settings_refuse_combat.lua | 7 |
 | test_pages_filters_overrides.lua | 17 |
-| test_pages_situations.lua | 11 |
+| test_pages_situations.lua | 12 |
 | test_pages_layout.lua | 53 |
-| test_pages_bars.lua | 15 |
+| test_pages_bars.lua | 16 |
 | test_pages_icons.lua | 7 |
 | test_pages_text.lua | 35 |
 | test_pages_tabs.lua | 6 |
@@ -3272,4 +3275,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2662** |
+| **Total** | **2665** |

@@ -321,3 +321,40 @@ test("bars: the Name text tab draws Show above the Font heading, with no heading
     end
     assertTrue(show ~= nil and font ~= nil and show < font and show < firstHeading, "Show, then the Font heading")
 end)
+
+test("bars: the rows under Show spark, Show and Glow behind the text say what they need, and Spark width dims (LibKa0s#135 AuraMaster S-4)", function()
+    local NS, _, P = bars()
+    local L = NS.L
+    local function tip(path)
+        local row = NS.FindSchemaRow(path)
+        return tostring(row and (row.tooltip or row.desc))
+    end
+    local function needs(path, label)
+        local t = tip(path)
+        -- red under: the row without options-ui-§21's dependent tail
+        assertTrue(t:sub(-#(" Needs " .. label .. ".")) == " Needs " .. label .. ".", path .. ": " .. t)
+    end
+    needs("container.bars.sparkWidth", L["Show spark"])
+    needs("container.bars.sparkColor", L["Show spark"])
+    needs("container.bars.useClassColorSpark", L["Show spark"])
+    -- The composed Font block's leaves (font, fontSize): Bars has three text tabs, Icons two.
+    for _, leaf in ipairs({ "name", "time", "stacks" }) do
+        needs("container.bars." .. leaf .. ".font", L["Show"])
+        needs("container.bars." .. leaf .. ".fontSize", L["Show"])
+    end
+    for _, leaf in ipairs({ "time", "stacks" }) do
+        needs("container.icons." .. leaf .. ".font", L["Show"])
+        needs("container.icons." .. leaf .. ".fontSize", L["Show"])
+    end
+    for _, key in ipairs({ "glowColor", "useClassColorGlow", "glowIntensity", "glowThickness", "glowX", "glowY" }) do
+        needs("container.text." .. key, L["Glow behind the text"])
+    end
+    -- Spark width dims with Show spark off and comes back with it on; the swatch never dims.
+    NS.SetByPath("container.bars.spark", false, 1)
+    local ws = P.show("Bars")
+    -- red under: sparkWidth without its disabledIf
+    assertTrue(P.row(ws, "container.bars.sparkWidth").disabled, "dimmed while the spark is off")
+    NS.SetByPath("container.bars.spark", true, 1)
+    ws = P.show("Bars")
+    assertFalse(P.row(ws, "container.bars.sparkWidth").disabled and true or false, "live while it is on")
+end)

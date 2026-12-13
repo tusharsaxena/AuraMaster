@@ -256,3 +256,30 @@ test("situations tab: a player or pet container says it is always your own chara
         assertTrue(note < at(ws, L["Show in"]), where .. ": the note sits in the first section")
     end
 end)
+
+test("situations: the three subsection headings come from their rows' subgroup, each drawn once (LibKa0s#135 AuraMaster S-3)", function()
+    local NS = fresh()
+    local L = NS.L
+    local want = {
+        ["container.filter.situations.npcs"] = L["Where spell lists don't apply"],
+        ["container.filter.situations.players"] = L["Where spell lists don't apply"],
+        ["container.filter.unitFilter.kind"] = L["Which units"],
+        ["container.filter.unitFilter.reaction"] = L["Which units"],
+        ["container.filter.hidePermanentEnchants"] = L["Spell categories"],
+    }
+    for _, zone in ipairs(NS.Constants.ZONE_KEYS) do want["container.filter.zones." .. zone] = L["Show in"] end
+    for path, subgroup in pairs(want) do
+        -- red under: the builder drawing the heading over rows that declare none (options-ui-§7)
+        assertEqual(NS.FindSchemaRow(path).subgroup, subgroup, path)
+    end
+    -- Drawn: each heading once, in the order the tabs always had.
+    for _, unit in ipairs({ "player", "target" }) do
+        local _, _, ws = spellLists(1, unit)
+        local h = headings(ws)
+        assertEqual(h:sub(1, #L["Where spell lists don't apply"]), L["Where spell lists don't apply"], unit .. ": " .. h)
+        local n = select(2, h:gsub(L["Spell categories"]:gsub("%p", "%%%0"), ""))
+        assertEqual(n, 1, unit .. ": one Spell categories heading: " .. h)
+        local _, _, sit = situations(1, unit)
+        assertEqual(headings(sit), L["Which units"] .. "|" .. L["Show in"], unit)
+    end
+end)
