@@ -54,7 +54,7 @@ marked as such rather than listed as a requirement.
 | `lizard` | any recent | the `complexity` suite of `tests/_kit/run-automated-tests.sh` (automated-tests) | `tests/_kit/run-automated-tests.sh:176` probes `command -v lizard` |
 | `git` | any recent | the vendored-payload gate, the lint-config gate, the line-ending gate, the layout cap gate, the TOC-paths gate, the runner-mode (100755) case, and the runner's manifest | `tests/_kit/vendor_sync.lua:599` (`git -C … show`), `tests/test_lintconfig.lua:155` (`git ls-files`), `tests/_kit/test_eol.lua` (`git check-attr`), `tests/_kit/test_layout_cap.lua:171` (`git ls-files`), `tests/_kit/toc_paths.lua:159` (`git ls-files`), `tests/_kit/vendor_sync.lua:908` (`git ls-files -s`, the kit's runner-mode case), `tests/_kit/run-automated-tests.sh:180` (`git rev-parse`) |
 | `bash` | any recent | running the vendored automated-test runner, and the standard utilities it pipes through: `sed`, `grep`, `awk`, `date`, `find`, `wc`, `sort`, `head`, `tail`, `tr` | `tests/_kit/run-automated-tests.sh:1` is `#!/usr/bin/env bash` and uses bash arrays; `:69`, `:81` and `:102` (`sed`), `:81` and `:174` (`grep`), `:109` (`date`), `:78` (`head`), `:81` (`tr`); `awk` builds `PERF_SCENARIOS`, `PERF_TABLE` and `CCN_BAND_ROWS`, `find`, `wc` and `sort` build `CCN_BAND_ROWS`, and `tail` picks the lint `Total:` line and the tests `footer` |
-| POSIX shell with `ls` and `grep` (`-r`, `--include`) | any | tests that list or scan source files by shelling out: the docs gate, the locale gate, the close-button, icon-declaration and metadata-reader source scans, and the kit's directory listing | `tests/test_docs.lua:45` and `tests/test_locale.lua:24` (`io.popen("ls -1 …")`), `tests/test_setups.lua:42`, `:74` and `:108` (`io.popen("grep -r… --include='*.lua' …")`), `tests/_kit/framework.lua` (`listDir`, `ls -A`) |
+| POSIX shell with `ls` and `grep` (`-r`, `--include`) | any | tests that list or scan source files by shelling out: the docs gate, the locale gate, the close-button, icon-declaration and metadata-reader source scans, and the kit's directory listing | `tests/test_docs.lua:45` and `tests/test_locale.lua:24` (`io.popen("ls -1 …")`), `tests/test_setups.lua:42`, `:78` and `:112` (`io.popen("grep -r… --include='*.lua' …")`), `tests/_kit/framework.lua` (`listDir`, `ls -A`) |
 | `python3` + `pytest` (`python3-pytest`) | Python **3.8** or newer; pytest any recent | `python3 -m pytest -q tools/spell-research`, the seed-contract tests in the green commit gate (`CLAUDE.md`, `docs/testing.md`, `docs/validate-seeds.md` → *Gate*); offline. pytest collects the `unittest` cases the tools ship | `tools/spell-research/test_*.py` (`test_retail.py`, `test_forever.py`, `test_sid_*.py` and the rest) |
 | POSIX `sh` + `nproc` (coreutils) | any | the parallel harness, which `lua tests/run.lua` uses by default (`jobs = "auto"`; `-j N` overrides); `nproc` is optional: without it (or `sysctl -n hw.ncpu`), `auto` falls back to one job | `tests/_kit/framework.lua` (`nproc` for `--jobs auto`; `os.execute(":")`, the POSIX-shell probe; shards backgrounded with `&` and joined with `wait`) |
 
@@ -104,7 +104,7 @@ or want that case to actually compare:
 
 ```sh
 git clone https://github.com/tusharsaxena/LibKa0s.git ../LibKa0s
-git -C ../LibKa0s rev-parse --short v1.131.0   # verify: prints a commit (the tag on CLAUDE.md's Bundles line)
+git -C ../LibKa0s rev-parse --short v1.131.1   # verify: prints a commit (the tag on CLAUDE.md's Bundles line)
 ```
 
 ### Not dependencies of this repo

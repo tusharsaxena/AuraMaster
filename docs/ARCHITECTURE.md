@@ -49,7 +49,7 @@ what each LibKa0s setup file publishes: `docs/module-map.md` → *Libraries*.
 ## Module Map
 
 Five source folders in the TOC's load order — `locales/` → `core/` → `defaults/` → `modules/` →
-`settings/` (layout-§1) — 71 authored Lua files under them as measured on 2026-11-15: one locale, 18 core, 8 defaults, 26
+`settings/` (layout-§1) — 71 authored Lua files under them as measured on 2026-12-13: one locale, 19 core, 8 defaults, 25
 modules and 18 settings. The load-bearing positions are annotated at their TOC lines:
 `core/MediaSetup.lua` before `core/Constants.lua` (the monospace face), `core/Compat.lua` before
 `defaults/` (Categories and CastToAura_Forever ask `ClientKey` and `ForClient` at file load), `core/CoreSetup.lua` before

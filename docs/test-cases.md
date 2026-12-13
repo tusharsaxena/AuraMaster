@@ -2279,6 +2279,8 @@ Total.
 - Skin picker: never while the addon is switched off
 - Skin picker: a new profile and a reset profile show it again; a seen one does not
 - Skin picker: the player's close marks it seen; this addon's own hide does not
+- Skin picker: a new profile closed by the close control with no choice wears the client's default skin
+- Skin picker: a new profile closed by Escape with no choice wears the client's default skin
 - Skin picker: the stand-down takes a shown picker down, unmarked
 - Skin picker: a profile that has seen it takes a shown picker down, unmarked
 - Skin picker: opened with test mode off, test mode turns on through the write seam
