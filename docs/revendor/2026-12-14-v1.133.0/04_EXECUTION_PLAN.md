@@ -1,0 +1,3 @@
+# 04 Execution plan
+
+1. **`RV133-AM: re-vendor LibKa0s v1.133.0`.** Both payloads (after the prune), the `CLAUDE.md` provenance roll and the declaration with `expand` and `minimise`, the `DEPENDENCIES.md` clone-and-verify line, the README's Open Iconic credit sentence naming the console's minimize button, the carve-out sentence in `docs/module-map.md`, the smoke row DIAG-23, the declared==drawn case in `tests/test_setups.lua` (gains the two names), a `tests/prose_waivers.lua` entry for the catalog key on `CLAUDE.md`, and this bundle. Gate: `luacheck` 0/0, `lua tests/run.lua` on both kit profiles.

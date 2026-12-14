@@ -20,7 +20,7 @@ check's number is not reused. Checks with no recorded pass, and checks new or co
 | PROFILE-1 to PROFILE-13 | Profiles | The Profiles page, the `/am profile` verb, and what a profile holds |
 | STATE-1 to STATE-5 | Master switch | Enable and disable, visibility, the inert disabled addon |
 | COMBAT-1 to COMBAT-8 | Combat and restrictions | Deferred changes, the settings lock, resets in combat, Mythic+ keys, the settings confirmations refused in combat |
-| DIAG-1 to DIAG-22 | Debug, diagnostics, perf | The debug console, bulk `[Set]` lines, `/am diagnostics`, `/am perf`, the event trace, resizing the console, its copy window and the perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own lines (a slash refusal, a stand-down edge, the launcher's at-enable line) |
+| DIAG-1 to DIAG-23 | Debug, diagnostics, perf | The debug console, its minimize mark, bulk `[Set]` lines, `/am diagnostics`, `/am perf`, the event trace, resizing the console, its copy window and the perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own lines (a slash refusal, a stand-down edge, the launcher's at-enable line) |
 | CONT-1 to CONT-39 | Containers | Create, duplicate, delete, rename, copy; handles, strips, the close mark and the settings mark, their order and tints, the strip's right-click; test mode (no TEST marker on a locked container, the strip's TEST tag, the docked test-mode strip); unit swaps; empty placeholders; the library's unlock anchor (PS-AM: where the strip sits on every move, the test strip docked on it, the flip off the screen's top, secret geometry); a full container in test mode (`/am test full`) |
 | FILT-1 to FILT-68 | Filters and spell categories | Cast by, the category grids, Overrides, the add-a-spell box, aura ids, your own categories, weapon enchants and their names, the help marks' art, where spell lists apply, the Situations tab, its zones and its Unit type gate |
 | LAYOUT-1 to LAYOUT-40 | Layout | Anchor modes, attaching, chains, growth, anchor points, seams, the name label, mouse and tooltips, the tooltip position with no cursor choice, the library's frame picker |
@@ -683,6 +683,15 @@ declared `close`, `copy` and `clear`). Result: pass (owner-marked 2026-10-23)
 
 **DIAG-22. The perf panel's close mark.** `/am perf start`, then open the perf panel → its close X
 draws an icon, not a blank square. Result: pass (owner-marked 2026-10-23)
+
+**DIAG-23. The console folds to its title bar (LibKa0s v1.133.0, LK-139). Client: Retail, then WoW
+Forever.** `/am debug on`, open the console and drag its bottom-right grip to make it taller → its title
+bar reads, right to left, close, settings, a minimize mark, **CLEAR** and **COPY**, and the minimize
+mark draws an icon, not a blank square (the declared minimize art). Click it → the window shrinks to its
+title bar where it stands (the bar does not move), the log, scrollbar, footer and grip hide, and the mark
+draws the `expand` icon with the tip "Expand window". Close and reopen with `/am debug` → still folded.
+Click the mark again → the log comes back at the height the grip set. `/reload` → the console opens
+expanded. Result:
 
 ## Containers
 
@@ -4195,6 +4204,10 @@ Open from the LibKa0s v1.132.0 re-vendor (RV-AM, Ka0sAddonsCommonTasks `docs/202
 LAYOUT-40 is new, the frame picker as LibKa0s-Widgets' `FramePick`, and LibKa0s#135's AuraMaster rows
 add FILT-68 (S-3) and STYLE-33 and TEXT-39 (S-4). Their `Result:` lines are empty until the owner runs
 them.
+
+Open from the LibKa0s v1.133.0 re-vendor (RV133-AM, Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`,
+the M6 minimize rollout): DIAG-23, the debug console's minimize mark and fold. Its `Result:` line is
+empty until the owner runs it.
 
 ## Help glyph (2026-11-27)
 
