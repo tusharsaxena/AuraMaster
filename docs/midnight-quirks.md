@@ -850,7 +850,7 @@ only the `pcall` step and no front gate, as the library's degradation note presc
   `PLAYER_FOCUS_CHANGED` and on `UNIT_FACTION` / `UNIT_FLAGS` for target, focus and the player, the
   events the view switch already hears (`CM.ApplyUnitGate`).
 - **`GetMouseFocus` was removed in 11.0** in favor of `GetMouseFoci`; the frame picker uses the first
-  frame it returns (`Compat.GetMouseFocus`).
+  frame it returns (LibKa0s-Widgets' `W.MouseFocus`, since the library took the picker at v1.132.0).
 - **Right-click cancel** is `SetCancelAuraButtons("RightButtonUp")` — one phase, so a button
   reassigned between press and release cannot cancel the wrong aura.
 - **Blizzard's buff display is an Edit Mode system**, so `Hide()` does not stick and spreads taint;
@@ -880,7 +880,8 @@ Four client facts decide how `modules/Container.lua` builds an engine, each read
   General visibility gate disable the engine instead of hiding frames an aura button descends from.
 
 The frame picker cancels itself if combat starts mid-pick: its overlay toggles keyboard propagation,
-which is protected under combat lockdown (`modules/FramePicker.lua`).
+which is protected under combat lockdown (LibKa0s-Widgets' `FramePick`, which `modules/FramePicker.lua`
+starts).
 
 ## An attached anchor's geometry is secret
 
@@ -945,7 +946,7 @@ outline (`ContainerClass:ApplyOutline`) and the drag handle (`Anchors.BuildHandl
 LibKa0s-Widgets-1.0 strip since v1.48.0, handed our painter and our numeric guard) are built under
 the container's anchor, whose geometry reads secret once the container is attached to another frame
 or container that is itself secret (an engine container, or a frame anchored to one); and the frame
-picker's outline (`modules/FramePicker.lua`) covers whatever frame the cursor is on, another addon's
+picker's outline (LibKa0s-Widgets' `FramePick` since v1.132.0; `modules/FramePicker.lua` before) covers whatever frame the cursor is on, another addon's
 aura container or a laid-out button included, and takes that frame's size. Their `SetBackdrop` ran
 the arithmetic when built, and the template's `OnSizeChanged` ran it again on every resize (a width
 change, a growth change re-placing the handle, the cursor moving to another frame). All three are

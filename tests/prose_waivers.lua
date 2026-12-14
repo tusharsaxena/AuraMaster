@@ -21,5 +21,10 @@ return {
     -- does not carry the word itself.
     waived = {
         ["defaults/CastToAura_Forever.lua"] = { ["judge" .. "ment"] = true },
+        -- A LIBRARY'S FIELD NAME. LibKa0s-Media-1.0 catalogs the minimize art under its British key
+        -- (libs/LibKa0s/media/icons/), and the debug console's minimize mark (DebugLogWindow minor 6,
+        -- LibKa0s v1.133.0) draws it by that key. CLAUDE.md's `LibKa0s icons:` line names the key so
+        -- the prune keeps the art; a respelling would prune it and the mark would draw blank.
+        ["CLAUDE.md"] = { minimis = true },
     },
 }

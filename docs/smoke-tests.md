@@ -20,13 +20,13 @@ check's number is not reused. Checks with no recorded pass, and checks new or co
 | PROFILE-1 to PROFILE-13 | Profiles | The Profiles page, the `/am profile` verb, and what a profile holds |
 | STATE-1 to STATE-5 | Master switch | Enable and disable, visibility, the inert disabled addon |
 | COMBAT-1 to COMBAT-8 | Combat and restrictions | Deferred changes, the settings lock, resets in combat, Mythic+ keys, the settings confirmations refused in combat |
-| DIAG-1 to DIAG-22 | Debug, diagnostics, perf | The debug console, bulk `[Set]` lines, `/am diagnostics`, `/am perf`, the event trace, resizing the console, its copy window and the perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own lines (a slash refusal, a stand-down edge, the launcher's at-enable line) |
+| DIAG-1 to DIAG-23 | Debug, diagnostics, perf | The debug console, its minimize mark, bulk `[Set]` lines, `/am diagnostics`, `/am perf`, the event trace, resizing the console, its copy window and the perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own lines (a slash refusal, a stand-down edge, the launcher's at-enable line) |
 | CONT-1 to CONT-39 | Containers | Create, duplicate, delete, rename, copy; handles, strips, the close mark and the settings mark, their order and tints, the strip's right-click; test mode (no TEST marker on a locked container, the strip's TEST tag, the docked test-mode strip); unit swaps; empty placeholders; the library's unlock anchor (PS-AM: where the strip sits on every move, the test strip docked on it, the flip off the screen's top, secret geometry); a full container in test mode (`/am test full`) |
-| FILT-1 to FILT-67 | Filters and spell categories | Cast by, the category grids, Overrides, the add-a-spell box, aura ids, your own categories, weapon enchants and their names, the help marks' art, where spell lists apply, the Situations tab, its zones and its Unit type gate |
-| LAYOUT-1 to LAYOUT-39 | Layout | Anchor modes, attaching, chains, growth, anchor points, seams, the name label, mouse and tooltips, the tooltip position with no cursor choice |
+| FILT-1 to FILT-68 | Filters and spell categories | Cast by, the category grids, Overrides, the add-a-spell box, aura ids, your own categories, weapon enchants and their names, the help marks' art, where spell lists apply, the Situations tab, its zones and its Unit type gate |
+| LAYOUT-1 to LAYOUT-40 | Layout | Anchor modes, attaching, chains, growth, anchor points, seams, the name label, mouse and tooltips, the tooltip position with no cursor choice, the library's frame picker |
 | DRAG-1 to DRAG-21 | Layout | Drag to attach (issue #22): dropping a container on another, the highlight on the target's strip, the side a drop picks, Shift, loops, detaching and its leeway (green hold, snap back, red past it), the growth-conflict popup, combat, a parent holding auras, frame-attached containers, the strip's tooltip, a drop between pulls in a key, a dropped side surviving a growth change, a drag cut short, a before-side drop with the line between the two join dots, the strip edge following the mark, the strip's tooltip through the library's placer, then above the strip, then above the nearest readable container for a secret strip |
-| STYLE-1 to STYLE-32 | Bars and Icons style, fonts | Bars and Icons tabs, the spark, borders, dispel colors, pandemic, the font primer, the pandemic wash in test mode |
-| TEXT-1 to TEXT-36 | Text style | Templates and tokens, justify, the icon, dispel type word, backdrop and edge, animation, Size to fit, the glow behind the text |
+| STYLE-1 to STYLE-33 | Bars and Icons style, fonts | Bars and Icons tabs, the spark, borders, dispel colors, pandemic, the font primer, the pandemic wash in test mode, the Needs tooltip tails |
+| TEXT-1 to TEXT-39 | Text style | Templates and tokens, justify, the icon, dispel type word, backdrop and edge, animation, Size to fit, the glow behind the text |
 | LAYER-1 to LAYER-6 | Frame layering | Bar borders over the fill, the outline and the name label over the auras, the snap highlight over a Dialog container, the strip at low opacity, the Strata tooltip |
 | SETLAYOUT-1 to SETLAYOUT-10 | Settings layout (item 020, settings rework 2026-12-09) | Every settings page item 020 moved, regrouped or relabeled, read as `docs/settings-panel.md` describes, with no setting lost, moved or reset; the confirm buttons' ellipsis |
 | SKIN-1 to SKIN-59 | Skins | The skinning rollout: the one-time HUD reset under Ka0s Default, Ka0s Default otherwise unchanged, the Skin tab, each skin on the HUD, the unlock furniture, the settings pages and the tool windows, other addons stock, the font and texture companions and overrides, combat, EllesmereUI on, off and back, the copy, profiles, tooltips and popups, the first-run skin picker; the library follow-ups (each skin's HUD face, Ignore fonts on the HUD, the picker's title, the strings newly in the skin's face); the skin fonts run (the Font outline, From skin flags, `/am skin`, width parity, the HUD size scale, the own faces and glow back, the strips' re-fit); the LibKa0s v1.108.0 re-vendor (the strip edge on a switch, the spark's row); the six colors kept off the skin and v21's move undone (owner 2026-11-22); High Contrast's 1 px HUD shadow (LibKa0s v1.112.0) |
@@ -683,6 +683,15 @@ declared `close`, `copy` and `clear`). Result: pass (owner-marked 2026-10-23)
 
 **DIAG-22. The perf panel's close mark.** `/am perf start`, then open the perf panel → its close X
 draws an icon, not a blank square. Result: pass (owner-marked 2026-10-23)
+
+**DIAG-23. The console folds to its title bar (LibKa0s v1.133.0, LK-139). Client: Retail, then WoW
+Forever.** `/am debug on`, open the console and drag its bottom-right grip to make it taller → its title
+bar reads, right to left, close, settings, a minimize mark, **CLEAR** and **COPY**, and the minimize
+mark draws an icon, not a blank square (the declared minimize art). Click it → the window shrinks to its
+title bar where it stands (the bar does not move), the log, scrollbar, footer and grip hide, and the mark
+draws the `expand` icon with the tip "Expand window". Close and reopen with `/am debug` → still folded.
+Click the mark again → the log comes back at the height the grip set. `/reload` → the console opens
+expanded. Result:
 
 ## Containers
 
@@ -1456,6 +1465,15 @@ from FILT-66 you can reach), make a player buffs container whose Filters → Cat
 but *Offensive cooldowns* → cast Stormkeeper → its aura draws; on a guardian druid, a container
 showing only *Defensive cooldowns* draws Frenzied Regeneration. Result: pass (owner-marked 2026-11-15)
 
+**FILT-68. The Filters page's subsection headings come from their rows (LibKa0s#135 AuraMaster S-3).
+Client: Retail, then WoW Forever.** A player buffs container, then a target debuffs container: Filters →
+Categories → *Where spell lists don't apply* heads the tab, its notes and the NPCs and Players rows sit
+under it, and *Spell categories* is drawn once, over the grid, with *Hide enchants without a duration*
+under the grid on the buffs container. Filters → Situations → *Which units* (its Unit type and Reaction
+rows on the target container; *Always your own character or pet.* on the player one), then *Show in*
+over the six zone checkboxes, each heading once. Fail: a heading missing, drawn twice or out of that
+order, a row under the wrong heading, or a Lua error. Result:
+
 ## Layout
 
 **LAYOUT-1. Tabs, and Anchor drawn by mode.** Layout → **[ Frame ][ Anchor ][ Growth ][ Mouse ][ Label
@@ -1744,6 +1762,21 @@ to the left; Above, to the right; Left; Right) and no "At the cursor". On a prof
 build with a container set to At the cursor, `/reload` → that container reads **Below, to the left**,
 and hovering one of its auras opens the tooltip below its left edge. Other containers keep their own
 pick. Retail and Forever. Result:
+
+**LAYOUT-40. The frame picker is the library's (LibKa0s v1.132.0, LK-FP). Client: Retail, then WoW
+Forever.** Containers → Layout, Anchor to a named frame, **Pick a frame…** → the settings close; a
+2px outline in the skin's pick color (light blue under Ka0s Default) tracks the named frame under the
+cursor, with its name beside the cursor in the skin's accent and the gray "Left-click to attach,
+right-click to cancel" under it; over nothing named the gray "Point at a named frame. Right-click to
+cancel." Hover one of this addon's own containers → its named parent is offered, never an
+`AuraMaster…` frame. Left-click the player frame → attached, the settings reopen on Containers →
+Layout. Repeat and right-click → canceled, nothing attached. Repeat and press **Escape** → canceled,
+the game menu does not open, and the next key you press (W, or Escape again) reaches the game as
+usual. Switch the skin (`/am skin`) to another skin and pick again → the outline and the name wear the
+new skin. `/am pick` does the same from chat; in combat it is refused with the gray "cannot pick a
+frame during combat" line; a pick started before combat ends when combat starts. Fail: an outline
+that does not follow, a pick of an AuraMaster frame, Escape that leaves the keyboard swallowed, or
+a Lua error. Result:
 
 **Drag to attach** (issue #22). These use the chain from [Before you start](#before-you-start), A, B
 and C, plus two screen containers: D, Icons growing right and down, so its growth differs from the
@@ -2202,6 +2235,14 @@ Flametongue Weapon on an enchants-only container) carries the wash in the picked
 placeholder does. Change the color → the wash follows. Untick the option → the wash goes. Fail: no
 wash, a wash on another placeholder, a wash left after unticking, or a Lua error. Result: pass (owner-marked 2026-12-10)
 
+**STYLE-33. The rows under Show spark and Show say what they need (LibKa0s#135 AuraMaster S-4). Client:
+Retail, then WoW Forever.** A bars container, Bar style → Bar → Spark: hover *Spark width (px)*, *Spark
+color* and its class color companion → each tooltip ends "Needs Show spark.". Untick **Show spark** →
+Spark width dims; the color swatch stays live. Tick it → Spark width is live again. Bar style → Name
+text, Time text and Stack text, and Icon style → Time text and Stack text: hover the Font block's rows
+(Font, Font size, Font color, Font flags, Font shadow) → each ends "Needs Show.". Fail: a tooltip
+without the tail, Spark width live while the spark is off, a dimmed swatch, or a Lua error. Result:
+
 ## Text style
 
 TEXT checks run on a Text container on your buffs (an icon on the left, its border on) and one on the
@@ -2448,6 +2489,12 @@ twin engines* (Probed). Result: pass (owner-marked 2026-10-16)
 (`$spellname$ - $stacks$ - $remainingduration$`) on an aura with stacks → the glow on the last
 piece is centered on its letters, as it is on the first, and has not slid left or right of them.
 Record any drift in `docs/known-limitations.md`. Result: pass (owner-marked 2026-10-16)
+
+**TEXT-39. The glow rows say what they need (LibKa0s#135 AuraMaster S-4). Client: Retail, then WoW
+Forever.** A text container, Text style → Glow: hover *Glow color* and its class color companion,
+*Intensity*, *Thickness (px)*, *X offset* and *Y offset* → each tooltip ends "Needs Glow behind the
+text.". Untick **Glow behind the text** → Intensity, Thickness and the two offsets dim, as before.
+Fail: a tooltip without the tail, or a Lua error. Result:
 
 ## Frame layering
 
@@ -4152,6 +4199,15 @@ Open from the AuraMaster#29 fix (`fix/2026-12-11-test-strip-up-chain-29`): CONT-
 strip on a seam of a stack growing up, and CONT-28 is rewritten (on a chain growing up the strip now
 sits under the chain's root, not on its topmost container). Their `Result:` lines are empty until the
 owner runs them.
+
+Open from the LibKa0s v1.132.0 re-vendor (RV-AM, Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`):
+LAYOUT-40 is new, the frame picker as LibKa0s-Widgets' `FramePick`, and LibKa0s#135's AuraMaster rows
+add FILT-68 (S-3) and STYLE-33 and TEXT-39 (S-4). Their `Result:` lines are empty until the owner runs
+them.
+
+Open from the LibKa0s v1.133.0 re-vendor (RV133-AM, Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`,
+the M6 minimize rollout): DIAG-23, the debug console's minimize mark and fold. Its `Result:` line is
+empty until the owner runs it.
 
 ## Help glyph (2026-11-27)
 

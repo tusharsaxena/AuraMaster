@@ -613,8 +613,10 @@ end)
 
 test("text glow: the glyph glow's smoke checks are written and signed off by the owner", function()
     local body = readDoc("docs/smoke-tests.md")
-    -- red under: the index still ending at TEXT-34 (the twins' checks missing)
-    assertTrue(body:find("| TEXT-1 to TEXT-36 |", 1, true) ~= nil, "the index runs to TEXT-36")
+    -- red under: the index still ending at TEXT-34 (the twins' checks missing). Later Text checks
+    -- extend it, so the index runs to TEXT-36 or past it.
+    local last = tonumber(body:match("| TEXT%-1 to TEXT%-(%d+) |"))
+    assertTrue(last ~= nil and last >= 36, "the index runs to TEXT-36 or past it: " .. tostring(last))
     -- red under: TEXT-30 to TEXT-36 still listed as pending after the owner's 2026-10-16 pass
     assertNil(body:find("\n- TEXT-30 to TEXT-36 ", 1, true), "TEXT-30 to TEXT-36 are no longer pending")
     for id = 30, 36 do

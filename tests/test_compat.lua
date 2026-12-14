@@ -464,28 +464,6 @@ end)
 
 -- ── everything else ──────────────────────────────────────────────────────────────────────────
 
-test("compat: the mouse focus is the topmost frame GetMouseFoci returns", function()
-    local top, under = {}, {}
-    with({ { "GetMouseFoci", function() return { top, under } end } }, function(NS)
-        -- red under: GetMouseFocus answering the last frame GetMouseFoci returns
-        assertTrue(NS.Compat.GetMouseFocus() == top)
-    end)
-    with({ { "GetMouseFoci", function() return {} end } }, function(NS)
-        assertNil(NS.Compat.GetMouseFocus(), "nothing under the cursor")
-    end)
-    with({ { "GetMouseFoci", nil }, { "GetMouseFocus", nil } }, function(NS)
-        assertNil(NS.Compat.GetMouseFocus())
-    end)
-end)
-
-test("compat: GetMouseFocus answers from GetMouseFoci and has no pre-11.0 rung", function()
-    local legacy = {}
-    with({ { "GetMouseFoci", nil }, { "GetMouseFocus", function() return legacy end } }, function(NS)
-        -- red under: the _G.GetMouseFocus fallback
-        assertNil(NS.Compat.GetMouseFocus(), "the 120107 TOC has no client without GetMouseFoci")
-    end)
-end)
-
 test("compat: spell info comes from C_Spell, and the pre-11.0 global only when C_Spell is absent", function()
     local legacy = function(id)
         if id == 774 or id == 1 then return "Legacy", "Rank 1", 999 end

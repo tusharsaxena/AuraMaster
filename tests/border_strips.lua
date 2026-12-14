@@ -7,8 +7,8 @@
 --     local BS = dofile("tests/border_strips.lua")
 --     BS.assertSolid(am.border, 2, "1,0,0,1", "the icon border")
 --
--- The unlocked outline, the drag handle and the frame picker's outline draw their edges the same way
--- (Style.DrawEdge). They are kit frames, whose CreateTexture hands back the frame itself, so a test
+-- The unlocked outline and the drag handle draw their edges the same way (Style.DrawEdge), and the
+-- library's frame picker outline in the same shape (tests/test_framepicker.lua reads its strips). They are kit frames, whose CreateTexture hands back the frame itself, so a test
 -- gives such a frame recorder textures first (BS.recorderTextures) to read its strips apart.
 
 local T = _G.AM_TEST

@@ -418,7 +418,7 @@ test("slash: /am pick starts the frame picker for the selected container", funct
     target.GetName = function() return "FocusFrame" end
     target.IsForbidden = function() return false end
     mocks.__foci = { target }
-    local overlay = mocks.__globals.AuraMasterFramePicker
+    local overlay = mocks.LibStub("LibKa0s-Widgets-1.0").__framePick.overlay
     overlay:__fire("OnUpdate")                 -- arms (no button held)
     mocks.__mouseDown.LeftButton = true
     overlay:__fire("OnUpdate")

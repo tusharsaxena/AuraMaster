@@ -313,7 +313,7 @@ end)
 test("layout: Pick a frame in combat refuses in gray and starts nothing", function()
     local NS, m, P, ws = layoutIn("frame")
     local started = 0
-    NS.FramePicker.Start = function() started = started + 1 end
+    NS.FramePicker.Start = function() started = started + 1; return true end
     local lines = P.chat()
     m.__lockdown = true
     P.find(ws, "Button", NS.L["Pick a frame..."]):__fire("OnClick")
@@ -327,7 +327,7 @@ end)
 test("layout: a pick attaches the container selected when it began, and reopens the page", function()
     local NS, m, P, ws = layoutIn("frame")
     local onPick, onCancel
-    NS.FramePicker.Start = function(pick, cancel) onPick, onCancel = pick, cancel end
+    NS.FramePicker.Start = function(pick, cancel) onPick, onCancel = pick, cancel; return true end
     local opened = {}
     NS.OpenOptionsPage = function(page)
         opened[#opened + 1] = page

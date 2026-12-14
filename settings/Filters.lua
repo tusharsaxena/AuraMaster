@@ -68,6 +68,11 @@ local G_SHOW, G_CATS, G_SIT = L["General"], L["Categories"], L["Situations"]
 -- category rows and still draw under the What to show ones. Neither subsection repeats its tab
 -- (options-ui-§7): the tab keeps the owner's 2026-09-20 name, General.
 local S_SHOW, S_ORDER = L["What to show"], L["Order and cap"]
+-- The subsections the bespoke tabs draw through the flow engine (options-ui-§7, LibKa0s#135 S-3): each
+-- row declares its own, and the flow draws the heading. Spell categories is the Categories grid's
+-- heading, which the Hide enchants row sits under.
+local S_SPELL_LISTS, S_UNITS, S_ZONES = L["Where spell lists don't apply"], L["Which units"], L["Show in"]
+local S_SPELL_CATS = L["Spell categories"]
 
 NS.RegisterSchemaRows({
     {
@@ -186,7 +191,7 @@ NS.RegisterSchemaRows(categoryRows("HARMFUL"))
 -- under the weaponEnchants row it belongs to.
 NS.RegisterSchemaRows({
     {
-        path = "container.filter.hidePermanentEnchants", page = PAGE, group = G_CATS,
+        path = "container.filter.hidePermanentEnchants", page = PAGE, group = G_CATS, subgroup = S_SPELL_CATS,
         skipRender = true,
         auraTypes = { HELPFUL = true }, type = "bool", label = L["Hide enchants without a duration"],
         desc = L["Skip weapon enchants that never expire."],
@@ -265,7 +270,7 @@ local function situationRows()
     local rows, values = {}, NS.Choices(C.SITUATION_MODES, C.SITUATION_MODE_LABELS)
     for _, s in ipairs(SITUATION_ROWS) do
         rows[#rows + 1] = {
-            path = "container.filter.situations." .. s.key, page = PAGE, group = G_CATS,
+            path = "container.filter.situations." .. s.key, page = PAGE, group = G_CATS, subgroup = S_SPELL_LISTS,
             auraTypes = BUFFS_DEBUFFS,
             type = "string", values = values, label = s.label, desc = s.desc,
             validate = validSituation, effect = "view",
@@ -273,7 +278,7 @@ local function situationRows()
     end
     for _, zone in ipairs(C.ZONE_KEYS) do
         rows[#rows + 1] = {
-            path = "container.filter.zones." .. zone, page = PAGE, group = G_SIT,
+            path = "container.filter.zones." .. zone, page = PAGE, group = G_SIT, subgroup = S_ZONES,
             auraTypes = BUFFS_DEBUFFS,
             type = "bool", label = L[C.ZONE_LABELS[zone]],
             desc = L["Show this container in this kind of zone. An unlocked container, or one in test mode, still shows anywhere so you can find it."],
@@ -284,7 +289,7 @@ local function situationRows()
         local ok = {}
         for _, k in ipairs(u.keys) do ok[k] = true end
         rows[#rows + 1] = {
-            path = "container.filter.unitFilter." .. u.key, page = PAGE, group = G_SIT,
+            path = "container.filter.unitFilter." .. u.key, page = PAGE, group = G_SIT, subgroup = S_UNITS,
             auraTypes = BUFFS_DEBUFFS,
             type = "string", values = NS.Choices(u.keys, u.labels), label = u.label, desc = u.desc,
             validate = function(v) return ok[v] == true end, effect = "visibility",
@@ -584,6 +589,21 @@ local function forRenderRows(row)
     return copy
 end
 
+--- Open `row`'s subsection: the flow engine draws its heading from the row's `subgroup` and nothing
+--- else (it emits the heading before it reads skipRender), so the notes that lead a section can sit
+--- under its heading and the row itself, drawn after them, draws no second one (settings/Text.lua's
+--- headingOnly). Without the row (a container of no known aura type), the heading `fallback`.
+local function openSubgroup(ctx, row, fallback)
+    if not row then
+        H.Section(ctx, fallback)
+        return
+    end
+    local copy = {}
+    for k, v in pairs(row) do copy[k] = v end
+    copy.skipRender = true
+    H.RenderRows(ctx, { copy }, nil, nil, { noHeadings = true })
+end
+
 --- `rows` for DRAW, with a category the player made marked as theirs -- in the words the General ->
 --- Spell categories dropdown uses, read from there (`NS.GeneralSpells.MarkedName`) rather than
 --- formatted again here, so the two surfaces cannot come to say it differently. `Cat.LabelOf` stays
@@ -656,7 +676,9 @@ end
 --- The Spell categories grid (kind `custom`): heading, bulk buttons, the editable-list blurb, the
 --- grid with its extra column, hidePermanentEnchants under it and the two gated notes.
 local function renderCustomGrid(ctx, g, mine, cfg, auraType, hideRow)
-    H.Section(ctx, g.heading)
+    -- Through the Hide enchants row's subgroup when it is on this tab, so the row under the grid
+    -- belongs to this subsection rather than the spell-list one above it (options-ui-§7).
+    if hideRow then openSubgroup(ctx, hideRow, g.heading) else H.Section(ctx, g.heading) end
     local note = viewNote("categories", cfg)
     if note then H.TextRow(ctx, note, { gapBelow = true }) end
     bulkButtons(ctx, mine, g.key)
@@ -963,7 +985,7 @@ end
 --- notes, or the always note alone. `rows` is the Categories group's, which holds the two situation
 --- rows, already filtered to the container's aura type.
 function renderSpellListSection(ctx, cfg, rows)
-    H.Section(ctx, L["Where spell lists don't apply"])
+    openSubgroup(ctx, rowAt(rows, "container.filter.situations.npcs"), S_SPELL_LISTS)
     local which, mode = viewWhich(cfg)
     if which then
         H.TextRow(ctx, VIEW_NOTES.situations[which], { gapBelow = true })
@@ -983,14 +1005,13 @@ end
 --- six zone checkboxes. Keyed by its group, so `rows` is the group's, already filtered to the
 --- container's aura type.
 local function renderSituations(ctx, cfg, rows)
-    H.Section(ctx, L["Which units"])
+    openSubgroup(ctx, rowAt(rows, "container.filter.unitFilter.kind"), S_UNITS)
     if C.UNIT_FILTER_UNITS[cfg.unit] then
         H.RenderRows(ctx, { rowAt(rows, "container.filter.unitFilter.kind"),
             rowAt(rows, "container.filter.unitFilter.reaction") }, nil, nil, { noHeadings = true })
     else
         H.TextRow(ctx, L["Always your own character or pet."])
     end
-    H.Section(ctx, L["Show in"])
     H.RenderRows(ctx, zoneRows(rows), nil, nil, { noHeadings = true })
 end
 

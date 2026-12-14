@@ -5,7 +5,7 @@
 -- (an attached container's gray name, the TEST tag), the strip and close-mark tooltip lines, the
 -- unlocked outline, the drag-to-attach mark and the frame picker. Each reads its
 -- color from the skin when it paints, and each is repainted by an OnLooksChanged listener when the
--- skin changes. Ka0s Default's pixels are pinned by the suites that own each surface
+-- skin changes, except the frame picker, which is LibKa0s-Widgets' and paints at each pick's start. Ka0s Default's pixels are pinned by the suites that own each surface
 -- (tests/test_anchors_*.lua, tests/test_container.lua, tests/test_framepicker.lua,
 -- tests/test_preview.lua); this suite switches to another skin and proves each one moved to it.
 
@@ -185,8 +185,12 @@ test("skin surfaces: the drag-to-attach mark's colors are the skin's, refreshed 
     assertEqual(joined(detach.r, detach.g, detach.b, detach.a), joined(NS.Skin.Color("am.detach")), "detach")
 end)
 
-test("skin surfaces: the frame picker's outline, name and hint are the skin's", function()
-    local NS, mocks, switch = env({ "am.pick", "text.accent", "cover.text" })
+test("skin surfaces: the frame picker paints its outline, name and hint from this addon's skin at each start", function()
+    -- The picker is LibKa0s-Widgets' FramePick (LK-FP): it reads this owner's skin when a pick starts,
+    -- not on a switch, so the switch comes first. It reads the skin library's tokens, not this
+    -- addon's facade, so the expected colors are the skin's own (no sentinel).
+    local NS, mocks, switch = env({})
+    switch()
     local made = {}
     local real = mocks.CreateFrame
     mocks.CreateFrame = function(...)
@@ -195,45 +199,35 @@ test("skin surfaces: the frame picker's outline, name and hint are the skin's", 
         BS.recorderTextures(f)
         return f
     end
+    local W = mocks.LibStub("LibKa0s-Widgets-1.0")
+    local Skin = mocks.LibStub("LibKa0s-Skin-1.0")
+    local function token(name)
+        local c = Skin:Token("AuraMaster", name)
+        return joined(c[1], c[2], c[3], c[4] or 1)
+    end
+    -- The overlay is built at the first start, so the text and color recorders go on after it and
+    -- a second start paints again under them.
     NS.FramePicker.Start(function() end, function() end)
     mocks.CreateFrame = real
-    local overlay = mocks.__globals.AuraMasterFramePicker
-    local outline
-    for _, f in ipairs(made) do
-        if f.__parent == overlay then outline = f end
-    end
+    local P = W.__framePick
+    local overlay = P.overlay
     local colors = {}
-    rawset(overlay, "SetTextColor", function(_, r, g, b) colors[#colors + 1] = joined(r, g, b) end)
+    rawset(overlay, "SetTextColor", function(_, r, g, b, a) colors[#colors + 1] = joined(r, g, b, a) end)
     local texts = {}
     rawset(overlay, "SetText", function(_, s) texts[#texts + 1] = s end)
-    switch()
-    -- red under: the outline's literal blue (0.2, 0.8, 1) drawn once at build
-    assertEqual(stripEdge(outline), "2 " .. joined(NS.Skin.Color("am.pick")), "switched: the picker's outline")
-    local r, g, b = NS.Skin.Color("text.accent")
-    assertEqual(colors[#colors], joined(r, g, b), "switched: the frame name in text.accent")
-    overlay:__fire("OnUpdate")
-    overlay:__fire("OnUpdate")
-    -- red under: the hint's literal |cffaaaaaa
-    assertTrue(texts[#texts]:find(NS.SkinEscape("cover.text"), 1, true) == 1, "the hint: " .. tostring(texts[#texts]))
-    overlay:__fire("OnKeyDown", "ESCAPE")
-end)
-
-test("skin surfaces: the frame picker's OnUpdate reads no token: the hints are built by its paint", function()
-    local NS, mocks, switch = env({ "cover.text" })
     NS.FramePicker.Start(function() end, function() end)
-    local overlay = mocks.__globals.AuraMasterFramePicker
-    local texts = {}
-    rawset(overlay, "SetText", function(_, s) texts[#texts + 1] = s end)
-    switch()
-    local escape, color, reads = NS.SkinEscape, NS.Skin.Color, 0
-    NS.SkinEscape = function(...) reads = reads + 1; return escape(...) end
-    NS.Skin.Color = function(...) reads = reads + 1; return color(...) end
+    -- red under: FramePick started without `owner = "AuraMaster"` or `edge = "am.pick"`
+    assertEqual(#P.strips, 4, "four strips")
+    for i, s in ipairs(P.strips) do
+        assertEqual(s:__joined("SetColorTexture"), token("am.pick"), "strip " .. i .. ": this skin's am.pick")
+    end
+    assertEqual(colors[#colors], token("text.accent"), "the frame name in this skin's text.accent")
     overlay:__fire("OnUpdate")
     overlay:__fire("OnUpdate")
-    overlay:__fire("OnUpdate")
-    NS.SkinEscape, NS.Skin.Color = escape, color
-    -- red under: hint() calling NS.SkinEscape("cover.text") on every frame of a pick
-    assertEqual(reads, 0, "token reads per frame")
-    assertTrue(texts[#texts]:find(NS.SkinEscape("cover.text"), 1, true) == 1, "the hint is still the skin's")
+    local c = Skin:Token("AuraMaster", "cover.text")
+    local hex = ("|cff%02x%02x%02x"):format(math.floor(c[1] * 255 + 0.5), math.floor(c[2] * 255 + 0.5),
+        math.floor(c[3] * 255 + 0.5))
+    assertTrue(texts[#texts]:find(hex .. NS.L["Point at a named frame. Right-click to cancel."], 1, true) == 1,
+        "the hint, in this skin's cover.text and this addon's words: " .. tostring(texts[#texts]))
     overlay:__fire("OnKeyDown", "ESCAPE")
 end)

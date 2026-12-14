@@ -786,3 +786,31 @@ test("preview: a parked container hides its placeholders", function()
     -- red under: Preview.Hide leaving the placeholders on screen
     assertFalse(inst.previewShown)
 end)
+
+-- ── LibKa0s#138: test mode never names the player ───────────────────────────────────────────────
+
+test("preview: test mode and the unlocked strips never draw the player's real name or realm (LibKa0s#138)", function()
+    -- This addon's test mode draws spell placeholders and the unlock furniture, never a unit name, so
+    -- it has no Sim.SampleYou to adopt (docs/revendor/2026-12-13-v1.132.0/03_DECISIONS.md, B2). The
+    -- kit's guard goes in before the addon loads, so a reader cached at file load is the sentinel too.
+    local guard
+    local NS2, mocks = fresh({ before = function(m) guard = T.guardRealName(m) end })
+    local ok, err = pcall(function()
+        NS2.Preview.SetTestMode(true, "/am test")
+        mocks.__fireTimers()
+        NS2.SetByPath("locked", false)
+        mocks.__fireTimers()
+        assertTrue(NS2.ContainerManager.instances[1].previewShown, "test mode drew its placeholders")
+        -- the check is falsifiable: a planted draw of the player's name is a leak
+        local probe = mocks.CreateFrame("Frame")
+        probe:SetText((mocks.UnitName("player")))   -- the name alone (Forever answers a surname too)
+    end)
+    local leaks = guard:leaks()
+    guard:restore()
+    assertTrue(ok, tostring(err))
+    -- red under: a placeholder, a strip label or a tooltip line drawn from UnitName("player")
+    local said = {}
+    for _, l in ipairs(leaks) do said[#said + 1] = tostring(l.where) .. ": " .. tostring(l.text) end
+    assertEqual(#leaks, 1, "only the planted probe leaks: " .. table.concat(said, " | "))
+    assertEqual(leaks[1].found, "name")
+end)

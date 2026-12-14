@@ -439,18 +439,6 @@ end
 -- Everything else
 -- ---------------------------------------------------------------------------
 
---- The frame under the cursor. GetMouseFocus was removed in 11.0 in favor of GetMouseFoci, which
---- returns every frame under the cursor; the first is the topmost. There is no pre-11.0 rung: the
---- TOC is 120107 only, and every client it loads on has GetMouseFoci.
---- @return table|nil
-function Compat.GetMouseFocus()
-    if _G.GetMouseFoci then
-        local foci = _G.GetMouseFoci()
-        return foci and foci[1] or nil
-    end
-    return nil
-end
-
 --- Tint `region` in Blizzard's own border color for `dispelType`, as the engine's PreserveAsset style
 --- does with no customDispelColorMap: AuraUtil.SetAuraBorderColor
 --- (docs/superpowers/research/2026-09-13-aura-engine-notes.md Q1). Without AuraUtil it reads the

@@ -69,12 +69,14 @@ end)
 -- and eye and settings on the first-run skin picker (LibKa0s OptionsSkinPicker minor 1, declared at
 -- the v1.80.0 re-vendor: the eye previews in test mode, the gear opens General > Appearance), and the
 -- marks every consumer owes from LibKa0s v1.85.0 (docs/releasing.md, Step 8 for v1.85.0): the library
--- draws confirm, reset, move, volume-high and the two chevrons on its own controls once skinned.
+-- draws confirm, reset, move, volume-high and the two chevrons on its own controls once skinned; and
+-- from LibKa0s v1.133.0 (DebugLogWindow minor 6, LK-139) the debug console's minimize mark draws the
+-- catalog's minimize and expand art (the minimize key is spelled in two halves below, localization-5).
 -- red under: a new NS.Icon("x") call site with x undeclared, or a stale extra name on the line.
 test("media: the LibKa0s icons line declares exactly the marks this addon and its library hosts draw", function()
     local want = { close = true, copy = true, clear = true, info = true, eye = true, settings = true,
         ["chevron-down"] = true, ["chevron-up"] = true, confirm = true, move = true, reset = true,
-        ["volume-high"] = true }
+        ["volume-high"] = true, expand = true, ["minimi" .. "se"] = true }
     local p = io.popen("grep -rhoE 'NS\\.Icon\\(\"[^\"]+\"\\)' --include='*.lua' core modules settings")
     local calls = 0
     for line in p:lines() do

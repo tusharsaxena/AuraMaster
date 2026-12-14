@@ -6,7 +6,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-2664%2F2664_passing-green)
+![Tests](https://img.shields.io/badge/Tests-2665%2F2665_passing-green)
 
 ![Aura Master: Your buffs and debuffs, your way](https://media.forgecdn.net/attachments/2381/176/auramaster-showcase-gif.gif)
 
@@ -228,7 +228,7 @@ The trick that lets a permanent buff draw as a full bar, and the idea of learnin
 a timer so the rest can be shown on their own, both come from [TinyBuffBars](https://github.com/mixMugz/WoW-TinyBuffBars) by mixMugz, released
 under the MIT license.
 
-The **?** on each container's handle is drawn from [Phosphor](https://phosphoricons.com) by Phosphor Icons (MIT, the Fill weight). The **X** on each container's handle, the debug console's close, copy and clear buttons,
+The **?** on each container's handle is drawn from [Phosphor](https://phosphoricons.com) by Phosphor Icons (MIT, the Fill weight). The **X** on each container's handle, the debug console's close, copy, clear and minimize buttons,
 the help marks in the settings, and the skin picker's preview and settings buttons are drawn from
 [Open Iconic](https://github.com/iconic/open-iconic) by Waybury (MIT). Only the icons the addon
 draws are shipped, each set with its license text beside it.

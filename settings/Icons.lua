@@ -89,9 +89,11 @@ local function textRows(leaf, group, extras)
         { path = prefix .. "show", page = PAGE, group = group, type = "bool", solo = true,
           label = L["Show"], desc = L["Draw this text."] },
     })
+    -- The Font block does nothing while Show is off: the composer ends each tooltip "Needs Show."
+    -- (options-ui-§21, LibKa0s#135 AuraMaster S-4).
     NS.RegisterSchemaRows(H.FontGroup({
         prefix = prefix, page = PAGE, group = group, subgroup = L["Font"], classColor = UNIT, fromSkin = true,
-        flagsFromSkin = true, extra = NS.FontFollowRows(prefix),
+        flagsFromSkin = true, extra = NS.FontFollowRows(prefix), needs = L["Show"],
     }))
     local rows = {
         { path = prefix .. "justify", page = PAGE, group = group, subgroup = L["Placement"], type = "string",

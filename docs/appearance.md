@@ -59,10 +59,13 @@ Every surface Aura Master draws paints through the `LibKa0s-Skin-1.0` facade wit
 - **The drag strips re-fit after a repaint.** The widget calls `Anchors.Refit` (its `onRefit`,
   DragHandle minor 8, D-12) after every repaint of the skin: a shown strip takes its label again in
   the new face (the shortened label is cached per face and scale) and, out of combat, is re-placed.
-- **The unlock furniture** (the drag strip and its tooltips, the outline, the drag-to-attach marks,
-  the frame picker) repaints from tokens on `OnLooksChanged`
-  (`modules/Anchors.lua`, `Anchors_Snap.lua`, `Container.lua`, `FramePicker.lua`, `Preview.lua`); the
-  strip's library parts follow the `owner` handed to `KW.DragHandle`.
+- **The unlock furniture** (the drag strip and its tooltips, the outline, the drag-to-attach marks)
+  repaints from tokens on `OnLooksChanged`
+  (`modules/Anchors.lua`, `Anchors_Snap.lua`, `Container.lua`, `Preview.lua`); the
+  strip's library parts follow the `owner` handed to `KW.DragHandle`. The frame picker is
+  LibKa0s-Widgets' `FramePick` (since the v1.132.0 re-vendor), painted for this owner at each pick's
+  start: the outline in `am.pick`, the frame name in `text.accent`, the hints in `cover.text`
+  (`modules/FramePicker.lua` hands it the owner, the edge token and the words).
 - **The drag strip's marks** read, left to right, the "?", the settings gear and the close X, the X
   in the strip's corner (LibKa0s v1.107.0, DragHandle minor 15, AF-RV-AM; standalone-windows, *The
   drag strip's marks*). Through v1.106.0 they read gear, X, "?". The gear arrived with AD-86-AM
@@ -182,7 +185,7 @@ Left as they are, out of the rule's scope (*What it does not bind*):
 - **The settings pages' row tooltips** (every `tooltip =` in `settings/`). They are on the Settings
   canvas, which the library's options rows place.
 - **Blizzard's frames** and the Ace libraries' own tooltips (`libs/`).
-- **The frame picker's label** (`modules/FramePicker.lua`). It follows the cursor because it names
+- **The frame picker's label** (LibKa0s-Widgets' `FramePick`, started by `modules/FramePicker.lua`). It follows the cursor because it names
   the frame under it. It is an overlay label in the cursor tier, not a tooltip.
 
 `tests/test_anchors_tooltip.lua` holds the strip to the rule. Its guard case also holds every TOC
