@@ -1,0 +1,7 @@
+FF review (independent, 2026-12-15): PASS_AFTER_FIX
+- Routing complete: preset picker (FadeShow/FadeHide, logical FadeShown in every open-state read, closing flag held to the real Hide), container anchors via a secure fader (fade in only, hide at once, refused in combat, resting alpha = layout.alpha x Master opacity, ApplyAlpha defers to a running fade-in), library windows via NS.RegisterFade. No per-tick element faded; no missed standalone window (StaticPopups are Blizzard's).
+- No W.Fold / hand-built folded mode word in the addon: FF-3 correctly skipped.
+- libs/LibKa0s and tests/_kit blob-identical to LibKa0s v1.134.0 (icon/sound prune unchanged; WidgetsFade.lua added).
+- Window tab on General after Dispel colors, before Skin; labels, defaults (on, 0.2, 0.2), paths general.*; smoke FADE-1..9 Results blank.
+- Fixed (ec4e984): no test pinned the General Defaults resetting the Window rows (added); docs/settings-panel.md schema total 320 -> 323; badge/test-cases 2676.
+- Gate at HEAD: retail 2676/0/1 skip, forever 2675/0/2 skip, luacheck 0/0, pytest 458 passed; files CRLF, under 1500 lines.
