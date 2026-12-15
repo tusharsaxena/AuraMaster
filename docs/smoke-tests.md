@@ -33,6 +33,7 @@ check's number is not reused. Checks with no recorded pass, and checks new or co
 | DEGRADED-1 to DEGRADED-2 | Library-absent install | The launcher libraries missing; test mode without LibKa0s |
 | LOC-1 to LOC-2 | Non-English client | Spell names from the client, adding a spell by its localized name |
 | PRESETS-1 to PRESETS-54 | Presets | Each client: a new profile's Simple seed at the real screen size, the first-run preset picker before the skin picker (Escape, Not now, Empty), each preset in each style, Apply in Replace and Add, Stop preview, leaving the tab, closing the panel, a `/reload`, a profile switch and combat mid-preview, `/am preset` and its confirm, another Ka0s addon's skin picker, the cost of a swap, an existing profile after schema v19; the owner's round 1: the side stacks growing up, the corner group's place, the call-outs' look and place, the picker on the skin picker's spot with the call-outs clear of it, the side stacks' lower base, opened unlocked, its lock and test buttons, Apply locking, Not now putting the lock back; the owner's round 2: the call-outs' glow, the focus stack of its own and its clearance from the far stack, Player debuffs lined up with the focus column, the Presets tab on the General page; the owner's round 3: the right-hand cluster lined up, Player debuffs attached to Player buffs, equal bar widths, debuff bars colored by dispel type over a 50% background, the numbered names, the unlock hint in chat; the owner's round 4: the player stack nearer the center, the target cluster mirroring it, the call-outs at the picker's top, the picker once per account for existing players and never twice for a new one; the owner's round 5: every pick unlocking and turning test mode on, Empty previewing an empty screen; the SmokeTest baseline (Advanced), an icon row's side follower; the picker's footer on the library's (LibKa0s#89); the picker's title marks, settings and close (LibKa0s#86); the owner's 2026-11-23 restack: the towers' new order and colors in the preview, a fresh Advanced and Intermediate, bars 240 on every screen, an existing profile after schema v23 on each client; the picker keeping its gear under the companion rule (standard v2.119.0); its dropdown's selected preset reading apart in every skin (standard v2.120.0); a preset's icon rows without time text, fresh and after schema v25 |
+| FADE-1 to FADE-9 | Window fade (LibKa0s#98) | The General > Window tab and its three rows; the preset picker fading in and out, a reversal by a double toggle, 0 s and the fade off; a container fading in on the stand-up and hiding at once on the stand-down, at its own opacity; the library's own windows following the setting |
 | FOREVER-1 to FOREVER-16 | WoW Forever | Each check names its client: the AddOns list and a clean load on Forever, the default skin per client, a rank-1 aura in a buff container, Forever's own spell lists, each Blizzard token and flag row measured on Forever, the gate on an empty category, hiding the Blizzard buff and debuff frames, weapon enchants, a typed cast id rewritten, the Retail regression, and the test-mode placeholders naming Forever's own spells |
 
 ## Before you start
@@ -3970,6 +3971,59 @@ the client-language name of a spell in your spellbook → it is suggested, and E
 icon. Type the same spell's English name → record whether it resolves. Its id and a shift-clicked link
 add it either way. Result: pass (owner-marked 2026-10-10)
 
+## Window fade (LibKa0s#98)
+
+The fade (FF-2 of Ka0sAddonsCommonTasks `docs/2026-12-15-FADE_AND_FOLDED_MARKER/`, LibKa0s v1.134.0):
+every window and display this addon shows or hides itself fades through the library's fader, with
+the profile's General > Window settings. Each check names its clients. Start each one with the
+Window tab at its defaults (on, 0.2 s, 0.2 s) unless it says otherwise.
+
+**FADE-1. The Window tab. Client: Retail, then WoW Forever.** Open the settings, General → the tabs
+read Master controls, Presets, Spell categories, Dispel colors, **Window**, Skin. Window holds **Fade
+windows and displays** (ticked), **Fade-in duration (s)** and **Fade-out duration (s)** (both 0.2,
+sliders 0 to 1 in 0.05 steps), each with its tooltip. Untick the checkbox → both sliders gray out;
+tick it → they come back. `/am get general.fadeIn` answers 0.2; the page's Defaults puts all three
+back. Result:
+
+**FADE-2. The preset picker fades in. Client: Retail, then WoW Forever.** Out of combat, `/am preset`
+→ the preset picker appears from nothing to full opacity over about a fifth of a second, not at
+once. Set Fade-in duration to 1 and repeat → the fade takes about a second. Result:
+
+**FADE-3. The preset picker fades out. Client: Retail, then WoW Forever.** With the picker up, press
+**Not now** → it fades out over about a fifth of a second, then is gone; chat shows the unlock hint
+once, and the skin picker (when due) opens once, not twice. Repeat with the close mark and with Escape
+→ the close mark fades it out; Escape hides it at once (the client's own close), and each prints the
+hint once. Result:
+
+**FADE-4. A reversal by a double toggle. Client: Retail.** Set Fade-out duration to 1. `/am preset`,
+press **Not now**, and before it has faded type `/am preset` again → the window comes back up from the
+opacity it had reached (it never disappears and does not restart from nothing) and is fully usable;
+then press Escape → it closes as a normal close (the unlock hint once). Result:
+
+**FADE-5. 0 s shows and hides at once. Client: Retail.** Set both durations to 0. `/am preset` → the
+picker appears at once at full opacity; **Not now** → it is gone at once. Result:
+
+**FADE-6. The fade switched off. Client: Retail, then WoW Forever.** Untick **Fade windows and
+displays** (durations left at 0.2). `/am preset` and **Not now** → the picker appears and goes at once.
+`/am debug` twice → the debug console opens and closes at once. Tick it again → both fade again.
+Result:
+
+**FADE-7. A container fades in on the stand-up, at its own opacity. Client: Retail, then WoW
+Forever.** Give a container that shows auras a Layout opacity of 50% and set Master opacity to 80%.
+Out of combat, `/am disable` → every container disappears at once (no fade-out). `/am enable` → the
+containers fade in over about a fifth of a second, the chosen one ending at 40% opacity (not at full
+and not jumping), the others at 80%. Result:
+
+**FADE-8. A container is never shown in combat. Client: Retail.** `/am disable`, enter combat (a
+target dummy), `/am enable` → no container appears in combat and no Lua error; leave combat → they
+fade in. Visibility rules (In combat only) and target swaps still show and hide auras at once: they
+are the aura engine's, not a window's show. Result:
+
+**FADE-9. The library's windows follow the setting. Client: Retail.** With the defaults, `/am debug`
+→ the console fades in; `/am debug` again → it fades out; its **COPY** window fades in and out too.
+`/am perf start` and open the perf panel → it fades in and out. Set Fade-out duration to 1, close the
+console with `/am debug` and reopen it at once → it comes back from where it was, not hidden. Result:
+
 ## Pending sign-off
 
 On 2026-10-10 the owner marked every check in this
@@ -4208,6 +4262,9 @@ them.
 Open from the LibKa0s v1.133.0 re-vendor (RV133-AM, Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`,
 the M6 minimize rollout): DIAG-23, the debug console's minimize mark and fold. Its `Result:` line is
 empty until the owner runs it.
+
+Open from the window fade (FF-2 of Ka0sAddonsCommonTasks `docs/2026-12-15-FADE_AND_FOLDED_MARKER/`,
+LibKa0s v1.134.0): FADE-1 to FADE-9. Their `Result:` lines are empty until the owner runs them.
 
 ## Help glyph (2026-11-27)
 

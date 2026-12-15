@@ -44,6 +44,12 @@ NS.defaults.profile = {
     hideBlizzardBuffs   = false,
     hideBlizzardDebuffs = false,
 
+    -- The General > Window tab (LibKa0s#98, the library's O.FadeRows): whether this addon's windows and
+    -- displays fade in on show and out on hide, and how long each takes in seconds (0 = at once). The
+    -- library's defaults (LibKa0s-Widgets-1.0's FADE_DEFAULTS), read by its fader at every show and
+    -- hide through core/CoreSetup.lua's NS.RegisterFade. Additive: no schema step.
+    general = { fade = true, fadeIn = 0.2, fadeOut = 0.2 },
+
     -- The skin this addon wears (skinning-§2: per addon, per profile), written only through the write
     -- seam (core/SkinSetup.lua's NS.WriteSkinChoice) and drawn by the library's Skin tab on General.
     -- `source` starts on the Ka0s skins and `skin` on the client's default skin, NS.DEFAULT_SKIN

@@ -1,7 +1,7 @@
 # Settings panel
 
 How the options are organized, what each control does, and which schema key it writes. The rows
-below are derived from the live schema (`NS.Schema`, 320 rows as measured on 2026-12-08, as is every per-page row count below, on a profile with no categories of the
+below are derived from the live schema (`NS.Schema`, 323 rows as measured on 2026-12-15, as is every per-page row count below, on a profile with no categories of the
 player's own — each of those adds one more `container.filter.categories.<key>` row at runtime) by
 loading the addon headlessly and
 walking it page → group → subgroup; a page, tab or row listed here that the schema does not produce
@@ -12,7 +12,7 @@ is a defect in this doc (documentation-§3).
 | Page | Tabs | Covers |
 |---|---|---|
 | Ka0s Aura Master (landing) | — untabbed (options-ui-§13) | Logo, the TOC's one-line Notes, and the slash command list generated from `NS.COMMANDS`. `/am` and `/am config` open the panel here |
-| General | Master controls · Presets · Spell categories · Dispel colors · Skin | Turn the addon off, when containers show at all, master scale and opacity, lock (unlocked shows the drag handles), debug console, test mode (placeholder auras), the two resets; a ready-made set of containers for the whole profile, previewed on the screen first; hiding Blizzard's buff and debuff frames; which spells each spell category matches, and one color per dispel type, both shared by every container |
+| General | Master controls · Presets · Spell categories · Dispel colors · Window · Skin | Turn the addon off, when containers show at all, master scale and opacity, lock (unlocked shows the drag handles), debug console, test mode (placeholder auras), the two resets; a ready-made set of containers for the whole profile, previewed on the screen first; hiding Blizzard's buff and debuff frames; whether windows and containers fade in and out; which spells each spell category matches, and one color per dispel type, both shared by every container |
 | Containers | a nav rail (options-ui-§13): General · Filters · Layout · the container's own style | One page per container (#6): the band's picker chooses the container, the rail chooses which part of it the tabs below show, and only the scroll moves |
 | Containers → General (rail) | General | A top-level page (`N-1`, batch 7): create, select, rename, enable, unit, aura type and style of a container, and duplicate, delete, copy settings between containers |
 | Containers → Filters (rail) | General · Categories · Overrides · Situations | Who cast it, timed or permanent, maximum duration, sort order and cap (per group), then the engine-group note and the five-rank priority block at the foot of the tab; what draws where spell lists don't apply, per NPC and per player, then the Show/Hide category grids (weapon enchants among them); the whitelist and blacklist spell lists, each entry's verdict in its "?" mark; the kinds of zone the container shows in, and the kinds of unit (NPC or player, friendly, neutral or hostile) a target or focus container shows for. Tabs vary with the aura type |
@@ -40,7 +40,7 @@ layout after it; the earlier names are noted where a row moved.
   descriptor (`get`/`set`/`applyDefault` over the write seam, `rowsForPage` over
   `NS.SchemaForPage`, `skipRestoreAll`, `resetProfile`, `scheduleTimer`, the color codec) and the
   library draws the canvas, header, tab strip, two-column flow and widgets. The parent category
-  registers eagerly at `PLAYER_LOGIN` through `NS.CreateOptionsPanel` (`core/AuraMaster.lua:56`) and every body is built on its first
+  registers eagerly at `PLAYER_LOGIN` through `NS.CreateOptionsPanel` (`core/AuraMaster.lua:58`) and every body is built on its first
   `OnShow` (options-ui-§5).
 - **Every page renders through the tab strip**, one tab per schema `group` in declaration order
   (options-ui-§13). The landing page and Profiles are the two untabbed pages.
@@ -146,7 +146,7 @@ with its closed box justified LEFT, in a widget pool of its own, so its justific
 or arrives from, another panel's stock Dropdown. A row that names a control (`EditBox`, `Ka0sMedia_*`) keeps it.
 Every `container.` path is relative to the selected container (`docs/schema.md`).
 
-### General (28 rows, `settings/General.lua`, `settings/GeneralSpells.lua`, `settings/GeneralUserCategories.lua`, `settings/GeneralDispel.lua`)
+### General (31 rows, `settings/General.lua`, `settings/GeneralSpells.lua`, `settings/GeneralUserCategories.lua`, `settings/GeneralDispel.lua`)
 
 **Master controls** — composed by the library's `MasterControls` from one declaration
 (options-ui-§15), in canonical order, two per line, then the host's two extras:
@@ -428,6 +428,24 @@ Judgment or Consecration included (`docs/midnight-quirks.md`) — keeps a bar's 
 text type word, backdrop or edge, so there is no None swatch. Icons do not read them: an icon's dispel border keeps Blizzard's own
 colors on our Solid shape (owner, 2026-09-13; batch 8 DB-2), and the tab line and each row's tooltip say so. Profile-wide, so a
 write re-applies every container.
+
+**Window** — the library's three fade rows (LibKa0s-Options-1.0's `O.FadeRows{ base = "general" }`,
+OptionsAppearance minor 9; LibKa0s#98), their own group and so a tab of their own, after Dispel
+colors and before Skin (the standard's place, v2.133.0: after the page's schema-drawn tabs, before
+Skin):
+
+| Row | Path | Type | Behavior |
+|---|---|---|---|
+| Fade windows and displays | `general.fade` | bool | On (default): the preset picker and each container fade in when they show (the picker out when it closes too); the debug console, its copy window and the perf panel follow it. Off: everything shows and hides at once |
+| Fade-in duration (s) | `general.fadeIn` | number | 0 to 1 in 0.05 steps, default 0.2; 0 shows at once. Grayed while the fade is off |
+| Fade-out duration (s) | `general.fadeOut` | number | 0 to 1 in 0.05 steps, default 0.2; 0 hides at once. Grayed while the fade is off |
+
+The library's fader reads them at every show and hide (core/CoreSetup.lua's `NS.RegisterFade`), so a
+write applies to the next show with nothing re-applied: `effect = "none"`. A container is the aura
+engine's ancestry, so it fades in only, on the stand-up, and hides at once (call C4 of the fade run);
+its visibility rules, target swaps and test mode stay the engine's own instant enable. The words are
+the library's, passed through this addon's locale. On a load without LibKa0s the stub's `FadeRows`
+answers no rows and nothing fades.
 
 #### The Presets tab (`settings/GeneralPresets.lua`)
 

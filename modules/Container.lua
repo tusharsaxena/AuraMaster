@@ -750,13 +750,32 @@ function ContainerClass:UnitGateMoved(unit)
     return unitAllows(cfg) ~= self.unitOpen
 end
 
+--- The anchor's resting alpha: the container's own opacity times Master opacity (the `alpha` setting).
+local function restAlpha(cfg, p)
+    local L = cfg and cfg.layout or {}
+    return (tonumber(L.alpha) or 1) * (tonumber(p and p.alpha) or 1)
+end
+
+--- The anchor's fader (LibKa0s#98, core/CoreSetup.lua's NS.Fader), or nil without the library. The
+--- container is a HUD display, and its anchor is the aura engine's ancestry, never shown or hidden
+--- under lockdown: so it is SECURE to the fader (call C4), which fades it IN only, hides it at once
+--- and refuses both in combat. Its resting alpha is the container's own opacity times Master opacity
+--- (restAlpha), read live, so a fade-in ends at the opacity the settings say when it ends.
+function ContainerClass:AnchorFader()
+    return NS.Fader(self.anchor, { secure = true, host = self,
+        alpha = function(inst) return restAlpha(inst:Cfg(), NS.db and NS.db.profile) end })
+end
+
 --- The anchor's own half of a stand-down (see ApplyVisibility). Returns whether combat deferred it.
+--- Through the fader: the stand-up fades the container in, the stand-down hides it at once.
 function ContainerClass:ApplyAnchorShown()
     if NS.IsStoodDown() then
         if InCombatLockdown() then return true end
-        self.anchor:Hide()
+        local fd = self:AnchorFader()
+        if fd then fd:Hide() else self.anchor:Hide() end
     elseif not self.anchor:IsShown() and not InCombatLockdown() then
-        self.anchor:Show()
+        local fd = self:AnchorFader()
+        if fd then fd:Show() else self.anchor:Show() end
     end
     return false
 end
@@ -769,10 +788,12 @@ function ContainerClass:ApplyLive(on)
     if self.blocker then self.blocker:SetShown(on) end
 end
 
---- The anchor's alpha: the container's own times Master opacity (the `alpha` setting).
+--- Put the resting alpha on the anchor. Not while its fader runs a fade-in: that fade ends at the
+--- resting alpha it reads when it ends (AnchorFader), and a SetAlpha now would jump it there.
 function ContainerClass:ApplyAlpha(cfg, p)
-    local L = cfg and cfg.layout or {}
-    self.anchor:SetAlpha((tonumber(L.alpha) or 1) * (tonumber(p and p.alpha) or 1))
+    local fd = NS.FaderOf(self.anchor)
+    if fd and fd:IsFading() then return end
+    self.anchor:SetAlpha(restAlpha(cfg, p))
 end
 
 --- Paint the unlocked outline `o`'s 1px edge in the skin's guide color, `chart.crosshair`: a guide
@@ -1015,7 +1036,10 @@ function ContainerClass:Destroy()
     NS.Anchors.HideTestStrip(self)
     self.hangMode, self.stripShown, self.labelShown = "engine", false, false
     self.watchEmpty, self.predictedEmpty = false, nil
-    self.anchor:Hide()
+    -- Through the fader when it has one: a secure fader hides at once, and a fade-in still running
+    -- stops with it.
+    local fd = NS.FaderOf(self.anchor)
+    if fd then fd:Hide() else self.anchor:Hide() end
     self.anchor:ClearAllPoints()
 end
 

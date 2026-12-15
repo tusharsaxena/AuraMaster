@@ -27,8 +27,8 @@ entirely, performance-§5) and the session state (`debug`, the selected containe
 
 ## Switching, copying, resetting
 
-`NS.OnProfileChanged`, `NS.OnProfileReset` and `NS.OnProfileCopied` (`core/AuraMaster.lua:328`,
-`core/AuraMaster.lua:339`, `core/AuraMaster.lua:346`):
+`NS.OnProfileChanged`, `NS.OnProfileReset` and `NS.OnProfileCopied` (`core/AuraMaster.lua:330`,
+`core/AuraMaster.lua:341`, `core/AuraMaster.lua:348`):
 
 ```
 NS.OnProfileChanged() / OnProfileReset() / OnProfileCopied(source)
@@ -62,12 +62,12 @@ NS.OnProfileChanged() / OnProfileReset() / OnProfileCopied(source)
   and logs nothing of its own, and the session rows it writes first are muted, so a Reset all reads
   as that one line.
 - **Before a switch** AceDB fires `OnProfileShutdown` while the profile being left is still the
-  active one, and `NS.OnProfileShutdown` (`core/AuraMaster.lua:315`) takes the preset picker down
+  active one, and `NS.OnProfileShutdown` (`core/AuraMaster.lua:317`) takes the preset picker down
   there, so the lock it took off goes back through the seam into that profile. It rebuilds nothing.
   A reset or a copy has no such hook: the picker goes down in `prepareProfile` and writes no lock over
   what the replacement holds.
 - **At a logout or a `/reload`** AceDB fires `OnDatabaseShutdown` before it strips the defaults, and
-  `NS.OnDatabaseShutdown` (`core/AuraMaster.lua:323`) takes the preset picker down the same way, so
+  `NS.OnDatabaseShutdown` (`core/AuraMaster.lua:325`) takes the preset picker down the same way, so
   the lock it took off is saved as it found it and the window is offered again at the next login.
 - The apply that follows is deferred like any other while auras are secret or combat lockdown is on.
 - **A switch, copy or reset in combat** from the page cannot be refused, since AceDB fires it (the

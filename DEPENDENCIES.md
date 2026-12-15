@@ -41,7 +41,7 @@ marked as such rather than listed as a requirement.
 - **No other optional integration.** Apart from the skin provider above, nothing in the addon checks
   whether another addon is loaded before using it. `Compat.EnsureAuraContainer`
   (`core/Compat.lua:92`) asks only about Blizzard's `Blizzard_AuraContainer`. The frame anchor
-  re-resolves on every `ADDON_LOADED` (`addon:OnAddonLoaded`, `core/AuraMaster.lua:231`) whatever
+  re-resolves on every `ADDON_LOADED` (`addon:OnAddonLoaded`, `core/AuraMaster.lua:233`) whatever
   the addon is.
 
 ## Development — the contributor toolchain
@@ -104,7 +104,7 @@ or want that case to actually compare:
 
 ```sh
 git clone https://github.com/tusharsaxena/LibKa0s.git ../LibKa0s
-git -C ../LibKa0s rev-parse --short v1.133.0   # verify: prints a commit (the tag on CLAUDE.md's Bundles line)
+git -C ../LibKa0s rev-parse --short v1.134.0   # verify: prints a commit (the tag on CLAUDE.md's Bundles line)
 ```
 
 ### Not dependencies of this repo
