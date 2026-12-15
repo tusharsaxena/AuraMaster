@@ -6,7 +6,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-2675%2F2675_passing-green)
+![Tests](https://img.shields.io/badge/Tests-2676%2F2676_passing-green)
 
 ![Aura Master: Your buffs and debuffs, your way](https://media.forgecdn.net/attachments/2381/176/auramaster-showcase-gif.gif)
 

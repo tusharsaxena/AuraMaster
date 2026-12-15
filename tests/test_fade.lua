@@ -118,6 +118,21 @@ test("fade: the library reads this profile's Window settings, and the sliders gr
     assertTrue(NS.FindSchemaRow("general.fadeOut").disabledIf(), "fade-out grays too")
 end)
 
+test("fade: the General page's Defaults puts the three Window rows back", function()
+    local NS, m = freshEnv()
+    local P = pages(NS, m)
+    P.show("General")
+    NS.SetByPath("general.fade", false)
+    NS.SetByPath("general.fadeIn", 0.75)
+    NS.SetByPath("general.fadeOut", 0)
+    assertEqual(NS.GetSetting("general.fadeIn"), 0.75, "the write took")
+    m.__subcategories.General.defaultsOnClick()
+    -- red under: the rows off the General page (a page the press does not reach), or a default off C1
+    assertEqual(NS.GetSetting("general.fade"), true)
+    assertEqual(NS.GetSetting("general.fadeIn"), 0.2)
+    assertEqual(NS.GetSetting("general.fadeOut"), 0.2)
+end)
+
 -- ── the preset picker (a standalone window) ──────────────────────────────────────────────────
 
 test("fade: the preset picker fades in to full alpha", function()
