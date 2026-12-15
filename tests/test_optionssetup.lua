@@ -395,7 +395,9 @@ end)
 --- included: a row the host hands a composer's `extra` slot (settings/General.lua's two Blizzard-frame
 --- switches, MasterControls' extras) is a composed row and leaves with the hollow composer, never
 --- re-registered by hand (options-ui-§1, v2.129.0), like every other composer's extras.
-local COMPOSERS = { "ColorPair", "FontGroup", "BorderGroup", "BarGroup", "MasterControls" }
+--- FadeRows (LibKa0s v1.134.0, the General > Window tab's three rows) is a composer too: the stub's
+--- answers no rows, so the library-absent build has no fade rows (and no fader to read them).
+local COMPOSERS = { "ColorPair", "FontGroup", "BorderGroup", "BarGroup", "MasterControls", "FadeRows" }
 local function loadRecordingComposers()
     local Loader     = dofile("tests/_kit/loader.lua")
     local buildMocks = dofile("tests/wow_mock.lua")
@@ -444,6 +446,9 @@ test("options: the library-absent schema is the full one minus exactly the compo
     -- composer emitted none (options-ui-§1's MUST NOT, v2.129.0)
     assertEqual(composed.hideBlizzardBuffs, "MasterControls", "the extra counts as composed")
     assertFalse(have.hideBlizzardBuffs or have.hideBlizzardDebuffs, "and leaves with the hollow composer")
+    -- red under: the stub's FadeRows answering rows of its own (a host copy of the library's block)
+    assertEqual(composed["general.fade"], "FadeRows", "the Window tab's rows are composed")
+    assertFalse(have["general.fade"] or false, "and leave with the hollow composer")
 end)
 
 -- ── the help-mark art (LibKa0s#42) ──────────────────────────────────────────────────────────────

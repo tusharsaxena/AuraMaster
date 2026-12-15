@@ -135,6 +135,12 @@ Suites worth knowing by name:
   run against this addon's own slash dispatcher through `Kit.diagnostics` in `tests/run.lua`: both
   forms, both while disabled, append, ungated, the branded markers, logging turned on for the
   session (no second enable line when it is already on), and no `diag` or `dx`.
+- **`tests/test_fade.lua`** — the window fade (LibKa0s#98). The kit (revision 76) sets
+  `LIBKA0S_FADE_MODE = "instant"`, so every fade completes inside its show or hide call and every
+  other suite asserts end states unchanged. This suite switches the library to `W.FadeMode("live")`
+  for a case, advances it with `W.FadeStep(seconds)` or `W.FadeFinish()`, and restores it with
+  `W.FadeMode(nil)`. The kit's base mock answers `GetAlpha` with the frame and does not fire `OnHide`
+  from `Hide`, so the suite gives the frames it watches an alpha recorder and a client-like `Hide`.
 
 ## The degraded environment
 

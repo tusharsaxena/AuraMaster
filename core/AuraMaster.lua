@@ -33,6 +33,8 @@ function addon:OnInitialize()
     -- callbacks make (core/LifecycleSetup.lua). Surviving a /reload is the whole point of the
     -- setting, which is why this hold is the persisted one and `perf` is not.
     NS.SyncEnabled()
+    -- The window fade's settings (LibKa0s#98), read by the library's fader from the profile.
+    NS.RegisterFade()
     if NS.Slash and NS.Slash.Register then NS.Slash:Register() end
     -- AFTER InitDB, never before: the launcher is handed `db.global.minimap`, which AceDB
     -- materializes from the declared default there. Idempotent, so a later caller may repeat it.

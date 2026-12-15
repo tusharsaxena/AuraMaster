@@ -6,7 +6,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-2665%2F2665_passing-green)
+![Tests](https://img.shields.io/badge/Tests-2675%2F2675_passing-green)
 
 ![Aura Master: Your buffs and debuffs, your way](https://media.forgecdn.net/attachments/2381/176/auramaster-showcase-gif.gif)
 
@@ -129,6 +129,11 @@ container's), each unless you untick its **Use the skin's** box on a style tab; 
 keeps every font as you picked it. Bar, background and border colors stay yours unless you tick
 their **Use the skin's color**. The rest of the Skin tab is covered in the [settings panel
 guide](https://github.com/tusharsaxena/AuraMaster/blob/master/docs/settings-panel.md).
+
+General → Window sets how the preset picker, the debug console and your containers appear: they fade
+in (and the windows fade out) over 0.2 seconds by default. Set either time to 0 to skip that half, or
+untick **Fade windows and displays** to show and hide everything at once. Containers fade in when you
+turn the addon back on; they never fade in combat.
 
 A change made mid-fight waits until combat ends (or until the encounter, key or match is over), and
 chat tells you which. `/am disable` hides every container and `/am enable` brings them back,

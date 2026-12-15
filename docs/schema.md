@@ -21,6 +21,7 @@ otherwise (`docs/profiles.md`).
 | `locked` | bool | `true` | Lock frame; unlocked shows the drag handles and an outline; live auras keep drawing |
 | `hideBlizzardBuffs` | bool | `false` | Reparent `BuffFrame` away (out of combat) |
 | `hideBlizzardDebuffs` | bool | `false` | Reparent `DebuffFrame` away (out of combat) |
+| `general` | map | `{ fade = true, fadeIn = 0.2, fadeOut = 0.2 }` | General → Window (LibKa0s#98): whether this addon's windows and displays fade, and the fade-in and fade-out times in seconds (0 to 1, 0 = at once). Read by the library's fader at every show and hide (`NS.RegisterFade`). Additive: no schema step |
 | `categorySpells` | map | `{}` | `[categoryKey] = { [spellId] = true (added) \| false (removed) }`, layered over the client's starter lists (`defaults/Categories_Retail.lua` or `defaults/Categories_Forever.lua`) and shared by every container (schema v2) and edited on General → Spell categories. Written whole through the `categorySpells` carve-out |
 | `dispelColors` | map | the palette below | One color per dispel type (`Magic`, `Curse`, `Disease`, `Poison`, `Bleed`; no `None` since schema v5, feedback #7) for a bar's fill or background colored by dispel type (an icon's dispel border keeps Blizzard's own colors); shared by every container (schema v2) and edited on General → Dispel colors |
 | `enchantSlots` | map | `{ mainHand = true, offHand = true, ranged = true }` | Which weapon slots the `weaponEnchants` category draws (schema v3, B3); shared by every container, like `categorySpells`. A container showing enchants with every slot off falls back to all three |
@@ -45,7 +46,7 @@ otherwise (`docs/profiles.md`).
 ## The container template
 
 A container is created at runtime, so it cannot be an AceDB default. `NS.CONTAINER_TEMPLATE`
-(`defaults/Profile.lua:188`) is deep-copied for every new container (`Database.NewContainerData`), and
+(`defaults/Profile.lua:194`) is deep-copied for every new container (`Database.NewContainerData`), and
 every stored container is backfilled from it on load (`Database.PrepareProfile`, below). Each stored
 container also carries its own `id`. The render path reads its fallbacks from the template too: a leaf
 that is missing or garbage when a container is drawn falls back to the template's value for that same

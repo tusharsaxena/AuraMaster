@@ -2076,7 +2076,7 @@ Total.
 - general: the Reset-all popup carries options-ui-§12's wording and cannot be clicked through
 - general: Defaults restores the General rows of the profile and no container setting, now that Containers is its own page
 - general: the page's Defaults tooltip no longer mentions a container's identity (N-1: Containers is its own page)
-- general: the tab strip reads Master controls, Presets, Spell categories, Dispel colors, Skin — Containers is gone from it
+- general: the tab strip reads Master controls, Presets, Spell categories, Dispel colors, Window, Skin — Containers is gone from it
 - general → spell categories: the list is ordered by name, case-insensitively, ids the client cannot name last (owner 2026-09-20)
 - general → spell categories: the list draws two columns, filled row-major, in the by-name order (owner 2026-09-20)
 - general → spell categories: a dropdown of the fifteen spell categories plus Weapon enchants, opening on the first
@@ -2873,6 +2873,19 @@ Total.
 - picker: after a /reload with the window up, Not now leaves the containers locked
 - picker: every close prints the unlock hint once
 
+### test_fade.lua (10)
+
+- fade: General draws the Window tab after Dispel colors and before Skin
+- fade: the Window tab's three rows write general.fade, fadeIn and fadeOut, on, 0.2 s and 0.2 s
+- fade: the library reads this profile's Window settings, and the sliders gray while the fade is off
+- fade: the preset picker fades in to full alpha
+- fade: a close fades the preset picker out, then hides it, and the close runs once
+- fade: showing the preset picker while it fades out reverses the fade, and a later Escape still closes it
+- fade: 0 s and the fade switched off show and hide the preset picker at once
+- fade: a container hides at once on the stand-down and fades in to its opacity on the stand-up
+- fade: an opacity change during a container's fade-in moves where it ends, not where it is
+- fade: a container is not shown or faded under combat lockdown, and its stand-up waits for the end
+
 ### test_presetpicker_titlebar.lua (12)
 
 - preset picker title bar (ka0s): every control has a tooltip, in gtip.title, above it
@@ -3254,6 +3267,7 @@ Total.
 | test_presets_preview.lua | 20 |
 | test_presets_seed.lua | 8 |
 | test_presetpicker.lua | 53 |
+| test_fade.lua | 10 |
 | test_presetpicker_titlebar.lua | 12 |
 | test_presetpicker_selected.lua | 3 |
 | test_pages_presets.lua | 12 |
@@ -3275,4 +3289,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2665** |
+| **Total** | **2675** |

@@ -264,7 +264,7 @@ test("general: the page's Defaults tooltip no longer mentions a container's iden
         NS.L["Restore every General setting on this profile to its addon default. The Minimap button is left alone — whether the button is shown is a per-installation preference, like where you dragged it. The spell categories' lists are not rows; each category has its own restore."])
 end)
 
-test("general: the tab strip reads Master controls, Presets, Spell categories, Dispel colors, Skin — Containers is gone from it", function()
+test("general: the tab strip reads Master controls, Presets, Spell categories, Dispel colors, Window, Skin — Containers is gone from it", function()
     local NS, m, P = general()
     local keys = P.tabKeys("general")
     -- red under: the Containers tab left behind on General after N-1's move, or dropped without the
@@ -272,7 +272,7 @@ test("general: the tab strip reads Master controls, Presets, Spell categories, D
     -- The Skin tab (skinning-§3) is last: the library's O.AppearanceTab, keyed by the Appearance group.
     -- The Presets tab (settings/GeneralPresets.lua, AM-PR14) is second, after Master controls.
     -- red under: the Blizzard frames group left behind (settings rework 2026-12-09, Q1)
-    assertEqual(table.concat(keys, ","), "Master controls,Presets,Spell categories,Dispel colors,Appearance")
+    assertEqual(table.concat(keys, ","), "Master controls,Presets,Spell categories,Dispel colors,Window,Appearance")
     local seen = {}
     for _, k in ipairs(keys) do
         assertNil(seen[k], "tab " .. k .. " drawn twice")

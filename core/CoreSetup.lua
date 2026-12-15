@@ -27,6 +27,59 @@ NS.RejectedEvents = setmetatable(NS.RejectedEvents or {}, {
     end,
 })
 
+-- THE WINDOW FADE (LibKa0s#98; LibKa0s-Widgets-1.0's WidgetsFade minor 1). Every window and HUD
+-- display this addon shows or hides itself goes through these three, so the library's fader animates
+-- it with this profile's General > Window settings (`general.fade`, `general.fadeIn`,
+-- `general.fadeOut`), read at every show and hide. Above the Core branch: the fade is the Widgets
+-- major's, so both arms publish it. Without Widgets (a degraded install) a show is a Show and a hide a
+-- Hide, as before. A toggle reads NS.FadeShown, the LOGICAL state: false from the moment a fade-out
+-- starts, though the frame stays on screen until it ends.
+local KW = LibStub and LibStub("LibKa0s-Widgets-1.0", true)
+local fading = KW and type(KW.FadeShow) == "function"
+
+--- Register this addon's fade settings with the library (core/AuraMaster.lua's OnInitialize): a
+--- function, so a profile switch or a reset needs nothing else. The library windows this addon opens
+--- (the debug console, its copy window, the perf panel) follow the same settings.
+function NS.RegisterFade()
+    if not (KW and type(KW.RegisterFade) == "function") then return end
+    KW.RegisterFade(addonName, function()
+        local p = NS.db and NS.db.profile
+        return p and p.general
+    end)
+end
+
+function NS.FadeShow(frame)
+    if fading then return KW.FadeShow(frame, addonName) end
+    frame:Show()
+    return true
+end
+
+function NS.FadeHide(frame)
+    if fading then return KW.FadeHide(frame, addonName) end
+    frame:Hide()
+    return true
+end
+
+function NS.FadeShown(frame)
+    if fading then return KW.FadeShown(frame) end
+    return frame:IsShown() == true
+end
+
+--- The fader on `frame`, or nil (none attached, or no library).
+function NS.FaderOf(frame)
+    if not (KW and type(KW.FaderOf) == "function") then return nil end
+    return KW.FaderOf(frame)
+end
+
+--- An explicit fader on `frame` for this addon (`spec`: LibKa0s-Widgets-1.0's Fader spec, `owner`
+--- filled in), or nil without the library. For a display that states its resting alpha or is secure.
+function NS.Fader(frame, spec)
+    if not (KW and type(KW.Fader) == "function") then return nil end
+    spec = spec or {}
+    spec.owner = addonName
+    return KW.Fader(frame, spec)
+end
+
 if not lib then
     -- Degrade, never error. Settings files do `local print = NS.Print` at load, so a nil printer
     -- would take the settings UI with it and a no-op one would make /am answer nothing. These are

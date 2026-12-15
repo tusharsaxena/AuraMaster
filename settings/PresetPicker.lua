@@ -122,7 +122,10 @@ local LOOK_LABELS = { bars = L["Bars"], icons = L["Icons"] }
 -- whether this showing has not closed yet, so its close prints the unlock hint once.
 local state = { sel = "simple", look = "bars", picked = false, firstRun = false, owns = false,
     lockedAtOpen = true, lockProfile = nil, open = false }
-local closing = false   -- true while this file hides the window itself, so OnHide is not a close
+-- true from a hide this file starts until that hide's real Hide lands, so OnHide is not a close. The
+-- window fades out (LibKa0s#98, core/CoreSetup.lua's NS.FadeHide), so the real Hide can come a fade
+-- later: OnHide clears the flag when it lands, and show() clears it when a show reverses the fade.
+local closing = false
 local toSettings = false -- true while the settings mark closes the window: no skin picker over the panel
 local holdTarget        -- the one-shot PLAYER_REGEN_ENABLED target, while a start is held
 local pending           -- the open confirm's data ({ run, after }), nil while none is up
@@ -237,7 +240,7 @@ function NS.ConfirmPreset(name, look, mode, fromPanel)
     end
     if name == "empty" and mode == "add" then return NS.Print(L["The Empty preset has no containers to add."]) end
     local f = Picker.frame
-    local closesWindow = f ~= nil and f:IsShown() == true
+    local closesWindow = f ~= nil and NS.FadeShown(f)
     NS.HidePresetPicker()
     if closesWindow then NS.Presets.MarkPickerSeen() end
     if NS.Presets.IsPreviewing() then NS.Presets.EndPreview(false) end
@@ -362,6 +365,14 @@ local function pickPreset(name)
     preview()
 end
 
+--- Hide the window as this file's own hide (not the player's close), fading it out. `closing` stays
+--- set until the real Hide's OnHide clears it; a hide that is already done (no fade) clears it here.
+local function hideWindow(f)
+    closing = true
+    NS.FadeHide(f)
+    if not f:IsShown() then closing = false end
+end
+
 local function pickLook(look)
     state.look = look
     if state.sel == "empty" then return refresh() end
@@ -376,9 +387,7 @@ local function finish(locked)
     local f = Picker.frame
     dropConfirm()
     settle(locked)
-    closing = true
-    if f then f:Hide() end
-    closing = false
+    if f then hideWindow(f) end
     state.picked, state.owns = false, false
     NS.Presets.MarkPickerSeen()
     if state.open then sayUnlockHint() end
@@ -513,7 +522,7 @@ local function buildMarks(f)
     if KW and type(KW.HeaderButtons) == "function" then
         -- The settings mark hides this proxy before it opens the settings: the picker goes down as Not
         -- now does, flagged so that close offers no skin picker over the panel.
-        local hideForSettings = { Hide = function() toSettings = true; f:Hide() end }
+        local hideForSettings = { Hide = function() toSettings = true; NS.FadeHide(f) end }
         local hb = KW.HeaderButtons(f, { owner = addonName, frame = f, point = "TOPRIGHT", y = -6,
             makeClose = function(parent, onClick)
                 return NS.MakeCloseButton(parent, onClick) or plainClose(parent, onClick)
@@ -605,8 +614,10 @@ local function build()
     f:SetScript("OnDragStop", function(self) self:StopMovingOrSizing() end)
     -- Escape (UISpecialFrames) hides it: a close. A hide of UIParent (Alt-Z) fires OnHide with the
     -- window still shown, and a hide this file makes itself is not the player's: neither is a close.
+    -- A fade-out this file started ends in a real Hide; its OnHide clears `closing` and is no close.
     f:SetScript("OnHide", function(self)
-        if closing or (self.IsShown and self:IsShown()) then return end
+        if self.IsShown and self:IsShown() then return end
+        if closing then closing = false; return end
         dismiss()
     end)
     NS.ApplySkin(f)
@@ -722,7 +733,9 @@ end
 --- once; it comes back after the close.
 local function show(firstRun)
     local f = Picker.frame or build()
-    if not f:IsShown() then
+    -- The LOGICAL state (NS.FadeShown): a window fading out counts as closed, so a show then is a
+    -- fresh showing that reverses the fade (LibKa0s#98, C5).
+    if not NS.FadeShown(f) then
         state.sel, state.look, state.picked, state.owns = "simple", "bars", false, false
         state.firstRun, state.open = firstRun, true
         place(f)
@@ -731,7 +744,8 @@ local function show(firstRun)
         state.firstRun = state.firstRun or firstRun
     end
     if NS.HideSkinPicker then NS.HideSkinPicker() end
-    f:Show()
+    closing = false
+    NS.FadeShow(f)
     refresh()
     if f.Raise then f:Raise() end
     -- A confirm shown before this window stays above it (frame-layering-§4).
@@ -747,7 +761,7 @@ end
 
 function NS.PresetPickerHolding()
     local f = Picker.frame
-    return holdTarget ~= nil or (f ~= nil and f:IsShown() == true)
+    return holdTarget ~= nil or (f ~= nil and NS.FadeShown(f))
 end
 
 function NS.MaybeShowPresetPicker()
@@ -776,18 +790,16 @@ function NS.HidePresetPicker(replaced)
     dropHold()
     dropConfirm()
     local f = Picker.frame
-    if not (f and f:IsShown()) then return end
+    if not (f and NS.FadeShown(f)) then return end
     if state.owns and NS.Presets.IsPreviewing() then NS.Presets.EndPreview(false) end
     settle(state.lockedAtOpen, replaced)
     state.picked, state.owns, state.open = false, false, false
-    closing = true
-    f:Hide()
-    closing = false
+    hideWindow(f)
 end
 
 function NS.RefreshPresetPicker()
     local f = Picker.frame
-    if not (f and f:IsShown()) then return end
+    if not (f and NS.FadeShown(f)) then return end
     if not NS.Presets.IsPreviewing() then state.owns = false end
     refresh()
 end

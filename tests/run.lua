@@ -224,6 +224,7 @@ Kit.run{
         "test_presets_preview",
         "test_presets_seed",
         "test_presetpicker",
+        "test_fade",
         "test_presetpicker_titlebar",
         "test_presetpicker_selected",
         "test_pages_presets",

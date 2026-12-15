@@ -2,7 +2,7 @@ local _, NS = ...
 
 -- settings/General.lua — the addon-wide page.
 --
---     [ Master controls ][ Presets ][ Spell categories ][ Dispel colors ][ Skin ]
+--     [ Master controls ][ Presets ][ Spell categories ][ Dispel colors ][ Window ][ Skin ]
 --
 --     Master controls  [Enable Aura Master]  [General visibility]
 --                      [Master scale]        [Master opacity]
@@ -176,6 +176,30 @@ NS.RegisterSchemaRows(masterRows)
 -- next place, after the Presets host tab; the Dispel colors rows after those, so theirs follows.
 NS.RegisterSchemaRows(GS.ENCHANT_ROWS)
 NS.RegisterSchemaRows(GD.ROWS)
+
+-- ── General ▸ Window (LibKa0s#98) ──
+-- The library's three fade rows (LibKa0s-Options-1.0's O.FadeRows, OptionsAppearance minor 9): Fade
+-- windows and displays, Fade-in duration (s), Fade-out duration (s), at `general.fade`, `.fadeIn` and
+-- `.fadeOut` (defaults/Profile.lua: on, 0.2, 0.2). Their own group, so a tab of their own, registered
+-- after Dispel colors and before the Skin group: the standard's place for it, after the page's
+-- schema-drawn tabs and before Skin (options-ui, standard v2.133.0). The two sliders gray while the
+-- fade is off (the instance's owner is this folder, which core/CoreSetup.lua's NS.RegisterFade
+-- registered). The library's fader reads the profile at every show and hide, so no row re-applies
+-- anything: `effect = "none"`. On a load without LibKa0s the stub's FadeRows answers no rows.
+local WINDOW_ROWS = H.FadeRows({
+    base = "general",
+    strings = {
+        TAB          = L["Window"],
+        FADE         = L["Fade windows and displays"],
+        FADE_TIP     = L["Fade this addon's windows and displays in when they open and out when they close, instead of showing and hiding them at once."],
+        FADE_IN      = L["Fade-in duration (s)"],
+        FADE_IN_TIP  = L["How long a window or display takes to fade in, in seconds. 0 shows it at once."],
+        FADE_OUT     = L["Fade-out duration (s)"],
+        FADE_OUT_TIP = L["How long a window or display takes to fade out, in seconds. 0 hides it at once."],
+    },
+})
+for _, row in ipairs(WINDOW_ROWS) do row.effect = "none" end
+NS.RegisterSchemaRows(WINDOW_ROWS)
 
 -- ── General ▸ Skin (the Appearance group) ──
 -- The skin this addon wears (skinning-§2, §3: per addon, per profile). The tab is the library's
