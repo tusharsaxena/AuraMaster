@@ -291,6 +291,9 @@ if not lib then
     Helpers.FontGroup   = noRows
     Helpers.BorderGroup = noRows
     Helpers.BarGroup    = noRows
+    -- The General > Window tab's fade rows (LibKa0s v1.134.0, OptionsAppearance minor 9, LibKa0s#98):
+    -- no library, no fader, so no rows.
+    Helpers.FadeRows    = noRows
 
     -- The literal options-ui-§15 mandates; settings/General.lua reads it by name, so both builds
     -- answer it.
