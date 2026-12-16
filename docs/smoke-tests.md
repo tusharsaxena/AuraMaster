@@ -692,7 +692,7 @@ mark draws an icon, not a blank square (the declared minimize art). Click it →
 title bar where it stands (the bar does not move), the log, scrollbar, footer and grip hide, and the mark
 draws the `expand` icon with the tip "Expand window". Close and reopen with `/am debug` → still folded.
 Click the mark again → the log comes back at the height the grip set. `/reload` → the console opens
-expanded. Result:
+expanded. Result: pass (owner-marked 2026-12-16)
 
 ## Containers
 
@@ -1473,7 +1473,7 @@ under it, and *Spell categories* is drawn once, over the grid, with *Hide enchan
 under the grid on the buffs container. Filters → Situations → *Which units* (its Unit type and Reaction
 rows on the target container; *Always your own character or pet.* on the player one), then *Show in*
 over the six zone checkboxes, each heading once. Fail: a heading missing, drawn twice or out of that
-order, a row under the wrong heading, or a Lua error. Result:
+order, a row under the wrong heading, or a Lua error. Result: pass (owner-marked 2026-12-16)
 
 ## Layout
 
@@ -1777,7 +1777,7 @@ usual. Switch the skin (`/am skin`) to another skin and pick again → the outli
 new skin. `/am pick` does the same from chat; in combat it is refused with the gray "cannot pick a
 frame during combat" line; a pick started before combat ends when combat starts. Fail: an outline
 that does not follow, a pick of an AuraMaster frame, Escape that leaves the keyboard swallowed, or
-a Lua error. Result:
+a Lua error. Result: pass (owner-marked 2026-12-16)
 
 **Drag to attach** (issue #22). These use the chain from [Before you start](#before-you-start), A, B
 and C, plus two screen containers: D, Icons growing right and down, so its growth differs from the
@@ -2242,7 +2242,7 @@ color* and its class color companion → each tooltip ends "Needs Show spark.". 
 Spark width dims; the color swatch stays live. Tick it → Spark width is live again. Bar style → Name
 text, Time text and Stack text, and Icon style → Time text and Stack text: hover the Font block's rows
 (Font, Font size, Font color, Font flags, Font shadow) → each ends "Needs Show.". Fail: a tooltip
-without the tail, Spark width live while the spark is off, a dimmed swatch, or a Lua error. Result:
+without the tail, Spark width live while the spark is off, a dimmed swatch, or a Lua error. Result: pass (owner-marked 2026-12-16)
 
 ## Text style
 
@@ -2495,7 +2495,7 @@ Record any drift in `docs/known-limitations.md`. Result: pass (owner-marked 2026
 Forever.** A text container, Text style → Glow: hover *Glow color* and its class color companion,
 *Intensity*, *Thickness (px)*, *X offset* and *Y offset* → each tooltip ends "Needs Glow behind the
 text.". Untick **Glow behind the text** → Intensity, Thickness and the two offsets dim, as before.
-Fail: a tooltip without the tail, or a Lua error. Result:
+Fail: a tooltip without the tail, or a Lua error. Result: pass (owner-marked 2026-12-16)
 
 ## Frame layering
 
@@ -3983,46 +3983,46 @@ read Master controls, Presets, Spell categories, Dispel colors, **Window**, Skin
 windows and displays** (ticked), **Fade-in duration (s)** and **Fade-out duration (s)** (both 0.2,
 sliders 0 to 1 in 0.05 steps), each with its tooltip. Untick the checkbox → both sliders gray out;
 tick it → they come back. `/am get general.fadeIn` answers 0.2; the page's Defaults puts all three
-back. Result:
+back. Result: pass (owner-marked 2026-12-16)
 
 **FADE-2. The preset picker fades in. Client: Retail, then WoW Forever.** Out of combat, `/am preset`
 → the preset picker appears from nothing to full opacity over about a fifth of a second, not at
-once. Set Fade-in duration to 1 and repeat → the fade takes about a second. Result:
+once. Set Fade-in duration to 1 and repeat → the fade takes about a second. Result: pass (owner-marked 2026-12-16)
 
 **FADE-3. The preset picker fades out. Client: Retail, then WoW Forever.** With the picker up, press
 **Not now** → it fades out over about a fifth of a second, then is gone; chat shows the unlock hint
 once, and the skin picker (when due) opens once, not twice. Repeat with the close mark and with Escape
 → the close mark fades it out; Escape hides it at once (the client's own close), and each prints the
-hint once. Result:
+hint once. Result: pass (owner-marked 2026-12-16)
 
 **FADE-4. A reversal by a double toggle. Client: Retail.** Set Fade-out duration to 1. `/am preset`,
 press **Not now**, and before it has faded type `/am preset` again → the window comes back up from the
 opacity it had reached (it never disappears and does not restart from nothing) and is fully usable;
-then press Escape → it closes as a normal close (the unlock hint once). Result:
+then press Escape → it closes as a normal close (the unlock hint once). Result: pass (owner-marked 2026-12-16)
 
 **FADE-5. 0 s shows and hides at once. Client: Retail.** Set both durations to 0. `/am preset` → the
-picker appears at once at full opacity; **Not now** → it is gone at once. Result:
+picker appears at once at full opacity; **Not now** → it is gone at once. Result: pass (owner-marked 2026-12-16)
 
 **FADE-6. The fade switched off. Client: Retail, then WoW Forever.** Untick **Fade windows and
 displays** (durations left at 0.2). `/am preset` and **Not now** → the picker appears and goes at once.
 `/am debug` twice → the debug console opens and closes at once. Tick it again → both fade again.
-Result:
+Result: pass (owner-marked 2026-12-16)
 
 **FADE-7. A container fades in on the stand-up, at its own opacity. Client: Retail, then WoW
 Forever.** Give a container that shows auras a Layout opacity of 50% and set Master opacity to 80%.
 Out of combat, `/am disable` → every container disappears at once (no fade-out). `/am enable` → the
 containers fade in over about a fifth of a second, the chosen one ending at 40% opacity (not at full
-and not jumping), the others at 80%. Result:
+and not jumping), the others at 80%. Result: pass (owner-marked 2026-12-16)
 
 **FADE-8. A container is never shown in combat. Client: Retail.** `/am disable`, enter combat (a
 target dummy), `/am enable` → no container appears in combat and no Lua error; leave combat → they
 fade in. Visibility rules (In combat only) and target swaps still show and hide auras at once: they
-are the aura engine's, not a window's show. Result:
+are the aura engine's, not a window's show. Result: pass (owner-marked 2026-12-16)
 
 **FADE-9. The library's windows follow the setting. Client: Retail.** With the defaults, `/am debug`
 → the console fades in; `/am debug` again → it fades out; its **COPY** window fades in and out too.
 `/am perf start` and open the perf panel → it fades in and out. Set Fade-out duration to 1, close the
-console with `/am debug` and reopen it at once → it comes back from where it was, not hidden. Result:
+console with `/am debug` and reopen it at once → it comes back from where it was, not hidden. Result: pass (owner-marked 2026-12-16)
 
 ## Pending sign-off
 
