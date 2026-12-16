@@ -2873,7 +2873,7 @@ Total.
 - picker: after a /reload with the window up, Not now leaves the containers locked
 - picker: every close prints the unlock hint once
 
-### test_fade.lua (13)
+### test_fade.lua (14)
 
 - fade: General draws the Window tab after Dispel colors and before Skin
 - fade: the Window tab's three rows write general.fade, fadeIn and fadeOut, on, 0.2 s and 0.2 s
@@ -2888,6 +2888,7 @@ Total.
 - fade: a container is not shown or faded under combat lockdown, and its stand-up waits for the end
 - fade: /am test fades each container's placeholders in through their holder, under the anchor (TS2-1)
 - fade: test mode off hides the placeholders at once, mid-fade, and a new start fades in from nothing (TS2-1)
+- fade: test mode held across a stand-down comes back with the stand-up's fade, once, at its opacity (TS2-3)
 
 ### test_presetpicker_titlebar.lua (12)
 
@@ -3270,7 +3271,7 @@ Total.
 | test_presets_preview.lua | 20 |
 | test_presets_seed.lua | 8 |
 | test_presetpicker.lua | 53 |
-| test_fade.lua | 13 |
+| test_fade.lua | 14 |
 | test_presetpicker_titlebar.lua | 12 |
 | test_presetpicker_selected.lua | 3 |
 | test_pages_presets.lua | 12 |
@@ -3292,4 +3293,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2678** |
+| **Total** | **2679** |

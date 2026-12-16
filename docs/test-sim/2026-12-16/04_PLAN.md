@@ -44,6 +44,11 @@ deviation; the smoke IDs FADE-10 and FADE-11; no new state word.
 - **`docs/data-flow.md`'s `modules/Preview.lua` citation moves** from line 264 to `Preview.Show`'s new
   line, with one clause on the holder; `tests/test_docs.lua` checks it.
 
+- **TS2-3's falsifiability was shown in a scratch copy**, never in the repo: with `ApplyAnchorShown`'s
+  stand-up planted as a bare `self.anchor:Show()`, the case failed on "the anchor fades in" (with the
+  two existing anchor cases), and passed again on the real tree. It pins today's behavior, so it
+  passed on its first run, as `03_FIX_LIST.md` expected.
+
 ## Left for later
 
 From `03_FIX_LIST.md`, unchanged: TS2-4 (the currency suite's frozen Retail build, a seed-contract
@@ -55,5 +60,5 @@ matter for `/dev-copilot:validate-seeds`), TS-6 (the Text running-out blink in t
 | ID | Status | Commit | Smoke owed |
 |---|---|---|---|
 | TS2-1 | Done | 992ec4b | FADE-10 |
-| TS2-2 | Done | (this commit) | FADE-11 |
-| TS2-3 | Not started | | FADE-11 (TS2-2) |
+| TS2-2 | Done | 0188acd | FADE-11 |
+| TS2-3 | Done | (this commit) | FADE-11 (TS2-2) |
