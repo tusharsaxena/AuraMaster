@@ -54,6 +54,6 @@ matter for `/dev-copilot:validate-seeds`), TS-6 (the Text running-out blink in t
 
 | ID | Status | Commit | Smoke owed |
 |---|---|---|---|
-| TS2-1 | Done | (this commit) | FADE-10 |
-| TS2-2 | Not started | | FADE-11 |
+| TS2-1 | Done | 992ec4b | FADE-10 |
+| TS2-2 | Done | (this commit) | FADE-11 |
 | TS2-3 | Not started | | FADE-11 (TS2-2) |
