@@ -91,7 +91,7 @@ order, the presets and the per-client feature table (clients-§4): `docs/module-
 
 ## Settings Schema
 
-`NS.Schema` holds **320** rows (as measured on 2026-11-15) across seven pages (General 28, Containers 5, Filters 57, Layout 41,
+`NS.Schema` holds **323** rows (as measured on 2026-12-15) across seven pages (General 31, Containers 5, Filters 57, Layout 41,
 Bars 89, Icons 50, Text 50), plus one runtime row per user category. It drives the panel,
 `/am list|get|set|reset` and the resets through one write seam, `NS.SetByPath`.
 
@@ -277,7 +277,8 @@ an engine that should be on); protected opens and frame-creating verbs are refus
 combat, and a teardown under lockdown is parked; every engine binding is `pcall`-guarded; no border
 reads a secret size; and secret values never reach a string operation. The font primer's frame hangs
 from `UIParent`, outside every anchor, and its one engine call, a follow-up `UpdateAllAuras`, is not
-protected and skips a disabled engine. Every rule and the code that
+protected and skips a disabled engine. Each anchor's fader (`ContainerClass:AnchorFader`) is secure:
+it fades in only, hides at once and does nothing in combat. Every rule and the code that
 keeps it: `docs/midnight-quirks.md` → *Taint notes*.
 
 ## Known Limitations
@@ -337,12 +338,12 @@ the files added before 2026-12-08 that break it keep their names, as renaming th
 | `midnight-quirks.md` | Present | Clients includes Retail (documentation-§3, client-quirks-§1): the vendored `client-quirks` catalog block, then the addon's own client-version workarounds: 12.1 aura secrecy and the aura container engine, and the taint notes that follow from them |
 | `forever-quirks.md` | Present | Clients includes Forever (`Retail · Forever`; documentation-§3, forever-quirks-§1): the vendored `forever-quirks` catalog block, then the addon's own WoW Forever section, which is empty |
 | `forever-probes.md` | Present | Clients includes Forever and the port carries unanswered probes (documentation-§3, forever-quirks-§1): P1 to P5, whether each Blizzard token and aura flag category ever matches on WoW Forever (FOREVER-6 to FOREVER-10) |
-| `compat-layer.md` | Present | 30 shims in `core/Compat.lua` (as measured on 2026-12-08), over the three-or-more threshold |
+| `compat-layer.md` | Present | 29 shims in `core/Compat.lua` (as measured on 2026-12-16; shim 15 is retired), over the three-or-more threshold |
 | `message-bus.md` | Not applicable | 4 messages in `NS.MSG` (as measured on 2026-12-08); the trigger is more than ten. The table lives in `## Message Bus` above |
 | `profiles.md` | Present | AceDB profiles are user-visible: the Profiles sub-page is a profile control in the options UI |
 | `debug.md` | Present | `/am diagnostics` (or `/am debug diagnostics`), the diagnostic report `modules/Diagnostics.lua` writes to the console |
 | `known-limitations.md` | Present | `## Known Limitations` passed roughly 60 lines (documentation-§3's spill rule): every known limitation, what the player sees, why the client or the engine forces it, and the owner's ruling where one was made; the hub keeps a summary |
-| `taint.md` | Not applicable | `## Taint Notes` is 13 lines, under the roughly-60-line trigger; the rules and the code that keeps each live in `docs/midnight-quirks.md` → *Taint notes* |
+| `taint.md` | Not applicable | `## Taint Notes` is 14 lines, under the roughly-60-line trigger; the rules and the code that keeps each live in `docs/midnight-quirks.md` → *Taint notes* |
 
 ### Verification and record (documentation-§3)
 

@@ -130,8 +130,8 @@ the addon writes, and its header comment states the whole stack, including the t
 Blizzard own. The tiers:
 
 - **HUD content (T1p).** Each container draws in the strata its player picked (`layout.strata`,
-  default Medium) over its anchor's level `L` (`layout.level`). The engine and its buttons sit at
-  `L+1` and up, and the name label at `L+20`. Inside one element, every frame is counted from the
+  default Medium) over its anchor's level `L` (`layout.level`). The engine and test mode's placeholder
+  holder sit at `L+1`, the buttons and placeholders at `L+2` and up, and the name label at `L+20`. Inside one element, every frame is counted from the
   button: fill, spark, border, dispel edge, then the texts.
 - **Edit chrome (T2).** The chrome stays in the container's strata. The unlocked outline sits at
   `L+30` and the drag strip at `L+50`. The strip ignores the

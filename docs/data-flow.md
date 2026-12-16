@@ -324,7 +324,9 @@ and what moves the latch on the library-absent one. The same list is handed to t
 `writeThrough`, so a later adoption of the library's `Set` inherits it.
 
 **Standing up rebuilds from current state**, never from a snapshot taken on the way down: a setting
-changed while the addon was off is reflected when it comes back.
+changed while the addon was off is reflected when it comes back. Each container's anchor goes through
+its secure fader (`ContainerClass:AnchorFader`, LibKa0s#98): the stand-up fades it in to its own
+opacity times Master opacity, the stand-down and `Destroy` hide it at once, and neither runs in combat.
 
 **A stood-down addon builds no container frame.** A login with the addon disabled builds none
 (`CM.Init` reads the latch before `CM.Sync`), and neither does a profile switch, copy or reset made

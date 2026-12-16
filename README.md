@@ -99,9 +99,8 @@ containers or goes next to them. `/am preset` opens the picker again, and
 `/am preset advanced icons` applies one straight away (add `add` to keep yours); either way it asks
 before it deletes anything.
 
-Building your own display takes four steps, all on the Containers page. The Container dropdown at
-the top picks which container you're working on, and the list down the left side takes you through
-the rest.
+Building your own display takes four steps, all on the Containers page. The dropdown at the top
+picks the container you're working on, and the list down the left side takes you through the rest.
 
 - Create a container. Click New container, or type `/am new target debuffs icons` in chat. On General, pick whose auras it shows (yours, your target's, your focus's or your pet's), buffs, debuffs or weapon enchants, and bars, icons or text. You can rename, duplicate or delete it there too, or copy another container's settings onto it.
 - Choose what it shows. Filters decides which auras make the cut: who cast them, timed or permanent, a maximum duration, how they're sorted and how many show, and the spell categories. Each category is set to Show or Hide, and an aura in any category set to Show is drawn. The Overrides tab holds a whitelist and a blacklist for single spells, and the whitelist always wins. General → Spell categories is where you change a category's spells or make your own. If a filter can't work where you've put it, an orange line at the top of the page says why.
@@ -120,8 +119,8 @@ Unlocked or in test mode a container always shows, so you can find it.
 
 `/am skin` opens the skin picker, the small window that also offers the skins the first time you log
 in. Picking one of its nine skins previews it on your containers in test mode (the eye button turns
-test mode off and on), and nothing sticks until you press Apply; closing it or pressing Escape puts
-back your old skin and test mode as they were. General → Skin holds the same choice and can follow
+test mode off and on), and nothing sticks until you press Apply. Close it or press Escape and your
+old skin and test mode come back. General → Skin holds the same choice and can follow
 EllesmereUI's look when that addon is loaded. The skin repaints the handles, the debug console and,
 once you untick **Ignore settings panel** (on by default), the settings pages. On your containers it
 sets the fonts and their shadows, bar textures, border styles and font colors (except a Text
@@ -130,10 +129,10 @@ keeps every font as you picked it. Bar, background and border colors stay yours 
 their **Use the skin's color**. The rest of the Skin tab is covered in the [settings panel
 guide](https://github.com/tusharsaxena/AuraMaster/blob/master/docs/settings-panel.md).
 
-General → Window sets how the preset picker, the debug console and your containers appear: they fade
-in (and the windows fade out) over 0.2 seconds by default. Set either time to 0 to skip that half, or
-untick **Fade windows and displays** to show and hide everything at once. Containers fade in when you
-turn the addon back on; they never fade in combat.
+General → Window fades the preset picker, the debug console and your containers in over 0.2
+seconds by default, and the windows out again as they close. Set either time to 0 to skip that half, or untick
+**Fade windows and displays** to show and hide everything at once. Containers fade in when you turn
+the addon back on, never in combat.
 
 A change made mid-fight waits until combat ends (or until the encounter, key or match is over), and
 chat tells you which. `/am disable` hides every container and `/am enable` brings them back,
