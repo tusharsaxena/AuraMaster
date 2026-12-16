@@ -1,0 +1,9 @@
+TS2 review (independent): PASS, no fixes.
+- Gate: retail 2679 pass/1 skip, forever 2678 pass/2 skip (pre-existing Retail-only v12 skip), same under --jobs auto on both; luacheck 0/0; Preview.lua 397, test_fade.lua 415 lines.
+- Render path: placeholders are now children of container.previewHolder (a plain frame under the anchor), faded in via NS.FadeShow and hidden at once in Preview.Hide; no bus/SavedVariables involvement.
+- Marker: the test strip/badge is unchanged and independent of the holder; AuraMaster has no folded layout.
+- Falsifiable: with master's Preview.lua, all three new test_fade cases fail.
+- Stand-up: showHolder skips its own fade while the anchor fades in, so the ramp is not doubled (TS2-3 pins this).
+- Hide-at-once in test-off is recorded as a documented deviation in ARCHITECTURE.md.
+- Docs: test-cases.md shows 14 cases / 2679 total, matching the README badge; the data-flow citation moved to line 297 and test_docs passes; FADE-10/11 Results are blank.
+- No edits under libs/ or tests/_kit/; eol intact; no new data ids, so no client gating is needed.
