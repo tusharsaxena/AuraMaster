@@ -270,7 +270,7 @@ and its one writer (the library's `P.Save`, behind `/am perf finish`) are named 
 
 ## Settings schema, registries and named non-setting state
 
-`NS.Schema` holds **320** rows (as measured on 2026-11-15) across seven pages: General 28 (its Dispel colors tab's five, its
+`NS.Schema` holds **323** rows (as measured on 2026-12-15) across seven pages: General 31 (its Window tab's three `general.*` fade rows, its Dispel colors tab's five, its
 Spell categories tab's three `enchantSlots` rows, its Skin tab's eight `skin.*` rows and the preset picker's two skipRender
 latches, `presets.pickerSeen` and `global.presets.pickerSeen`, among them), Containers 5 (`N-1`, batch 7 — split
 out of General's own tab), Filters 57, Layout 41 (the Label tab's eleven among them, batch 8 and B9 LJ-1; batch 9's Side row replaced by batch 11's two anchor-point rows),

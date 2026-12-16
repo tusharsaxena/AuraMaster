@@ -5,12 +5,14 @@ page is how to run it. Every command runs from the repo root.
 
 ## The green commit gate
 
-All four must pass before **every** commit (testing-§4):
+Every gating check below must pass before **every** commit (testing-§4):
 
 | Check | Command | Expected |
 |---|---|---|
 | Headless suite | `lua tests/run.lua` | every suite green; exits non-zero on any failure |
 | Headless suite, as WoW Forever | `KA0S_KIT_CLIENT=forever lua tests/run.lua` | the same, under the kit's `forever` profile. The addon serves Retail and WoW Forever, so both runs gate (clients-§6). Cases that pin a client's seed lists assert against the active profile, so each profile's run checks its own client's lists (`tests/test_categories_clients.lua`, `tests/test_defaults.lua`, `tests/test_database_categories.lua`), and the kit's `test_client_globals` suite checks the tracked source against both clients' API sets |
+| Headless suite, sharded | `lua tests/run.lua --jobs auto` | the same totals as the serial run (`-j 1`); every suite stands on its own (see [Suite order and `--jobs`](#suite-order-and---jobs)) |
+| Headless suite, sharded, as WoW Forever | `KA0S_KIT_CLIENT=forever lua tests/run.lua --jobs auto` | the same, under the `forever` profile |
 | Lint | `~/.claude/dev-copilot/bin/ka0s-bounded luacheck .` | `0 warnings / 0 errors` |
 | Seed-contract tests | `python3 -m pytest -q tools/spell-research` | every case passed. The spell-research tools' own tests (`tools/spell-research/test_*.py`), which pin the seed contract `docs/validate-seeds.md` runs; offline, no network |
 | Syntax-check one file | `luac -p path/to/file.lua` | no output |
@@ -141,6 +143,30 @@ Suites worth knowing by name:
   for a case, advances it with `W.FadeStep(seconds)` or `W.FadeFinish()`, and restores it with
   `W.FadeMode(nil)`. The kit's base mock answers `GetAlpha` with the frame and does not fire `OnHide`
   from `Hide`, so the suite gives the frames it watches an alpha recorder and a client-like `Hide`.
+  Test mode's placeholder holder (TS2-1) is read through its fader's own `Alpha()`, since the holder
+  is built inside the switch, after any recorder could be put on it.
+
+### Suite order and `--jobs`
+
+`lua tests/run.lua --jobs N` (or `--jobs auto`, this runner's default) fans the suites out to N
+child runs, each started with `--shard I/N`. Every shard loads every suite file, so what a suite
+publishes at load time is there everywhere, but runs only its own contiguous slice of the suite
+list in `tests/run.lua`. `auto` picks N from the machine and from its free memory, so the slice
+boundaries move from one machine, and one moment, to the next: **every suite has to stand on its
+own**. It may not lean on state an earlier suite left behind, and it must not leave behind state
+that would trip a later one. A suite that moves a shared setting (a skin, a profile value, test
+mode, a fade mode) puts it back before it ends; a suite that needs a state sets it up itself.
+
+What every shard does share is the boot in `tests/run.lua`, which runs before any suite: the
+starters fixture, `OnInitialize`, the picker baseline, `OnEnable`, the first coalesced apply and
+Ka0s Default worn on both kit profiles. A suite may rely on that, and on nothing a sibling suite
+did. No helper is needed beyond it today.
+
+To check one suite alone, run it as its own shard: `lua tests/run.lua --shard I/N`, where N is the
+number of entries in the suite list in `tests/run.lua` and I the suite's place in it (add
+`KA0S_KIT_CLIENT=forever` for the other client). Sweeping every I on both clients, and
+`--jobs 2`, `3`, `4`, `5`, `7` and `auto`, found no order dependency on 2026-12-17. The green
+gate's `--jobs auto` rows are what catch a new one.
 
 ## The degraded environment
 

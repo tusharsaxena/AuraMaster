@@ -2873,7 +2873,7 @@ Total.
 - picker: after a /reload with the window up, Not now leaves the containers locked
 - picker: every close prints the unlock hint once
 
-### test_fade.lua (11)
+### test_fade.lua (14)
 
 - fade: General draws the Window tab after Dispel colors and before Skin
 - fade: the Window tab's three rows write general.fade, fadeIn and fadeOut, on, 0.2 s and 0.2 s
@@ -2886,6 +2886,9 @@ Total.
 - fade: a container hides at once on the stand-down and fades in to its opacity on the stand-up
 - fade: an opacity change during a container's fade-in moves where it ends, not where it is
 - fade: a container is not shown or faded under combat lockdown, and its stand-up waits for the end
+- fade: /am test fades each container's placeholders in through their holder, under the anchor (TS2-1)
+- fade: test mode off hides the placeholders at once, mid-fade, and a new start fades in from nothing (TS2-1)
+- fade: test mode held across a stand-down comes back with the stand-up's fade, once, at its opacity (TS2-3)
 
 ### test_presetpicker_titlebar.lua (12)
 
@@ -2978,7 +2981,7 @@ Total.
 
 - prose: no authored file carries a British spelling from localization-§5's published list
 - prose: the gate carries localization-§5's two lists whole, and nothing of its own
-- prose: the exclusions this repository declared suppressed 19 of 292 tracked authored file(s), by: docs/spell-research/ [skipDirs in tests/prose_waivers.lua] (19): docs/spell-research/2026-09-20/ANALYSIS.md, docs/spell-research/2026-09-20/DIFF.md, docs/spell-research/2026-09-20/SOURCES.md, and 16 more (list bounded)
+- prose: the exclusions this repository declared suppressed 19 of 293 tracked authored file(s), by: docs/spell-research/ [skipDirs in tests/prose_waivers.lua] (19): docs/spell-research/2026-09-20/ANALYSIS.md, docs/spell-research/2026-09-20/DIFF.md, docs/spell-research/2026-09-20/SOURCES.md, and 16 more (list bounded)
 - prose: no path this repository narrows the gate by is loaded by a TOC
 - prose: every path this repository narrows the gate by is one .pkgmeta keeps out of the zip
 - prose self-test: the carve-out suppresses the named generated folder, and only it
@@ -3268,7 +3271,7 @@ Total.
 | test_presets_preview.lua | 20 |
 | test_presets_seed.lua | 8 |
 | test_presetpicker.lua | 53 |
-| test_fade.lua | 11 |
+| test_fade.lua | 14 |
 | test_presetpicker_titlebar.lua | 12 |
 | test_presetpicker_selected.lua | 3 |
 | test_pages_presets.lua | 12 |
@@ -3290,4 +3293,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2676** |
+| **Total** | **2679** |

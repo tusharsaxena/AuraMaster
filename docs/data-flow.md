@@ -245,8 +245,9 @@ be dragged", or, before a frame name is set, "Set to a named frame, so it cannot
 
 ## Preview
 
-While previewing, the engine is disabled and `Preview.Show` (`modules/Preview.lua:264`) acquires one
-addon-owned button per placeholder aura from a pool, dresses it through the same `Style.Element` with
+While previewing, the engine is disabled and `Preview.Show` (`modules/Preview.lua:297`) acquires one
+addon-owned button per placeholder aura from a pool, a child of the container's preview holder (a plain
+frame under the anchor that fades in as the preview goes from hidden to shown and hides at once, TS2-1), dresses it through the same `Style.Element` with
 `engine = false`, fills in the placeholder set for the container (`Preview.AurasFor`: weapon enchants,
 one per slot, for a container showing only Weapon enchants (batch 9 SEP-4); debuffs of every dispel
 type for a debuff container; buffs otherwise; each client's own set (TS-1), the client's own names
@@ -323,7 +324,9 @@ and what moves the latch on the library-absent one. The same list is handed to t
 `writeThrough`, so a later adoption of the library's `Set` inherits it.
 
 **Standing up rebuilds from current state**, never from a snapshot taken on the way down: a setting
-changed while the addon was off is reflected when it comes back.
+changed while the addon was off is reflected when it comes back. Each container's anchor goes through
+its secure fader (`ContainerClass:AnchorFader`, LibKa0s#98): the stand-up fades it in to its own
+opacity times Master opacity, the stand-down and `Destroy` hide it at once, and neither runs in combat.
 
 **A stood-down addon builds no container frame.** A login with the addon disabled builds none
 (`CM.Init` reads the latch before `CM.Sync`), and neither does a profile switch, copy or reset made

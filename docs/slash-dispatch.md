@@ -98,6 +98,12 @@ strip, unflipped. Without LibKa0s-Widgets-1.0 there is no strip, and each contai
 one shows a small TEST on its placeholder block's top edge instead (`Anchors.UpdateTestBadge`,
 TS-2 of `docs/test-sim/2026-12-09/`), so the mode is still marked.
 
+The placeholders fade in as the mode starts, under a holder of their own beneath the anchor, and go at
+once when it ends (TS2-1 of `docs/test-sim/2026-12-16/`). Test mode survives a stand-down:
+`/am disable` hides every container and its placeholders at once and leaves the mode on, and
+`/am enable` brings the containers back fading in with their placeholders, at each container's
+opacity times Master opacity (TS2-2; smoke FADE-11).
+
 ## The verbs
 
 | # | Verb | Kind | Handler |
