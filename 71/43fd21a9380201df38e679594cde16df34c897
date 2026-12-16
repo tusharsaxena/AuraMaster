@@ -1,0 +1,5 @@
+JOBS verify: PASS (independent verifier, 2026-12-17)
+- JOBS-1 (7143fd2) is docs-only (docs/testing.md): no test, assertion, SUITES, libs/, tests/_kit/ or addon-code change; CRLF working-tree eol intact; test-cases.md and badge counts need no change.
+- docs/testing.md 'Suite order and --jobs' note is accurate: jobs="auto" is the runner default, the boot in tests/run.lua runs OnInitialize, picker baseline, OnEnable, first apply and wear_ka0s before any suite.
+- Matrix re-run at 7143fd2: retail serial + --jobs 2,3,4,5,6,7,8,10,13,16,auto all 2679 passed/0 failed/1 skipped; forever same runs all 2678/0/2; single-suite sweep --shard I/150 for every I: retail sums 2679/0/1, forever 2678/0/2, every shard exit 0; luacheck 0 warnings / 0 errors in 244 files.
+- Nit (pre-existing, not JOBS-1): testing.md timing paragraph still cites 1,348 cases; the suite now has 2,680.
