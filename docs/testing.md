@@ -20,8 +20,9 @@ Every gating check below must pass before **every** commit (testing-§4):
 `tests/_kit/run-automated-tests.sh --suite lint --suite tests --no-bundle` runs lint and the Retail
 suite and writes nothing; `KA0S_KIT_CLIENT=forever tests/_kit/run-automated-tests.sh --suite tests --no-bundle`
 runs the suite as WoW Forever. The runner passes the environment through, so `KA0S_KIT_CLIENT` picks
-the kit profile for its `tests` suite. Together they may stand in for the three Lua commands; the
-runner does not run pytest, so the seed-contract tests stay a command of their own.
+the kit profile for its `tests` suite. Together they may stand in for the Lua rows above (the
+runner's `tests` suite is the same sharded-by-default `lua tests/run.lua`); the runner does not run
+pytest, so the seed-contract tests stay a command of their own.
 
 `lua tests/run.lua` is **sharded by default** (`jobs = "auto"` in `tests/run.lua`, testing-§14):
 contiguous slices of the suite list run in parallel workers and their output is relayed in suite
