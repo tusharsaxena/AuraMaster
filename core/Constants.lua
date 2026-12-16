@@ -202,8 +202,8 @@ C.STRATA_LABELS = { BACKGROUND = "Background", LOW = "Low", MEDIUM = "Medium", H
 --   T0 non-visual        none                   BlizzardFrames' hidden parent, the font primer, the
 --                                               time-text measurer, event drivers
 --   T1p HUD (player)     layout.strata          the anchor at L; the mouse blocker one under the
---                                               engine; the engine, live buttons and preview
---                                               placeholders at L+1 (buttons L+2); the glow twins
+--                                               engine; the engine and the preview holder at L+1,
+--                                               live buttons and placeholders L+2; the glow twins
 --                                               under the main (GLOW_* below); the name label L+20
 --   T2 edit chrome       the container's        unlocked outline L+30, drag handle L+50 (+HOP over
 --                                               an attach parent's strip)

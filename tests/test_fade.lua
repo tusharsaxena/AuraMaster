@@ -3,7 +3,8 @@
 -- rows, the config this addon registers with LibKa0s-Widgets-1.0's fader, and the two families of
 -- frames it routes through the fader -- the first-run preset picker (a standalone window: fades in
 -- and out) and each container's anchor (a HUD display on the aura engine's ancestry: fades in only,
--- hides at once).
+-- hides at once), and test mode's placeholders, under a holder of their own that fades in and hides at
+-- once (TS2-1 and TS2-3 of docs/test-sim/2026-12-16).
 --
 -- The kit runs every fade instantly (LIBKA0S_FADE_MODE = "instant", kit revision 76), which is what
 -- every other suite's end-state assertions rely on. The ramp cases here switch the library to "live"
@@ -294,5 +295,85 @@ test("fade: a container is not shown or faded under combat lockdown, and its sta
     assertTrue(inst.anchor:IsShown(), "shown once combat ends")
     W.FadeFinish()
     assertNear(inst.anchor:GetAlpha(), 1, 1e-6)
+    done()
+end)
+
+-- ── test mode's placeholders (TS2-1 of docs/test-sim/2026-12-16) ─────────────────────────────
+
+--- The placeholders `inst` draws now, of every style's pool.
+local function placeholders(inst)
+    local out = {}
+    for _, pool in pairs(inst.previewPools or {}) do
+        for _, f in ipairs(pool.active) do out[#out + 1] = f end
+    end
+    return out
+end
+
+test("fade: /am test fades each container's placeholders in through their holder, under the anchor (TS2-1)", function()
+    local NS, m, W, _, live, done = fresh()
+    local inst = firstShown(NS)
+    live()
+    NS.Slash:OnSlash("test")
+    m.__fireTimers()
+    local holder = inst.previewHolder
+    -- red under: placeholders parented to the anchor with no fader (no holder, nothing fading)
+    assertTrue(holder ~= nil, "the placeholders' holder is built")
+    assertTrue(holder.__parent == inst.anchor, "under the anchor")
+    assertTrue(holder:IsShown(), "shown at once")
+    assertEqual(W.FadeIsFading(holder), "in", "fading in")
+    local fd = W.FaderOf(holder)
+    assertEqual(fd:Alpha(), 0, "from nothing")
+    local shown = placeholders(inst)
+    assertTrue(#shown > 0, "placeholders are drawn")
+    for i, f in ipairs(shown) do
+        assertTrue(f.__parent == holder, "placeholder " .. i .. " is a child of the holder")
+        assertTrue(f:IsShown(), "placeholder " .. i .. " is shown")
+    end
+    -- The anchor is not what fades: it is the engine's ancestry and stays as it was.
+    assertEqual(W.FadeIsFading(inst.anchor), nil, "the anchor is left alone")
+    W.FadeStep(0.1)
+    local mid = fd:Alpha()
+    assertTrue(mid > 0 and mid < 1, "part way at half the default 0.2 s")
+    W.FadeStep(0.2)
+    assertEqual(W.FadeIsFading(holder), nil)
+    assertEqual(fd:Alpha(), 1, "at full alpha: the anchor carries the opacities")
+    -- red under: a re-dress that fades the holder again (Preview.Show fading on every dress)
+    NS.Slash:OnSlash("test full")
+    m.__fireTimers()
+    assertTrue(#placeholders(inst) > #shown, "the full set is drawn")
+    assertEqual(W.FadeIsFading(holder), nil, "the full switch while on starts no second fade")
+    assertEqual(fd:Alpha(), 1)
+    done()
+end)
+
+test("fade: test mode off hides the placeholders at once, mid-fade, and a new start fades in from nothing (TS2-1)", function()
+    local NS, m, W, _, live, done = fresh()
+    local inst = firstShown(NS)
+    live()
+    NS.Slash:OnSlash("test")
+    m.__fireTimers()
+    W.FadeStep(0.05)
+    local holder = inst.previewHolder
+    assertEqual(W.FadeIsFading(holder), "in", "mid-fade")
+    NS.Slash:OnSlash("test")
+    m.__fireTimers()
+    assertFalse(NS.State.testMode, "the bare verb ended the mode")
+    -- red under: a hide routed through NS.FadeHide (the holder stays shown over the live auras while it
+    -- fades out), or a fade left running on the hidden holder
+    assertFalse(holder:IsShown(), "hidden at once")
+    assertEqual(W.FadeIsFading(holder), nil, "no fade left running")
+    assertEqual(#placeholders(inst), 0, "no placeholder drawn")
+    NS.Slash:OnSlash("test")
+    m.__fireTimers()
+    assertEqual(W.FadeIsFading(holder), "in", "a new start fades in again")
+    assertEqual(W.FaderOf(holder):Alpha(), 0, "from nothing")
+    NS.Slash:OnSlash("test")
+    -- With the fade switched off the placeholders show at once (the library's own config).
+    NS.SetByPath("general.fade", false)
+    NS.Slash:OnSlash("test")
+    m.__fireTimers()
+    assertTrue(holder:IsShown())
+    assertEqual(W.FadeIsFading(holder), nil, "fade off: shown at once")
+    assertEqual(W.FaderOf(holder):Alpha(), 1)
     done()
 end)

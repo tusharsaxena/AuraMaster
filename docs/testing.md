@@ -141,6 +141,8 @@ Suites worth knowing by name:
   for a case, advances it with `W.FadeStep(seconds)` or `W.FadeFinish()`, and restores it with
   `W.FadeMode(nil)`. The kit's base mock answers `GetAlpha` with the frame and does not fire `OnHide`
   from `Hide`, so the suite gives the frames it watches an alpha recorder and a client-like `Hide`.
+  Test mode's placeholder holder (TS2-1) is read through its fader's own `Alpha()`, since the holder
+  is built inside the switch, after any recorder could be put on it.
 
 ## The degraded environment
 

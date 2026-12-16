@@ -14,6 +14,14 @@ local _, NS = ...
 -- while it is, each container's engine is disabled so real auras do not draw on top of the
 -- placeholders. Unlocking is separate: it makes containers draggable and leaves live auras drawing
 -- (B1, 2026-09-19).
+--
+-- THE HOLDER (TS2-1 of docs/test-sim/2026-12-16). The placeholders are children of one plain frame of
+-- ours per container, `container.previewHolder`, under the anchor and covering it, so the test mode's
+-- start fades them in through the library's fader (standalone-windows, *Fading in and out*;
+-- preview-mode's fade bullet) while the anchor, the aura engine's ancestry, is left alone. They still
+-- anchor to the anchor itself, so Preview.Offset, the extent and the followers do not move. The mode's
+-- end hides the holder at once: the same pass re-enables the live engine, and a fade-out would draw
+-- the placeholders over the auras replacing them (docs/ARCHITECTURE.md, ## Documented deviations).
 
 NS.Preview = NS.Preview or {}
 local Preview = NS.Preview
@@ -205,6 +213,31 @@ local function factory(parent)
     end
 end
 
+--- `container`'s holder (THE HOLDER above), built hidden on first use: a plain non-secure Frame
+--- under the anchor, covering it, taking no mouse. WoW never frees a frame, so it is kept.
+local function holderOf(container)
+    local holder = container.previewHolder
+    if not holder then
+        holder = CreateFrame("Frame", nil, container.anchor)
+        holder:SetAllPoints(container.anchor)
+        holder:Hide()
+        container.previewHolder = holder
+    end
+    return holder
+end
+
+--- Show the holder as the preview goes from hidden to shown: faded in through the library's fader,
+--- or at once while the anchor is itself fading in (a stand-up with test mode held, where one fade
+--- is the one the player sees and a second would square the ramp).
+local function showHolder(container, holder)
+    local anchorFade = NS.FaderOf(container.anchor)
+    if anchorFade and anchorFade:IsFading() == "in" then
+        holder:Show()
+    else
+        NS.FadeShow(holder)
+    end
+end
+
 --- A placeholder holds the hover exactly when its container's real buttons would (Style.TakesHover),
 --- so the world unit under it is not moused over and its tooltip does not show (L-3). It has no aura,
 --- so it shows no tooltip of its own. It never takes clicks: those reach whatever is under it, and
@@ -270,7 +303,8 @@ function Preview.Show(container)
     local plan = compilePlan(cfg)
     local count = placeholderCount(cfg, plan)
     local styler = NS.Style.Styler(cfg)
-    local make = container.previewFactory or factory(container.anchor)
+    local holder = holderOf(container)
+    local make = container.previewFactory or factory(holder)
     container.previewFactory = make
     local auras = Preview.Placeholders(cfg, plan)
     for i = 1, count do
@@ -283,6 +317,8 @@ function Preview.Show(container)
         f:SetPoint(point, container.anchor, point, x, y)
     end
     Preview.Extent(container, count)
+    -- Only from hidden: a re-dress while shown (previewDirty, the FULL switch) does not fade again.
+    if not container.previewShown then showHolder(container, holder) end
     container.previewShown, container.previewDirty = true, false
 end
 
@@ -346,8 +382,16 @@ function Preview.TestTag()
     return (NS.SkinEscape("sem.warn") or "") .. NS.L["TEST"] .. "|r"
 end
 
---- Remove one container's placeholders, of every style.
+--- Remove one container's placeholders, of every style, and hide their holder AT ONCE (THE HOLDER
+--- above): a fade-in still running is finished first, so nothing keeps fading a hidden frame. Runs
+--- on every visibility pass that does not preview, so a holder already hidden costs one Hide.
 function Preview.Hide(container)
     if container.previewPools then releaseAll(container.previewPools) end
+    local holder = container.previewHolder
+    if holder then
+        local fd = NS.FaderOf(holder)
+        if fd then fd:Finish() end
+        holder:Hide()
+    end
     container.previewShown = false
 end

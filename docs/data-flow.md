@@ -245,8 +245,9 @@ be dragged", or, before a frame name is set, "Set to a named frame, so it cannot
 
 ## Preview
 
-While previewing, the engine is disabled and `Preview.Show` (`modules/Preview.lua:264`) acquires one
-addon-owned button per placeholder aura from a pool, dresses it through the same `Style.Element` with
+While previewing, the engine is disabled and `Preview.Show` (`modules/Preview.lua:297`) acquires one
+addon-owned button per placeholder aura from a pool, a child of the container's preview holder (a plain
+frame under the anchor that fades in as the preview goes from hidden to shown and hides at once, TS2-1), dresses it through the same `Style.Element` with
 `engine = false`, fills in the placeholder set for the container (`Preview.AurasFor`: weapon enchants,
 one per slot, for a container showing only Weapon enchants (batch 9 SEP-4); debuffs of every dispel
 type for a debuff container; buffs otherwise; each client's own set (TS-1), the client's own names
