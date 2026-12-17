@@ -349,7 +349,7 @@ the files added before 2026-12-08 that break it keep their names, as renaming th
 
 | Doc | Covers |
 |---|---|
-| `testing.md` | How to run the harness and lint; the green commit gate; the four suites and their checkpoints |
+| `testing.md` | How to run the harness and lint; the green commit gate; suite order and `--jobs`; the four suites and their checkpoints |
 | `smoke-tests.md` | The in-game smoke-test suite |
 | `test-cases.md` | The generated case inventory (authoritative pass count) |
 | `performance.md` | The addon performance page |

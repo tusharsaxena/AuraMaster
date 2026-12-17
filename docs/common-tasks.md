@@ -1,7 +1,9 @@
 # Common tasks
 
-Recipes for the changes this addon actually gets. Each ends with the green gate: `lua tests/run.lua`
-and `~/.claude/dev-copilot/bin/ka0s-bounded luacheck .` at 0/0 (testing-§4), and test-first — the failing case before the code.
+Recipes for the changes this addon actually gets. Each ends with the green gate (testing-§4, the
+full table in `docs/testing.md`): `lua tests/run.lua` and `KA0S_KIT_CLIENT=forever lua tests/run.lua`,
+each also with `--jobs auto`, `python3 -m pytest -q tools/spell-research` and
+`~/.claude/dev-copilot/bin/ka0s-bounded luacheck .` at 0/0, and test-first — the failing case before the code.
 
 ## Add a setting to a container page
 
