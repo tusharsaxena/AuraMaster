@@ -4031,14 +4031,14 @@ and repeat → the fade takes about a second. Untick **Fade windows and displays
 `/am test off` → the placeholders go at once and the live auras are back, never both drawn together.
 `/am test`, then `/am test full` while on → the full set draws with no second fade. The General >
 Master controls **Test mode** checkbox, the launcher menu's **Test mode** entry, the preset picker's
-test button and a preset preview fade the placeholders in the same way. Result:
+test button and a preset preview fade the placeholders in the same way. Result: pass (owner-marked 2026-12-17)
 
 **FADE-11. The stand-up fade on placeholders. Client: Retail, then WoW Forever.** A check of FADE-7's
 fade that needs no live auras. Give a container a Layout opacity of 50% and set Master opacity to 80%.
 Out of combat, `/am test`, then `/am disable` → every container and its placeholders go at once, no
 fade-out. `/am enable` → the containers come back with their placeholders (test mode is still on),
 fading in over about a fifth of a second, the chosen one ending at 40% opacity and the others at 80%,
-each fading once (not a slower, doubled ramp). `/am test off` ends it. Result:
+each fading once (not a slower, doubled ramp). `/am test off` ends it. Result: pass (owner-marked 2026-12-17)
 
 ## Pending sign-off
 
