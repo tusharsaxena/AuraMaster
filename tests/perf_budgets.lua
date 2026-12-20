@@ -35,8 +35,8 @@
 -- off, the stepped fill to its end (B:stepped, each step held to the 5 ms step budget), the
 -- picker opened over them, the preset write alone (a preview and an Apply of Advanced, one
 -- registry change), and the apply pass in slices (`/am redraw full`, a preview of Advanced landing).
--- NOT YET, because the audit ranks them over budget and the runner has no expected-over marker:
--- Filters -> Categories and the rail to Bars. They land with their fixes.
+-- Filters -> Categories and the rail to Bars, which the audit estimates over budget in the client,
+-- are measured last, pinned at today's figures: their fixes are library work (see that block).
 --
 -- THE CEILINGS: measured 2026-12-20 on both kit profiles, the larger of the two, plus about 2%,
 -- rounded up (a byte ceiling never below 200). A count that has to grow moves its row in the same
@@ -124,6 +124,9 @@ local CEIL = {
     pickAdvancedLand20         = { bytes = 11341100, api = 10363, widgets = 0, frames = 820, engines = 33, dressed = 20, steps = 12 },
     generalTabSpellcategories  = { bytes = 1542300, api = 99, widgets = 150, frames = 0, engines = 0, dressed = 0 },
     spellCategoryPickLongest   = { bytes = 1860800, api = 132, widgets = 191, frames = 0, engines = 0, dressed = 0 },
+    filtersTabCategories       = { bytes = 2692000, api = 2, widgets = 141, frames = 0, engines = 0, dressed = 0 },
+    filtersTabHarmfulCategories = { bytes = 1942000, api = 2, widgets = 170, frames = 0, engines = 0, dressed = 0 },
+    railBars                   = { bytes = 2156200, api = 27, widgets = 83, frames = 0, engines = 0, dressed = 0 },
     pickerOpen20               = { bytes = 156000, api = 1038, widgets = 0, frames = 0, engines = 0, dressed = 0 },
 }
 
@@ -264,12 +267,12 @@ return function(Loader, buildMocks)
         B:transition(name, function() P.rail(key); flush() end, spec(name, {
             iters = 10, setup = function() P.rail("containers"); flush() end }))
     end
-    -- Filters -> Categories is the audit's row 8, over budget: it lands with its fix.
+    -- Filters -> Categories is the audit's row 8: measured last, with the rail to Bars.
     railCheck("filters", 1)
     eachTab("filtersTab", "filters", "Categories")
     railCheck("layout", 1)
     eachTab("layoutTab", "layout")
-    -- The rail to Bars is the audit's row 9: it lands with its fix. Its tabs are within budget.
+    -- The rail to Bars is the audit's row 9: measured last (it waits on X-1). Its tabs are here.
     H.SelectContainer(1); P.rail("bars"); flush()
     eachTab("barsTab", "bars")
     railCheck("icons", 2)
@@ -374,6 +377,26 @@ return function(Loader, buildMocks)
     B:transition("spellCategoryPickLongest", function() pickCategory("hardCC") end,
         spec("spellCategoryPickLongest", { iters = 10, setup = function() pickCategory("defensives") end }))
     pickCategory("defensives")
+
+    -- ── MEASURED, the fix elsewhere (fix items 6 and 8) ──
+    -- Filters -> Categories (the audit's row 8) already draws only the container's aura type's
+    -- categories (settings/Schema.lua's rowApplies over each row's `auraTypes`), and a value write
+    -- refreshes its grid in place; what is left is a tab switch drawing ~7 ChoiceGrid widgets a
+    -- category, which keeping a drawn tab across switches (a LibKa0s Options candidate) would cut.
+    -- The rail to Bars (row 9) waits on X-1. Both pinned at today's figures, so the library work has
+    -- a number to beat and a regression here shows.
+    -- The registry is Advanced's 20 here: the first buff and the first debuff container of it.
+    local function firstOf(auraType, style)
+        for _, c in ipairs(NS.Database.GetContainers()) do
+            if c.auraType == auraType and (not style or c.style == style) then return c.id end
+        end
+    end
+    show("Containers")
+    H.SelectContainer(firstOf("HELPFUL")); P.rail("filters"); flush()
+    tabCheck("filtersTab", "filters", "Categories", "General")
+    H.SelectContainer(firstOf("HARMFUL")); P.rail("filters"); flush()
+    tabCheck("filtersTabHarmful", "filters", "Categories", "General")
+    railCheck("bars", firstOf("HELPFUL", "bars"))
 
     return B, function()
         api.restore()
