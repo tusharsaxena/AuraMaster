@@ -30,49 +30,57 @@
 --          Bars), the About page, the Filters Overrides and Situations tabs;
 --   the report verbs that walk SavedVariables: `/am diagnostics`, `/am containers`, `/am list` and
 --   `/am profile` (bare: the profile list); and `/am redraw full`, the all-container pass, at four.
+-- and on the Advanced preset's 20 containers (the audit's ranks 1-6), each landing with its fix
+-- (PL-R-AuraMaster step 3): test mode on, FULL and off, the stepped fill to its end (B:stepped,
+-- each step held to the 5 ms step budget), and the picker opened over them.
 -- NOT YET, because the audit ranks them over budget and the runner has no expected-over marker:
--- the Advanced previews and Apply, test mode at 20 containers and FULL at 20, the all-container
--- pass at 20, General -> Spell categories, Filters -> Categories and the rail to Bars. They land
--- with their fixes (PL-R-AuraMaster step 3). Nothing in the addon is stepped yet, so there is no
--- B:stepped check.
+-- the Advanced previews and Apply, the all-container pass at 20, General -> Spell categories,
+-- Filters -> Categories and the rail to Bars. They land with their fixes.
 --
 -- THE CEILINGS: measured 2026-12-20 on both kit profiles, the larger of the two, plus about 2%,
 -- rounded up (a byte ceiling never below 200). A count that has to grow moves its row in the same
 -- commit, and the commit says why.
+--
+-- BYTES MOVE WITH THE RUN BEFORE THEM. A bytes figure is gross, and a mock registry's rehash (the
+-- frame and widget lists) lands in whichever check crosses its size: a change that creates fewer
+-- frames early can move a rehash into a later, unrelated settings tab. Such a row is re-pinned to
+-- the new figure in the commit that moved it, which says so (2026-12-20: aboutFirstOpen,
+-- generalTabWindow, generalTabDispelcolors, railFilters, layoutTabLabel and iconsTabBorder, when
+-- the stepped fill moved the picker scenarios' frame creation).
 
 local CEIL = {
     pickerFirstOpen            = { bytes = 1809300, api = 1894, widgets = 0, frames = 169, engines = 0, dressed = 5 },
     pickerHide                 = { bytes = 200, api = 0, widgets = 0, frames = 0, engines = 0, dressed = 0 },
     pickerReopen               = { bytes = 51400, api = 218, widgets = 0, frames = 0, engines = 0, dressed = 5 },
     pickSimpleBars             = { bytes = 1380000, api = 1963, widgets = 0, frames = 136, engines = 4, dressed = 4, containers = 4 },
-    pickIntermediateBars       = { bytes = 3333400, api = 5046, widgets = 0, frames = 255, engines = 9, dressed = 9, containers = 9 },
-    pickHealerBars             = { bytes = 2773400, api = 6340, widgets = 0, frames = 102, engines = 14, dressed = 10, containers = 10 },
+    pickIntermediateBars       = { bytes = 2455700, api = 3940, widgets = 0, frames = 131, engines = 9, dressed = 6, containers = 9 },
+    pickHealerBars             = { bytes = 2336000, api = 5028, widgets = 0, frames = 59, engines = 14, dressed = 6, containers = 10 },
     pickSimpleIcons            = { bytes = 908200, api = 1496, widgets = 0, frames = 75, engines = 4, dressed = 4, containers = 4 },
-    pickIntermediateIcons      = { bytes = 2532100, api = 3847, widgets = 0, frames = 146, engines = 9, dressed = 9, containers = 9 },
-    pickHealerIcons            = { bytes = 2341100, api = 5273, widgets = 0, frames = 44, engines = 14, dressed = 10, containers = 10 },
+    pickIntermediateIcons      = { bytes = 1879900, api = 3192, widgets = 0, frames = 60, engines = 9, dressed = 6, containers = 9 },
+    pickHealerIcons            = { bytes = 2010500, api = 4507, widgets = 0, frames = 14, engines = 14, dressed = 6, containers = 10 },
     pickEmpty                  = { bytes = 115800, api = 643, widgets = 0, frames = 0, engines = 0, dressed = 0, containers = 0 },
     applySimple                = { bytes = 244500, api = 588, widgets = 0, frames = 4, engines = 4, dressed = 0 },
     testModeOn                 = { bytes = 511900, api = 1315, widgets = 0, frames = 0, engines = 0, dressed = 5 },
     testModeOff                = { bytes = 103600, api = 179, widgets = 0, frames = 0, engines = 0, dressed = 0 },
-    testModeFull               = { bytes = 2756800, api = 4098, widgets = 0, frames = 248, engines = 0, dressed = 5 },
-    aboutFirstOpen             = { bytes = 315400, api = 8, widgets = 33, frames = 0, engines = 0, dressed = 0 },
+    testModeFull               = { bytes = 1464000, api = 2164, widgets = 0, frames = 130, engines = 0, dressed = 3 },
+    aboutFirstOpen             = { bytes = 357200, api = 8, widgets = 33, frames = 0, engines = 0, dressed = 0 },
     generalFirstOpen           = { bytes = 378600, api = 16, widgets = 27, frames = 9, engines = 0, dressed = 0 },
     generalReshow              = { bytes = 1000, api = 7, widgets = 0, frames = 0, engines = 0, dressed = 0 },
     generalTabPresets          = { bytes = 287300, api = 2, widgets = 24, frames = 0, engines = 0, dressed = 0 },
-    generalTabDispelcolors     = { bytes = 317200, api = 2, widgets = 22, frames = 0, engines = 0, dressed = 0 },
-    generalTabWindow           = { bytes = 104100, api = 2, widgets = 8, frames = 0, engines = 0, dressed = 0 },
+    generalTabDispelcolors     = { bytes = 327600, api = 2, widgets = 22, frames = 0, engines = 0, dressed = 0 },
+    generalTabWindow           = { bytes = 187700, api = 2, widgets = 8, frames = 0, engines = 0, dressed = 0 },
     generalTabAppearance       = { bytes = 510000, api = 2, widgets = 49, frames = 0, engines = 0, dressed = 0 },
     generalTabMastercontrols   = { bytes = 287700, api = 2, widgets = 25, frames = 0, engines = 0, dressed = 0 },
     containersFirstOpen        = { bytes = 407300, api = 17, widgets = 33, frames = 9, engines = 0, dressed = 0 },
     containersReshow           = { bytes = 1000, api = 7, widgets = 0, frames = 0, engines = 0, dressed = 0 },
-    railFilters                = { bytes = 438200, api = 12, widgets = 40, frames = 4, engines = 0, dressed = 0 },
+    railFilters                = { bytes = 575000, api = 12, widgets = 40, frames = 4, engines = 0, dressed = 0 },
     filtersTabOverrides        = { bytes = 245400, api = 2, widgets = 19, frames = 0, engines = 0, dressed = 0 },
     filtersTabSituations       = { bytes = 379400, api = 2, widgets = 20, frames = 0, engines = 0, dressed = 0 },
     filtersTabGeneral          = { bytes = 380000, api = 2, widgets = 38, frames = 0, engines = 0, dressed = 0 },
     railLayout                 = { bytes = 134700, api = 9, widgets = 11, frames = 0, engines = 0, dressed = 0 },
     layoutTabPositionandgrowth = { bytes = 310700, api = 2, widgets = 30, frames = 0, engines = 0, dressed = 0 },
     layoutTabMouse             = { bytes = 540600, api = 2, widgets = 20, frames = 0, engines = 0, dressed = 0 },
-    layoutTabLabel             = { bytes = 445400, api = 6, widgets = 36, frames = 0, engines = 0, dressed = 0 },
+    layoutTabLabel             = { bytes = 696100, api = 6, widgets = 36, frames = 0, engines = 0, dressed = 0 },
     layoutTabScaleandstrata    = { bytes = 105200, api = 2, widgets = 9, frames = 0, engines = 0, dressed = 0 },
     barsTabNametext            = { bytes = 384200, api = 6, widgets = 37, frames = 0, engines = 0, dressed = 0 },
     barsTabTimetext            = { bytes = 439300, api = 6, widgets = 43, frames = 0, engines = 0, dressed = 0 },
@@ -81,7 +89,7 @@ local CEIL = {
     barsTabPandemic            = { bytes = 198900, api = 2, widgets = 18, frames = 0, engines = 0, dressed = 0 },
     barsTabBar                 = { bytes = 785900, api = 20, widgets = 81, frames = 0, engines = 0, dressed = 0 },
     railIcons                  = { bytes = 954200, api = 9, widgets = 27, frames = 0, engines = 0, dressed = 0 },
-    iconsTabBorder             = { bytes = 205700, api = 8, widgets = 19, frames = 0, engines = 0, dressed = 0 },
+    iconsTabBorder             = { bytes = 874200, api = 8, widgets = 19, frames = 0, engines = 0, dressed = 0 },
     iconsTabTimetext           = { bytes = 433000, api = 6, widgets = 43, frames = 0, engines = 0, dressed = 0 },
     iconsTabStacktext          = { bytes = 1046200, api = 6, widgets = 37, frames = 0, engines = 0, dressed = 0 },
     iconsTabPandemic           = { bytes = 192600, api = 2, widgets = 18, frames = 0, engines = 0, dressed = 0 },
@@ -97,6 +105,15 @@ local CEIL = {
     reportList                 = { bytes = 254400, api = 0, widgets = 0, frames = 0, engines = 0, dressed = 0, lines = 338 },
     reportProfiles             = { bytes = 2100, api = 0, widgets = 0, frames = 0, engines = 0, dressed = 0, lines = 4 },
     redrawFull                 = { bytes = 437200, api = 656, widgets = 0, frames = 19, engines = 0, dressed = 0 },
+    -- The Advanced preset, 20 containers (PL-R-AuraMaster step 3). Bytes carry 10% here, not 2%:
+    -- the pools and the mock's frame registry grow through this section, and a table's rehash lands
+    -- in whichever check crosses the size.
+    testModeOn20               = { bytes = 3120000, api = 3652, widgets = 0, frames = 114, engines = 0, dressed = 8 },
+    testModeFill20             = { bytes = 4520000, api = 4873, widgets = 0, frames = 454, engines = 0, dressed = 15, steps = 8 },
+    testModeFull20             = { bytes = 3290000, api = 4043, widgets = 0, frames = 150, engines = 0, dressed = 4 },
+    testModeFullFill20         = { bytes = 13845100, api = 19168, widgets = 0, frames = 1173, engines = 0, dressed = 18, steps = 35 },
+    testModeOff20              = { bytes = 489000, api = 759, widgets = 0, frames = 0, engines = 0, dressed = 0 },
+    pickerOpen20               = { bytes = 156000, api = 1038, widgets = 0, frames = 0, engines = 0, dressed = 0 },
 }
 
 return function(Loader, buildMocks)
@@ -143,24 +160,16 @@ return function(Loader, buildMocks)
     local chatLines = 0
     rawset(mocks.DEFAULT_CHAT_FRAME, "AddMessage", function() chatLines = chatLines + 1 end)
 
-    -- Placeholders dressed: every Preview.Show's dress of a container, counted by the elements it
-    -- placed. Read off the module's own seam at call time.
-    local dressed = 0
-    do
-        local Preview = NS.Preview
-        local real = Preview.Show
-        Preview.Show = function(container, ...)
-            dressed = dressed + 1
-            return real(container, ...)
-        end
-    end
+    -- Containers dressed: every dress of a container's placeholders that ran, in the pass's own frame
+    -- or on a step of the stepped fill (modules/Preview.lua's own count, Preview.dresses).
+    local function dressed() return NS.Preview.dresses end
 
     local api = PB.countCalls(mocks)
     local B = PB.new{ counters = {
         api     = api.count,
         widgets = function() return #AceGUI.__created end,
         frames  = function() return framesMade end,
-        dressed = function() return dressed end,
+        dressed = dressed,
         engines = function() return #mocks.__engines end,
     } }
     local flush = mocks.__fireTimers
@@ -277,6 +286,36 @@ return function(Loader, buildMocks)
 
     -- ── the all-container pass (`/am redraw full`; a skin change runs the same) at four ──
     B:frame("redrawFull", function() slash("redraw full"); flush() end, spec("redrawFull", { iters = 10 }))
+
+    -- ── the Advanced preset: 20 containers (the audit's ranks 1-6) ──
+    -- Every frame until nothing is armed: the stepped fill and anything a pass deferred.
+    local function drain()
+        local n = 0
+        while flush() > 0 do
+            n = n + 1
+            assert(n < 500, "something re-arms for ever")
+        end
+    end
+    assert(Presets.Apply("advanced", "bars", "replace")); drain()
+    assert(count() == 20, "the Advanced preset makes 20 containers")
+    -- Test mode at 20 (ranks 1 and 4): the switch's frame dresses Preview.SYNC_DRESS containers and
+    -- the stepped fill the rest, Preview.STEP_DRESS a frame; each step is held to the step budget.
+    B:transition("testModeOn20", function() slash("test on"); flush() end, spec("testModeOn20", {
+        iters = 5, setup = function() slash("test off"); drain() end }))
+    B:stepped("testModeFill20", function() flush(); return NS.Preview.Queued() == 0 end, spec("testModeFill20", {
+        start = function() slash("test off"); drain(); slash("test on") end }))
+    B:transition("testModeFull20", function() slash("test full"); flush() end, spec("testModeFull20", {
+        iters = 5, setup = function() slash("test off"); drain() end }))
+    B:stepped("testModeFullFill20", function() flush(); return NS.Preview.Queued() == 0 end, spec("testModeFullFill20", {
+        start = function() slash("test off"); drain(); slash("test full") end }))
+    B:transition("testModeOff20", function() slash("test off"); flush() end, spec("testModeOff20", {
+        iters = 5, setup = function() slash("test on"); drain() end }))
+    slash("test off"); drain()
+    -- The picker opened on a 20-container profile (rank 2): it turns test mode on.
+    NS.ShowPresetPicker(); drain(); NS.HidePresetPicker(); drain()
+    B:open("pickerOpen20", function() NS.ShowPresetPicker(); flush() end, spec("pickerOpen20", {
+        iters = 5, setup = function() NS.HidePresetPicker(); drain() end }))
+    NS.HidePresetPicker(); drain()
 
     return B, function()
         api.restore()

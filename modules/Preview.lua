@@ -286,6 +286,33 @@ local function placeholderCount(cfg, plan)
     return count
 end
 
+-- THE STEPPED FILL (PL-R-AuraMaster, the perf audit's ranks 1, 2 and 4; performance-§13: a test
+-- mode start is a transition, 16 ms). Inside an all-container pass (Preview.BeginPass/EndPass around
+-- ContainerManager.ApplyVisibility and the apply pass) containers are dressed in the pass's own frame
+-- while their placeholders fit in SYNC_SLICE; the rest wait in a queue that a LibKa0s-Stepper-1.0
+-- stepper dresses STEP_SLICE placeholders' worth a frame. A slice always takes at least one
+-- container. On the Advanced preset (20 containers) test mode on measured 21-34 ms and FULL 58-73 ms
+-- in one frame headless. A slice of 24 holds the four starters' default sets (each 5-7
+-- placeholders), so a small profile still dresses in the switch's own frame; a step of 12 holds two
+-- default sets, and a FULL set (16) is a slice of its own and two steps (the step below). A
+-- queued container's extent is placed at once, so whatever hangs from it is laid out in the pass,
+-- and its placeholders fade in on its step. Counts, not a clock, decide the slice, so the offline
+-- perf figures stay deterministic. A Show outside a pass (one container's own apply) dresses at once,
+-- as before; without the library's stepper there is no queue. Preview.Hide takes a container off the
+-- queue, so test mode off (and the stand-down's hide pass) cancels what is still waiting, and
+-- Preview.CancelFill empties it outright.
+Preview.SYNC_SLICE = 24
+Preview.STEP_SLICE = 12
+-- How many container dresses ran this session: what tests/perf_budgets.lua counts per frame.
+Preview.dresses = 0
+
+local Stepper = LibStub and LibStub("LibKa0s-Stepper-1.0", true)
+-- Pass depth, and the placeholders the outermost pass has dressed in its frame.
+local passDepth, slice = 0, 0
+-- The queue: containers in the order they asked, a set of those still waiting, and the read head.
+local queue, waiting, head = {}, {}, 1
+local stepper
+
 --- Draw the placeholders for one container. They are dressed again only when they were hidden in
 --- between or the container's settings were applied since the last dress (`previewDirty`, set by
 --- ContainerClass:Apply): a visibility pass alone leaves them as they are.
@@ -294,20 +321,22 @@ end
 --- handed out again as an icon, so a style switch cannot re-dress a frame with the other style's
 --- regions (Style.RegionsFor is the element-level guard). Every pool is released before acquiring,
 --- so a switch leaves none of the old style's placeholders drawn.
-function Preview.Show(container)
-    local cfg = container:Cfg()
-    if not cfg then return end
-    if container.previewShown and not container.previewDirty then return end
+local function dress(container, cfg, plan, count, from, to)
+    from, to = from or 1, to or count
     local style = NS.Style.StyleKey(cfg)
-    local pool = poolFor(container, style)
-    local plan = compilePlan(cfg)
-    local count = placeholderCount(cfg, plan)
+    local pool
+    if from == 1 then
+        Preview.dresses = Preview.dresses + 1
+        pool = poolFor(container, style)
+    else
+        pool = container.previewPools[style]
+    end
     local styler = NS.Style.Styler(cfg)
     local holder = holderOf(container)
     local make = container.previewFactory or factory(holder)
     container.previewFactory = make
     local auras = Preview.Placeholders(cfg, plan)
-    for i = 1, count do
+    for i = from, to do
         local f = NS.Pool.Acquire(pool, make)
         NS.Style.Element(f, cfg, false, container.classColor)
         styler.FillPreview(f, resolve(auras[i]), cfg)
@@ -316,10 +345,127 @@ function Preview.Show(container)
         f:ClearAllPoints()
         f:SetPoint(point, container.anchor, point, x, y)
     end
+    if to < count then return end
     Preview.Extent(container, count)
     -- Only from hidden: a re-dress while shown (previewDirty, the FULL switch) does not fade again.
     if not container.previewShown then showHolder(container, holder) end
     container.previewShown, container.previewDirty = true, false
+end
+
+--- How many containers wait for the stepper.
+function Preview.Queued()
+    local n = 0
+    for _ in pairs(waiting) do n = n + 1 end
+    return n
+end
+
+--- Whether `container` waits for the stepper.
+function Preview.IsQueued(container) return waiting[container] == true end
+
+local function resetQueue()
+    for i = #queue, 1, -1 do queue[i] = nil end
+    for k in pairs(waiting) do
+        k.previewFill = nil
+        waiting[k] = nil
+    end
+    head = 1
+end
+
+--- One step: dress the containers still waiting and still wanting a preview (each is asked again,
+--- since a frame has passed) while their placeholders fit in STEP_SLICE. A set larger than a step (a
+--- FULL one, 16) is dressed STEP_SLICE placeholders a step, the container shown once its last one is
+--- placed. Answers true when the queue is empty.
+local function step()
+    local drawn = 0
+    while head <= #queue do
+        local container = queue[head]
+        if not waiting[container] then
+            head = head + 1
+        else
+            local cfg = container:Cfg()
+            local show, previewing = container:ShouldShow()
+            if not (cfg and show and previewing) then
+                waiting[container] = nil
+                container.previewFill = nil
+                head = head + 1
+            else
+                local plan = compilePlan(cfg)
+                local count = placeholderCount(cfg, plan)
+                local style = NS.Style.StyleKey(cfg)
+                -- A part-dressed container goes on from where it stopped, unless its set changed.
+                local fill = container.previewFill
+                local from = (fill and fill.count == count and fill.style == style) and fill.at or 1
+                local left = count - from + 1
+                if drawn > 0 and drawn + left > Preview.STEP_SLICE then break end
+                local to = math.min(count, from + Preview.STEP_SLICE - drawn - 1)
+                dress(container, cfg, plan, count, from, to)
+                drawn = drawn + (to - from + 1)
+                if to < count then
+                    -- The rest of a large set (a FULL one) on the next step.
+                    fill = fill or {}
+                    fill.at, fill.count, fill.style = to + 1, count, style
+                    container.previewFill = fill
+                    break
+                end
+                container.previewFill = nil
+                waiting[container] = nil
+                head = head + 1
+            end
+        end
+    end
+    if head > #queue then
+        resetQueue()
+        return true
+    end
+    return false
+end
+
+local function stepperOf()
+    if not stepper then
+        stepper = Stepper:New{ name = "AuraMaster preview fill", step = step,
+            lifecycle = NS.lifecycle, debug = NS.Debug and function(tag, msg) NS.Debug(tag, "%s", msg) end }
+    end
+    return stepper
+end
+
+--- Open an all-container pass: the slice count starts again. Passes nest (an apply inside a
+--- visibility pass); the outermost one counts.
+function Preview.BeginPass()
+    if passDepth == 0 then slice = 0 end
+    passDepth = passDepth + 1
+end
+
+--- Close a pass: arm the stepper when the pass left containers waiting.
+function Preview.EndPass()
+    passDepth = math.max(0, passDepth - 1)
+    if passDepth == 0 and next(waiting) ~= nil then stepperOf():Start() end
+end
+
+--- Empty the queue and cancel the stepper: the stand-down (core/LifecycleSetup.lua).
+function Preview.CancelFill()
+    resetQueue()
+    if stepper then stepper:Cancel() end
+end
+
+--- Draw the placeholders for one container, or queue them inside a pass past its slice (THE STEPPED
+--- FILL above).
+function Preview.Show(container)
+    local cfg = container:Cfg()
+    if not cfg then return end
+    if container.previewShown and not container.previewDirty then return end
+    if waiting[container] then return end
+    local plan = compilePlan(cfg)
+    local count = placeholderCount(cfg, plan)
+    if passDepth > 0 and Stepper then
+        if slice > 0 and slice + count > Preview.SYNC_SLICE then
+            waiting[container] = true
+            queue[#queue + 1] = container
+            Preview.Extent(container, count)
+            return
+        end
+        slice = slice + count
+    end
+    dress(container, cfg, plan, count)
 end
 
 --- The frame a container attached to this one hangs from while this one previews (L-4). The engine
@@ -386,6 +532,8 @@ end
 --- above): a fade-in still running is finished first, so nothing keeps fading a hidden frame. Runs
 --- on every visibility pass that does not preview, so a holder already hidden costs one Hide.
 function Preview.Hide(container)
+    waiting[container] = nil
+    container.previewFill = nil
     if container.previewPools then releaseAll(container.previewPools) end
     local holder = container.previewHolder
     if holder then

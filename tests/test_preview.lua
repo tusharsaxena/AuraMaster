@@ -272,7 +272,9 @@ test("preview: a bar container duplicated in test mode, then switched to icons, 
     NS2.Preview.SetTestMode(true)
     mocks.__fireTimers()
     local id = CM.Duplicate(1)
-    mocks.__fireTimers()
+    -- The duplicate re-applies every container, so the fifth is dressed on the stepped fill's first
+    -- step (modules/Preview.lua, THE STEPPED FILL): run frames until nothing is left armed.
+    while mocks.__fireTimers() > 0 do end
     local copy
     for _, inst in ipairs(CM.instances) do
         if inst.id == id then copy = inst end

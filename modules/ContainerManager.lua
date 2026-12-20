@@ -358,7 +358,11 @@ function CM.FlushPending(edge)
     local t0 = Perf.on and debugprofilestop()
     local all, which = pendingAll, pending
     pending, pendingAll, userPending = {}, false, false
+    -- The apply pass shows previews too (a preset written in test mode): sliced as a visibility
+    -- pass is (modules/Preview.lua, THE STEPPED FILL).
+    NS.Preview.BeginPass()
     local applied, failed = applyDirty(all, which)
+    NS.Preview.EndPass()
     replaceAttached()
     -- A unit or filter write can change which units are watched, and a new plan's engine has not
     -- gathered yet: a pass re-predicts once it has (modules/EmptyWatch.lua).
@@ -376,10 +380,14 @@ end
 function CM.ApplyVisibility()
     local t0 = Perf.on and debugprofilestop()
     local done = true
+    -- One all-container pass: past its first slice, the placeholders are dressed in steps
+    -- (modules/Preview.lua, THE STEPPED FILL).
+    NS.Preview.BeginPass()
     for _, inst in pairs(CM.instances) do
         local _, _, deferred = inst:ApplyVisibility()
         if deferred then done = false end
     end
+    NS.Preview.EndPass()
     -- Listen for aura changes, or stop, from the lock, test mode and combat state this pass saw.
     if NS.EmptyWatch then NS.EmptyWatch.Sync() end
     if t0 then Perf.Note("visibilityPass", debugprofilestop() - t0) end
