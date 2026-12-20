@@ -31,8 +31,9 @@
 --   the report verbs that walk SavedVariables: `/am diagnostics`, `/am containers`, `/am list` and
 --   `/am profile` (bare: the profile list); and `/am redraw full`, the all-container pass, at four.
 -- and on the Advanced preset's 20 containers (the audit's ranks 1-6), each landing with its fix
--- (PL-R-AuraMaster step 3): test mode on, FULL and off, the stepped fill to its end (B:stepped,
--- each step held to the 5 ms step budget), and the picker opened over them.
+-- (PL-R-AuraMaster step 3): the idle warm of the placeholders (B:stepped), test mode on, FULL and
+-- off, the stepped fill to its end (B:stepped, each step held to the 5 ms step budget), and the
+-- picker opened over them.
 -- NOT YET, because the audit ranks them over budget and the runner has no expected-over marker:
 -- the Advanced previews and Apply, the all-container pass at 20, General -> Spell categories,
 -- Filters -> Categories and the rail to Bars. They land with their fixes.
@@ -108,11 +109,12 @@ local CEIL = {
     -- The Advanced preset, 20 containers (PL-R-AuraMaster step 3). Bytes carry 10% here, not 2%:
     -- the pools and the mock's frame registry grow through this section, and a table's rehash lands
     -- in whichever check crosses the size.
-    testModeOn20               = { bytes = 3120000, api = 3652, widgets = 0, frames = 114, engines = 0, dressed = 8 },
-    testModeFill20             = { bytes = 4520000, api = 4873, widgets = 0, frames = 454, engines = 0, dressed = 15, steps = 8 },
+    testModeOn20               = { bytes = 2487900, api = 3553, widgets = 0, frames = 15, engines = 0, dressed = 8 },
+    testModeFill20             = { bytes = 1703200, api = 4419, widgets = 0, frames = 0, engines = 0, dressed = 15, steps = 8 },
     testModeFull20             = { bytes = 3290000, api = 4043, widgets = 0, frames = 150, engines = 0, dressed = 4 },
     testModeFullFill20         = { bytes = 13845100, api = 19168, widgets = 0, frames = 1173, engines = 0, dressed = 18, steps = 35 },
     testModeOff20              = { bytes = 489000, api = 759, widgets = 0, frames = 0, engines = 0, dressed = 0 },
+    previewWarm20              = { bytes = 5038400, api = 5288, widgets = 0, frames = 590, engines = 0, dressed = 0, steps = 7 },
     pickerOpen20               = { bytes = 156000, api = 1038, widgets = 0, frames = 0, engines = 0, dressed = 0 },
 }
 
@@ -298,6 +300,10 @@ return function(Loader, buildMocks)
     end
     assert(Presets.Apply("advanced", "bars", "replace")); drain()
     assert(count() == 20, "the Advanced preset makes 20 containers")
+    -- The idle warm (fix item 2): every container's placeholders built, STEP_SLICE a step, as the
+    -- library's idle queue runs it a few seconds after the world entry. Test mode below draws from it.
+    B:stepped("previewWarm20", function() flush(); return not NS.Preview.Warming() end, spec("previewWarm20", {
+        start = function() NS.Preview.StartWarm() end }))
     -- Test mode at 20 (ranks 1 and 4): the switch's frame dresses Preview.SYNC_DRESS containers and
     -- the stepped fill the rest, Preview.STEP_DRESS a frame; each step is held to the step budget.
     B:transition("testModeOn20", function() slash("test on"); flush() end, spec("testModeOn20", {

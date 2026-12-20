@@ -205,6 +205,24 @@ local function baseline(broker)
         loadFrame:__fire("OnEvent", "PLAYER_ENTERING_WORLD")
         client[loadFrame] = true
     end
+    -- THE STEPPER'S IDLE QUEUE FRAME, SETTLED, AND NOT OURS. Since PL-R-AuraMaster's idle warm
+    -- (modules/Preview.lua) the build queues one job on LibKa0s-Stepper-1.0's idle queue, whose frame
+    -- (made on a session's first job, shared by every host) is registered for PLAYER_ENTERING_WORLD
+    -- and unregisters it on that event, which the client fires at login, long before a player can
+    -- switch the addon off. The event is delivered here and the idle moment run to its end (the warm
+    -- included), so the baseline holds nothing the login would not have settled. The frame is the
+    -- library's, parentless and never drawn, so it joins the client's own.
+    local stepper = mocks.LibStub("LibKa0s-Stepper-1.0", true)
+    local idleFrame = stepper and stepper.__idleFrame
+    if idleFrame then
+        idleFrame:__fire("OnEvent", "PLAYER_ENTERING_WORLD")
+        local frames = 0
+        while mocks.__fireTimers() > 0 do
+            frames = frames + 1
+            assert(frames < 500, "the idle moment never settled")
+        end
+        client[idleFrame] = true
+    end
     return NS, mocks, regs(mocks), mocks.__timers(), onScreen(mocks, client), rec, client
 end
 

@@ -991,6 +991,8 @@ function CM.Init()
     CM.RequestApply(nil, true)   -- the startup build: a reload in combat changed no setting
     CM.FlushPending("startup")
     if NS.TimedSpells and NS.TimedSpells.Sync then NS.TimedSpells.Sync() end
+    -- The placeholders, built in idle time after the world entry (modules/Preview.lua, THE IDLE WARM).
+    NS.Preview.QueueWarm()
 end
 
 -- A SKIN CHANGE RE-DRESSES THE HUD (skinning-§6). The HUD's fonts and bar textures resolve through

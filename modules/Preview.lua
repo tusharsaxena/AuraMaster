@@ -441,10 +441,93 @@ function Preview.EndPass()
     if passDepth == 0 and next(waiting) ~= nil then stepperOf():Start() end
 end
 
---- Empty the queue and cancel the stepper: the stand-down (core/LifecycleSetup.lua).
+-- THE IDLE WARM (PL-R-AuraMaster, the perf audit's fix item 2). Building a placeholder is the
+-- dear half of a dress: a Button, then the style's regions on its first Style.Element. A few seconds
+-- after the world entry, out of combat (LibKa0s-Stepper-1.0's idle queue, once a session), each
+-- container's pool for its current style is filled to its default set and parked, STEP_SLICE
+-- placeholders a step, so test mode on and the picker's open dress frames that already exist.
+-- Containers previewing or queued are left alone, as is a pool already holding enough. A FULL set's
+-- extra placeholders are not warmed: FULL is a rarer switch, and its fill is stepped anyway.
+local warmList, warmAt = {}, 1
+local warmer
+
+--- Build `container`'s placeholders for its current style up to its default set, parked. Answers how
+--- many it built.
+local function warmOne(container)
+    local cfg = container:Cfg()
+    if not cfg or container.previewShown or waiting[container] or container.parked then return 0 end
+    local plan = compilePlan(cfg)
+    local auras = Preview.AurasFor(cfg, plan)
+    local count = #auras
+    local cap = tonumber(cfg.filter and cfg.filter.maxAuras) or 0
+    if cap > 0 and cap < count then count = cap end
+    local pools = container.previewPools
+    if not pools then
+        pools = {}
+        container.previewPools = pools
+    end
+    local style = NS.Style.StyleKey(cfg)
+    local pool = pools[style]
+    if not pool then
+        pool = NS.Pool.New()
+        pools[style] = pool
+    end
+    local free, active = NS.Pool.Counts(pool)
+    if active > 0 or free >= count then return 0 end
+    local make = container.previewFactory or factory(holderOf(container))
+    container.previewFactory = make
+    for _ = 1, count do
+        NS.Style.Element(NS.Pool.Acquire(pool, make), cfg, false, container.classColor)
+    end
+    NS.Pool.ReleaseAll(pool)
+    return count
+end
+
+local function warmStep()
+    local built = 0
+    while warmAt <= #warmList and built < Preview.STEP_SLICE do
+        local container = warmList[warmAt]
+        warmAt = warmAt + 1
+        built = built + warmOne(container)
+    end
+    if warmAt > #warmList then
+        for i = #warmList, 1, -1 do warmList[i] = nil end
+        warmAt = 1
+        return true
+    end
+    return false
+end
+
+--- Start the warm over every container, in registry order: the idle job (Preview.QueueWarm).
+function Preview.StartWarm()
+    if not Stepper then return false end
+    local CM = NS.ContainerManager
+    for i = #warmList, 1, -1 do warmList[i] = nil end
+    warmAt = 1
+    for _, c in ipairs(NS.Database.GetContainers()) do
+        local inst = CM.instances[c.id]
+        if inst then warmList[#warmList + 1] = inst end
+    end
+    warmer = warmer or Stepper:New{ name = "AuraMaster preview warm", step = warmStep,
+        lifecycle = NS.lifecycle, debug = NS.Debug and function(tag, msg) NS.Debug(tag, "%s", msg) end }
+    return warmer:Start()
+end
+
+--- Whether the warm is under way.
+function Preview.Warming() return warmer ~= nil and warmer:IsRunning() end
+
+--- Queue the warm on the library's idle queue (ContainerManager.Init): it runs once a session, a few
+--- seconds after the world entry, out of combat.
+function Preview.QueueWarm()
+    if Stepper and Stepper.WhenIdle then Stepper.WhenIdle("AuraMaster.previewWarm", Preview.StartWarm) end
+end
+
+--- Empty the queue and cancel the steppers, the fill's and the warm's: the stand-down
+--- (core/LifecycleSetup.lua).
 function Preview.CancelFill()
     resetQueue()
     if stepper then stepper:Cancel() end
+    if warmer then warmer:Cancel() end
 end
 
 --- Draw the placeholders for one container, or queue them inside a pass past its slice (THE STEPPED
