@@ -453,6 +453,16 @@ function CM.FlushPending(edge)
     return applied
 end
 
+--- Every container's visibility, once: false when combat deferred part of one (CM.ApplyVisibility).
+local function visibilityLoop()
+    local done = true
+    for _, inst in pairs(CM.instances) do
+        local _, _, deferred = inst:ApplyVisibility()
+        if deferred then done = false end
+    end
+    return done
+end
+
 --- Re-evaluate every container's show ladder (combat started or ended, a master setting changed).
 --- Answers `false` when combat refused part of the pass -- hiding a stood-down container's anchor is
 --- hiding an aura engine's ancestry, which lockdown forbids, so core/LifecycleSetup.lua holds that
@@ -462,12 +472,14 @@ function CM.ApplyVisibility()
     local done = true
     -- One all-container pass: past its first slice, the placeholders are dressed in steps
     -- (modules/Preview.lua, THE STEPPED FILL).
+    -- A container that raises still closes the pass (pcall, the error raised again after EndPass):
+    -- a pass left open would hold the pass depth above 0 for the session, and no later pass would
+    -- arm the stepper (PL-R-AuraMaster review).
     NS.Preview.BeginPass()
-    for _, inst in pairs(CM.instances) do
-        local _, _, deferred = inst:ApplyVisibility()
-        if deferred then done = false end
-    end
+    local ok, res = pcall(visibilityLoop)
     NS.Preview.EndPass()
+    if not ok then error(res, 0) end
+    if res == false then done = false end
     -- Listen for aura changes, or stop, from the lock, test mode and combat state this pass saw.
     if NS.EmptyWatch then NS.EmptyWatch.Sync() end
     if t0 then Perf.Note("visibilityPass", debugprofilestop() - t0) end

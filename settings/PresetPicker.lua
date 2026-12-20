@@ -136,12 +136,16 @@ local pending           -- the open confirm's data ({ run, after }), nil while n
 -- their placeholders land over the next frames (ContainerManager's apply queue, modules/Preview.lua's
 -- stepped fill). Until both are done the status row shows LibKa0s-Widgets-1.0's LoadingState,
 -- watched once a frame by a LibKa0s-Stepper-1.0 stepper that ends when they are.
--- Picks less than PICK_DEBOUNCE seconds after the last preview are folded into one trailing preview
--- of the latest selection, so stepping through the dropdown does not build each preset; the
--- selection itself shows at once. A close drops a pending pick.
-local PICK_DEBOUNCE = 0.15
+-- A pick less than PICK_DEBOUNCE seconds after the last PICK is folded into one trailing preview of
+-- the latest selection, PICK_DEBOUNCE after the last pick, so stepping through the dropdown builds
+-- the first pick and the last one, never those between; the selection itself shows at once. The
+-- window is measured from the last pick, not the last preview (PL-R-AuraMaster review: measured from
+-- the preview, a pick past it previewed at once and canceled the trailing one, so clicks 0.25 s
+-- apart built every preset), and is long enough to hold clicks a quarter second apart. A close drops
+-- a pending pick.
+local PICK_DEBOUNCE = 0.35
 local pickTimer          -- the trailing preview's handle, while picks are being folded
-local lastPreviewAt      -- GetTime() of the last preview this window started
+local lastPickAt         -- GetTime() of the last pick in this window
 local landing            -- the stepper watching a preview land
 
 local function sayGray(msg) NS.Printf("|cff808080%s|r", msg) end
@@ -401,7 +405,7 @@ end
 
 local function preview()
     cancelPick()
-    lastPreviewAt = GetTime()
+    local timer = NS.OpenTimer and NS.OpenTimer("Preset pick", "transition")
     local P = NS.Presets
     local look = (state.sel == "empty") and "bars" or state.look
     local ok, msg, gray = P.BeginPreview(state.sel, look)
@@ -409,12 +413,15 @@ local function preview()
     if NS.GetSetting("locked") then setLock(false) end
     refresh()
     if stillLanding() then watchLanding() end
+    if timer then timer:Done(state.sel) end
 end
 
---- A pick: previewed at once, or, less than PICK_DEBOUNCE after the last preview, folded into one
---- trailing preview of whatever is selected when it fires.
+--- A pick: previewed at once, or, less than PICK_DEBOUNCE after the last pick (or while a trailing
+--- preview is armed), folded into one trailing preview of whatever is selected when it fires.
 local function previewSoon()
-    if lastPreviewAt and GetTime() - lastPreviewAt < PICK_DEBOUNCE and C_Timer and C_Timer.NewTimer then
+    local now, last = GetTime(), lastPickAt
+    lastPickAt = now
+    if (pickTimer or (last and now - last < PICK_DEBOUNCE)) and C_Timer and C_Timer.NewTimer then
         cancelPick()
         pickTimer = C_Timer.NewTimer(PICK_DEBOUNCE, function()
             pickTimer = nil
@@ -806,6 +813,8 @@ end
 --- the containers unlocked. The skin picker goes down first, unmarked, so the two never show at
 --- once; it comes back after the close.
 local function show(firstRun)
+    -- Timed for the debug console (performance-§13): the first open against the open budget.
+    local timer = NS.OpenTimer and NS.OpenTimer("Preset picker")
     local f = Picker.frame or build()
     -- The LOGICAL state (NS.FadeShown): a window fading out counts as closed, so a show then is a
     -- fresh showing that reverses the fade (LibKa0s#98, C5).
@@ -824,6 +833,7 @@ local function show(firstRun)
     if f.Raise then f:Raise() end
     -- A confirm shown before this window stays above it (frame-layering-§4).
     if KC and type(KC.RaiseStaticPopups) == "function" then KC.RaiseStaticPopups() end
+    if timer then timer:Done() end
     return f
 end
 

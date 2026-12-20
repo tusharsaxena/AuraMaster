@@ -20,7 +20,7 @@ engine does the reading, filtering, sorting, layout and timer animation in its o
         │    (a session row stops after the debug line: it sends nothing)
         │    (inside a bulk copy or reset the [Set] line is muted and tallied: one line per act)
         ▼
- 2  ContainerManager (CONFIG_CHANGED listener)                 modules/ContainerManager.lua:998
+ 2  ContainerManager (CONFIG_CHANGED listener)                 modules/ContainerManager.lua:1010
         │  first FontPrimer.PrimeAll: a font no container drew in yet is drawn on a shown frame
         │  the row's effect:  "visibility" → ApplyVisibility now    "none" → nothing
         │  otherwise RequestApply(containerId)   nil = every container
@@ -250,7 +250,7 @@ be dragged", or, before a frame name is set, "Set to a named frame, so it cannot
 
 ## Preview
 
-While previewing, the engine is disabled and `Preview.Show` (`modules/Preview.lua:545`) acquires one
+While previewing, the engine is disabled and `Preview.Show` (`modules/Preview.lua:559`) acquires one
 addon-owned button per placeholder aura from a pool, a child of the container's preview holder (a plain
 frame under the anchor that fades in as the preview goes from hidden to shown and hides at once, TS2-1), dresses it through the same `Style.Element` with
 `engine = false`, fills in the placeholder set for the container (`Preview.AurasFor`: weapon enchants,
@@ -265,7 +265,7 @@ after they were hidden; a visibility pass alone leaves them as they are.
 
 A pass that would dress many placeholders spreads them over frames (the stepped fill): inside
 `Preview.BeginPass` / `Preview.EndPass` the first containers up to `Preview.SYNC_SLICE` placeholders
-are dressed at once and the rest are queued, each with its extent already placed so a follower hangs
+(and at most `Preview.SYNC_CONTAINERS` containers) are dressed at once and the rest are queued, each with its extent already placed so a follower hangs
 right, and a `LibKa0s-Stepper-1.0` stepper dresses `Preview.STEP_SLICE` placeholders a frame. A
 sliced apply pass queues all of its previews (`Preview.QueueAll`). The pools are warmed once a
 session at the idle moment after the world entry (`Preview.QueueWarm`), so a first `/am test`

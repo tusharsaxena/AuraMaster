@@ -233,6 +233,7 @@ Kit.run{
         "test_presetpicker_titlebar",
         "test_presetpicker_selected",
         "test_presetpicker_loading",
+        "test_timing",
         "test_pages_presets",
         "test_perf",
         "test_debuglogsetup",

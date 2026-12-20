@@ -119,3 +119,26 @@ test("preview warm: a container already previewing is left alone, and a stand-do
     assertFalse(NS.Preview.Warming(), "the stand-down's cancel stops the warm too")
     assertEqual(mocks.__fireTimers(), 0, "nothing left armed")
 end)
+
+test("preview warm: a step builds at most STEP_SLICE placeholders", function()
+    local NS, mocks = advanced()
+    local made, most = 0, 0
+    local real = NS.Style.Element
+    NS.Style.Element = function(...) made = made + 1; return real(...) end
+    local S = stepper(mocks)
+    local f = S.__idleFrame
+    f:GetScript("OnEvent")(f, "PLAYER_ENTERING_WORLD")
+    mocks.__now = mocks.__now + S.IDLE_DELAY + 0.1
+    local frames = 0
+    while true do
+        made = 0
+        if frame(mocks) == 0 then break end
+        if made > most then most = made end
+        frames = frames + 1
+        assert(frames < 500, "the warm never finished")
+    end
+    NS.Style.Element = real
+    -- red under: the guard checked before taking a container, a step taking STEP_SLICE - 1 plus a set
+    assertTrue(most > 0, "the warm made something")
+    assertTrue(most <= NS.Preview.STEP_SLICE, "most placeholders made in one step: " .. most)
+end)

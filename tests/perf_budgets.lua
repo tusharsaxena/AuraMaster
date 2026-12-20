@@ -49,22 +49,32 @@
 -- generalTabWindow, generalTabDispelcolors, railFilters, layoutTabLabel and iconsTabBorder, when
 -- the stepped fill moved the picker scenarios' frame creation; generalTabPresets, and
 -- previewWarm20's frames 590 -> 608 with its client calls, when the apply pass went to slices).
+--
+-- RE-PINNED 2026-12-20 (PL-R-AuraMaster review fixes). The picker-pick rows still held the figures
+-- from before ContainerManager.Batch and the apply slices, 2-3x what they measure, so they caught
+-- nothing: every count re-pinned to today's figure. The pick rows time the pick's own frame only;
+-- a 9- or 10-container preview lands over the frames after it, now measured by pickIntermediateLand
+-- and pickHealerLand (appended last). Preview.SYNC_CONTAINERS (4 dressed in a pass's own frame)
+-- moved testModeOn20's dresses to testModeFill20 (its client calls 4,419 -> 5,043) and the warm's
+-- smaller steps moved previewWarm20's steps 7 -> 10. The diagnostics report's timing section moved
+-- reportDiagnostics' lines and calls; filtersTabOverrides', iconsTabTimetext's and pickerReopen's
+-- bytes moved with a rehash.
 
 local CEIL = {
     pickerFirstOpen            = { bytes = 1809300, api = 1894, widgets = 0, frames = 169, engines = 0, dressed = 5 },
     pickerHide                 = { bytes = 200, api = 0, widgets = 0, frames = 0, engines = 0, dressed = 0 },
-    pickerReopen               = { bytes = 51400, api = 218, widgets = 0, frames = 0, engines = 0, dressed = 5 },
-    pickSimpleBars             = { bytes = 1380000, api = 1963, widgets = 0, frames = 136, engines = 4, dressed = 4, containers = 4 },
-    pickIntermediateBars       = { bytes = 2455700, api = 3940, widgets = 0, frames = 131, engines = 9, dressed = 6, containers = 9 },
-    pickHealerBars             = { bytes = 2336000, api = 5028, widgets = 0, frames = 59, engines = 14, dressed = 6, containers = 10 },
-    pickSimpleIcons            = { bytes = 908200, api = 1496, widgets = 0, frames = 75, engines = 4, dressed = 4, containers = 4 },
-    pickIntermediateIcons      = { bytes = 1879900, api = 3192, widgets = 0, frames = 60, engines = 9, dressed = 6, containers = 9 },
-    pickHealerIcons            = { bytes = 2010500, api = 4507, widgets = 0, frames = 14, engines = 14, dressed = 6, containers = 10 },
-    pickEmpty                  = { bytes = 115800, api = 643, widgets = 0, frames = 0, engines = 0, dressed = 0, containers = 0 },
-    applySimple                = { bytes = 244500, api = 588, widgets = 0, frames = 4, engines = 4, dressed = 0 },
+    pickerReopen               = { bytes = 53200, api = 218, widgets = 0, frames = 0, engines = 0, dressed = 0 },
+    pickSimpleBars             = { bytes = 1380000, api = 1565, widgets = 0, frames = 136, engines = 4, dressed = 4, containers = 4 },
+    pickIntermediateBars       = { bytes = 2455700, api = 2138, widgets = 0, frames = 94, engines = 9, dressed = 5, containers = 9 },
+    pickHealerBars             = { bytes = 1277900, api = 1541, widgets = 0, frames = 18, engines = 9, dressed = 0, containers = 10 },
+    pickSimpleIcons            = { bytes = 908200, api = 1098, widgets = 0, frames = 75, engines = 4, dressed = 4, containers = 4 },
+    pickIntermediateIcons      = { bytes = 1879900, api = 1515, widgets = 0, frames = 34, engines = 9, dressed = 5, containers = 9 },
+    pickHealerIcons            = { bytes = 1190900, api = 1512, widgets = 0, frames = 9, engines = 9, dressed = 0, containers = 10 },
+    pickEmpty                  = { bytes = 115800, api = 380, widgets = 0, frames = 0, engines = 0, dressed = 0, containers = 0 },
+    applySimple                = { bytes = 244500, api = 193, widgets = 0, frames = 4, engines = 4, dressed = 0 },
     testModeOn                 = { bytes = 511900, api = 1315, widgets = 0, frames = 0, engines = 0, dressed = 5 },
     testModeOff                = { bytes = 103600, api = 179, widgets = 0, frames = 0, engines = 0, dressed = 0 },
-    testModeFull               = { bytes = 1464000, api = 2164, widgets = 0, frames = 130, engines = 0, dressed = 3 },
+    testModeFull               = { bytes = 1242400, api = 1954, widgets = 0, frames = 110, engines = 0, dressed = 3 },
     aboutFirstOpen             = { bytes = 357200, api = 8, widgets = 33, frames = 0, engines = 0, dressed = 0 },
     generalFirstOpen           = { bytes = 378600, api = 16, widgets = 27, frames = 9, engines = 0, dressed = 0 },
     generalReshow              = { bytes = 1000, api = 7, widgets = 0, frames = 0, engines = 0, dressed = 0 },
@@ -76,7 +86,7 @@ local CEIL = {
     containersFirstOpen        = { bytes = 407300, api = 17, widgets = 33, frames = 9, engines = 0, dressed = 0 },
     containersReshow           = { bytes = 1000, api = 7, widgets = 0, frames = 0, engines = 0, dressed = 0 },
     railFilters                = { bytes = 575000, api = 12, widgets = 40, frames = 4, engines = 0, dressed = 0 },
-    filtersTabOverrides        = { bytes = 245400, api = 2, widgets = 19, frames = 0, engines = 0, dressed = 0 },
+    filtersTabOverrides        = { bytes = 370900, api = 2, widgets = 19, frames = 0, engines = 0, dressed = 0 },
     filtersTabSituations       = { bytes = 379400, api = 2, widgets = 20, frames = 0, engines = 0, dressed = 0 },
     filtersTabGeneral          = { bytes = 380000, api = 2, widgets = 38, frames = 0, engines = 0, dressed = 0 },
     railLayout                 = { bytes = 134700, api = 9, widgets = 11, frames = 0, engines = 0, dressed = 0 },
@@ -92,7 +102,7 @@ local CEIL = {
     barsTabBar                 = { bytes = 785900, api = 20, widgets = 81, frames = 0, engines = 0, dressed = 0 },
     railIcons                  = { bytes = 954200, api = 9, widgets = 27, frames = 0, engines = 0, dressed = 0 },
     iconsTabBorder             = { bytes = 874200, api = 8, widgets = 19, frames = 0, engines = 0, dressed = 0 },
-    iconsTabTimetext           = { bytes = 433000, api = 6, widgets = 43, frames = 0, engines = 0, dressed = 0 },
+    iconsTabTimetext           = { bytes = 1101400, api = 6, widgets = 43, frames = 0, engines = 0, dressed = 0 },
     iconsTabStacktext          = { bytes = 1046200, api = 6, widgets = 37, frames = 0, engines = 0, dressed = 0 },
     iconsTabPandemic           = { bytes = 192600, api = 2, widgets = 18, frames = 0, engines = 0, dressed = 0 },
     iconsTabGeneral            = { bytes = 257100, api = 2, widgets = 25, frames = 0, engines = 0, dressed = 0 },
@@ -102,32 +112,34 @@ local CEIL = {
     textTabPandemic            = { bytes = 138300, api = 2, widgets = 12, frames = 0, engines = 0, dressed = 0 },
     textTabAnimation           = { bytes = 90800, api = 2, widgets = 7, frames = 0, engines = 0, dressed = 0 },
     textTabGeneral             = { bytes = 610100, api = 2, widgets = 64, frames = 0, engines = 0, dressed = 0 },
-    reportDiagnostics          = { bytes = 614800, api = 185, widgets = 0, frames = 18, engines = 0, dressed = 0, lines = 69 },
+    reportDiagnostics          = { bytes = 633400, api = 191, widgets = 0, frames = 18, engines = 0, dressed = 0, lines = 74 },
     reportContainers           = { bytes = 7100, api = 6, widgets = 0, frames = 0, engines = 0, dressed = 0, lines = 5 },
     reportList                 = { bytes = 254400, api = 0, widgets = 0, frames = 0, engines = 0, dressed = 0, lines = 338 },
     reportProfiles             = { bytes = 2100, api = 0, widgets = 0, frames = 0, engines = 0, dressed = 0, lines = 4 },
-    redrawFull                 = { bytes = 437200, api = 656, widgets = 0, frames = 19, engines = 0, dressed = 0 },
+    redrawFull                 = { bytes = 437200, api = 630, widgets = 0, frames = 19, engines = 0, dressed = 0 },
     -- The Advanced preset, 20 containers (PL-R-AuraMaster step 3). Bytes carry 10% here, not 2%:
     -- the pools and the mock's frame registry grow through this section, and a table's rehash lands
     -- in whichever check crosses the size.
-    testModeOn20               = { bytes = 2487900, api = 3553, widgets = 0, frames = 15, engines = 0, dressed = 8 },
-    testModeFill20             = { bytes = 1703200, api = 4419, widgets = 0, frames = 0, engines = 0, dressed = 15, steps = 8 },
-    testModeFull20             = { bytes = 3290000, api = 4043, widgets = 0, frames = 150, engines = 0, dressed = 4 },
+    testModeOn20               = { bytes = 2487900, api = 3378, widgets = 0, frames = 15, engines = 0, dressed = 7 },
+    testModeFill20             = { bytes = 1896700, api = 5043, widgets = 0, frames = 0, engines = 0, dressed = 15, steps = 8 },
+    testModeFull20             = { bytes = 3290000, api = 3630, widgets = 0, frames = 122, engines = 0, dressed = 4 },
     testModeFullFill20         = { bytes = 13845100, api = 19168, widgets = 0, frames = 1173, engines = 0, dressed = 18, steps = 35 },
     testModeOff20              = { bytes = 489000, api = 759, widgets = 0, frames = 0, engines = 0, dressed = 0 },
-    previewWarm20              = { bytes = 5344200, api = 5645, widgets = 0, frames = 621, engines = 0, dressed = 0, steps = 7 },
+    previewWarm20              = { bytes = 5344200, api = 5645, widgets = 0, frames = 621, engines = 0, dressed = 0, steps = 10 },
     pickAdvancedBarsWrite      = { bytes = 2762900, api = 4820, widgets = 0, frames = 102, engines = 0, dressed = 0, containers = 21 },
     pickAdvancedIconsWrite     = { bytes = 1685300, api = 4142, widgets = 0, frames = 0, engines = 0, dressed = 0, containers = 21 },
     applyAdvancedWrite         = { bytes = 2147400, api = 2733, widgets = 0, frames = 102, engines = 0, dressed = 0 },
     redrawFull20               = { bytes = 722100, api = 1663, widgets = 0, frames = 19, engines = 0, dressed = 0 },
     redrawFull20Slices         = { bytes = 2406100, api = 2647, widgets = 0, frames = 0, engines = 0, dressed = 0, steps = 6 },
-    pickAdvancedLand20         = { bytes = 11341100, api = 10363, widgets = 0, frames = 820, engines = 33, dressed = 20, steps = 12 },
+    pickAdvancedLand20         = { bytes = 11341100, api = 10204, widgets = 0, frames = 820, engines = 33, dressed = 20, steps = 12 },
     generalTabSpellcategories  = { bytes = 1542300, api = 99, widgets = 150, frames = 0, engines = 0, dressed = 0 },
     spellCategoryPickLongest   = { bytes = 1860800, api = 132, widgets = 191, frames = 0, engines = 0, dressed = 0 },
     filtersTabCategories       = { bytes = 2692000, api = 2, widgets = 141, frames = 0, engines = 0, dressed = 0 },
     filtersTabHarmfulCategories = { bytes = 1942000, api = 2, widgets = 170, frames = 0, engines = 0, dressed = 0 },
     railBars                   = { bytes = 2156200, api = 27, widgets = 83, frames = 0, engines = 0, dressed = 0 },
     pickerOpen20               = { bytes = 156000, api = 1038, widgets = 0, frames = 0, engines = 0, dressed = 0 },
+    pickIntermediateLand       = { bytes = 2565500, api = 2578, widgets = 0, frames = 132, engines = 9, dressed = 9, steps = 4 },
+    pickHealerLand             = { bytes = 2445100, api = 3603, widgets = 0, frames = 22, engines = 14, dressed = 10, steps = 7 },
 }
 
 return function(Loader, buildMocks)
@@ -397,6 +409,21 @@ return function(Loader, buildMocks)
     H.SelectContainer(firstOf("HARMFUL")); P.rail("filters"); flush()
     tabCheck("filtersTabHarmful", "filters", "Categories", "General")
     railCheck("bars", firstOf("HELPFUL", "bars"))
+
+    -- ── every frame a Healer or Intermediate preview takes to land (PL-R-AuraMaster review) ──
+    -- Healer's 10 containers are more than ContainerManager.APPLY_WHOLE, so its pick's own frame
+    -- (pickHealer<Style> above) holds only the first apply slice: the rest, and every dress, land on
+    -- the frames after it, measured here. Intermediate (9) is sliced the same. Appended last, so the
+    -- rows above keep their byte figures.
+    for _, name in ipairs({ "intermediate", "healer" }) do
+        local key = "pick" .. name:gsub("^%l", string.upper) .. "Land"
+        B:stepped(key, function() flush(); return settled() end, spec(key, {
+            budget = 16, start = function()
+                Presets.BeginPreview("empty", "bars"); drain()
+                Presets.BeginPreview(name, "bars")
+            end }))
+    end
+    Presets.EndPreview(false); drain()
 
     return B, function()
         api.restore()

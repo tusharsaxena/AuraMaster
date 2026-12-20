@@ -97,3 +97,46 @@ test("picker loading: closing the window drops a pending pick", function()
     assertEqual(n.begin, 1, "the pending pick never previewed")
     assertFalse(NS.Presets.IsPreviewing())
 end)
+
+--- A clock the timers follow: C_Timer.NewTimer handles fire once their delay has passed on
+--- `m.__now` (the mock's queue fires whatever is armed, whenever asked).
+local function clocked(m)
+    local armed = {}
+    local real = m.C_Timer.NewTimer
+    m.C_Timer.NewTimer = function(delay, fn)
+        local t = real(delay, function() end)
+        local a = { at = m.__now + delay, fn = fn }
+        local stop = t.Cancel
+        t.Cancel = function(...) a.off = true; return stop(...) end
+        armed[#armed + 1] = a
+        return t
+    end
+    return function(dt)
+        m.__now = m.__now + dt
+        for _, a in ipairs(armed) do
+            if not a.done and not a.off and a.at <= m.__now then
+                a.done = true
+                a.fn()
+            end
+        end
+    end, function() m.C_Timer.NewTimer = real end
+end
+
+for _, gap in ipairs({ 0.1, 0.25 }) do
+    test("picker loading: four picks " .. gap .. " s apart build the first and the last only", function()
+        local _, m, f, n = shown()
+        local advance, restore = clocked(m)
+        drain(m)
+        advance(1)
+        for i, name in ipairs({ "simple", "intermediate", "healer", "advanced" }) do
+            if i > 1 then advance(gap) end
+            f.dd.onSelect(name)
+        end
+        advance(1)
+        restore()
+        drain(m)
+        -- red under: the window measured from the last preview, so a pick past it previewed at once
+        assertEqual(n.begin, 2, "the first pick, then one trailing preview")
+        assertEqual(n.last, "advanced", "of the last pick")
+    end)
+end

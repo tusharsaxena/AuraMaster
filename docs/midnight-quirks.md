@@ -554,7 +554,7 @@ placeholder hang on an unlocked container, and is accepted.
 nor secrecy in either setter and both end in `UpdateAllAuras`, so the switch runs in combat. It runs at
 every build and update, on `PLAYER_TARGET_CHANGED` and `PLAYER_FOCUS_CHANGED` before the refresh, and
 on `UNIT_FACTION` and `UNIT_FLAGS` for `target`, `focus` and `player` (`CM.ApplyViews`,
-`modules/ContainerManager.lua:519`), which catches duels, mind control and an NPC turning hostile.
+`modules/ContainerManager.lua:531`), which catches duels, mind control and an NPC turning hostile.
 A Situations write switches the view the same way, at once (the rows' `view` effect). A move logs
 `[Filter] <container>: spell lists off, every aura (NPC; unit cannot be assisted)` or `... on ...`,
 and `/am diagnostics` prints each container's mode, view and situation. The Filters section says so four times: the

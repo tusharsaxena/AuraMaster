@@ -22,15 +22,15 @@ marked as such rather than listed as a requirement.
   container engine: `CM.Init` asks
   `Compat.EnsureAuraContainer` (`core/Compat.lua:92`), which loads Blizzard's on-demand aura
   container and then checks for it (`Compat.HasAuraContainer`, `core/Compat.lua:83`). On a client
-  without it, `CM.Init` prints a one-line notice (`modules/ContainerManager.lua:1062`) and draws
+  without it, `CM.Init` prints a one-line notice (`modules/ContainerManager.lua:1074`) and draws
   nothing.
 - **Large data: none** (performance-§14). Aura Master reads neither ForeverDB nor QuestieDB and
   schedules no large load. Its one on-demand load is Blizzard's own `Blizzard_AuraContainer`, which
-  `CM.Init` (`modules/ContainerManager.lua:1061`) asks for through `Compat.EnsureAuraContainer` at
+  `CM.Init` (`modules/ContainerManager.lua:1073`) asks for through `Compat.EnsureAuraContainer` at
   `addon:OnEnable` (`core/AuraMaster.lua:57`), under the login loading screen. Its embedded data
   (`defaults/*.lua`, about 360 KB of source) parses at load; each client keeps only its own seed
   tables after the selectors run. The placeholder pools are built later, in steps, once the world
-  is idle (`Preview.QueueWarm`, `modules/Preview.lua:531`), never in the login or world-entry
+  is idle (`Preview.QueueWarm`, `modules/Preview.lua:545`), never in the login or world-entry
   frame. `tests/run.lua` declares the kit's `test_foreverdb_loads` suite (`tests/run.lua:254`).
 - **No deprecated API fallback.** `NS.Meta` (`core/EnvSetup.lua:24`) reads the TOC through
   `LibKa0s-Env-1.0`, or through `C_AddOns.GetAddOnMetadata` when the library is absent. It never

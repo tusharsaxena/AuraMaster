@@ -164,7 +164,11 @@ function Presets.Apply(name, look, mode)
         if not ok then return nil, msg, mgray end
         debug("apply %s ended the preview up first", tostring(name))
     end
-    return write(name, look, mode)
+    -- Timed for the debug console (performance-§13): the write's own frame; the applies land after.
+    local timer = NS.OpenTimer and NS.OpenTimer("Preset apply", "transition")
+    local ok, msg, wgray = write(name, look, mode)
+    if timer then timer:Done(name) end
+    return ok, msg, wgray
 end
 
 -- ---------------------------------------------------------------------------

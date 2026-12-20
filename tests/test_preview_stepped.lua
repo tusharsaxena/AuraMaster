@@ -142,3 +142,57 @@ test("preview stepped: a stand-down cancels the stepper", function()
     assertEqual(NS.Preview.Queued(), 0)
     assertEqual(mocks.__fireTimers(), 0, "no step is left armed")
 end)
+
+test("preview stepped: a queued container's strips span its placeholder block, in the pass and once dressed", function()
+    local NS, mocks = advanced()
+    NS.Preview.SetTestMode(true, "test")
+    local checked = 0
+    local function check(when)
+        for _, inst in pairs(NS.ContainerManager.instances) do
+            local ext, block = inst.stripExtent, inst.previewExtent
+            if ext and ext.placed and block and block.placed and inst.testStripShown then
+                if NS.Preview.IsQueued(inst) then checked = checked + 1 end
+                -- red under: a queued container measured against Anchors.RowSpan (no block yet)
+                assertEqual(ext.span, block.width, when .. ": container " .. tostring(inst.id) .. " strip spans its block")
+            end
+        end
+    end
+    local queued = NS.Preview.Queued()
+    assertTrue(queued > 0)
+    check("in the pass")
+    drain(mocks)
+    check("once dressed")
+    assertTrue(checked > 0, "some queued container's strips were checked")
+end)
+
+test("preview stepped: a container that raises in a visibility pass still closes the pass", function()
+    local NS, mocks = advanced()
+    local _, victim = next(NS.ContainerManager.instances)
+    local real = victim.ApplyVisibility
+    victim.ApplyVisibility = function() error("boom", 0) end
+    local ok, err = pcall(NS.Preview.SetTestMode, true, "test")
+    victim.ApplyVisibility = real
+    assertFalse(ok, "the error still reaches the caller")
+    assertEqual(err, "boom")
+    NS.Preview.SetTestMode(false, "test")
+    drain(mocks)
+    NS.Preview.SetTestMode(true, "test")
+    -- red under: the pass depth left above 0, so EndPass never arms the stepper again
+    drain(mocks)
+    local shown, want = shownCount(NS)
+    assertEqual(shown, want, "the next test mode start dresses every container")
+    assertEqual(NS.Preview.Queued(), 0)
+end)
+
+test("preview stepped: the switch's own frame dresses at most SYNC_CONTAINERS containers", function()
+    local NS, mocks = advanced()
+    local before = NS.Preview.dresses
+    NS.Preview.SetTestMode(true, "test")
+    local cap = NS.Preview.SYNC_CONTAINERS
+    -- red under: no container cap, the 20-container switch frame dressing 7 (21-26 ms headless)
+    assertTrue(type(cap) == "number" and cap >= 1, "a container cap on the inline slice")
+    assertTrue(NS.Preview.dresses - before <= cap, "dressed in the frame: " .. (NS.Preview.dresses - before))
+    drain(mocks)
+    local shown, want = shownCount(NS)
+    assertEqual(shown, want)
+end)

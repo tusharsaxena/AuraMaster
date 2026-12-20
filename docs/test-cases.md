@@ -1730,7 +1730,7 @@ Total.
 - preview: a parked container hides its placeholders
 - preview: test mode and the unlocked strips never draw the player's real name or realm (LibKa0s#138)
 
-### test_preview_stepped.lua (7)
+### test_preview_stepped.lua (10)
 
 - preview stepped: test mode on dresses one slice in its frame and the rest a step a frame
 - preview stepped: a queued container already has its extent, so what hangs from it is placed at once
@@ -1739,13 +1739,17 @@ Total.
 - preview stepped: a part-dressed FULL container shows only once its last placeholder is placed
 - preview stepped: the four starters still dress in the switch's own frame
 - preview stepped: a stand-down cancels the stepper
+- preview stepped: a queued container's strips span its placeholder block, in the pass and once dressed
+- preview stepped: a container that raises in a visibility pass still closes the pass
+- preview stepped: the switch's own frame dresses at most SYNC_CONTAINERS containers
 
-### test_preview_warm.lua (4)
+### test_preview_warm.lua (5)
 
 - preview warm: the idle moment builds every container's placeholder pool, in steps
 - preview warm: test mode on after the warm builds no placeholder
 - preview warm: combat holds the warm, and it goes on when combat ends
 - preview warm: a container already previewing is left alone, and a stand-down cancels the warm
+- preview warm: a step builds at most STEP_SLICE placeholders
 
 ### test_preview_currency.lua (3)
 
@@ -2951,13 +2955,23 @@ Total.
 - preset picker selected: Azeroth's selection is Ka0s Default's gold, and it follows a new pick
 - preset picker selected: the picker's rows carry no value color for the selection to fight
 
-### test_presetpicker_loading.lua (5)
+### test_presetpicker_loading.lua (7)
 
 - picker loading: a pick shows the loading state until the preview has landed
 - picker loading: Apply while the preview lands keeps it, and the containers still finish
 - picker loading: picks faster than the debounce fold into one trailing preview of the last
 - picker loading: a pick after the debounce window previews at once
 - picker loading: closing the window drops a pending pick
+- picker loading: four picks 0.1 s apart build the first and the last only
+- picker loading: four picks 0.25 s apart build the first and the last only
+
+### test_timing.lua (5)
+
+- timing: NS.OpenTimer judges a label's first time as an open, later ones as transitions
+- timing: the picker's open and a pick each write a timing line
+- timing: test mode on, FULL and off, and a preset Apply each write a timing line
+- timing: a test-mode call that switches nothing writes no line
+- timing: the long-frame watch is wanted and the diagnostics report carries a timing section
 
 ### test_pages_presets.lua (12)
 
@@ -3268,8 +3282,8 @@ Total.
 | test_style_text_autosize.lua | 18 |
 | test_style_text_glow.lua | 27 |
 | test_preview.lua | 38 |
-| test_preview_stepped.lua | 7 |
-| test_preview_warm.lua | 4 |
+| test_preview_stepped.lua | 10 |
+| test_preview_warm.lua | 5 |
 | test_preview_currency.lua | 3 |
 | test_render_coverage.lua | 3 |
 | test_blizzardframes.lua | 8 |
@@ -3333,7 +3347,8 @@ Total.
 | test_fade.lua | 14 |
 | test_presetpicker_titlebar.lua | 12 |
 | test_presetpicker_selected.lua | 3 |
-| test_presetpicker_loading.lua | 5 |
+| test_presetpicker_loading.lua | 7 |
+| test_timing.lua | 5 |
 | test_pages_presets.lua | 12 |
 | test_perf.lua | 8 |
 | test_debuglogsetup.lua | 9 |
@@ -3354,4 +3369,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2712** |
+| **Total** | **2723** |

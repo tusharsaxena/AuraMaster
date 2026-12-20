@@ -79,7 +79,11 @@ function Preview.SetTestMode(on, why, full)
     if moved then
         NS.State.testMode = on
         if why and NS.Debug then NS.Debug("Preview", "test mode %s (%s)", modeWord(on, full), why) end
+        -- Timed for the debug console (performance-§13): the switch's own frame, the visibility
+        -- pass and the first slice of the stepped fill.
+        local timer = NS.OpenTimer and NS.OpenTimer("Test mode " .. (full and "full" or on and "on" or "off"), "transition")
         NS.bus:SendMessage(NS.MSG.VISIBILITY_CHANGED)
+        if timer then timer:Done() end
     end
     local H = NS.Helpers
     if H and H.RefreshScalars then H.RefreshScalars() end
@@ -303,12 +307,17 @@ end
 -- Preview.CancelFill empties it outright.
 Preview.SYNC_SLICE = 24
 Preview.STEP_SLICE = 12
+-- And at most this many containers in the pass's own frame, whatever their sets hold: on Advanced
+-- (20 containers, 3-4 placeholders each) a slice of 24 alone dressed 7 on top of the 20-container
+-- visibility pass, 21-26 ms headless against the 16 ms transition budget (PL-R-AuraMaster review).
+-- The four starters still dress in the switch's own frame.
+Preview.SYNC_CONTAINERS = 4
 -- How many container dresses ran this session: what tests/perf_budgets.lua counts per frame.
 Preview.dresses = 0
 
 local Stepper = LibStub and LibStub("LibKa0s-Stepper-1.0", true)
--- Pass depth, and the placeholders the outermost pass has dressed in its frame.
-local passDepth, slice = 0, 0
+-- Pass depth, and the placeholders and containers the outermost pass has dressed in its frame.
+local passDepth, slice, sliceN = 0, 0, 0
 -- The queue: containers in the order they asked, a set of those still waiting, and the read head.
 local queue, waiting, head = {}, {}, 1
 local stepper
@@ -434,7 +443,7 @@ end
 --- Open an all-container pass: the slice count starts again. Passes nest (an apply inside a
 --- visibility pass); the outermost one counts.
 function Preview.BeginPass()
-    if passDepth == 0 then slice = 0 end
+    if passDepth == 0 then slice, sliceN = 0, 0 end
     passDepth = passDepth + 1
 end
 
@@ -462,8 +471,8 @@ local warmList, warmAt = {}, 1
 local warmer
 
 --- Build `container`'s placeholders for its current style up to its default set, parked. Answers how
---- many it built.
-local function warmOne(container)
+--- many it built, or nil, building nothing, when that set is more than `room` (the step's room left).
+local function warmOne(container, room)
     local cfg = container:Cfg()
     if not cfg or container.previewShown or waiting[container] or container.parked then return 0 end
     local plan = compilePlan(cfg)
@@ -484,6 +493,7 @@ local function warmOne(container)
     end
     local free, active = NS.Pool.Counts(pool)
     if active > 0 or free >= count then return 0 end
+    if count > room then return nil end
     local make = container.previewFactory or factory(holderOf(container))
     container.previewFactory = make
     for _ = 1, count do
@@ -495,10 +505,14 @@ end
 
 local function warmStep()
     local built = 0
+    -- A set is taken only while it fits the step's room (PL-R-AuraMaster review: checking `built`
+    -- alone let a step take STEP_SLICE - 1 and then a whole set); a step's first set always goes.
     while warmAt <= #warmList and built < Preview.STEP_SLICE do
-        local container = warmList[warmAt]
+        local room = built > 0 and Preview.STEP_SLICE - built or math.huge
+        local n = warmOne(warmList[warmAt], room)
+        if not n then break end
         warmAt = warmAt + 1
-        built = built + warmOne(container)
+        built = built + n
     end
     if warmAt > #warmList then
         for i = #warmList, 1, -1 do warmList[i] = nil end
@@ -550,13 +564,14 @@ function Preview.Show(container)
     local plan = compilePlan(cfg)
     local count = placeholderCount(cfg, plan)
     if passDepth > 0 and Stepper then
-        if slice == math.huge or (slice > 0 and slice + count > Preview.SYNC_SLICE) then
+        if slice == math.huge or (slice > 0 and (slice + count > Preview.SYNC_SLICE
+            or sliceN >= Preview.SYNC_CONTAINERS)) then
             waiting[container] = true
             queue[#queue + 1] = container
             Preview.Extent(container, count)
             return
         end
-        slice = slice + count
+        slice, sliceN = slice + count, sliceN + 1
     end
     dress(container, cfg, plan, count)
 end
