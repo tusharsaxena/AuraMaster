@@ -108,6 +108,19 @@ if not lib then
             end
             return n
         end,
+        -- A long report's stepped fill (DebugLogDiagnostics 18, LibKa0s v1.137.0): no console,
+        -- so no fill is pending and the cancel drops 0 lines, as the library counts.
+        CancelReport    = function() return 0 end,
+        -- The open timer and the long-frame watcher (DebugLogTiming 1, LibKa0s v1.137.0). With no
+        -- console there is nowhere to log a timing, so a timer is inert (Mark and Done answer
+        -- nothing), the list is empty and the diagnostics section adds no line.
+        OpenTimer       = function()
+            return { Mark = function() end, Done = function() return nil end }
+        end,
+        TimingNote      = function() end,
+        Timings         = function() return {} end,
+        TimingSection   = function() end,
+        WatchLongFrames = function() end,
         Serialize       = function(_, v)
             return { NS.SafeToString(type(v) == "table" and "<table>" or v) }
         end,

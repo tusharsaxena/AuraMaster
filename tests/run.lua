@@ -245,5 +245,6 @@ Kit.run{
         { name = "test_skin_switch", dir = "tests/_kit/" },
         { name = "test_client_globals", dir = "tests/_kit/" },
         { name = "test_toc_paths", dir = "tests/_kit/" },
+        { name = "test_foreverdb_loads", dir = "tests/_kit/" },
     },
 }
