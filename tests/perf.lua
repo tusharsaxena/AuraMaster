@@ -4,9 +4,14 @@
 --
 -- DELIBERATELY OUTSIDE THE GREEN GATE. `lua tests/run.lua` does not invoke this, and no commit
 -- depends on it; the vendored tests/_kit/run-automated-tests.sh records it as the non-gating `perf`
--- suite. Wall-clock numbers on a developer machine are printed for orientation only.
+-- suite. Wall-clock numbers of the combat scenarios are printed for orientation only.
 --
--- What it ASSERTS is the deterministic half: how many times the aura engine is called, how many
+-- Below the combat scenarios, tests/perf_budgets.lua holds the windows, settings pages, mode starts
+-- and report verbs to the owner's frame budgets (performance-§13) through the kit's
+-- tests/_kit/perf_budget.lua: wall clock against the budget times the kit's machine factor, and the
+-- deterministic figures against measured ceilings. A breach there fails the run as an assertion does.
+--
+-- What the combat half ASSERTS is the deterministic half: how many times the aura engine is called, how many
 -- apply passes a burst of changes costs, and that a dormant probe changes neither the calls nor the
 -- allocation of a pass compared with the same code with no probe at all. Loops run with the GC
 -- stopped and the engine mock counting calls without logging them, so bytes/iter is the addon's own
@@ -369,6 +374,13 @@ if failed > 0 then
     for _, f in ipairs(failures) do print("  - " .. f) end
 end
 
+-- ── frame budgets (performance-§13, LibKa0s#149) ────────────────────────────────────────────
+-- The windows, settings pages, mode starts and report verbs, each held to the owner's frame budgets
+-- on an environment of its own: tests/perf_budgets.lua. A breach fails the run like an assertion.
+print()
+local _, finishBudgets = dofile("tests/perf_budgets.lua")(Loader, buildMocks)
+local budgetOver = finishBudgets()
+
 if opts.out then
     local buckets = {}
     for _, r in ipairs(results) do
@@ -396,4 +408,4 @@ if opts.out then
     print("wrote " .. opts.out)
 end
 
-os.exit(failed == 0 and 0 or 1)
+os.exit((failed == 0 and budgetOver == 0) and 0 or 1)

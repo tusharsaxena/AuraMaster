@@ -243,6 +243,42 @@ makes and does none of Blizzard's work. So the runner measures this addon's Lua 
 makes, and nothing about gathering, sorting, drawing or animating auras. That half is only visible in
 game, in the frame-time arms.
 
+## Frame budgets
+
+`tests/perf.lua` ends with the frame-budget scenarios of `tests/perf_budgets.lua` (performance-§13,
+LibKa0s#149). They run on an environment of their own, the four starters
+(`tests/starters_fixture.lua`) with the first-run picker already seen and Ka0s Default worn, so
+nothing the combat scenarios leave behind (the text glow, a changed duration mode, the unlock) moves
+them. Every check goes through the kit's `tests/_kit/perf_budget.lua` and prints one `budget:` line;
+any breach fails the run as an assertion does.
+
+- **Wall clock** (`ms`, the largest iteration) is held to the owner's budgets times the kit's machine
+  factor (2, `KA0S_PERF_FACTOR` widens it): a window's first open 50 ms, a transition or repaint
+  16 ms, any other frame 16 ms.
+- **The deterministic figures** are held strictly to the `CEIL` table, the figures measured when the
+  scenario was added on both kit profiles (the larger) plus about 2%: bytes allocated (gross, the
+  collector stopped), client API calls, AceGUI widgets acquired, frames created, aura engines built,
+  containers dressed in test mode, and per scenario the containers a preset wrote or the report lines
+  a verb wrote. A count that has to grow moves its row in the same commit, and the commit says why.
+- Each timed body ends with the mock's timer flush, so what a message or a coalesced pass defers to
+  the next frame is charged to the check that caused it. The AceGUI is the kit's mock and the aura
+  engine a recorder, so the ms is this addon's Lua alone; the widget, frame and dressed counts carry
+  the in-client cost.
+
+| Area | Checks |
+|---|---|
+| Preset picker | `pickerFirstOpen` (turns test mode on), `pickerHide`, `pickerReopen`; the picks Simple, Intermediate and Healer in each style and Empty (`pick<Preset><Style>`), each from Empty; `applySimple` over the starters |
+| Test mode | `testModeOn`, `testModeOff`, `testModeFull` on the four starters (`/am test on`, `off`, `full`) |
+| Settings pages | `aboutFirstOpen`; `generalFirstOpen`, `generalReshow` and every General tab but Spell categories (`generalTab<Tab>`); `containersFirstOpen`, `containersReshow`; the rail to Filters, Layout, Icons and Text (`rail<Section>`) and every tab of those sections and of Bars (`<section>Tab<Tab>`) but Filters → Categories |
+| Report verbs | `reportDiagnostics`, `reportContainers`, `reportList`, `reportProfiles` (bare `/am profile`) |
+| All-container pass | `redrawFull` (`/am redraw full`; a skin change runs the same pass) at four containers |
+
+**Not yet covered**, because the 2026-12-19 perf audit ranks them over budget and the budget runner
+has no expected-over marker: the Advanced preset's previews and Apply, test mode and FULL at 20
+containers, the all-container pass at 20, General → Spell categories, Filters → Categories and the
+rail to Bars. They land with their fixes. Nothing in the addon is stepped yet, so there is no
+`B:stepped` check.
+
 ## Complexity
 
 The static half of "what does it cost" — where the code is getting hard to change — is the `lizard`

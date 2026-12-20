@@ -1,0 +1,285 @@
+-- tests/perf_budgets.lua -- the frame-budget scenarios of tests/perf.lua (performance-§13,
+-- LibKa0s#149), on an environment of their own.
+--
+-- Not a suite (tests/run.lua does not list it): tests/perf.lua calls it after its combat scenarios
+-- and before its record, and folds the breach count into its exit code. It builds a FRESH
+-- environment through perf.lua's one Loader and mock builder (the combat scenarios leave the text
+-- glow on, a duration mode changed and the containers unlocked), on the harness's four starters
+-- (tests/starters_fixture.lua), the first-run picker already seen and Ka0s Default worn, as
+-- tests/fresh_env.lua builds one.
+--
+-- Every check goes through the kit's tests/_kit/perf_budget.lua and prints one `budget:` line. Wall
+-- clock (`ms`, the largest iteration) is held to the owner's budgets times the kit's machine factor:
+-- first open 50 ms, a transition or repaint 16 ms, any other frame 16 ms. The deterministic figures
+-- are held strictly to CEIL: bytes allocated (gross, the collector stopped), client API calls,
+-- AceGUI widgets acquired, frames created, and per scenario the placeholders dressed, the
+-- containers or the report lines it wrote. The AceGUI is the kit's MOCK and Blizzard's aura engine a
+-- recorder, so the ms is this addon's Lua alone; the widget and placeholder counts carry the
+-- in-client cost (01_AUDIT's estimates rest on them), and a count that grows is the regression this
+-- file exists to catch. Each check's timed body ends with the mock's timer flush, so the work a
+-- message or a coalesced pass defers to the next frame is charged to the check that caused it.
+--
+-- WHAT IS COVERED, by the audit's rows (inputs/audit/AuraMaster.md, 2026-12-19):
+--   W1/W4  the first-run Preset picker: first open (which turns test mode on), hide, re-open;
+--   W2     the picker's previews at four containers' worth: Simple, Intermediate and Healer in each
+--          style, and Empty;
+--   W3     Apply of the Simple preset;
+--   W5-W7  test mode on, FULL and off, on the four starters (`/am test`, `/am test full`);
+--   S1-S8  the General page (first draw, each tab but Spell categories), the Containers page (first
+--          draw, the rail to Filters, Layout, Icons and Text, and each tab of those sections and of
+--          Bars), the About page, the Filters Overrides and Situations tabs;
+--   the report verbs that walk SavedVariables: `/am diagnostics`, `/am containers`, `/am list` and
+--   `/am profile` (bare: the profile list); and `/am redraw full`, the all-container pass, at four.
+-- NOT YET, because the audit ranks them over budget and the runner has no expected-over marker:
+-- the Advanced previews and Apply, test mode at 20 containers and FULL at 20, the all-container
+-- pass at 20, General -> Spell categories, Filters -> Categories and the rail to Bars. They land
+-- with their fixes (PL-R-AuraMaster step 3). Nothing in the addon is stepped yet, so there is no
+-- B:stepped check.
+--
+-- THE CEILINGS: measured 2026-12-20 on both kit profiles, the larger of the two, plus about 2%,
+-- rounded up (a byte ceiling never below 200). A count that has to grow moves its row in the same
+-- commit, and the commit says why.
+
+local CEIL = {
+    pickerFirstOpen            = { bytes = 1809300, api = 1894, widgets = 0, frames = 169, engines = 0, dressed = 5 },
+    pickerHide                 = { bytes = 200, api = 0, widgets = 0, frames = 0, engines = 0, dressed = 0 },
+    pickerReopen               = { bytes = 51400, api = 218, widgets = 0, frames = 0, engines = 0, dressed = 5 },
+    pickSimpleBars             = { bytes = 1380000, api = 1963, widgets = 0, frames = 136, engines = 4, dressed = 4, containers = 4 },
+    pickIntermediateBars       = { bytes = 3333400, api = 5046, widgets = 0, frames = 255, engines = 9, dressed = 9, containers = 9 },
+    pickHealerBars             = { bytes = 2773400, api = 6340, widgets = 0, frames = 102, engines = 14, dressed = 10, containers = 10 },
+    pickSimpleIcons            = { bytes = 908200, api = 1496, widgets = 0, frames = 75, engines = 4, dressed = 4, containers = 4 },
+    pickIntermediateIcons      = { bytes = 2532100, api = 3847, widgets = 0, frames = 146, engines = 9, dressed = 9, containers = 9 },
+    pickHealerIcons            = { bytes = 2341100, api = 5273, widgets = 0, frames = 44, engines = 14, dressed = 10, containers = 10 },
+    pickEmpty                  = { bytes = 115800, api = 643, widgets = 0, frames = 0, engines = 0, dressed = 0, containers = 0 },
+    applySimple                = { bytes = 244500, api = 588, widgets = 0, frames = 4, engines = 4, dressed = 0 },
+    testModeOn                 = { bytes = 511900, api = 1315, widgets = 0, frames = 0, engines = 0, dressed = 5 },
+    testModeOff                = { bytes = 103600, api = 179, widgets = 0, frames = 0, engines = 0, dressed = 0 },
+    testModeFull               = { bytes = 2756800, api = 4098, widgets = 0, frames = 248, engines = 0, dressed = 5 },
+    aboutFirstOpen             = { bytes = 315400, api = 8, widgets = 33, frames = 0, engines = 0, dressed = 0 },
+    generalFirstOpen           = { bytes = 378600, api = 16, widgets = 27, frames = 9, engines = 0, dressed = 0 },
+    generalReshow              = { bytes = 1000, api = 7, widgets = 0, frames = 0, engines = 0, dressed = 0 },
+    generalTabPresets          = { bytes = 287300, api = 2, widgets = 24, frames = 0, engines = 0, dressed = 0 },
+    generalTabDispelcolors     = { bytes = 317200, api = 2, widgets = 22, frames = 0, engines = 0, dressed = 0 },
+    generalTabWindow           = { bytes = 104100, api = 2, widgets = 8, frames = 0, engines = 0, dressed = 0 },
+    generalTabAppearance       = { bytes = 510000, api = 2, widgets = 49, frames = 0, engines = 0, dressed = 0 },
+    generalTabMastercontrols   = { bytes = 287700, api = 2, widgets = 25, frames = 0, engines = 0, dressed = 0 },
+    containersFirstOpen        = { bytes = 407300, api = 17, widgets = 33, frames = 9, engines = 0, dressed = 0 },
+    containersReshow           = { bytes = 1000, api = 7, widgets = 0, frames = 0, engines = 0, dressed = 0 },
+    railFilters                = { bytes = 438200, api = 12, widgets = 40, frames = 4, engines = 0, dressed = 0 },
+    filtersTabOverrides        = { bytes = 245400, api = 2, widgets = 19, frames = 0, engines = 0, dressed = 0 },
+    filtersTabSituations       = { bytes = 379400, api = 2, widgets = 20, frames = 0, engines = 0, dressed = 0 },
+    filtersTabGeneral          = { bytes = 380000, api = 2, widgets = 38, frames = 0, engines = 0, dressed = 0 },
+    railLayout                 = { bytes = 134700, api = 9, widgets = 11, frames = 0, engines = 0, dressed = 0 },
+    layoutTabPositionandgrowth = { bytes = 310700, api = 2, widgets = 30, frames = 0, engines = 0, dressed = 0 },
+    layoutTabMouse             = { bytes = 540600, api = 2, widgets = 20, frames = 0, engines = 0, dressed = 0 },
+    layoutTabLabel             = { bytes = 445400, api = 6, widgets = 36, frames = 0, engines = 0, dressed = 0 },
+    layoutTabScaleandstrata    = { bytes = 105200, api = 2, widgets = 9, frames = 0, engines = 0, dressed = 0 },
+    barsTabNametext            = { bytes = 384200, api = 6, widgets = 37, frames = 0, engines = 0, dressed = 0 },
+    barsTabTimetext            = { bytes = 439300, api = 6, widgets = 43, frames = 0, engines = 0, dressed = 0 },
+    barsTabStacktext           = { bytes = 384100, api = 6, widgets = 37, frames = 0, engines = 0, dressed = 0 },
+    barsTabIcon                = { bytes = 315000, api = 8, widgets = 30, frames = 0, engines = 0, dressed = 0 },
+    barsTabPandemic            = { bytes = 198900, api = 2, widgets = 18, frames = 0, engines = 0, dressed = 0 },
+    barsTabBar                 = { bytes = 785900, api = 20, widgets = 81, frames = 0, engines = 0, dressed = 0 },
+    railIcons                  = { bytes = 954200, api = 9, widgets = 27, frames = 0, engines = 0, dressed = 0 },
+    iconsTabBorder             = { bytes = 205700, api = 8, widgets = 19, frames = 0, engines = 0, dressed = 0 },
+    iconsTabTimetext           = { bytes = 433000, api = 6, widgets = 43, frames = 0, engines = 0, dressed = 0 },
+    iconsTabStacktext          = { bytes = 1046200, api = 6, widgets = 37, frames = 0, engines = 0, dressed = 0 },
+    iconsTabPandemic           = { bytes = 192600, api = 2, widgets = 18, frames = 0, engines = 0, dressed = 0 },
+    iconsTabGeneral            = { bytes = 257100, api = 2, widgets = 25, frames = 0, engines = 0, dressed = 0 },
+    railText                   = { bytes = 645100, api = 9, widgets = 66, frames = 0, engines = 0, dressed = 0 },
+    textTabText                = { bytes = 573200, api = 6, widgets = 59, frames = 0, engines = 0, dressed = 0 },
+    textTabIcon                = { bytes = 100400, api = 2, widgets = 8, frames = 0, engines = 0, dressed = 0 },
+    textTabPandemic            = { bytes = 138300, api = 2, widgets = 12, frames = 0, engines = 0, dressed = 0 },
+    textTabAnimation           = { bytes = 90800, api = 2, widgets = 7, frames = 0, engines = 0, dressed = 0 },
+    textTabGeneral             = { bytes = 610100, api = 2, widgets = 64, frames = 0, engines = 0, dressed = 0 },
+    reportDiagnostics          = { bytes = 614800, api = 185, widgets = 0, frames = 18, engines = 0, dressed = 0, lines = 69 },
+    reportContainers           = { bytes = 7100, api = 6, widgets = 0, frames = 0, engines = 0, dressed = 0, lines = 5 },
+    reportList                 = { bytes = 254400, api = 0, widgets = 0, frames = 0, engines = 0, dressed = 0, lines = 338 },
+    reportProfiles             = { bytes = 2100, api = 0, widgets = 0, frames = 0, engines = 0, dressed = 0, lines = 4 },
+    redrawFull                 = { bytes = 437200, api = 656, widgets = 0, frames = 19, engines = 0, dressed = 0 },
+}
+
+return function(Loader, buildMocks)
+    local PB = dofile("tests/_kit/perf_budget.lua")
+    local wearKa0s = dofile("tests/wear_ka0s.lua")
+    local pages = dofile("tests/page_helpers.lua")
+
+    local mocks, NS = buildMocks(), {}
+    rawset(_G, "AuraMasterDB", nil)
+    -- Frames created: CreateFrame wrapped before the files load, so a file that captures it at load
+    -- time captures the counting one. The wrapper allocates nothing per call.
+    local framesMade = 0
+    do
+        local real = mocks.CreateFrame
+        mocks.CreateFrame = function(...) framesMade = framesMade + 1; return real(...) end
+    end
+    Loader.loadAll(Loader.xmlFiles("libs/LibKa0s/LibKa0s.xml"), NS, mocks)
+    Loader.loadAll(Loader.tocFiles("AuraMaster.toc"), NS, mocks)
+    dofile("tests/starters_fixture.lua").install(NS)
+    NS.addon:OnInitialize()
+    -- The picker is measured below on its own open, not on the first-run showing at login.
+    NS.Presets.MarkPickerSeen()
+    if NS.db.profile.skin then NS.db.profile.skin.pickerSeen = true end
+    NS.addon:OnEnable()
+    mocks.__fireTimers()
+    wearKa0s(NS, mocks)
+
+    local AceGUI = mocks.LibStub("AceGUI-3.0", true)
+    local P = pages(NS, mocks)
+    local H = NS.Helpers
+
+    -- Report lines: every line a `D:Report` body writes, counted on the way to the real writer.
+    local reportLines = 0
+    do
+        local D = NS.DebugLog
+        local real = D.Report
+        D.Report = function(self, cat, title, fn, ...)
+            return real(self, cat, title, function(out, ...)
+                return fn(function(line, ...) reportLines = reportLines + 1; return out(line, ...) end, ...)
+            end, ...)
+        end
+    end
+    -- Chat lines (the schema CLI prints `/am list` to chat), and the slash verbs kept quiet.
+    local chatLines = 0
+    rawset(mocks.DEFAULT_CHAT_FRAME, "AddMessage", function() chatLines = chatLines + 1 end)
+
+    -- Placeholders dressed: every Preview.Show's dress of a container, counted by the elements it
+    -- placed. Read off the module's own seam at call time.
+    local dressed = 0
+    do
+        local Preview = NS.Preview
+        local real = Preview.Show
+        Preview.Show = function(container, ...)
+            dressed = dressed + 1
+            return real(container, ...)
+        end
+    end
+
+    local api = PB.countCalls(mocks)
+    local B = PB.new{ counters = {
+        api     = api.count,
+        widgets = function() return #AceGUI.__created end,
+        frames  = function() return framesMade end,
+        dressed = function() return dressed end,
+        engines = function() return #mocks.__engines end,
+    } }
+    local flush = mocks.__fireTimers
+    local function spec(name, t)
+        t = t or {}
+        t.ceilings = CEIL[name]
+        return t
+    end
+    local function slash(line) NS.Slash:OnSlash(line) end
+    local function count() return #NS.Database.GetContainers() end
+
+    -- ── the first-run Preset picker (W1-W4) ──
+    B:open("pickerFirstOpen", function() NS.ShowPresetPicker(); flush() end, spec("pickerFirstOpen"))
+    B:frame("pickerHide", function() NS.HidePresetPicker(); flush() end, spec("pickerHide"))
+    B:frame("pickerReopen", function() NS.ShowPresetPicker(); flush() end, spec("pickerReopen", {
+        iters = 5, setup = function() NS.HidePresetPicker(); flush() end }))
+    -- Each pick is the picker's own preview(): Presets.BeginPreview, a restore of the snapshot and
+    -- the preset written in its place. From a preview of Empty, so every pick builds its containers.
+    local Presets = NS.Presets
+    local function pick(name, look)
+        local key = "pick" .. name:gsub("^%l", string.upper) .. (name == "empty" and "" or look:gsub("^%l", string.upper))
+        B:transition(key, function() Presets.BeginPreview(name, look); flush() end, spec(key, {
+            iters = 5, setup = function() Presets.BeginPreview("empty", "bars"); flush() end,
+            counters = { containers = count } }))
+    end
+    for _, look in ipairs({ "bars", "icons" }) do
+        for _, name in ipairs({ "simple", "intermediate", "healer" }) do pick(name, look) end
+    end
+    pick("empty", "bars")
+    Presets.EndPreview(false); flush()
+    NS.HidePresetPicker(); flush()
+    -- Apply of Simple over the starters, restored each iteration from a snapshot of them.
+    do
+        local snap = NS.ContainerManager.Snapshot()
+        B:frame("applySimple", function() Presets.Apply("simple", "bars", "replace"); flush() end, spec("applySimple", {
+            iters = 5, setup = function() NS.ContainerManager.RestoreSnapshot(snap, NS.db.profile); flush() end }))
+        NS.ContainerManager.RestoreSnapshot(snap, NS.db.profile); flush()
+    end
+    assert(count() == 4, "the starters are back after the picker scenarios")
+
+    -- ── test mode on the four starters (W5-W7) ──
+    B:transition("testModeOn", function() slash("test on"); flush() end, spec("testModeOn", {
+        iters = 10, setup = function() slash("test off"); flush() end }))
+    B:transition("testModeOff", function() slash("test off"); flush() end, spec("testModeOff", {
+        iters = 10, setup = function() slash("test on"); flush() end }))
+    B:transition("testModeFull", function() slash("test full"); flush() end, spec("testModeFull", {
+        iters = 10, setup = function() slash("test off"); flush() end }))
+    slash("test off"); flush()
+
+    -- ── the settings pages (S1-S8) ──
+    local function show(page) mocks.__subcategories[page]:__fire("OnShow"); flush() end
+    B:open("aboutFirstOpen", function() mocks.__mainPanel:__fire("OnShow"); flush() end, spec("aboutFirstOpen"))
+    B:open("generalFirstOpen", function() show("General") end, spec("generalFirstOpen"))
+    B:repaint("generalReshow", function() show("General") end, spec("generalReshow", { iters = 10 }))
+    -- A tab of a page, reached from tab `from`; the strip's own OnClick, the library's selectTab.
+    local function tabCheck(prefix, pageKey, key, from)
+        local name = prefix .. key:gsub("%W", ""):gsub("^%l", string.upper)
+        B:transition(name, function() P.tab(pageKey, key); flush() end, spec(name, {
+            iters = 10, setup = function() P.tab(pageKey, from); flush() end }))
+    end
+    -- Every tab of a page or section but `skip`, each from the first tab; the first from the second.
+    local function eachTab(prefix, pageKey, skip)
+        local keys = P.tabKeys(pageKey)
+        for i = 2, #keys do
+            if keys[i] ~= skip then tabCheck(prefix, pageKey, keys[i], keys[1]) end
+        end
+        tabCheck(prefix, pageKey, keys[1], keys[2])
+        P.tab(pageKey, keys[1]); flush()
+    end
+    -- Spell categories is the audit's row 7, over budget: it lands with its fix.
+    eachTab("generalTab", "general", "Spell categories")
+
+    H.SelectContainer(1)                                   -- Player buffs, drawn as bars
+    B:open("containersFirstOpen", function() show("Containers") end, spec("containersFirstOpen"))
+    B:repaint("containersReshow", function() show("Containers") end, spec("containersReshow", { iters = 10 }))
+    -- The rail from General to section `key`, for container `id` (the rail lists its own style).
+    local function railCheck(key, id)
+        local name = "rail" .. key:gsub("^%l", string.upper)
+        H.SelectContainer(id)
+        B:transition(name, function() P.rail(key); flush() end, spec(name, {
+            iters = 10, setup = function() P.rail("containers"); flush() end }))
+    end
+    -- Filters -> Categories is the audit's row 8, over budget: it lands with its fix.
+    railCheck("filters", 1)
+    eachTab("filtersTab", "filters", "Categories")
+    railCheck("layout", 1)
+    eachTab("layoutTab", "layout")
+    -- The rail to Bars is the audit's row 9: it lands with its fix. Its tabs are within budget.
+    H.SelectContainer(1); P.rail("bars"); flush()
+    eachTab("barsTab", "bars")
+    railCheck("icons", 2)
+    eachTab("iconsTab", "icons")
+    railCheck("text", 4)
+    eachTab("textTab", "text")
+    P.rail("containers"); flush()
+    H.SelectContainer(1)
+
+    -- ── report verbs that walk SavedVariables ──
+    -- Each into an emptied console, so every iteration is the same report.
+    local diagLines = 0
+    local D = NS.DebugLog
+    B:frame("reportDiagnostics", function() diagLines = diagLines + (D:RunDiagnostics() or 0); flush() end,
+        spec("reportDiagnostics", { iters = 10, setup = function() D:Clear() end,
+            counters = { lines = function() return diagLines end } }))
+    B:frame("reportContainers", function() slash("containers"); flush() end, spec("reportContainers", {
+        iters = 10, setup = function() D:Clear() end, counters = { lines = function() return reportLines end } }))
+    B:frame("reportList", function() slash("list"); flush() end, spec("reportList", {
+        iters = 10, setup = function() D:Clear() end,
+        counters = { lines = function() return chatLines + reportLines end } }))
+    B:frame("reportProfiles", function() slash("profile"); flush() end, spec("reportProfiles", {
+        iters = 10, setup = function() D:Clear() end,
+        counters = { lines = function() return chatLines + reportLines end } }))
+    D:Hide()
+
+    -- ── the all-container pass (`/am redraw full`; a skin change runs the same) at four ──
+    B:frame("redrawFull", function() slash("redraw full"); flush() end, spec("redrawFull", { iters = 10 }))
+
+    return B, function()
+        api.restore()
+        return B:finish(true)
+    end
+end

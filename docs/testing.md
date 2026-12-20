@@ -42,7 +42,7 @@ answer differs between them (automated-tests-§3):
 |---|---|---|---|
 | `lint` | `~/.claude/dev-copilot/bin/ka0s-bounded luacheck .` | **gates** | **gates** |
 | `tests` | `lua tests/run.lua`, then `KA0S_KIT_CLIENT=forever lua tests/run.lua` | **gates**, both profiles | **gates**, both profiles |
-| `perf` | `lua tests/perf.lua` | does not gate — recorded | **gates** — must be `pass` |
+| `perf` | `lua tests/perf.lua` (the combat scenarios, then the frame budgets of `tests/perf_budgets.lua`; exits 1 on a failed assertion or a budget breach) | does not gate — recorded | **gates** — must be `pass` |
 | `complexity` | `bash tests/_kit/run-automated-tests.sh --suite complexity` (lizard over the kit's sighted shadow) | does not gate — recorded | **gates** — `pass` with zero functions above CCN 15 |
 
 `perf` and `complexity` never fail a run and never block a commit (performance-§9, performance-§10);
