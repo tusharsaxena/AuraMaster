@@ -646,3 +646,7 @@ NS.CastToAuraForever.CHOICES = {
 -- WoW Forever this file's table replaces it, once, at load (clients-§5). NS.Compat loads before
 -- defaults/ in the TOC, and modules/CastAura.lua reads NS.CastToAura without asking the client.
 if NS.Compat.ClientKey() == "forever" then NS.CastToAura = NS.CastToAuraForever end
+-- Then the Forever name goes (PL-R-AuraMaster fix item 7): on Forever NS.CastToAura holds the table,
+-- on Retail nothing does, and the collector takes the client's unused table rather than keeping
+-- it for the session. Both files are parsed on both clients (one TOC); only the reference is dropped.
+NS.CastToAuraForever = nil

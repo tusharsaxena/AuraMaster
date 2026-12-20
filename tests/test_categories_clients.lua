@@ -33,6 +33,19 @@ local function envWithEmpty(emptyKeys, opts)
     return fresh(opts)
 end
 
+--- Both clients' seed tables as their files published them. The Categories selector drops both names
+--- once it has read them (PL-R-AuraMaster fix item 7), so they are captured from one environment as
+--- the last seed file loads, before defaults/Categories.lua runs.
+local SEEDS = (function()
+    local got = {}
+    fresh({ afterFile = function(path, NS)
+        if path == "defaults/Categories_Retail.lua" then
+            got.retail, got.forever = NS.CategorySeedsRetail, NS.CategorySeedsForever
+        end
+    end })
+    return got
+end)()
+
 local function keysOf(list)
     local out = {}
     for i, def in ipairs(list) do out[i] = def.key end
@@ -101,7 +114,7 @@ local RETAIL_SNAPSHOT = {
 
 test("categories clients: retail categories unchanged, the same keys in the same order with the same ids", function()
     local NS = T.NS
-    local empty = NS.CategorySeedsForever.EMPTY
+    local empty = SEEDS.forever.EMPTY
     for _, auraType in ipairs({ "HELPFUL", "HARMFUL" }) do
         local want = {}
         for _, row in ipairs(RETAIL_SNAPSHOT[auraType]) do
@@ -129,7 +142,7 @@ end)
 
 test("categories clients: forever seeds picked, every spells category's ids are the client's own list", function()
     local NS = T.NS
-    local seeds = NS.CategorySeedsForever
+    local seeds = SEEDS.forever
     local differs = 0
     for _, def in ipairs(shippedSpellDefs(NS)) do
         local forever = flatten(seeds[def.key])
@@ -148,7 +161,7 @@ end)
 
 test("categories clients: the Forever data covers every shipped spells category exactly once", function()
     local NS = T.NS
-    local seeds = NS.CategorySeedsForever
+    local seeds = SEEDS.forever
     -- red under: a generator run that drops a category without declaring it empty, which would ship
     -- an empty list on Forever rather than gate it (clients-§5: empty by decision and says so)
     local master = {}
@@ -170,8 +183,7 @@ test("categories clients: the Forever data covers every shipped spells category 
 end)
 
 test("categories clients: the Retail seed file covers every shipped spells category once, aura type matching", function()
-    local NS = T.NS
-    local seeds = NS.CategorySeedsRetail
+    local seeds = SEEDS.retail
     -- The tools (tools/spell-research) read each list's aura type off its `seed("<key>", "<AURA>", {`
     -- line, so a line that disagrees with where defaults/Categories.lua declares the category would
     -- send a debuff list's candidates through the buff rules.
@@ -324,19 +336,33 @@ end)
 
 test("categories clients: CastToAura selects per client", function()
     local NS = T.NS
-    assertTrue(type(NS.CastToAuraForever) == "table" and NS.CastToAuraForever.REWRITE ~= nil,
-        "the Forever table is loaded")
+    assertTrue(type(NS.CastToAura) == "table" and next(NS.CastToAura.REWRITE) ~= nil,
+        "the running client's table is published, its REWRITE populated")
+    -- red under: CastToAura_Forever.lua missing from the TOC, or loaded before CastToAura.lua
+    -- (Charge, 100, rewrites to Forever's aura only through Forever's table)
+    local kind, aura = NS.CastAura.Resolve(100)
     if IS_FOREVER then
-        -- red under: CastToAura_Forever.lua missing from the TOC, or loaded before CastToAura.lua
-        assertTrue(NS.CastToAura == NS.CastToAuraForever, "Forever's table on forever")
-        local kind, aura = NS.CastAura.Resolve(100)
         assertEqual(kind, "rewrite", "Charge rewrites")
         assertEqual(aura, 7922, "to its Forever aura")
     else
-        assertTrue(NS.CastToAura ~= NS.CastToAuraForever, "Retail's table on retail")
-        assertTrue(NS.CastToAura.REWRITE ~= NS.CastToAuraForever.REWRITE)
-        assertTrue(next(NS.CastToAura.REWRITE) ~= nil, "Retail's REWRITE is populated")
+        assertTrue(not (kind == "rewrite" and aura == 7922), "Retail's table on retail")
     end
+end)
+
+-- PL-R-AuraMaster fix item 7 (the perf audit's dead client data): each client parses both clients'
+-- seed files (one TOC), and only the running client's tables are kept. Once each selector has
+-- picked, the other client's tables lose their last reference and the collector takes them.
+test("categories clients: only the running client's seed tables stay reachable after load", function()
+    local NS = T.NS
+    -- red under: the selectors leaving both clients' tables on NS (about 88 KB of source)
+    assertNil(NS.CastToAuraForever, "the CastToAura selector drops its Forever name")
+    assertNil(NS.CategorySeedsRetail, "the Categories selector drops Retail's seeds")
+    assertNil(NS.CategorySeedsForever, "and Forever's")
+    local n = 0
+    for _, def in ipairs(NS.Categories.For("HELPFUL")) do
+        if def.kind == "spells" and next(def.spells or {}) then n = n + 1 end
+    end
+    assertTrue(n > 0, "the running client's lists are in the definitions")
 end)
 
 -- ── user categories (the reserved namespace and the materialize path) ────────────────────────

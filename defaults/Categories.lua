@@ -540,6 +540,10 @@ end
 
 Cat.HELPFUL = servedHere(Cat.HELPFUL)
 Cat.HARMFUL = servedHere(Cat.HARMFUL)
+-- Both seed sets have been read into the definitions above (or not at all, for the other client):
+-- the names go, so the collector takes both tables rather than keeping them for the session
+-- (PL-R-AuraMaster fix item 7; both files are still parsed on both clients, one TOC).
+NS.CategorySeedsRetail, NS.CategorySeedsForever = nil, nil
 
 -- ---------------------------------------------------------------------------
 -- Aura type, stamped onto every definition (issue #10 checkpoint 2)
