@@ -359,6 +359,9 @@ function Preview.Queued()
     return n
 end
 
+--- Whether the stepped fill still has containers to dress (no count, no allocation).
+function Preview.Filling() return next(waiting) ~= nil end
+
 --- Whether `container` waits for the stepper.
 function Preview.IsQueued(container) return waiting[container] == true end
 

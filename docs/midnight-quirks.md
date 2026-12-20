@@ -397,9 +397,9 @@ applies these access restrictions from `PLAYER_ENTERING_WORLD`.
   button's first dressing has an unrestricted window. That build ignores aura secrecy (never combat
   lockdown): a `/reload` or relog mid-key logs in with auras already secret, and holding the build
   there left every container blank until the key ended (`FlushPending("startup")`,
-  `modules/ContainerManager.lua:335`).
+  `modules/ContainerManager.lua:370`).
 - **Defers every structural apply and restyle** while `Compat.AurasAreSecret()` or
-  `InCombatLockdown()` is true (`ContainerManager.MustDefer`, `modules/ContainerManager.lua:217`),
+  `InCombatLockdown()` is true (`ContainerManager.MustDefer`, `modules/ContainerManager.lua:252`),
   prints one notice, and flushes on `PLAYER_REGEN_ENABLED`, `PLAYER_ENTERING_WORLD` and
   **`ADDON_RESTRICTION_STATE_CHANGED`** — secrecy can end without a combat transition (a key or an
   encounter finishing).
@@ -554,7 +554,7 @@ placeholder hang on an unlocked container, and is accepted.
 nor secrecy in either setter and both end in `UpdateAllAuras`, so the switch runs in combat. It runs at
 every build and update, on `PLAYER_TARGET_CHANGED` and `PLAYER_FOCUS_CHANGED` before the refresh, and
 on `UNIT_FACTION` and `UNIT_FLAGS` for `target`, `focus` and `player` (`CM.ApplyViews`,
-`modules/ContainerManager.lua:439`), which catches duels, mind control and an NPC turning hostile.
+`modules/ContainerManager.lua:474`), which catches duels, mind control and an NPC turning hostile.
 A Situations write switches the view the same way, at once (the rows' `view` effect). A move logs
 `[Filter] <container>: spell lists off, every aura (NPC; unit cannot be assisted)` or `... on ...`,
 and `/am diagnostics` prints each container's mode, view and situation. The Filters section says so four times: the
@@ -1107,7 +1107,7 @@ does not set the flag.
   ancestry is never moved in combat. A twin button takes no mouse and binds no cancel or tooltip, so
   the main's button keeps the only tooltip and right-click cancel.
 - **No structural work while auras are secret or under combat lockdown.** `ContainerManager.MustDefer`
-  (`modules/ContainerManager.lua:217`) holds every build, update and restyle; aura buttons refuse addon
+  (`modules/ContainerManager.lua:252`) holds every build, update and restyle; aura buttons refuse addon
   access while auras are secret.
 - **Visibility in combat goes through the engine's `SetEnabled`**, never `Show`/`Hide` on an aura
   button's ancestry (`modules/Container.lua:786`).

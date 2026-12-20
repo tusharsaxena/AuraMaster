@@ -94,6 +94,7 @@ local Picker = NS.PresetPicker
 
 local KW = LibStub and LibStub("LibKa0s-Widgets-1.0", true)
 local KC = LibStub and LibStub("LibKa0s-Core-1.0", true)
+local Stepper = LibStub and LibStub("LibKa0s-Stepper-1.0", true)
 
 local WINDOW = "AuraMasterPresetPicker"
 local POPUP = "AURAMASTER_APPLY_PRESET"
@@ -129,6 +130,19 @@ local closing = false
 local toSettings = false -- true while the settings mark closes the window: no skin picker over the panel
 local holdTarget        -- the one-shot PLAYER_REGEN_ENABLED target, while a start is held
 local pending           -- the open confirm's data ({ run, after }), nil while none is up
+
+-- WHILE A PREVIEW LANDS (PL-R-AuraMaster, the perf audit's ranks 3 and 6, fix item 3). A pick writes
+-- the preset at once as one registry change (ContainerManager.Batch); the containers' applies and
+-- their placeholders land over the next frames (ContainerManager's apply queue, modules/Preview.lua's
+-- stepped fill). Until both are done the status row shows LibKa0s-Widgets-1.0's LoadingState,
+-- watched once a frame by a LibKa0s-Stepper-1.0 stepper that ends when they are.
+-- Picks less than PICK_DEBOUNCE seconds after the last preview are folded into one trailing preview
+-- of the latest selection, so stepping through the dropdown does not build each preset; the
+-- selection itself shows at once. A close drops a pending pick.
+local PICK_DEBOUNCE = 0.15
+local pickTimer          -- the trailing preview's handle, while picks are being folded
+local lastPreviewAt      -- GetTime() of the last preview this window started
+local landing            -- the stepper watching a preview land
 
 local function sayGray(msg) NS.Printf("|cff808080%s|r", msg) end
 
@@ -350,19 +364,71 @@ end
 --- Preview the selection on the real screen: the preset in its style, Empty as an empty screen (its
 --- preview takes every container away until Apply). Every pick leaves the containers unlocked and
 --- test mode on (BeginPreview turns it on), whatever the buttons were set to before it.
+--- Whether the preview is still landing: applies owed or placeholders still to dress.
+local function stillLanding()
+    local CM = NS.ContainerManager
+    return (CM.Busy and CM.Busy()) or (NS.Preview.Filling and NS.Preview.Filling()) or false
+end
+
+--- Show or hide the loading state, from whether the preview still lands. Apply is not held: keeping
+--- a preview that is still landing is safe (EndPreview keeps the registry, and the apply queue
+--- finishes the containers on the frames after it).
+local function paintLanding(f)
+    local on = state.owns and stillLanding()
+    if f.loading then
+        if on then f.loading:Show() else f.loading:Hide() end
+        -- The row's own line steps back under the loading line (alpha, not Hide: the row shows and
+        -- hides as one frame with the preview, refresh above).
+        f.status.text:SetAlpha(on and 0 or 1)
+    end
+end
+
+--- Watch the preview land, a frame at a time, then paint the window once.
+local function watchLanding()
+    if not (Stepper and Picker.frame) then return end
+    landing = landing or Stepper:New{ name = "AuraMaster preset picker", step = function()
+        if stillLanding() then return false end
+        local f = Picker.frame
+        if f then paintLanding(f) end
+        return true
+    end }
+    landing:Start()
+end
+
+local function cancelPick()
+    if pickTimer then pickTimer:Cancel(); pickTimer = nil end
+end
+
 local function preview()
+    cancelPick()
+    lastPreviewAt = GetTime()
     local P = NS.Presets
     local look = (state.sel == "empty") and "bars" or state.look
     local ok, msg, gray = P.BeginPreview(state.sel, look)
     if ok then state.owns = true else say(msg, gray) end
     if NS.GetSetting("locked") then setLock(false) end
     refresh()
+    if stillLanding() then watchLanding() end
+end
+
+--- A pick: previewed at once, or, less than PICK_DEBOUNCE after the last preview, folded into one
+--- trailing preview of whatever is selected when it fires.
+local function previewSoon()
+    if lastPreviewAt and GetTime() - lastPreviewAt < PICK_DEBOUNCE and C_Timer and C_Timer.NewTimer then
+        cancelPick()
+        pickTimer = C_Timer.NewTimer(PICK_DEBOUNCE, function()
+            pickTimer = nil
+            preview()
+        end)
+        return refresh()
+    end
+    preview()
 end
 
 local function pickPreset(name)
     if not LABELS[name] then return end
     state.sel, state.picked = name, true
-    preview()
+    previewSoon()
 end
 
 --- Hide the window as this file's own hide (not the player's close), fading it out. `closing` stays
@@ -377,7 +443,7 @@ local function pickLook(look)
     state.look = look
     if state.sel == "empty" then return refresh() end
     state.picked = true
-    preview()
+    previewSoon()
 end
 
 --- The player's close of any kind: the window down, its confirm with it, test mode off and the lock
@@ -385,6 +451,8 @@ end
 --- picker's turn.
 local function finish(locked)
     local f = Picker.frame
+    cancelPick()
+    if landing then landing:Cancel() end
     dropConfirm()
     settle(locked)
     if f then hideWindow(f) end
@@ -420,6 +488,7 @@ local function apply()
         return sayGray(L["cannot apply a preset during combat — its containers would not be drawn or placed until combat ends"])
     end
     if not state.picked then return finish(true) end
+    cancelPick()
     local sel, look = state.sel, state.look
     local count = NS.Presets.OwnContainerCount()
     -- No confirm only on the first-run showing over the untouched seed (spec section 5).
@@ -592,6 +661,10 @@ local function buildBody(f)
     f.status.text = fontString(f.status, "GameFontNormalSmall", "accent")
     f.status.text:SetAllPoints(f.status)
     f.status.text:SetText(L["On your screen now, filled with sample auras. Nothing is saved until Apply."])
+    -- While a preview lands (WHILE A PREVIEW LANDS above): the library's loading state over the row.
+    if KW and type(KW.LoadingState) == "function" then
+        f.loading = KW.LoadingState(f.status, { owner = addonName, text = L["Filling the preview..."] })
+    end
     f.lockToggle = textButton(f, "", function() toggleLock() end)
     f.testToggle = textButton(f, "", function() toggleTest() end)
     f.apply = textButton(f, L["Apply"], function() apply() end, { primary = true })
@@ -690,6 +763,7 @@ function refresh()
     f.nextHint:SetShown((NS.SkinPickerDue and NS.SkinPickerDue()) and true or false)
     -- One short line, so it fits the footer's single unwrapped line whole (284 px on this window).
     f.footer:SetLeft(L["Change it later on the General page > Presets."])
+    paintLanding(f)
     layout(f)
 end
 
@@ -791,6 +865,8 @@ function NS.HidePresetPicker(replaced)
     dropConfirm()
     local f = Picker.frame
     if not (f and NS.FadeShown(f)) then return end
+    cancelPick()
+    if landing then landing:Cancel() end
     if state.owns and NS.Presets.IsPreviewing() then NS.Presets.EndPreview(false) end
     settle(state.lockedAtOpen, replaced)
     state.picked, state.owns, state.open = false, false, false

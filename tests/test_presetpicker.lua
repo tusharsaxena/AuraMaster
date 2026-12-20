@@ -417,7 +417,7 @@ test("picker: the window is a movable, clamped DIALOG, closed by Escape", functi
 end)
 
 test("picker: pick previews, close restores, latch set", function()
-    local NS = fresh()
+    local NS, m = fresh()
     local before = ids(NS)
     local f = NS.MaybeShowPresetPicker()
     f.dd.onSelect("intermediate")
@@ -426,6 +426,9 @@ test("picker: pick previews, close restores, latch set", function()
     assertTrue(NS.State.testMode, "in test mode")
     assertEqual(#NS.Database.GetContainers(), NS.PresetData.Count("intermediate"))
     assertTrue(f.status:IsShown(), "the preview line shows")
+    -- Picked a moment later: picks closer than the picker's debounce fold into one trailing
+    -- preview (tests/test_presetpicker_loading.lua).
+    m.__now = m.__now + 1
     f.styleIcons:__fire("OnClick")
     assertTrue(NS.Presets.IsPreviewing(), "a style pick swaps the preview")
     assertEqual(NS.Database.GetContainers()[1].style, "icons")
@@ -477,10 +480,13 @@ test("picker: Apply with nothing picked keeps what the profile holds", function(
 end)
 
 test("picker: empty previews an empty screen and applies no containers", function()
-    local NS = fresh({ simple = true })
+    local NS, m = fresh({ simple = true })
     local f = NS.MaybeShowPresetPicker()
     f.dd.onSelect("simple")
     assertTrue(NS.Presets.IsPreviewing())
+    -- Picked a moment later: picks closer than the picker's debounce fold into one trailing
+    -- preview (tests/test_presetpicker_loading.lua).
+    m.__now = m.__now + 1
     f.dd.onSelect("empty")
     -- red under: Empty putting the player's own containers back on screen during its preview
     assertTrue(NS.Presets.IsPreviewing(), "Empty is a preview too")
@@ -505,9 +511,12 @@ test("picker: Not now after an Empty preview puts the player's containers back",
 end)
 
 test("picker: every pick turns test mode on and unlocks, whatever the buttons were set to", function()
-    local NS = fresh({ simple = true })
+    local NS, m = fresh({ simple = true })
     local f = NS.MaybeShowPresetPicker()
     for _, name in ipairs({ "simple", "empty", "advanced" }) do
+        -- Picked a moment later: picks closer than the picker's debounce fold into one trailing
+        -- preview (tests/test_presetpicker_loading.lua).
+        m.__now = m.__now + 1
         NS.SetByPath("locked", true)
         if NS.State.testMode then NS.Preview.SetTestMode(false, "test") end
         f.dd.onSelect(name)

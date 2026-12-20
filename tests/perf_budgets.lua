@@ -32,8 +32,9 @@
 --   `/am profile` (bare: the profile list); and `/am redraw full`, the all-container pass, at four.
 -- and on the Advanced preset's 20 containers (the audit's ranks 1-6), each landing with its fix
 -- (PL-R-AuraMaster step 3): the idle warm of the placeholders (B:stepped), test mode on, FULL and
--- off, the stepped fill to its end (B:stepped, each step held to the 5 ms step budget), and the
--- picker opened over them.
+-- off, the stepped fill to its end (B:stepped, each step held to the 5 ms step budget), the
+-- picker opened over them, and the preset write alone (a preview and an Apply of Advanced, one
+-- registry change).
 -- NOT YET, because the audit ranks them over budget and the runner has no expected-over marker:
 -- the Advanced previews and Apply, the all-container pass at 20, General -> Spell categories,
 -- Filters -> Categories and the rail to Bars. They land with their fixes.
@@ -115,6 +116,9 @@ local CEIL = {
     testModeFullFill20         = { bytes = 13845100, api = 19168, widgets = 0, frames = 1173, engines = 0, dressed = 18, steps = 35 },
     testModeOff20              = { bytes = 489000, api = 759, widgets = 0, frames = 0, engines = 0, dressed = 0 },
     previewWarm20              = { bytes = 5038400, api = 5288, widgets = 0, frames = 590, engines = 0, dressed = 0, steps = 7 },
+    pickAdvancedBarsWrite      = { bytes = 2762900, api = 4820, widgets = 0, frames = 102, engines = 0, dressed = 0, containers = 21 },
+    pickAdvancedIconsWrite     = { bytes = 1685300, api = 4142, widgets = 0, frames = 0, engines = 0, dressed = 0, containers = 21 },
+    applyAdvancedWrite         = { bytes = 2147400, api = 2733, widgets = 0, frames = 102, engines = 0, dressed = 0 },
     pickerOpen20               = { bytes = 156000, api = 1038, widgets = 0, frames = 0, engines = 0, dressed = 0 },
 }
 
@@ -322,6 +326,18 @@ return function(Loader, buildMocks)
     B:open("pickerOpen20", function() NS.ShowPresetPicker(); flush() end, spec("pickerOpen20", {
         iters = 5, setup = function() NS.HidePresetPicker(); drain() end }))
     NS.HidePresetPicker(); drain()
+    -- The preset write itself, one registry change (fix item 3, ContainerManager.Batch): a preview
+    -- of Advanced from Empty and an Apply of it over itself, each without the frames after it.
+    for _, look in ipairs({ "bars", "icons" }) do
+        local key = "pickAdvanced" .. look:gsub("^%l", string.upper) .. "Write"
+        B:transition(key, function() Presets.BeginPreview("advanced", look) end, spec(key, {
+            iters = 3, setup = function() Presets.BeginPreview("empty", "bars"); drain() end,
+            counters = { containers = count } }))
+    end
+    Presets.EndPreview(false); drain()
+    B:frame("applyAdvancedWrite", function() Presets.Apply("advanced", "bars", "replace") end,
+        spec("applyAdvancedWrite", { iters = 3, setup = drain }))
+    drain()
 
     return B, function()
         api.restore()

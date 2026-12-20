@@ -20,13 +20,13 @@ engine does the reading, filtering, sorting, layout and timer animation in its o
         │    (a session row stops after the debug line: it sends nothing)
         │    (inside a bulk copy or reset the [Set] line is muted and tallied: one line per act)
         ▼
- 2  ContainerManager (CONFIG_CHANGED listener)                 modules/ContainerManager.lua:918
+ 2  ContainerManager (CONFIG_CHANGED listener)                 modules/ContainerManager.lua:953
         │  first FontPrimer.PrimeAll: a font no container drew in yet is drawn on a shown frame
         │  the row's effect:  "visibility" → ApplyVisibility now    "none" → nothing
         │  otherwise RequestApply(containerId)   nil = every container
         │  batched with C_Timer.NewTimer(0) — a slider drag or a profile reset applies once
         ▼
- 3  ContainerManager.FlushPending                              modules/ContainerManager.lua:335
+ 3  ContainerManager.FlushPending                              modules/ContainerManager.lua:370
         │  MustDefer()?  Compat.AurasAreSecret() or InCombatLockdown()
         │     yes → keep the request, print the notice naming the cause (once), return
         │     no  → for each dirty container: Container:Apply(); re-place container-attached ones
@@ -245,7 +245,7 @@ be dragged", or, before a frame name is set, "Set to a named frame, so it cannot
 
 ## Preview
 
-While previewing, the engine is disabled and `Preview.Show` (`modules/Preview.lua:535`) acquires one
+While previewing, the engine is disabled and `Preview.Show` (`modules/Preview.lua:538`) acquires one
 addon-owned button per placeholder aura from a pool, a child of the container's preview holder (a plain
 frame under the anchor that fades in as the preview goes from hidden to shown and hides at once, TS2-1), dresses it through the same `Style.Element` with
 `engine = false`, fills in the placeholder set for the container (`Preview.AurasFor`: weapon enchants,

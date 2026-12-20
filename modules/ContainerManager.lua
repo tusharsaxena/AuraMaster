@@ -155,7 +155,16 @@ function CM.__dormant() return dormant end
 --- nothing: the stand-up's own CM.Sync builds what the registry holds then, and is told of a profile
 --- change made meanwhile. The message still goes out, so an open settings panel re-renders its
 --- container list.
+-- A batch in progress (CM.Batch): its depth, whether anything inside it announced, and whether any of
+-- those announcements was a profile change.
+local batchDepth, batchAnnounced, batchProfileChanged = 0, false, false
+
 function CM.Announce(profileChanged)
+    if batchDepth > 0 then
+        batchAnnounced = true
+        batchProfileChanged = batchProfileChanged or profileChanged or false
+        return
+    end
     if NS.IsStoodDown() then
         profileMovedWhileDown = profileMovedWhileDown or profileChanged or false
     else
@@ -164,6 +173,25 @@ function CM.Announce(profileChanged)
         CM.RequestApply()
     end
     NS.bus:SendMessage(NS.MSG.CONTAINERS_CHANGED)
+end
+
+--- Run `fn(...)` as ONE registry change: every CM.Announce inside it (a create, a delete, a restore)
+--- is held and made once when the outermost batch ends, so a preset's write of 20 containers syncs
+--- the registry, primes the fonts and sends CONTAINERS_CHANGED once rather than once a container
+--- (PL-R-AuraMaster, the perf audit's ranks 3 and 6: 31-35 ms and 10,585 client calls in one frame
+--- for the Advanced preset, headless). Batches nest. An error inside still announces what was
+--- written, then raises. Answers what `fn` answers.
+function CM.Batch(fn, ...)
+    batchDepth = batchDepth + 1
+    local res = { pcall(fn, ...) }
+    batchDepth = batchDepth - 1
+    if batchDepth == 0 and batchAnnounced then
+        local changed = batchProfileChanged
+        batchAnnounced, batchProfileChanged = false, false
+        CM.Announce(changed)
+    end
+    if not res[1] then error(res[2], 0) end
+    return unpack(res, 2, table.maxn(res))
 end
 
 -- ---------------------------------------------------------------------------
@@ -210,6 +238,13 @@ function CM.QueueSnapshot()
     table.sort(ids, function(a, b) return tostring(a) < tostring(b) end)
     return { all = pendingAll, ids = ids, idSet = idSet, scheduled = scheduled, notice = shownReason,
              mustDefer = CM.MustDefer() }
+end
+
+--- Whether applies are still owed: a flush is scheduled or something is pending. Cheap and
+--- allocation-free (QueueSnapshot copies): the preset picker reads it each frame while a preview lands.
+--- @return boolean
+function CM.Busy()
+    return scheduled or pendingAll or next(pending) ~= nil
 end
 
 --- Whether an apply has to wait: aura buttons are locked while auras are secret, and an aura engine's
