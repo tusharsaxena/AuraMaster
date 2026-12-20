@@ -864,6 +864,31 @@ function FC.ClaimingCategories(Categories, auraType, filter, categorySpells, id)
     return claiming, anyShow
 end
 
+--- Every claim of `auraType`'s spells-kind categories in ONE walk: `{ [id] = { { key, label }, ... } }`,
+--- each id's list in declaration order -- exactly the keys and labels `FC.ClaimingCategories` answers
+--- for that id with an empty filter (tests/test_pages_general_spells_page.lua pins the two together).
+--- For a caller asking about many ids at once: the Spell categories tab's "?" marks asked one walk
+--- per entry, 47 a draw (PL-R-AuraMaster, the perf audit's fix item 5). Built per call, never kept:
+--- it is a statement about the category set as it is now, so nothing has to invalidate it.
+--- @return table
+function FC.ClaimIndex(Categories, auraType, categorySpells)
+    local index = {}
+    for _, def in ipairs(Categories.For(auraType)) do
+        if def.kind == "spells" then
+            local claim = { key = def.key, label = NS.Categories.LabelOf(def) }
+            for id in pairs(FC.CategorySpells(def, categorySpells)) do
+                local list = index[id]
+                if not list then
+                    list = {}
+                    index[id] = list
+                end
+                list[#list + 1] = claim
+            end
+        end
+    end
+    return index
+end
+
 --- `auraType`'s `uncategorized` category def, or nil (a future aura type that never gets one). Both
 --- HELPFUL and HARMFUL carry one (defaults/Categories.lua's KINDS doc). Unlike
 --- `token`/`flag`/`dispel`, this one needs no guess: whether `id` is on any `spells`-kind list is

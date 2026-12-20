@@ -25,9 +25,9 @@
 --          style, and Empty;
 --   W3     Apply of the Simple preset;
 --   W5-W7  test mode on, FULL and off, on the four starters (`/am test`, `/am test full`);
---   S1-S8  the General page (first draw, each tab but Spell categories), the Containers page (first
---          draw, the rail to Filters, Layout, Icons and Text, and each tab of those sections and of
---          Bars), the About page, the Filters Overrides and Situations tabs;
+--   S1-S8  the General page (first draw, each tab, a pick of the longest spell category), the
+--          Containers page (first draw, the rail to Filters, Layout, Icons and Text, and each tab of
+--          those sections and of Bars), the About page, the Filters Overrides and Situations tabs;
 --   the report verbs that walk SavedVariables: `/am diagnostics`, `/am containers`, `/am list` and
 --   `/am profile` (bare: the profile list); and `/am redraw full`, the all-container pass, at four.
 -- and on the Advanced preset's 20 containers (the audit's ranks 1-6), each landing with its fix
@@ -36,8 +36,7 @@
 -- picker opened over them, the preset write alone (a preview and an Apply of Advanced, one
 -- registry change), and the apply pass in slices (`/am redraw full`, a preview of Advanced landing).
 -- NOT YET, because the audit ranks them over budget and the runner has no expected-over marker:
--- General -> Spell categories, Filters -> Categories and the rail to Bars. They land with their
--- fixes.
+-- Filters -> Categories and the rail to Bars. They land with their fixes.
 --
 -- THE CEILINGS: measured 2026-12-20 on both kit profiles, the larger of the two, plus about 2%,
 -- rounded up (a byte ceiling never below 200). A count that has to grow moves its row in the same
@@ -123,6 +122,8 @@ local CEIL = {
     redrawFull20               = { bytes = 722100, api = 1663, widgets = 0, frames = 19, engines = 0, dressed = 0 },
     redrawFull20Slices         = { bytes = 2406100, api = 2647, widgets = 0, frames = 0, engines = 0, dressed = 0, steps = 6 },
     pickAdvancedLand20         = { bytes = 11341100, api = 10363, widgets = 0, frames = 820, engines = 33, dressed = 20, steps = 12 },
+    generalTabSpellcategories  = { bytes = 1542300, api = 99, widgets = 150, frames = 0, engines = 0, dressed = 0 },
+    spellCategoryPickLongest   = { bytes = 1860800, api = 132, widgets = 191, frames = 0, engines = 0, dressed = 0 },
     pickerOpen20               = { bytes = 156000, api = 1038, widgets = 0, frames = 0, engines = 0, dressed = 0 },
 }
 
@@ -249,7 +250,8 @@ return function(Loader, buildMocks)
         tabCheck(prefix, pageKey, keys[1], keys[2])
         P.tab(pageKey, keys[1]); flush()
     end
-    -- Spell categories is the audit's row 7, over budget: it lands with its fix.
+    -- Spell categories is the audit's row 7: its checks are appended last (fix item 5), so the
+    -- rows before them keep the byte figures their registries gave them.
     eachTab("generalTab", "general", "Spell categories")
 
     H.SelectContainer(1)                                   -- Player buffs, drawn as bars
@@ -357,6 +359,21 @@ return function(Loader, buildMocks)
             Presets.BeginPreview("advanced", "bars")       -- its own frame: pickAdvancedBarsWrite
         end }))
     Presets.EndPreview(false); drain()
+
+    -- ── General -> Spell categories (the audit's row 7, fix item 5) ──
+    -- The tab on its default Defensive cooldowns, from Presets; then a pick of the longest category
+    -- (Hard crowd control), the tab re-rendered.
+    show("General")
+    tabCheck("generalTab", "general", "Spell categories", "Presets")
+    P.tab("general", "Spell categories"); flush()
+    -- The dropdown stores the pick and asks for a panel refresh; the harness's page is never "shown",
+    -- so the refresh is drawn by showing it, as tests/page_helpers.lua's rerender does.
+    local function pickCategory(key)
+        NS.GeneralUserCategories.SetSelected(key); P.rerender("General"); flush()
+    end
+    B:transition("spellCategoryPickLongest", function() pickCategory("hardCC") end,
+        spec("spellCategoryPickLongest", { iters = 10, setup = function() pickCategory("defensives") end }))
+    pickCategory("defensives")
 
     return B, function()
         api.restore()

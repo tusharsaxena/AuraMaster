@@ -552,8 +552,9 @@ test("general → spell categories: a claimed-by tooltip says when the other cat
 
     -- red under: the line built from the compiler's bare label, which is `Cat.LabelOf` and carries
     -- no ownership marker -- so a sentence whose whole job is to say where else a spell already
-    -- lives could name a category the player made without saying it was theirs.
-    local ws = P.rerender("General")
+    -- lives could name a category the player made without saying it was theirs. Every page drawn:
+    -- 424242 has no name, so it sorts past the first page (ENTRY_PAGE).
+    local ws = H.showAll(P, P.rerender("General"))
     assertTrue(entryTooltip(m, entry(ws, 424242)):find("Also in: " .. mine, 1, true) ~= nil,
         "the entry's tooltip marks it")
     assertTrue(mine:find("(yours)", 1, true) ~= nil, "and the marker is what a user category wears")
@@ -565,7 +566,7 @@ test("general → spell categories: a claimed-by tooltip says when the other cat
 
     -- The control: one of Aura Master's own is named without a marker, here as everywhere else.
     NS.GeneralSpells.Select(key)
-    assertTrue(entryTooltip(m, entry(P.rerender("General"), 424242))
+    assertTrue(entryTooltip(m, entry(H.showAll(P, P.rerender("General")), 424242))
         :find("Also in: " .. NS.L["Defensive cooldowns"], 1, true) ~= nil)
 end)
 

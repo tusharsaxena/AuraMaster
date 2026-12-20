@@ -642,13 +642,19 @@ end
 --- name a category the player made and never say so, in a sentence whose whole job is to tell them
 --- where else their spell already lives. Resolved by KEY out of `def`'s own aura type, which is
 --- the only type that can claim (see above), so the lookup is total over the answer.
+--- `index`, when given, is a draw's `FC.ClaimIndex` for `def`'s aura type (`claimIndexFor`): the same
+--- answer, read rather than walked again for every entry.
 --- @return table  labels, possibly empty
-local function otherClaimants(def, id)
+local function otherClaimants(def, id, index)
     local out = {}
     local profile = NS.db and NS.db.profile
     local auraType = Cat.AuraTypeOf(def)
-    local claiming = FC.ClaimingCategories(Cat, auraType, {},
-        profile and profile.categorySpells, id)
+    local claiming
+    if index then
+        claiming = index[id] or {}
+    else
+        claiming = FC.ClaimingCategories(Cat, auraType, {}, profile and profile.categorySpells, id)
+    end
     for _, c in ipairs(claiming) do
         if c.key ~= def.key then
             local other = auraType and Cat.Find(auraType, c.key)
@@ -680,13 +686,58 @@ end
 --- The names are `markedName`'s, so a category the player made still reads "(yours)" here exactly as
 --- it does in every other list on this tab -- `Cat.LabelOf` stays THE labeling rule and this is not a
 --- second copy of it (see `otherClaimants`).
-local function overlapLine(def, id)
-    local others = otherClaimants(def, id)
+local function overlapLine(def, id, index)
+    local others = otherClaimants(def, id, index)
     if not others[1] then return nil end
     -- The join is a plain ", " for the same reason settings/Filters.lua's `categoryLabelList` gives:
     -- every label in it is already localized, only enUS ships, and if a second locale ever does it
     -- is the SEPARATOR that needs routing, never the labels.
     return L["Also in: %s"]:format(table.concat(others, ", "))
+end
+
+--- One draw's claim index for `def`'s aura type: every entry's "?" mark reads it (PL-R-AuraMaster, the
+--- perf audit's fix item 5). A hover still asks `FC.ClaimingCategories` itself: one id, at the moment
+--- of asking, so it can never be a draw behind.
+local function claimIndexFor(def)
+    local profile = NS.db and NS.db.profile
+    return FC.ClaimIndex(Cat, Cat.AuraTypeOf(def), profile and profile.categorySpells)
+end
+
+-- ONE PAGE OF ENTRIES A DRAW (PL-R-AuraMaster, the perf audit's rank 7, fix item 5). The list drew
+-- every spell of the category, three widgets an entry and 62 entries at the longest, on every tab
+-- switch and every category pick. It now draws its first ENTRY_PAGE entries by name and a "Show N
+-- more" button under them, each click a page more. Session state like the selection: a pick of
+-- another category starts it at one page again. An add shows the whole list,
+-- because the spell just added lands by name anywhere in it and has to be on screen.
+local ENTRY_PAGE = 40
+local shown = { key = nil, count = ENTRY_PAGE }
+local listed = 0   -- the last drawn list's full length, which its `entries` call leaves here
+
+--- How many entries category `key`'s list draws now.
+local function shownCount(key)
+    if shown.key ~= key then shown.key, shown.count = key, ENTRY_PAGE end
+    return shown.count
+end
+
+--- The "Show N more" line under a list that `entriesFor` holds `total` entries for, or nothing.
+local function renderMore(ctx, key, total)
+    local left = total - shownCount(key)
+    if left <= 0 then return end
+    local step = math.min(ENTRY_PAGE, left)
+    H.RenderGrid(ctx, { { make = function(_, parent)
+        local btn = NS.AceGUI:Create("Button")
+        NS.SkinPaintAce(btn)   -- this owner's skin (core/SkinSetup.lua)
+        btn:SetText(L["Show %d more"]:format(step))
+        btn:SetRelativeWidth(H.BUTTON_PAIR_REL)
+        btn:SetCallback("OnClick", function()
+            shown.count = shownCount(key) + step
+            rerender()
+        end)
+        H.AttachTooltip(btn, L["Show %d more"]:format(step),
+            L["The list draws a page of spells at a time. This draws the next page under it."])
+        parent:AddChild(btn)
+        return btn
+    end } })
 end
 
 --- The IdList kind for this tab's spell list: the library's `"spell"` ids, with ONE thing added --
@@ -893,7 +944,11 @@ local function renderSpells(ctx)
         -- computed per draw rather than stored: it is a statement about the other lists, and those
         -- change under this one -- from this very tab, and from another category's Restore.
         entries    = function()
-            local out = entriesFor(def)
+            local all = entriesFor(def)
+            listed = #all
+            local out, cap = {}, shownCount(key)
+            for i = 1, math.min(#all, cap) do out[i] = all[i] end
+            local index = claimIndexFor(def)
             for _, e in ipairs(out) do
                 -- EVERYTHING THIS ROW HAS TO SAY GOES IN ITS "?" MARK (LibKa0s v1.51.0). It used
                 -- to be split: an `(also in N)` suffix inline, and a `note` for an id that can
@@ -907,7 +962,7 @@ local function renderSpells(ctx)
                 -- claims, and the library's dim for an entry with neither. CA.Help decides
                 -- between them, because the precedence is its own ordering rule and not this
                 -- page's; all this call does is name the severity of the line IT adds.
-                e.help = CA.Help(e.id, overlapLine(def, e.id), CA.HELP_WARN)
+                e.help = CA.Help(e.id, overlapLine(def, e.id, index), CA.HELP_WARN)
             end
             return out
         end,
@@ -924,6 +979,7 @@ local function renderSpells(ctx)
                 if def.spells and def.spells[id] then mine[id] = nil else mine[id] = true end
             end)
             if line then NS.Print(line) end
+            shown.count = math.huge   -- the whole list, so the spell just added is on screen
             -- INFORM, NEVER REFUSE: the add has already happened above. What the player is told is
             -- which other categories of this aura type also hold the id, and what the compiler does
             -- about it (checkpoint 7).
@@ -937,6 +993,8 @@ local function renderSpells(ctx)
             end)
         end,
     })
+    -- `entries` ran inside H.IdList above and left the list's full length in `listed`.
+    renderMore(ctx, key, listed)
 end
 
 local TABS = {
@@ -953,7 +1011,7 @@ local TABS = {
 -- `BULLET` and `BULLET_GAP` are published once here and read by settings/GeneralDispel.lua's
 -- lead-in and bullets rather than copied there.
 NS.GeneralSpells = {
-    ENCHANT_ROWS = ENCHANT_ROWS, TABS = TABS, BULLET = BULLET, BULLET_GAP = BULLET_GAP,
+    ENCHANT_ROWS = ENCHANT_ROWS, TABS = TABS, BULLET = BULLET, BULLET_GAP = BULLET_GAP, ENTRY_PAGE = ENTRY_PAGE,
     candidates = candidates, ID_STRINGS = ID_STRINGS, ID_TOOLTIP = ID_TOOLTIP,
     MarkedName = markedName, RestoreStarters = restoreStarters,
 }
