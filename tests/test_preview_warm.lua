@@ -11,7 +11,8 @@ local fresh = dofile("tests/fresh_env.lua")
 local function advanced()
     local NS, mocks = fresh()
     assert(NS.Presets.Apply("advanced", "bars", "replace"))
-    mocks.__fireTimers()
+    -- Applied a slice a frame (ContainerManager's THE APPLY IN SLICES): every frame until settled.
+    while mocks.__fireTimers() > 0 do end
     return NS, mocks
 end
 

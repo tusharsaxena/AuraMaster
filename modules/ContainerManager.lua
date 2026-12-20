@@ -325,11 +325,14 @@ end
 --- Apply every container that is pending (or all of them). Each apply is guarded (B-5): one that
 --- raises is reported with its stack (Style.WithStack, as Style.Element reports a styler) and never
 --- stops the rest of the pass. Returns how many applied cleanly, and an error still to be raised.
-local function applyDirty(all, which)
+local function applyDirty(all, which, cap, list)
     local applied, failed = 0, nil
-    for _, c in ipairs(NS.Database.GetContainers()) do
+    for _, c in ipairs(list or NS.Database.GetContainers()) do
         local inst = CM.instances[c.id]
-        if inst and (all or which[c.id]) then
+        if inst and (all or which[c.id]) and cap and applied >= cap then
+            -- Past this frame's slice: owed to the queue's next frame (THE APPLY IN SLICES below).
+            pending[c.id] = true
+        elseif inst and (all or which[c.id]) then
             applying = inst
             local ok, err = xpcall(runApply, NS.Style.WithStack)
             applying = nil
@@ -351,6 +354,33 @@ local function replaceAttached()
         local inst = CM.instances[c.id]
         if inst and c.attach and c.attach.mode == "container" then NS.Anchors.Place(inst) end
     end
+end
+
+-- THE APPLY IN SLICES (PL-R-AuraMaster, the perf audit's rank 5, fix item 4; performance-§13). A
+-- flush applies at most APPLY_SLICE containers, in registry order, and leaves the rest pending for
+-- the queue's own next frame: the coalescing timer is the frame-paced loop, with the hold rules
+-- below (combat, secrecy, the stand-down) already on it, so a LibKa0s-Stepper-1.0 on top would only
+-- duplicate them. An all-container pass (a skin change, the font primer's refresh after a loading
+-- screen, a timed spell learned, `/am redraw full`, a preset written) measured 21-33 ms in one frame
+-- at 20 containers headless; a slice of four is about a fifth of that. A pass that starts owing
+-- APPLY_WHOLE containers or fewer (the four starters and a few of the player's own) still applies in
+-- its one frame, as before; one that starts owing more stays sliced to its end. A sliced pass hands
+-- every placeholder it would show to the stepped fill (Preview.BeginPass(true)), so a frame holds
+-- one slice and one fill step, never a slice and an inline dress as well. The startup build is whole: it runs under the loading screen, and it is the one
+-- build allowed while auras are secret.
+CM.APPLY_SLICE = 4
+CM.APPLY_WHOLE = 8
+-- True while a sliced pass still owes containers: its later flushes stay sliced, whatever they owe.
+local slicing = false
+
+--- How many containers of `list` (the registry, in order) this flush would apply: every live one for
+--- `all`, else the pending ids live.
+local function owed(all, which, list)
+    local n = 0
+    for _, c in ipairs(list) do
+        if CM.instances[c.id] and (all or which[c.id]) then n = n + 1 end
+    end
+    return n
 end
 
 --- Destroy what was parked, then apply everything pending — unless it has to wait. Returns how many
@@ -391,13 +421,28 @@ function CM.FlushPending(edge)
     destroyParked()
 
     local t0 = Perf.on and debugprofilestop()
-    local all, which = pendingAll, pending
+    local all, which, user = pendingAll, pending, userPending
     pending, pendingAll, userPending = {}, false, false
     -- The apply pass shows previews too (a preset written in test mode): sliced as a visibility
     -- pass is (modules/Preview.lua, THE STEPPED FILL).
     NS.Preview.BeginPass()
-    local applied, failed = applyDirty(all, which)
+    local list, cap = NS.Database.GetContainers(), nil
+    if edge ~= "startup" and (slicing or owed(all, which, list) > CM.APPLY_WHOLE) then cap = CM.APPLY_SLICE end
+    if cap then NS.Preview.QueueAll() end
+    local applied, failed = applyDirty(all, which, cap, list)
     NS.Preview.EndPass()
+    slicing = cap ~= nil and next(pending) ~= nil
+    -- What the slice left is owed to the next frame, under the same request (its notice included).
+    if next(pending) ~= nil then
+        userPending = userPending or user
+        if not scheduled then
+            scheduled = true
+            flushTimer = C_Timer.NewTimer(0, function()
+                flushTimer = nil
+                CM.FlushPending()
+            end)
+        end
+    end
     replaceAttached()
     -- A unit or filter write can change which units are watched, and a new plan's engine has not
     -- gathered yet: a pass re-predicts once it has (modules/EmptyWatch.lua).

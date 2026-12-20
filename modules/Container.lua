@@ -83,6 +83,23 @@ local function maxLineSize(perLine, elementSize, spacing)
     return perLine * elementSize + (perLine - 1) * spacing
 end
 
+-- The four corners by growth, as constants: FlowAnchorPoint answers one without a concatenation.
+local CORNERS = { right = { down = "TOPLEFT", up = "BOTTOMLEFT" }, left = { down = "TOPRIGHT", up = "BOTTOMRIGHT" } }
+local NO_LAYOUT = {}   -- read only: a missing layout block, without a table per call
+
+--- The corner `cfg`'s auras grow away from, as FlowSettings(cfg).anchorPoint answers it, with nothing
+--- allocated: the effective growth read off the chain root's layout (Anchors.FlowRoot), not a copy of
+--- the merged layout (Anchors.EffectiveLayout). Container:Apply's structure key reads it on every
+--- apply (PL-R-AuraMaster, the perf audit's fix item 4).
+--- @return string
+function NS.Container.FlowAnchorPoint(cfg)
+    local root = NS.Anchors.FlowRoot(cfg)
+    local L
+    if root then L = root.layout or NO_LAYOUT else L = cfg.layout or NO_LAYOUT end
+    local growH, growV = growthOf(L)
+    return CORNERS[growH][growV]
+end
+
 --- The engine's flow-layout settings for `cfg`, as plain values (a test seam as much as a helper).
 --- The axis and growth are the EFFECTIVE ones: a container attached to another continues its chain
 --- root's flow (Anchors.EffectiveLayout, L-6). The per-line count and spacing are always its own.
@@ -621,7 +638,7 @@ function ContainerClass:Apply()
         -- there and it can never be re-anchored after its first group, so a new corner needs a new
         -- engine. An axis, spacing or per-line change keeps the corner and stays in place.
         local structure = NS.FilterCompiler.StructureKey(plan) .. ":" .. NS.Style.StructureKey(cfg)
-            .. ":" .. NS.Container.FlowSettings(cfg).anchorPoint
+            .. ":" .. NS.Container.FlowAnchorPoint(cfg)
         if self.engine and self.structure == structure then
             self:Update(cfg, plan)
         else

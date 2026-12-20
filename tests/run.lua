@@ -121,6 +121,7 @@ Kit.run{
         "test_container_twins",
         "test_containermanager",
         "test_containermanager_queue",
+        "test_containermanager_slices",
         "test_compat",
         "test_clients",
         "test_categories_clients",

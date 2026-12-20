@@ -355,7 +355,9 @@ test("preview: combat under secrecy keeps the preview until combat ends", functi
     local lines = {}
     NS.Printf = function(fmt, ...) lines[#lines + 1] = fmt:format(...) end
     assertTrue(NS.Presets.BeginPreview("advanced", "bars"))
-    mocks.__fireTimers()   -- the frames before the pull: the preview is applied
+    -- The frames before the pull: the preview is applied, a slice a frame (ContainerManager's
+    -- THE APPLY IN SLICES), so every frame until nothing is owed.
+    while mocks.__fireTimers() > 0 do end
     local secret = true
     NS.Compat.AurasAreSecret = function() return secret end
     NS.addon:OnCombatChanged("PLAYER_REGEN_DISABLED")

@@ -438,6 +438,13 @@ function Preview.BeginPass()
     passDepth = passDepth + 1
 end
 
+--- Inside a pass, dress nothing inline from here on: every container goes to the stepped fill. The
+--- apply pass in slices asks it (modules/ContainerManager.lua, THE APPLY IN SLICES), so its frame
+--- holds the slice's applies and one fill step, not an inline dress besides.
+function Preview.QueueAll()
+    if passDepth > 0 then slice = math.huge end
+end
+
 --- Close a pass: arm the stepper when the pass left containers waiting.
 function Preview.EndPass()
     passDepth = math.max(0, passDepth - 1)
@@ -543,7 +550,7 @@ function Preview.Show(container)
     local plan = compilePlan(cfg)
     local count = placeholderCount(cfg, plan)
     if passDepth > 0 and Stepper then
-        if slice > 0 and slice + count > Preview.SYNC_SLICE then
+        if slice == math.huge or (slice > 0 and slice + count > Preview.SYNC_SLICE) then
             waiting[container] = true
             queue[#queue + 1] = container
             Preview.Extent(container, count)

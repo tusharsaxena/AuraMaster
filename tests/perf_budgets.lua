@@ -33,11 +33,11 @@
 -- and on the Advanced preset's 20 containers (the audit's ranks 1-6), each landing with its fix
 -- (PL-R-AuraMaster step 3): the idle warm of the placeholders (B:stepped), test mode on, FULL and
 -- off, the stepped fill to its end (B:stepped, each step held to the 5 ms step budget), the
--- picker opened over them, and the preset write alone (a preview and an Apply of Advanced, one
--- registry change).
+-- picker opened over them, the preset write alone (a preview and an Apply of Advanced, one
+-- registry change), and the apply pass in slices (`/am redraw full`, a preview of Advanced landing).
 -- NOT YET, because the audit ranks them over budget and the runner has no expected-over marker:
--- the Advanced previews and Apply, the all-container pass at 20, General -> Spell categories,
--- Filters -> Categories and the rail to Bars. They land with their fixes.
+-- General -> Spell categories, Filters -> Categories and the rail to Bars. They land with their
+-- fixes.
 --
 -- THE CEILINGS: measured 2026-12-20 on both kit profiles, the larger of the two, plus about 2%,
 -- rounded up (a byte ceiling never below 200). A count that has to grow moves its row in the same
@@ -48,7 +48,8 @@
 -- frames early can move a rehash into a later, unrelated settings tab. Such a row is re-pinned to
 -- the new figure in the commit that moved it, which says so (2026-12-20: aboutFirstOpen,
 -- generalTabWindow, generalTabDispelcolors, railFilters, layoutTabLabel and iconsTabBorder, when
--- the stepped fill moved the picker scenarios' frame creation).
+-- the stepped fill moved the picker scenarios' frame creation; generalTabPresets, and
+-- previewWarm20's frames 590 -> 608 with its client calls, when the apply pass went to slices).
 
 local CEIL = {
     pickerFirstOpen            = { bytes = 1809300, api = 1894, widgets = 0, frames = 169, engines = 0, dressed = 5 },
@@ -68,7 +69,7 @@ local CEIL = {
     aboutFirstOpen             = { bytes = 357200, api = 8, widgets = 33, frames = 0, engines = 0, dressed = 0 },
     generalFirstOpen           = { bytes = 378600, api = 16, widgets = 27, frames = 9, engines = 0, dressed = 0 },
     generalReshow              = { bytes = 1000, api = 7, widgets = 0, frames = 0, engines = 0, dressed = 0 },
-    generalTabPresets          = { bytes = 287300, api = 2, widgets = 24, frames = 0, engines = 0, dressed = 0 },
+    generalTabPresets          = { bytes = 319500, api = 2, widgets = 24, frames = 0, engines = 0, dressed = 0 },
     generalTabDispelcolors     = { bytes = 327600, api = 2, widgets = 22, frames = 0, engines = 0, dressed = 0 },
     generalTabWindow           = { bytes = 187700, api = 2, widgets = 8, frames = 0, engines = 0, dressed = 0 },
     generalTabAppearance       = { bytes = 510000, api = 2, widgets = 49, frames = 0, engines = 0, dressed = 0 },
@@ -115,10 +116,13 @@ local CEIL = {
     testModeFull20             = { bytes = 3290000, api = 4043, widgets = 0, frames = 150, engines = 0, dressed = 4 },
     testModeFullFill20         = { bytes = 13845100, api = 19168, widgets = 0, frames = 1173, engines = 0, dressed = 18, steps = 35 },
     testModeOff20              = { bytes = 489000, api = 759, widgets = 0, frames = 0, engines = 0, dressed = 0 },
-    previewWarm20              = { bytes = 5038400, api = 5288, widgets = 0, frames = 590, engines = 0, dressed = 0, steps = 7 },
+    previewWarm20              = { bytes = 5344200, api = 5645, widgets = 0, frames = 621, engines = 0, dressed = 0, steps = 7 },
     pickAdvancedBarsWrite      = { bytes = 2762900, api = 4820, widgets = 0, frames = 102, engines = 0, dressed = 0, containers = 21 },
     pickAdvancedIconsWrite     = { bytes = 1685300, api = 4142, widgets = 0, frames = 0, engines = 0, dressed = 0, containers = 21 },
     applyAdvancedWrite         = { bytes = 2147400, api = 2733, widgets = 0, frames = 102, engines = 0, dressed = 0 },
+    redrawFull20               = { bytes = 722100, api = 1663, widgets = 0, frames = 19, engines = 0, dressed = 0 },
+    redrawFull20Slices         = { bytes = 2406100, api = 2647, widgets = 0, frames = 0, engines = 0, dressed = 0, steps = 6 },
+    pickAdvancedLand20         = { bytes = 11341100, api = 10363, widgets = 0, frames = 820, engines = 33, dressed = 20, steps = 12 },
     pickerOpen20               = { bytes = 156000, api = 1038, widgets = 0, frames = 0, engines = 0, dressed = 0 },
 }
 
@@ -338,6 +342,21 @@ return function(Loader, buildMocks)
     B:frame("applyAdvancedWrite", function() Presets.Apply("advanced", "bars", "replace") end,
         spec("applyAdvancedWrite", { iters = 3, setup = drain }))
     drain()
+    -- The apply pass at 20 (rank 5, fix item 4): a slice of ContainerManager.APPLY_SLICE a frame,
+    -- the queue's own frames judged as frames (16 ms), not as Stepper steps. `/am redraw full` (a
+    -- skin change runs the same pass), and the frames a preview of Advanced takes to land, applies
+    -- and placeholders both.
+    B:frame("redrawFull20", function() slash("redraw full"); flush() end, spec("redrawFull20", {
+        iters = 3, setup = drain }))
+    local function settled() return not (NS.ContainerManager.Busy() or NS.Preview.Filling()) end
+    B:stepped("redrawFull20Slices", function() flush(); return settled() end, spec("redrawFull20Slices", {
+        budget = 16, start = function() drain(); slash("redraw full") end }))
+    B:stepped("pickAdvancedLand20", function() flush(); return settled() end, spec("pickAdvancedLand20", {
+        budget = 16, start = function()
+            Presets.BeginPreview("empty", "bars"); drain()
+            Presets.BeginPreview("advanced", "bars")       -- its own frame: pickAdvancedBarsWrite
+        end }))
+    Presets.EndPreview(false); drain()
 
     return B, function()
         api.restore()
