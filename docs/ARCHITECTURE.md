@@ -235,6 +235,29 @@ them at 2 s and 1.5 s when anything was primed since the last loading screen. `F
 the time for the report's gap line, and arms them itself only on a client that refused
 `LOADING_SCREEN_DISABLED`.
 
+**Frame-paced work** (performance-§13; the 2026-12-19 perf audit's fixes, `docs/performance.md`).
+Four things that used to land in one frame are spread over frames, and none of them runs in the
+login, world-entry or combat-end frame:
+
+- *Test mode's placeholders.* A visibility or apply pass opens `Preview.BeginPass` and closes
+  `Preview.EndPass`. Inside it `Preview.Show` dresses up to `Preview.SYNC_SLICE` placeholders inline
+  and queues the rest, which a `LibKa0s-Stepper-1.0` stepper dresses `Preview.STEP_SLICE` a frame
+  (a large FULL set split across frames). The stepper pauses in combat; a stand-down cancels it
+  (`Preview.CancelFill`).
+- *The placeholder pools.* `CM.Init` ends with `Preview.QueueWarm`, the Stepper library's
+  `WhenIdle`: about 5 s after the world entry, never in combat, the current style's pools are built
+  in steps and released, so the first `/am test` acquires rather than creates. The library's own
+  idle frame registers `PLAYER_ENTERING_WORLD` once and unregisters it on the first one; that frame
+  is the library's, not one of the rows above.
+- *A preset write.* `Presets` writes through `CM.Batch`, which holds every `CM.Announce` made inside
+  it and makes one at the end: one sync, one font priming, one `CONTAINERS_CHANGED`. The picker
+  shows LibKa0s-Widgets' loading line while `CM.Busy` or `Preview.Filling` holds, and folds picks
+  less than 0.15 s apart into one preview.
+- *The apply pass.* `CM.FlushPending` applies `CM.APPLY_SLICE` containers a frame, in registry
+  order, once a pass starts owing more than `CM.APPLY_WHOLE`; the rest stay pending for the queue's
+  own next frame, under the same holds (combat, secrecy, the stand-down). The startup build stays
+  whole.
+
 **Every registration goes through one helper** (events-frames-taint-§1): `NS.SafeRegisterEvent`, which
 is `LibKa0s-Core-1.0`'s `SafeRegisterEvent`, published by `core/CoreSetup.lua`. That covers every row
 above and the stand-down's pending `PLAYER_REGEN_ENABLED`, except the unit frames' `UNIT_AURA` (TimedSpells' one, EmptyWatch's two) and ContainerManager's two `UNIT_FACTION` / `UNIT_FLAGS` frames, which

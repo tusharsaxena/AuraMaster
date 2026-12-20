@@ -265,19 +265,63 @@ any breach fails the run as an assertion does.
   engine a recorder, so the ms is this addon's Lua alone; the widget, frame and dressed counts carry
   the in-client cost.
 
+- **Stepped work** (`B:stepped`) runs one step a frame until it reports done; each step is held to
+  5 ms times the factor (a frame-paced loop judged as frames, 16 ms), and the step count to `CEIL`.
+
 | Area | Checks |
 |---|---|
 | Preset picker | `pickerFirstOpen` (turns test mode on), `pickerHide`, `pickerReopen`; the picks Simple, Intermediate and Healer in each style and Empty (`pick<Preset><Style>`), each from Empty; `applySimple` over the starters |
 | Test mode | `testModeOn`, `testModeOff`, `testModeFull` on the four starters (`/am test on`, `off`, `full`) |
-| Settings pages | `aboutFirstOpen`; `generalFirstOpen`, `generalReshow` and every General tab but Spell categories (`generalTab<Tab>`); `containersFirstOpen`, `containersReshow`; the rail to Filters, Layout, Icons and Text (`rail<Section>`) and every tab of those sections and of Bars (`<section>Tab<Tab>`) but Filters → Categories |
+| Settings pages | `aboutFirstOpen`; `generalFirstOpen`, `generalReshow` and every General tab but Spell categories (last, below) (`generalTab<Tab>`); `containersFirstOpen`, `containersReshow`; the rail to Filters, Layout, Icons and Text (`rail<Section>`) and every tab of those sections and of Bars (`<section>Tab<Tab>`) but Filters → Categories (last, below) |
 | Report verbs | `reportDiagnostics`, `reportContainers`, `reportList`, `reportProfiles` (bare `/am profile`) |
 | All-container pass | `redrawFull` (`/am redraw full`; a skin change runs the same pass) at four containers |
+| 20 containers (Advanced) | `previewWarm20` (the idle warm, stepped); `testModeOn20` and `testModeFill20` (its stepped fill), `testModeFull20` and `testModeFullFill20`, `testModeOff20`; `pickerOpen20`; the preset write alone, `pickAdvancedBarsWrite`, `pickAdvancedIconsWrite`, `applyAdvancedWrite`; `redrawFull20` and `redrawFull20Slices` (the apply pass in slices); `pickAdvancedLand20` (every frame a preview takes to land) |
+| Last, so the rows above keep their byte figures | `generalTabSpellcategories`, `spellCategoryPickLongest` (Hard crowd control); measured and pinned for library work: `filtersTabCategories`, `filtersTabHarmfulCategories`, `railBars` |
 
-**Not yet covered**, because the 2026-12-19 perf audit ranks them over budget and the budget runner
-has no expected-over marker: the Advanced preset's previews and Apply, test mode and FULL at 20
-containers, the all-container pass at 20, General → Spell categories, Filters → Categories and the
-rail to Bars. They land with their fixes. Nothing in the addon is stepped yet, so there is no
-`B:stepped` check.
+Bytes are gross allocation, so a mock registry's rehash lands in whichever check crosses its size: a
+change that creates fewer frames early can move it into a later, unrelated tab. Such a row is
+re-pinned in the commit that moved it, and `tests/perf_budgets.lua`'s header lists them.
+
+## The 2026-12-19 perf audit's fixes (PL-R-AuraMaster)
+
+The audit (Ka0sAddonsCommonTasks `docs/2026-12-19-PERF_LOADS_WINDOWS`) ranked five AuraMaster
+scenarios over budget. What each fix did, headless, at 20 containers (ms on a loaded machine, so
+read the counts):
+
+| Fix | Before | After |
+|---|---|---|
+| 1. Test mode fill stepped (`Preview.BeginPass`/`EndPass`, LibKa0s-Stepper-1.0) | test on: 19 dressed, 708 frames, 6.4 MB, 34 ms in one frame; FULL: 1,269 frames, 12.6 MB, 73 ms | test on: 7 dressed in the frame, the rest in 12-placeholder steps; FULL: 3 dressed, 34 steps |
+| 2. Placeholder pools warmed at idle (`Preview.QueueWarm`, 5 s after the world entry, never in combat) | test on: 111 frames in the frame | 14 frames; the warm builds 578 frames in 6 idle steps |
+| 3. One registry change per preset write (`CM.Batch`), a loading line in the picker, picks folded 0.15 s | preview write 47-51 ms, 20,000+ calls | 21 ms, 4,000-4,700 calls; Apply 45 -> 16 ms |
+| 4. The apply pass in slices (`CM.APPLY_SLICE`, 4 a frame past `CM.APPLY_WHOLE` = 8) | `/am redraw full` 26-33 ms, 1.8 MB in one frame | 11-15 ms and 0.66 MB in its first frame, then four more |
+| 5. Spell categories: one claim index a draw (`FC.ClaimIndex`), 40 entries a page | 192 widgets, 2.9 MB; Hard crowd control pick 272 widgets, 4.3 MB | 147 widgets, 1.5 MB; pick 187 widgets, 1.8 MB |
+| 7. Only the running client's seed tables kept | Retail 3,035 KB resident after load | 2,908 KB (Forever 2,923 -> 2,885) |
+
+Nothing new runs in the `PLAYER_LOGIN`, `PLAYER_ENTERING_WORLD` or `PLAYER_REGEN_ENABLED` frames:
+the warm waits for the idle moment, and the apply pass that combat's end releases is sliced like any
+other.
+
+**Not done, and why** (each listed in the run's report):
+
+- **Apply is not disabled while a preview lands** (fix 3 asked for it). Keeping a preview that is
+  still landing is safe: `EndPreview` keeps the registry and the apply queue finishes the
+  containers. The loading line is the state; a dead button for a few frames buys nothing.
+- **The apply pass's gross allocation is spread, not cut** (fix 4's 7.8 MB). Most of it is
+  `FilterCompiler.Compile` (about 27 KB a container) and `Container:Update` (about 46 KB a
+  container), which rebuild plan and dress tables on every apply. Caching them needs a revision
+  stamp on container configs that the registry does not keep. Only the structure key's corner was
+  made allocation-free (`NS.Container.FlowAnchorPoint`).
+- **Filters → Categories (fix 6) needs nothing here.** The tab already draws only the container's
+  aura type's categories (`rowApplies` over each row's `auraTypes`), and a value write refreshes its
+  grid in place. What is left is about seven ChoiceGrid widgets a category on a tab switch; keeping
+  a drawn tab across switches is a LibKa0s Options candidate (the audit's fix 7 for this addon).
+- **Both clients' seed files are still parsed** (fix 7 said "load only"). One TOC serves both
+  clients; skipping a file per client is a packaging change (a per-client TOC or a TOC file
+  condition), which is the owner's call. The tables are dropped once read.
+- **The rail to Bars (rank 9) waits on X-1**, the library item it depends on. It is measured and
+  pinned (`railBars`).
+- `candidates()` on the Spell categories tab is not cached: it reads the starters' own tables once a
+  draw, which is cheap. The suggestions stay exact after an add in the same frame.
 
 ## Complexity
 

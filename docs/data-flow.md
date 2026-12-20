@@ -55,6 +55,11 @@ engine does the reading, filtering, sorting, layout and timer animation in its o
 
 ## When an apply waits
 
+A pass that starts owing more than `CM.APPLY_WHOLE` containers is applied `CM.APPLY_SLICE` a frame in
+registry order (`CM.FlushPending`); what a slice leaves stays pending for the queue's next frame, so
+every hold below applies to the rest of the pass too. The startup build is whole. A preset write
+goes through `CM.Batch`, so the registry changes once and one `CM.Announce` follows.
+
 `FlushPending` holds the whole queue while `MustDefer()` is true. The notice is for the player's own
 changes: a request the addon makes for itself passes `RequestApply(id, true)` (a class-swap re-apply
 from `RefreshUnit` or `ReapplyStaleClass`, a timed-spell scan's `TIMED_SPELLS_CHANGED`, the startup
@@ -257,6 +262,14 @@ container's outline encloses the whole placeholder block (`ContainerClass:ApplyO
 extent, SEP-1), unlocked only (owner, 2026-09-27), so each block of a chain reads as its own. Bars in preview size their fill directly. The placeholders
 are dressed again only after an apply of the container's settings (which marks the preview dirty) or
 after they were hidden; a visibility pass alone leaves them as they are.
+
+A pass that would dress many placeholders spreads them over frames (the stepped fill): inside
+`Preview.BeginPass` / `Preview.EndPass` the first containers up to `Preview.SYNC_SLICE` placeholders
+are dressed at once and the rest are queued, each with its extent already placed so a follower hangs
+right, and a `LibKa0s-Stepper-1.0` stepper dresses `Preview.STEP_SLICE` placeholders a frame. A
+sliced apply pass queues all of its previews (`Preview.QueueAll`). The pools are warmed once a
+session at the idle moment after the world entry (`Preview.QueueWarm`), so a first `/am test`
+acquires buttons rather than creating them.
 
 ## Lifecycle
 
