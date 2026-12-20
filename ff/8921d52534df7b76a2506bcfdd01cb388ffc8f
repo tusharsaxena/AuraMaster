@@ -1,0 +1,9 @@
+PL-R-AuraMaster review fixes (ff8921d). Lenses: correctness (stepped fill, pass bookkeeping), perf budgets (ceilings, frame/step ms), UX (pick debounce), plan conformance (baseline step 4 timers).
+1. modules/Preview.lua queued strips measured without the block - CONFIRMED (headless test red: container 22 span 192 vs block 120). Fix: Anchors previewBlock counts Preview.IsQueued as previewing; test in test_preview_stepped.
+2. CM.ApplyVisibility pass left open on error - CONFIRMED (test red: next test-mode start dressed 5 of 19). Fix: loop under pcall (module-level visibilityLoop, no closure), EndPass, then re-raise.
+3. tests/perf_budgets.lua stale picker ceilings - CONFIRMED (e.g. pickHealerBars api 1510/5028). Fix: counts re-pinned on both profiles; pickIntermediateLand + pickHealerLand stepped scenarios added last.
+4. testModeOn20 over 16 ms headless - CONFIRMED (15-18 ms here, 7 inline dresses). Fix: Preview.SYNC_CONTAINERS = 4 caps inline dresses (test red first); write rows (pickAdvanced*Write 15-23 ms) and the residual closeness documented under performance.md Not done, and why.
+5. PresetPicker debounce throttles - CONFIRMED (real-clock tests red: 0.1 s gaps built 3, 0.25 s built 4). Fix: window from last pick, 0.35 s, re-armed while pending; first and last pick build; smoke PLR-5 expectation updated.
+6. Baseline step 4 OpenTimer missing - CONFIRMED. Fix: NS.OpenTimer wrapper, timers on Preset picker / Preset pick / Preset apply / Test mode on|full|off, WatchLongFrames(true), timing diagnostics section; tests/test_timing.lua; smoke PLR-11.
+7. Warm step guard lets 16 placeholders a step - CONFIRMED (test red: 16 > 12). Fix: warmOne takes a set only while it fits the step room (first set always); previewWarm20 steps 7 -> 10.
+Gate: Retail 2723 passed/0 failed/1 skipped; Forever 2722/0/2; luacheck 0/0 (252 files); perf.lua 76 checks 0 over both profiles; largest file 1404 lines.
