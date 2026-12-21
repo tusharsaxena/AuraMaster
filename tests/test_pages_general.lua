@@ -540,6 +540,7 @@ end)
 
 test("general → spell categories: every starter is listed with an X on its left, and no checkbox (B2)", function()
     local NS, _, P, ws = spells()
+    ws = H.showAll(P, ws)   -- every page of the list (ENTRY_PAGE)
     local want = starterIds(NS, "defensives")
     for _, id in ipairs(want) do
         local _, x = entry(ws, id)

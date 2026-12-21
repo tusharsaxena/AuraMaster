@@ -254,8 +254,24 @@ local function spyPaths(NS)
     return paths
 end
 
+--- The Spell categories list drawn whole: clicks its "Show N more" button (settings/GeneralSpells.lua's
+--- ENTRY_PAGE, PL-R-AuraMaster fix item 5) until none is left, and answers the last render's widgets.
+local function showAll(P, ws)
+    for _ = 1, 20 do
+        local more
+        for _, b in ipairs(P.all(ws, "Button")) do
+            if (b.text or ""):match("^Show %d+ more$") then more = b end
+        end
+        if not more then return ws end
+        more:__fire("OnClick")
+        ws = P.rerender("General")
+    end
+    return ws
+end
+
 return {
     general = general,
+    showAll = showAll,
     inScroll = inScroll,
     spyApply = spyApply,
     spells = spells,

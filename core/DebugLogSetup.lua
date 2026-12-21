@@ -12,6 +12,22 @@ local addonName, NS = ...
 
 local lib = LibStub and LibStub("LibKa0s-DebugLog-1.0", true)
 
+-- The open timer (performance-§13, *Measured in game*; LibKa0s DebugLogTiming 1), wrapped so every
+-- caller judges a surface the same way: its first time in the session against the open budget,
+-- every later one against the transition budget, unless the caller names the kind (a pick or a
+-- test-mode switch is always a transition). NS.DebugLog is read at CALL time, so the degradation
+-- stub's timer (which measures nothing) answers when the library is absent. The labels are the
+-- [TIMING] lines the owner reads: `Preset picker`, `Preset pick`, `Preset apply`, `Test mode on`,
+-- `Test mode full` and `Test mode off`.
+local timedOnce = {}
+function NS.OpenTimer(label, kind)
+    if not kind then
+        kind = timedOnce[label] and "transition" or "open"
+        timedOnce[label] = true
+    end
+    return NS.DebugLog:OpenTimer(label, kind)
+end
+
 --- An error a pcall of ours caught, logged ONCE per distinct error (debug-logging-§8, "Errors
 --- caught"): `[<tag>] <site> failed: <first line>`, or `<site> #<id> failed: ...` with an `id`. A
 --- guarded call on a repeating path (a restyle of forty buttons, a refresh on every target swap)
@@ -108,6 +124,19 @@ if not lib then
             end
             return n
         end,
+        -- A long report's stepped fill (DebugLogDiagnostics 18, LibKa0s v1.137.0): no console,
+        -- so no fill is pending and the cancel drops 0 lines, as the library counts.
+        CancelReport    = function() return 0 end,
+        -- The open timer and the long-frame watcher (DebugLogTiming 1, LibKa0s v1.137.0). With no
+        -- console there is nowhere to log a timing, so a timer is inert (Mark and Done answer
+        -- nothing), the list is empty and the diagnostics section adds no line.
+        OpenTimer       = function()
+            return { Mark = function() end, Done = function() return nil end }
+        end,
+        TimingNote      = function() end,
+        Timings         = function() return {} end,
+        TimingSection   = function() end,
+        WatchLongFrames = function() end,
         Serialize       = function(_, v)
             return { NS.SafeToString(type(v) == "table" and "<table>" or v) }
         end,
@@ -217,3 +246,7 @@ NS.DebugLog = lib:New({
 
 -- The gated sink (debug-logging-§4), bound bare so call sites stay `NS.Debug("Tag", "%s", v)`.
 NS.Debug = NS.DebugLog.Debug
+
+-- The long-frame watch (DebugLogTiming 1): wanted from setup, it runs only while logging is on, and
+-- names any frame past 100 ms with the last timed work.
+if NS.DebugLog.WatchLongFrames then NS.DebugLog:WatchLongFrames(true) end

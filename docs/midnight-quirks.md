@@ -2,7 +2,7 @@
 
 This file has two parts: the collection's client-quirks catalog, vendored whole from the Ka0s WoW Addon Standard between the markers below and never edited here, and then this addon's own quirks under `## AuraMaster-specific quirks`.
 
-<!-- BEGIN VENDORED: quirks catalog v2.134.0 (source: WowAddonStandards) -->
+<!-- BEGIN VENDORED: quirks catalog v2.136.0 (source: WowAddonStandards) -->
 > Part of the **[Ka0s WoW Addon Standard](https://github.com/tusharsaxena/WowAddonStandards/blob/master/standards/STANDARDS.md)** — the split standard. This section is vendored whole into the `docs/midnight-quirks.md` of every addon that ships on Retail (§1), so its links are absolute. Cross-references use the `filename-§N` form (see the index's section map).
 
 ## Client quirks
@@ -378,7 +378,7 @@ replacement: the `AuraContainer` widget (`CustomAuraContainerTemplate`), which r
 itself, gathers auras against declared groups, and creates and fills `AuraButton`s in secure code.
 `SecureAuraHeaderTemplate` is no longer available on Retail.
 
-**What this addon does.** Every container is one main `AuraContainer` engine (`modules/Container.lua:452`). A Text
+**What this addon does.** Every container is one main `AuraContainer` engine (`modules/Container.lua:469`). A Text
 container with Glow on adds `C.TEXT_GLOW_TWINS` twin engines with the same groups, which draw only
 its glow (*A glyph glow needs twin engines*, below). The addon
 declares groups — `AddAuraGroup(key, filterString, { candidateFilters, sortMethod, sortDirection,
@@ -397,9 +397,9 @@ applies these access restrictions from `PLAYER_ENTERING_WORLD`.
   button's first dressing has an unrestricted window. That build ignores aura secrecy (never combat
   lockdown): a `/reload` or relog mid-key logs in with auras already secret, and holding the build
   there left every container blank until the key ended (`FlushPending("startup")`,
-  `modules/ContainerManager.lua:335`).
+  `modules/ContainerManager.lua:400`).
 - **Defers every structural apply and restyle** while `Compat.AurasAreSecret()` or
-  `InCombatLockdown()` is true (`ContainerManager.MustDefer`, `modules/ContainerManager.lua:217`),
+  `InCombatLockdown()` is true (`ContainerManager.MustDefer`, `modules/ContainerManager.lua:252`),
   prints one notice, and flushes on `PLAYER_REGEN_ENABLED`, `PLAYER_ENTERING_WORLD` and
   **`ADDON_RESTRICTION_STATE_CHANGED`** — secrecy can end without a combat transition (a key or an
   encounter finishing).
@@ -467,7 +467,7 @@ addon can no longer anchor it. Another frame may only anchor **to** an aura cont
 their geometry can be secret.
 
 **What this addon does.** The engine is anchored to its container's anchor frame *before* the first
-`AddAuraGroup` (`modules/Container.lua:460-463`). Every anchor frame, and the frame picker's outline,
+`AddAuraGroup` (`modules/Container.lua:477-480`). Every anchor frame, and the frame picker's outline,
 inherits `DisableUntrustedLayoutScriptsTemplate`, so a container can attach to another container's
 engine (`modules/Anchors.lua`) and the picker can outline one. Positions are computed from settings,
 never read back off an engine frame; the anchor is sized to one element from config.
@@ -493,7 +493,7 @@ ancestor whose rect reads, by the same absolute point on `UIParent`, and hides i
 **What this addon does.** A plan of the same shape (group count, enchant slots and their
 hide-permanent flag, style, growth corner —
 `FilterCompiler.StructureKey`) is applied in place, calling only the setters whose values changed;
-candidate filters are compared with `FilterCompiler.Signature` first (`modules/Container.lua:342-345`). A
+candidate filters are compared with `FilterCompiler.Signature` first (`modules/Container.lua:359-362`). A
 new shape disables, hides and retires the old engine and builds a new one (`Container:Retire`).
 
 ## Spell-id filters apply only where Blizzard's predicate allows them
@@ -549,12 +549,12 @@ spell category is not drawn in the blizzard view. The empty-container prediction
 ids, so a container whose only aura is a blacklisted `NeverSecret` one (a blacklisted Sated on a
 debuff container) is predicted not empty while the engine draws nothing. That costs only a
 placeholder hang on an unlocked container, and is accepted.
-`ContainerClass:ApplyView` (`modules/Container.lua:383`) sends `SetAuraGroupFilterString` and
+`ContainerClass:ApplyView` (`modules/Container.lua:400`) sends `SetAuraGroupFilterString` and
 `SetAuraGroupCandidateFilters` only where the two views differ. Blizzard's Lua checks neither combat
 nor secrecy in either setter and both end in `UpdateAllAuras`, so the switch runs in combat. It runs at
 every build and update, on `PLAYER_TARGET_CHANGED` and `PLAYER_FOCUS_CHANGED` before the refresh, and
 on `UNIT_FACTION` and `UNIT_FLAGS` for `target`, `focus` and `player` (`CM.ApplyViews`,
-`modules/ContainerManager.lua:431`), which catches duels, mind control and an NPC turning hostile.
+`modules/ContainerManager.lua:531`), which catches duels, mind control and an NPC turning hostile.
 A Situations write switches the view the same way, at once (the rows' `view` effect). A move logs
 `[Filter] <container>: spell lists off, every aura (NPC; unit cannot be assisted)` or `... on ...`,
 and `/am diagnostics` prints each container's mode, view and situation. The Filters section says so four times: the
@@ -780,7 +780,7 @@ frames are never freed, so a rebuild per run would leak one engine frame per con
   creating a container, and tearing one down. A container that leaves the registry in combat is
   parked (engine disabled, anchor untouched) and destroyed once combat ends.
 - **Visibility in combat is the engine's `SetEnabled`**, not `Show`/`Hide` on an ancestry holding
-  aura buttons (`modules/Container.lua:786`).
+  aura buttons (`modules/Container.lua:803`).
 
 ## An unknown event name raises
 
@@ -1100,17 +1100,17 @@ does not set the flag.
   #22) hangs it from `UIParent` before it moves, out of combat only, so the move never starts from
   the parent's geometry, which may read secret.
 - **The engine is anchored before its first `AddAuraGroup`**; after that an addon can no longer
-  anchor it (`modules/Container.lua:460-463`).
+  anchor it (`modules/Container.lua:477-480`).
 - **A twin engine is moved only through its holder, and only out of combat.** A glow twin hangs from
   a plain frame of ours pinned to the anchor (`modules/Container_Twins.lua`); a thickness or offset
   change re-points the holder in `Apply`, which never runs under `MustDefer`, so an engine's
   ancestry is never moved in combat. A twin button takes no mouse and binds no cancel or tooltip, so
   the main's button keeps the only tooltip and right-click cancel.
 - **No structural work while auras are secret or under combat lockdown.** `ContainerManager.MustDefer`
-  (`modules/ContainerManager.lua:217`) holds every build, update and restyle; aura buttons refuse addon
+  (`modules/ContainerManager.lua:252`) holds every build, update and restyle; aura buttons refuse addon
   access while auras are secret.
 - **Visibility in combat goes through the engine's `SetEnabled`**, never `Show`/`Hide` on an aura
-  button's ancestry (`modules/Container.lua:786`).
+  button's ancestry (`modules/Container.lua:803`).
 - **The font primer's frame hangs from `UIParent`, not from any anchor**, so nothing it does reaches
   an aura engine's ancestry. Its one engine call, the follow-up `UpdateAllAuras`, is not protected,
   reads no aura, and skips a disabled engine, which it would clear (`modules/FontPrimer.lua`).
@@ -1121,7 +1121,7 @@ does not set the flag.
 - **Blizzard's `BuffFrame` and `DebuffFrame` are reparented, never hidden**, and only out of combat
   (`modules/BlizzardFrames.lua`, events-frames-taint-§3).
 - **Protected opens are refused, not deferred.** The options panel (the library, options-ui-§2),
-  `NS.OpenOptionsPage` (`settings/OptionsSetup.lua:430`), the frame picker and a handle drag all
+  `NS.OpenOptionsPage` (`settings/OptionsSetup.lua:432`), the frame picker and a handle drag all
   refuse under `InCombatLockdown()`.
 - **A settings page shown in combat is locked, never closed** (LibKa0s v1.46.1, options-ui-§2). A
   page reached in combat (the AddOns sidebar), or open when combat starts, is covered whole — header

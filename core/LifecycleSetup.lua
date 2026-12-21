@@ -131,6 +131,8 @@ local function standDown()
     if NS.CancelSkinOffers then NS.CancelSkinOffers() end
     -- The first-run preset picker likewise, its preview restored (settings/PresetPicker.lua).
     if NS.HidePresetPicker then NS.HidePresetPicker() end
+    -- The preview's stepped fill, so a stood-down addon has no step left to wake (modules/Preview.lua).
+    if NS.Preview and NS.Preview.CancelFill then NS.Preview.CancelFill() end
     if not applySecure() then
         holdPending()
         traceEdge("stand-down: hiding held until combat ends")

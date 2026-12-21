@@ -1021,8 +1021,12 @@ local function stripLabel(container, handle, cfg)
 end
 
 --- The block the strip sits on, while it previews: its placeholder block (Preview.Extent), else nil.
+--- A container waiting for the stepped fill (Preview.IsQueued) counts as previewing: its extent is
+--- placed when it is queued and the dress later places it the same, so its strips measure the block
+--- in the pass and need no second placement (PL-R-AuraMaster review).
 local function previewBlock(container)
-    return container.previewShown and container.previewExtent or nil
+    local shown = container.previewShown or (NS.Preview and NS.Preview.IsQueued(container))
+    return shown and container.previewExtent or nil
 end
 
 --- How wide the strip's block is across (config math, never secret): the placeholder block while it

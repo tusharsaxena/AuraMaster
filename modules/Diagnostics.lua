@@ -791,10 +791,14 @@ end
 --- The helper calls this once per report, at run time.
 --- @return table  { { name, fn(out) }, ... }
 function Diag.Sections()
-    return {
+    local list = {
         { "state",          Diag.Header },
         { "profile config", Diag.ProfileConfig },
         { "auras",          Diag.Auras },
         { "containers",     Diag.Containers },
     }
+    -- The open timers' kept counts (LibKa0s DebugLogTiming 1, performance-§13): one line per label.
+    local D = NS.DebugLog
+    if D and type(D.TimingSection) == "function" then list[#list + 1] = { "timing", D.TimingSection } end
+    return list
 end

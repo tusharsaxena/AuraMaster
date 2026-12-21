@@ -163,6 +163,7 @@ naming what resolves at load (toc-file-§5); the rest are conventional and free 
 | `tests/degraded_env.lua` | Builds a second environment with LibKa0s absent, so every setup file takes its real fallback |
 | `tests/mock_menu.lua` | A headless `MenuUtil` stand-in, modeled on LibKa0s's repo-local one, so the launcher's right-click menu can be opened and clicked |
 | `tests/perf.lua` | The offline performance scenario runner (outside the green gate) — `docs/performance.md` |
+| `tests/perf_budgets.lua` | Not a suite: the frame-budget scenarios `tests/perf.lua` runs after its combat scenarios, on an environment of their own, through the kit's `tests/_kit/perf_budget.lua` (performance-§13) — `docs/performance.md` → Frame budgets |
 | `tests/filtercompiler_helpers.lua` | Not a suite: the plan readers (`setOf`, `hasWarning`, `categoryGroups`) that the FilterCompiler and FilterViews suites share |
 | `tests/own_look.lua` | Not a suite: one config with every "Use the skin's color / border / shadow" companion off, so a suite that pins what a stored swatch, border or shadow draws reads the stored value |
 | `tests/situations_owner_profile.lua` | Not a suite: the owner's real Default profile, trimmed to what `FC.Compile` reads, the shipped category definitions it compiles against (frozen at master 5b6c9f2), and master's compile of it (ids and blizzard views per group), recorded for `test_filterviews_situations` and `test_situations_settings` |
@@ -340,6 +341,7 @@ The suites, in the order `tests/run.lua` runs them (it is the authority on the l
 | `tests/_kit/test_skin_switch.lua` | The kit's skin-switch test: every surface this addon paints follows a skin switch, against the facts in `tests/skin_gate.lua` |
 | `tests/_kit/test_client_globals.lua` | The kit's client-globals check: no bare client global outside the allowlist, under both clients, and the check is falsifiable |
 | `tests/_kit/test_toc_paths.lua` | The kit's TOC-comment path gate (kit revision 68, LibKa0s#112, toc-file-§5): every `core\`, `modules\` or `settings\` path a comment line of `AuraMaster.toc` names resolves to a tracked file or a folder one sits in, and the check is falsifiable |
+| `tests/_kit/test_foreverdb_loads.lua` | The kit's ForeverDB load gate (kit revision 78, LibKa0s#150, performance-§14): no addon file loads ForeverDB, ForeverDB_Full or ForeverDB_Locales itself, every allowlist row is complete, and the check is falsifiable |
 
 ## Root and media
 

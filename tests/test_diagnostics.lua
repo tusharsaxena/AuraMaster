@@ -187,7 +187,7 @@ test("diag: the module writes sections only; the buffer, markers, cap and Run ar
         assertEqual(type(s[2]), "function", tostring(s[1]))
         names[i] = s[1]
     end
-    assertEqual(table.concat(names, ","), "state,profile config,auras,containers")
+    assertEqual(table.concat(names, ","), "state,profile config,auras,containers,timing")
 end)
 
 test("diag: the library's identity header leads, then the addon's state", function()

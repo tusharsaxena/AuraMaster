@@ -20,18 +20,18 @@ engine does the reading, filtering, sorting, layout and timer animation in its o
         │    (a session row stops after the debug line: it sends nothing)
         │    (inside a bulk copy or reset the [Set] line is muted and tallied: one line per act)
         ▼
- 2  ContainerManager (CONFIG_CHANGED listener)                 modules/ContainerManager.lua:910
+ 2  ContainerManager (CONFIG_CHANGED listener)                 modules/ContainerManager.lua:1010
         │  first FontPrimer.PrimeAll: a font no container drew in yet is drawn on a shown frame
         │  the row's effect:  "visibility" → ApplyVisibility now    "none" → nothing
         │  otherwise RequestApply(containerId)   nil = every container
         │  batched with C_Timer.NewTimer(0) — a slider drag or a profile reset applies once
         ▼
- 3  ContainerManager.FlushPending                              modules/ContainerManager.lua:335
+ 3  ContainerManager.FlushPending                              modules/ContainerManager.lua:400
         │  MustDefer()?  Compat.AurasAreSecret() or InCombatLockdown()
         │     yes → keep the request, print the notice naming the cause (once), return
         │     no  → for each dirty container: Container:Apply(); re-place container-attached ones
         ▼
- 4  Container:Apply                                            modules/Container.lua:599
+ 4  Container:Apply                                            modules/Container.lua:616
         │  plan = FilterCompiler.Compile(cfg, { timedSpells })  (pure)
         │  anchor scale / strata / level; Anchors.Place (screen, container or frame)
         │  structure = #groups : enchant slots (hide-permanent) : style : growth corner
@@ -54,6 +54,11 @@ engine does the reading, filtering, sorting, layout and timer animation in its o
 ```
 
 ## When an apply waits
+
+A pass that starts owing more than `CM.APPLY_WHOLE` containers is applied `CM.APPLY_SLICE` a frame in
+registry order (`CM.FlushPending`); what a slice leaves stays pending for the queue's next frame, so
+every hold below applies to the rest of the pass too. The startup build is whole. A preset write
+goes through `CM.Batch`, so the registry changes once and one `CM.Announce` follows.
 
 `FlushPending` holds the whole queue while `MustDefer()` is true. The notice is for the player's own
 changes: a request the addon makes for itself passes `RequestApply(id, true)` (a class-swap re-apply
@@ -184,17 +189,17 @@ priority*, above, states (`FC.ExplainSpell` answers the same question for one sp
 only when the direction moved), cap and layout can change on a live engine; hide-permanent enchants
 cannot, because a slot takes it only when added, so toggling it is a new shape. A plan of the same
 shape calls only the setters whose values moved. Candidate filters are serialized with
-`FilterCompiler.Signature` (`modules/FilterCompiler.lua:978`) and re-sent only when the two
-signatures differ (`modules/Container.lua:342-345`), because the engine clears and re-gathers a
+`FilterCompiler.Signature` (`modules/FilterCompiler.lua:1003`) and re-sent only when the two
+signatures differ (`modules/Container.lua:359-362`), because the engine clears and re-gathers a
 group whenever they are set (`docs/midnight-quirks.md`). **Rebuilding.** Groups are add-only and a
 frame is never freed, so a new shape disables and hides the old engine, keeps it aside, and builds a
 new one: flow layout first, then the anchor, then every `AddAuraGroup`, then the enchant slots, then
-`SetUnit` last (`modules/Container.lua:446`).
+`SetUnit` last (`modules/Container.lua:463`).
 
 ## Visibility, separate from applying
 
 Whether a container shows is a cheaper question, and one that is legal in combat:
-`Container:ShouldShow` (`modules/Container.lua:734`) answers, in order — perf suspend, profile and
+`Container:ShouldShow` (`modules/Container.lua:751`) answers, in order — perf suspend, profile and
 container `enabled`, then General visibility against `UnitAffectingCombat("player")` together with the
 container's Filters → Situations → Show in boxes against `NS.Compat.InstanceType()` (filter situations, S3; a
 type with no box, or unreadable, is allowed) and, on a target or focus container, its Unit type and
@@ -245,7 +250,7 @@ be dragged", or, before a frame name is set, "Set to a named frame, so it cannot
 
 ## Preview
 
-While previewing, the engine is disabled and `Preview.Show` (`modules/Preview.lua:297`) acquires one
+While previewing, the engine is disabled and `Preview.Show` (`modules/Preview.lua:559`) acquires one
 addon-owned button per placeholder aura from a pool, a child of the container's preview holder (a plain
 frame under the anchor that fades in as the preview goes from hidden to shown and hides at once, TS2-1), dresses it through the same `Style.Element` with
 `engine = false`, fills in the placeholder set for the container (`Preview.AurasFor`: weapon enchants,
@@ -257,6 +262,14 @@ container's outline encloses the whole placeholder block (`ContainerClass:ApplyO
 extent, SEP-1), unlocked only (owner, 2026-09-27), so each block of a chain reads as its own. Bars in preview size their fill directly. The placeholders
 are dressed again only after an apply of the container's settings (which marks the preview dirty) or
 after they were hidden; a visibility pass alone leaves them as they are.
+
+A pass that would dress many placeholders spreads them over frames (the stepped fill): inside
+`Preview.BeginPass` / `Preview.EndPass` the first containers up to `Preview.SYNC_SLICE` placeholders
+(and at most `Preview.SYNC_CONTAINERS` containers) are dressed at once and the rest are queued, each with its extent already placed so a follower hangs
+right, and a `LibKa0s-Stepper-1.0` stepper dresses `Preview.STEP_SLICE` placeholders a frame. A
+sliced apply pass queues all of its previews (`Preview.QueueAll`). The pools are warmed once a
+session at the idle moment after the world entry (`Preview.QueueWarm`), so a first `/am test`
+acquires buttons rather than creating them.
 
 ## Lifecycle
 

@@ -4286,6 +4286,10 @@ Open from the test and sim mode re-look of 2026-12-16 (`docs/test-sim/2026-12-16
 test mode fading its placeholders in, and FADE-11 (TS2-2), the stand-up fade seen on the
 placeholders. Their `Result:` lines are empty until the owner runs them.
 
+Open from the frame-budget fixes (PL-R-AuraMaster of Ka0sAddonsCommonTasks
+`docs/2026-12-19-PERF_LOADS_WINDOWS/`): PLR-1 to PLR-10 in *Frame budgets* below. Their `Result:` cells
+are empty until the owner runs them.
+
 ## Help glyph (2026-11-27)
 
 The owner picked the help and missing-icon glyphs (Ka0sAddonsCommonTasks round 6). Unrun.
@@ -4293,3 +4297,23 @@ The owner picked the help and missing-icon glyphs (Ka0sAddonsCommonTasks round 6
 | ID | Check | Result |
 |---|---|---|
 | GLYPH-1 | Unlock the containers: each container's handle shows the **?** help mark as a white filled circle with the question mark cut out (Phosphor `ph:question`), not the bare **?**; hovering it still shows the help tooltip. | |
+
+## Frame budgets (2026-12-20)
+
+The perf audit's fixes (PL-R-AuraMaster, `docs/performance.md` → *The 2026-12-19 perf audit's
+fixes*). Each check names its clients. Start with the Advanced preset applied (20 containers) unless
+it says otherwise. Hitches are judged by eye; `/am perf` can confirm one. Unrun.
+
+| ID | Check | Result |
+|---|---|---|
+| PLR-1 | **Test mode at 20, Retail then WoW Forever.** Out of combat, `/am test on` → the placeholders appear over a few frames, no hitch; every container fills, followers hang where they belong while the rest fill. `/am test full` → the full sets fill over about half a second, no hitch; `/am test off` → all hide at once. | |
+| PLR-2 | **Combat during the fill, Retail.** `/am test full`, then pull a target dummy at once → the fill pauses and the preview ends with combat as before; after combat nothing half-dressed is left on screen. | |
+| PLR-3 | **The idle warm, Retail then WoW Forever.** `/reload`, wait ten seconds out of combat, then `/am test on` → the placeholders appear in the first frame or two, no visible hitch. `/reload` and pull at once → no hitch during the pull; the warm runs once combat is over. | |
+| PLR-4 | **The picker's loading line, Retail.** `/am preset`, pick Advanced → the status line under the dropdown reads **Filling the preview...** for a moment and then the usual status; the 20 previews land over a few frames, no hitch. | |
+| PLR-5 | **Quick picks fold, Retail.** In the picker, click through Simple, Intermediate, Healer and Advanced quickly (a quarter second apart or faster) → the dropdown follows each click at once, the screen previews Simple at once and then, about a third of a second after the last click, Advanced; Intermediate and Healer are never built (`/am debug` shows two `Preset pick` [TIMING] lines), and no chat errors. Apply while **Filling the preview...** shows → Apply works and the containers come up as previewed. | |
+| PLR-6 | **The apply pass in slices, Retail then WoW Forever.** `/am redraw full` → every container redraws over a few frames, no hitch; switch the skin under General → Skin → the same. A `/reload` builds every container in the loading screen as before. | |
+| PLR-7 | **A pass held by combat, Retail.** Change the skin, then pull before it lands → the rest waits for combat to end (the usual "will apply when combat ends." line for a player change), then lands over a few frames. | |
+| PLR-8 | **Spell categories, a page at a time, Retail then WoW Forever.** General → Spell categories on Hard crowd control → 40 spells and a **Show 22 more** button under them (Forever: its own count); click it → the rest appear. Pick Defensive cooldowns → a page again. Add a spell by id → the whole list shows with the new spell in it, and the chat line names any other category claiming it. Hover an entry → its **Also in:** line as before. | |
+| PLR-9 | **Filters → Categories and the Bars rail, Retail.** On a buff container, then a debuff container, switch to Filters → Categories and back a few times; then the rail to Bars → each switch draws without a visible hitch, and the rows are the container's own aura type's. (Measured only; the fix is library work.) | |
+| PLR-10 | **Each client keeps its own seed data, WoW Forever then Retail.** General → Spell categories lists the client's own spells; typing a spell name whose cast and aura ids differ (Forever: Charge) stores the aura's id as before. | |
+| PLR-11 | **[TIMING] lines, Retail then WoW Forever.** `/am debug` on, then `/am preset` (pick Healer, Apply), `/am test on`, `/am test full`, `/am test off` → the console shows a `[TIMING]` line for `Preset picker (first)`, `Preset pick`, `Preset apply`, `Test mode on`, `Test mode full` and `Test mode off`, each with its ms; `/am diagnostics` ends with a `timing` section listing them. Note any line marked `(over the N ms budget)` or any `long frame` line in Result. | |

@@ -345,6 +345,8 @@ if not lib then
         -- no library, no row to draw.
         "IconChooser", "IconChooserLease", "IconChooserStandDown", "IconChooserStandUp",
         "IconChooserIsStoodDown",
+        -- Kept tabs (LibKa0s v1.137.0, OptionsTabbed minor 4): no library, no tabbed body to keep.
+        "ViewSwitch", "ForgetTabs",
     }) do
         Helpers[name] = function() end
     end

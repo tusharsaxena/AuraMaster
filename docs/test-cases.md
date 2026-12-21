@@ -689,6 +689,14 @@ Total.
 - apply: an error in one container's Apply does not stop the others or replaceAttached
 - apply: with no client error handler the pass finishes, then the first error is raised
 
+### test_containermanager_slices.lua (5)
+
+- apply slices: an all-container pass applies APPLY_SLICE containers a frame, in registry order
+- apply slices: the structure key's corner agrees with FlowSettings and allocates nothing
+- apply slices: the startup build is whole
+- apply slices: combat between slices holds the rest, and combat's end goes on
+- apply slices: a request for one container during a sliced pass is kept
+
 ### test_compat.lua (35)
 
 - compat: the aura engine counts as present only with its sort enum and CreateFrame
@@ -739,7 +747,7 @@ Total.
 - clients: without LibKa0s the default skin stays Ka0s Default
 - clients: without LibKa0s either client gets Retail's seed lists and Retail's cast table
 
-### test_categories_clients.lua (11)
+### test_categories_clients.lua (12)
 
 - categories clients: retail categories unchanged, the same keys in the same order with the same ids
 - categories clients: forever seeds picked, every spells category's ids are the client's own list
@@ -751,6 +759,7 @@ Total.
 - categories clients: a gated key leaves no ghost in the Player cooldowns starter
 - categories clients: a gated key in a stored profile is inert
 - categories clients: CastToAura selects per client
+- categories clients: only the running client's seed tables stay reachable after load
 - categories clients: user categories still materialize on forever
 
 ### test_secrets.lua (6)
@@ -1721,6 +1730,27 @@ Total.
 - preview: a parked container hides its placeholders
 - preview: test mode and the unlocked strips never draw the player's real name or realm (LibKa0s#138)
 
+### test_preview_stepped.lua (10)
+
+- preview stepped: test mode on dresses one slice in its frame and the rest a step a frame
+- preview stepped: a queued container already has its extent, so what hangs from it is placed at once
+- preview stepped: test mode off cancels what is still queued, and nothing is dressed after it
+- preview stepped: FULL fills in the same steps, a FULL set over two
+- preview stepped: a part-dressed FULL container shows only once its last placeholder is placed
+- preview stepped: the four starters still dress in the switch's own frame
+- preview stepped: a stand-down cancels the stepper
+- preview stepped: a queued container's strips span its placeholder block, in the pass and once dressed
+- preview stepped: a container that raises in a visibility pass still closes the pass
+- preview stepped: the switch's own frame dresses at most SYNC_CONTAINERS containers
+
+### test_preview_warm.lua (5)
+
+- preview warm: the idle moment builds every container's placeholder pool, in steps
+- preview warm: test mode on after the warm builds no placeholder
+- preview warm: combat holds the warm, and it goes on when combat ends
+- preview warm: a container already previewing is left alone, and a stand-down cancels the warm
+- preview warm: a step builds at most STEP_SLICE placeholders
+
 ### test_preview_currency.lua (3)
 
 - preview currency: each client's placeholder sets and text samples name spells that client has, with its own name and icon
@@ -2338,6 +2368,13 @@ Total.
 - general → spell categories: Restore sits above the Add line and clears that category's edits and no other's (B2)
 - general → spell categories: Restore sits on the Category dropdown's line, to its right (feedback #3)
 
+### test_pages_general_spells_page.lua (4)
+
+- claim index: FC.ClaimIndex answers what FC.ClaimingCategories answers, for every id of both aura types
+- spell categories: one draw walks the category set once, not once per entry
+- spell categories: a long category draws one page of entries and a Show more button
+- spell categories: another category starts at one page again, and an add shows the whole list
+
 ### test_pages_containers.lua (35)
 
 - containers: registers its own top-level Blizzard category, its General section one General tab (N-1, options-ui-§14)
@@ -2783,6 +2820,13 @@ Total.
 - apply: refused in combat
 - apply: only the registry writers write
 
+### test_presets_batch.lua (4)
+
+- presets batch: Apply of the Advanced preset syncs, primes and announces once
+- presets batch: a preview's swap restores and writes as one change each
+- presets batch: a write that fails part-way still announces what it did
+- presets batch: ContainerManager.Batch nests, raises through, and announces at the outer end
+
 ### test_presets_preview.lua (20)
 
 - preview: snapshot and restore exact
@@ -2911,6 +2955,24 @@ Total.
 - preset picker selected: Azeroth's selection is Ka0s Default's gold, and it follows a new pick
 - preset picker selected: the picker's rows carry no value color for the selection to fight
 
+### test_presetpicker_loading.lua (7)
+
+- picker loading: a pick shows the loading state until the preview has landed
+- picker loading: Apply while the preview lands keeps it, and the containers still finish
+- picker loading: picks faster than the debounce fold into one trailing preview of the last
+- picker loading: a pick after the debounce window previews at once
+- picker loading: closing the window drops a pending pick
+- picker loading: four picks 0.1 s apart build the first and the last only
+- picker loading: four picks 0.25 s apart build the first and the last only
+
+### test_timing.lua (5)
+
+- timing: NS.OpenTimer judges a label's first time as an open, later ones as transitions
+- timing: the picker's open and a pick each write a timing line
+- timing: test mode on, FULL and off, and a preset Apply each write a timing line
+- timing: a test-mode call that switches nothing writes no line
+- timing: the long-frame watch is wanted and the diagnostics report carries a timing section
+
 ### test_pages_presets.lua (12)
 
 - presets tab: listed on the General page after Master controls
@@ -2981,7 +3043,7 @@ Total.
 
 - prose: no authored file carries a British spelling from localization-§5's published list
 - prose: the gate carries localization-§5's two lists whole, and nothing of its own
-- prose: the exclusions this repository declared suppressed 19 of 293 tracked authored file(s), by: docs/spell-research/ [skipDirs in tests/prose_waivers.lua] (19): docs/spell-research/2026-09-20/ANALYSIS.md, docs/spell-research/2026-09-20/DIFF.md, docs/spell-research/2026-09-20/SOURCES.md, and 16 more (list bounded)
+- prose: the exclusions this repository declared suppressed 19 of 300 tracked authored file(s), by: docs/spell-research/ [skipDirs in tests/prose_waivers.lua] (19): docs/spell-research/2026-09-20/ANALYSIS.md, docs/spell-research/2026-09-20/DIFF.md, docs/spell-research/2026-09-20/SOURCES.md, and 16 more (list bounded)
 - prose: no path this repository narrows the gate by is loaded by a TOC
 - prose: every path this repository narrows the gate by is one .pkgmeta keeps out of the zip
 - prose self-test: the carve-out suppresses the named generated folder, and only it
@@ -3138,6 +3200,12 @@ Total.
 - toc paths: every core/modules/settings path a TOC comment names exists
 - toc paths: the check is falsifiable, a planted stale path fails and a live one passes
 
+### test_foreverdb_loads.lua (3)
+
+- foreverdb loads: no addon code loads ForeverDB, ForeverDB_Full or ForeverDB_Locales itself
+- foreverdb loads: every allowlist row has a path, a reason and a load to excuse
+- foreverdb loads: the check is falsifiable, a planted load is flagged and a comment is not
+
 ## Totals
 
 | Suite | Cases |
@@ -3168,9 +3236,10 @@ Total.
 | test_container_twins.lua | 32 |
 | test_containermanager.lua | 42 |
 | test_containermanager_queue.lua | 13 |
+| test_containermanager_slices.lua | 5 |
 | test_compat.lua | 35 |
 | test_clients.lua | 9 |
-| test_categories_clients.lua | 11 |
+| test_categories_clients.lua | 12 |
 | test_secrets.lua | 6 |
 | test_bus.lua | 8 |
 | test_state.lua | 2 |
@@ -3213,6 +3282,8 @@ Total.
 | test_style_text_autosize.lua | 18 |
 | test_style_text_glow.lua | 27 |
 | test_preview.lua | 38 |
+| test_preview_stepped.lua | 10 |
+| test_preview_warm.lua | 5 |
 | test_preview_currency.lua | 3 |
 | test_render_coverage.lua | 3 |
 | test_blizzardframes.lua | 8 |
@@ -3244,6 +3315,7 @@ Total.
 | test_skin_picker.lua | 29 |
 | test_glyphs.lua | 1 |
 | test_pages_general_categories.lua | 32 |
+| test_pages_general_spells_page.lua | 4 |
 | test_pages_containers.lua | 35 |
 | test_pages_filters.lua | 36 |
 | test_pages_flush_notes.lua | 6 |
@@ -3268,12 +3340,15 @@ Total.
 | test_database_restack.lua | 13 |
 | test_preset_icon_time.lua | 7 |
 | test_presets_apply.lua | 11 |
+| test_presets_batch.lua | 4 |
 | test_presets_preview.lua | 20 |
 | test_presets_seed.lua | 8 |
 | test_presetpicker.lua | 53 |
 | test_fade.lua | 14 |
 | test_presetpicker_titlebar.lua | 12 |
 | test_presetpicker_selected.lua | 3 |
+| test_presetpicker_loading.lua | 7 |
+| test_timing.lua | 5 |
 | test_pages_presets.lua | 12 |
 | test_perf.lua | 8 |
 | test_debuglogsetup.lua | 9 |
@@ -3292,5 +3367,6 @@ Total.
 | test_skin_switch.lua | 46 |
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
+| test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2679** |
+| **Total** | **2723** |

@@ -15,7 +15,7 @@ are unlocked out of combat: the empty-container prediction, bracketed `emptyPass
 configuration work, and one path that runs on ordinary play (a target, focus or pet change).
 
 Other timers and frames of the addon's own: a next-frame `C_Timer.NewTimer(0)` that coalesces applies
-(`modules/ContainerManager.lua:191`), the half-second timed-spell scan timer, armed by a player or pet
+(`modules/ContainerManager.lua:219`), the half-second timed-spell scan timer, armed by a player or pet
 `UNIT_AURA` only while a container uses "only auras without a duration" and auras are readable, and
 the frame picker's `OnUpdate`, which runs only while a pick is in progress. While containers are
 unlocked out of combat and test mode, `modules/EmptyWatch.lua` adds a 0.2 s pass timer, armed by a
@@ -106,10 +106,10 @@ Declared in report order in `buckets` (`core/PerfSetup.lua:48`), each bracketed 
 
 | Bucket | Declared parent | Bracket | Why it is bracketed |
 |---|---|---|---|
-| `unitSwap` | — | `core/AuraMaster.lua:221`, `:226` | The one path driven by play: target, focus or pet changed, so every container on that unit calls the engine's `UpdateAllAuras`. On a target or focus swap the bracket first spans `CM.ApplyViews` (`modules/ContainerManager.lua:431`): each container whose view moved calls the engine's `SetAuraGroupFilterString` and `SetAuraGroupCandidateFilters` per group, each ending in its own `UpdateAllAuras`. After the refresh it spans `CM.ApplyUnitGate` (filter situations S6): the visibility pass of each container whose Unit type answer moved, none for a container with no gate. It switches quietly: no `emptyPass` runs inside the bracket, because EmptyWatch re-predicts from its own swap handler (see that row). Whatever the engine does synchronously inside these calls lands here |
-| `applyPass` | — | `modules/ContainerManager.lua:358-366` | The coalesced pass applying pending configuration to every dirty container, plus re-placing container-attached ones |
-| `applyContainer` | `applyPass` | `modules/Container.lua:599-646` | One container: compile, place, build or update the engine, restyle, visibility. The call site passes `"applyPass"`, so the record carries observed containment |
-| `visibilityPass` | — | `modules/ContainerManager.lua:385` | The show ladder over every container, on combat transitions, world entry and the master rows |
+| `unitSwap` | — | `core/AuraMaster.lua:221`, `:226` | The one path driven by play: target, focus or pet changed, so every container on that unit calls the engine's `UpdateAllAuras`. On a target or focus swap the bracket first spans `CM.ApplyViews` (`modules/ContainerManager.lua:531`): each container whose view moved calls the engine's `SetAuraGroupFilterString` and `SetAuraGroupCandidateFilters` per group, each ending in its own `UpdateAllAuras`. After the refresh it spans `CM.ApplyUnitGate` (filter situations S6): the visibility pass of each container whose Unit type answer moved, none for a container with no gate. It switches quietly: no `emptyPass` runs inside the bracket, because EmptyWatch re-predicts from its own swap handler (see that row). Whatever the engine does synchronously inside these calls lands here |
+| `applyPass` | — | `modules/ContainerManager.lua:423-450` | The coalesced pass applying pending configuration to every dirty container, plus re-placing container-attached ones |
+| `applyContainer` | `applyPass` | `modules/Container.lua:616-663` | One container: compile, place, build or update the engine, restyle, visibility. The call site passes `"applyPass"`, so the record carries observed containment |
+| `visibilityPass` | — | `modules/ContainerManager.lua:485` | The show ladder over every container, on combat transitions, world entry and the master rows |
 | `styleElement` | — | `modules/Style.lua:738-749` | Dressing one bar, icon or line of text: called by the engine's `initializeFrame` as it creates buttons, by a restyle, and by the preview |
 | `timedScan` | — | `modules/TimedSpells.lua` `scanTick` | One readable-state scan of the player's and pet's buffs, 0.5 s after their auras changed or the readable gate reopened. The addon's only aura-driven Lua path while locked; absent from a capture with no "without a duration" container |
 | `emptyPass` | — | `modules/EmptyWatch.lua` `runPass` | One re-prediction of every unlocked container, and the visibility pass of any whose answer changed: 0.2 s after its units' auras changed, or at once on a target or focus swap or when a container's view moved (`EW.OnViewsMoved`). Declared at the root because its callers differ (the timer, EmptyWatch's swap handler, a reaction-change view switch). It never runs inside `unitSwap`: `OnUnitSwap` moves the view quietly, and EmptyWatch's own swap handler runs the one pass for the swap, whichever handler AceEvent calls first. Only while unlocked, out of test mode and out of combat; absent from a capture taken locked |
@@ -119,7 +119,7 @@ Declared in report order in `buckets` (`core/PerfSetup.lua:48`), each bracketed 
 `emptyPass`, outside the `unitSwap` bracket, whichever of the two swap handlers AceEvent calls first
 (it walks them in no set order). When EmptyWatch's runs first it moves the view itself, and
 `unitSwap` then finds the view already right. A view switch on a reaction change (`UNIT_FACTION` or `UNIT_FLAGS` for `target` or
-`focus`, `modules/ContainerManager.lua:835`, or for the player, on `CM.viewPlayerFrame`) runs **unbracketed**: its setter calls land in no bucket, and so does the Unit type gate's visibility pass the same events re-run (`CM.ApplyUnitGate`, filter situations S6),
+`focus`, `modules/ContainerManager.lua:935`, or for the player, on `CM.viewPlayerFrame`) runs **unbracketed**: its setter calls land in no bucket, and so does the Unit type gate's visibility pass the same events re-run (`CM.ApplyUnitGate`, filter situations S6),
 and only the `emptyPass` it triggers is recorded, at the root. **`styleElement` is declared at the root because its callers differ**, and it
 overlaps two other buckets without saying so: a restyle runs it inside `applyContainer`, and the
 preview runs it inside `visibilityPass` or `applyContainer`. Only the calls the engine makes from its
@@ -171,7 +171,7 @@ then the combat-restricted half (Blizzard frames handed back and a visibility pa
 `PLAYER_REGEN_ENABLED` when combat refuses it. `Container:ShouldShow` checks **the latch** as step 0, so
 every engine is disabled and nothing — a combat transition, a target swap, a settings change — can
 enable one behind it, and `CM.RequestApply` arms no timer. `standUp`
-(`core/LifecycleSetup.lua:161`) re-registers the events, subscribes again, builds any container
+(`core/LifecycleSetup.lua:163`) re-registers the events, subscribes again, builds any container
 the addon never built while down, moves target, focus, player and pet containers to the view their
 unit and Situations setting pick now (before any engine is re-enabled), and re-applies every container from the settings **as they are
 then**, never a snapshot. `NS.Perf.suspended` still reads true through the whole of arm B — the
@@ -242,6 +242,105 @@ spell list.
 makes and does none of Blizzard's work. So the runner measures this addon's Lua and the calls it
 makes, and nothing about gathering, sorting, drawing or animating auras. That half is only visible in
 game, in the frame-time arms.
+
+## Frame budgets
+
+`tests/perf.lua` ends with the frame-budget scenarios of `tests/perf_budgets.lua` (performance-§13,
+LibKa0s#149). They run on an environment of their own, the four starters
+(`tests/starters_fixture.lua`) with the first-run picker already seen and Ka0s Default worn, so
+nothing the combat scenarios leave behind (the text glow, a changed duration mode, the unlock) moves
+them. Every check goes through the kit's `tests/_kit/perf_budget.lua` and prints one `budget:` line;
+any breach fails the run as an assertion does.
+
+- **Wall clock** (`ms`, the largest iteration) is held to the owner's budgets times the kit's machine
+  factor (2, `KA0S_PERF_FACTOR` widens it): a window's first open 50 ms, a transition or repaint
+  16 ms, any other frame 16 ms.
+- **The deterministic figures** are held strictly to the `CEIL` table, the figures measured when the
+  scenario was added on both kit profiles (the larger) plus about 2%: bytes allocated (gross, the
+  collector stopped), client API calls, AceGUI widgets acquired, frames created, aura engines built,
+  containers dressed in test mode, and per scenario the containers a preset wrote or the report lines
+  a verb wrote. A count that has to grow moves its row in the same commit, and the commit says why.
+- Each timed body ends with the mock's timer flush, so what a message or a coalesced pass defers to
+  the next frame is charged to the check that caused it. The AceGUI is the kit's mock and the aura
+  engine a recorder, so the ms is this addon's Lua alone; the widget, frame and dressed counts carry
+  the in-client cost.
+
+- **Stepped work** (`B:stepped`) runs one step a frame until it reports done; each step is held to
+  5 ms times the factor (a frame-paced loop judged as frames, 16 ms), and the step count to `CEIL`.
+
+| Area | Checks |
+|---|---|
+| Preset picker | `pickerFirstOpen` (turns test mode on), `pickerHide`, `pickerReopen`; the picks Simple, Intermediate and Healer in each style and Empty (`pick<Preset><Style>`), each from Empty; `applySimple` over the starters |
+| Test mode | `testModeOn`, `testModeOff`, `testModeFull` on the four starters (`/am test on`, `off`, `full`) |
+| Settings pages | `aboutFirstOpen`; `generalFirstOpen`, `generalReshow` and every General tab but Spell categories (last, below) (`generalTab<Tab>`); `containersFirstOpen`, `containersReshow`; the rail to Filters, Layout, Icons and Text (`rail<Section>`) and every tab of those sections and of Bars (`<section>Tab<Tab>`) but Filters → Categories (last, below) |
+| Report verbs | `reportDiagnostics`, `reportContainers`, `reportList`, `reportProfiles` (bare `/am profile`) |
+| All-container pass | `redrawFull` (`/am redraw full`; a skin change runs the same pass) at four containers |
+| 20 containers (Advanced) | `previewWarm20` (the idle warm, stepped); `testModeOn20` and `testModeFill20` (its stepped fill), `testModeFull20` and `testModeFullFill20`, `testModeOff20`; `pickerOpen20`; the preset write alone, `pickAdvancedBarsWrite`, `pickAdvancedIconsWrite`, `applyAdvancedWrite`; `redrawFull20` and `redrawFull20Slices` (the apply pass in slices); `pickAdvancedLand20` (every frame a preview takes to land) |
+| Landing, last | `pickIntermediateLand`, `pickHealerLand`: every frame an Intermediate (9) or Healer (10) preview takes to land, since their pick rows time only the pick's own frame |
+| Last, so the rows above keep their byte figures | `generalTabSpellcategories`, `spellCategoryPickLongest` (Hard crowd control); measured and pinned for library work: `filtersTabCategories`, `filtersTabHarmfulCategories`, `railBars` |
+
+Bytes are gross allocation, so a mock registry's rehash lands in whichever check crosses its size: a
+change that creates fewer frames early can move it into a later, unrelated tab. Such a row is
+re-pinned in the commit that moved it, and `tests/perf_budgets.lua`'s header lists them.
+
+## The 2026-12-19 perf audit's fixes (PL-R-AuraMaster)
+
+The audit (Ka0sAddonsCommonTasks `docs/2026-12-19-PERF_LOADS_WINDOWS`) ranked five AuraMaster
+scenarios over budget. What each fix did, headless, at 20 containers (ms on a loaded machine, so
+read the counts):
+
+| Fix | Before | After |
+|---|---|---|
+| 1. Test mode fill stepped (`Preview.BeginPass`/`EndPass`, LibKa0s-Stepper-1.0) | test on: 19 dressed, 708 frames, 6.4 MB, 34 ms in one frame; FULL: 1,269 frames, 12.6 MB, 73 ms | test on: 7 dressed in the frame, the rest in 12-placeholder steps; FULL: 3 dressed, 34 steps |
+| 2. Placeholder pools warmed at idle (`Preview.QueueWarm`, 5 s after the world entry, never in combat) | test on: 111 frames in the frame | 14 frames; the warm builds 578 frames in 6 idle steps |
+| 3. One registry change per preset write (`CM.Batch`), a loading line in the picker, picks folded (0.15 s from the last preview; the review made it 0.35 s from the last pick) | preview write 47-51 ms, 20,000+ calls | 21 ms, 4,000-4,700 calls; Apply 45 -> 16 ms |
+| 4. The apply pass in slices (`CM.APPLY_SLICE`, 4 a frame past `CM.APPLY_WHOLE` = 8) | `/am redraw full` 26-33 ms, 1.8 MB in one frame | 11-15 ms and 0.66 MB in its first frame, then four more |
+| 5. Spell categories: one claim index a draw (`FC.ClaimIndex`), 40 entries a page | 192 widgets, 2.9 MB; Hard crowd control pick 272 widgets, 4.3 MB | 147 widgets, 1.5 MB; pick 187 widgets, 1.8 MB |
+| 7. Only the running client's seed tables kept | Retail 3,035 KB resident after load | 2,908 KB (Forever 2,923 -> 2,885) |
+
+**Review fixes (2026-12-20).** A pass now dresses at most `Preview.SYNC_CONTAINERS` (4) containers
+in its own frame, so test mode on at 20 dresses 4 there instead of 7; the warm takes a container only
+while its set fits the step's room (`STEP_SLICE`, 12), 10 steps instead of 6; a queued container's
+strips measure its placed extent; a visibility pass that raises still closes its pass; picks fold
+from the last pick (0.35 s), not the last preview, so a burst builds its first and last pick only.
+The picker-pick ceilings were re-pinned to what they measure, and Intermediate's and Healer's
+landing frames are measured. In game, `NS.OpenTimer` writes a `[TIMING]` line for the picker's open,
+each pick, an Apply and each test-mode switch, `WatchLongFrames` names any frame past 100 ms, and
+`/am diagnostics` ends with a `timing` section (`docs/debug.md`).
+
+Nothing new runs in the `PLAYER_LOGIN`, `PLAYER_ENTERING_WORLD` or `PLAYER_REGEN_ENABLED` frames:
+the warm waits for the idle moment, and the apply pass that combat's end releases is sliced like any
+other.
+
+**Not done, and why** (each listed in the run's report):
+
+- **Apply is not disabled while a preview lands** (fix 3 asked for it). Keeping a preview that is
+  still landing is safe: `EndPreview` keeps the registry and the apply queue finishes the
+  containers. The loading line is the state; a dead button for a few frames buys nothing.
+- **The apply pass's gross allocation is spread, not cut** (fix 4's 7.8 MB). Most of it is
+  `FilterCompiler.Compile` (about 27 KB a container) and `Container:Update` (about 46 KB a
+  container), which rebuild plan and dress tables on every apply. Caching them needs a revision
+  stamp on container configs that the registry does not keep. Only the structure key's corner was
+  made allocation-free (`NS.Container.FlowAnchorPoint`).
+- **Filters → Categories (fix 6) needs nothing here.** The tab already draws only the container's
+  aura type's categories (`rowApplies` over each row's `auraTypes`), and a value write refreshes its
+  grid in place. What is left is about seven ChoiceGrid widgets a category on a tab switch; keeping
+  a drawn tab across switches is a LibKa0s Options candidate (the audit's fix 7 for this addon).
+- **Both clients' seed files are still parsed** (fix 7 said "load only"). One TOC serves both
+  clients; skipping a file per client is a packaging change (a per-client TOC or a TOC file
+  condition), which is the owner's call. The tables are dropped once read.
+- **The rail to Bars (rank 9) waits on X-1**, the library item it depends on. It is measured and
+  pinned (`railBars`).
+- **Test mode on at 20 and the preset write stay close to the 16 ms transition budget headless.**
+  `testModeOn20` measures 15-18 ms on a loaded machine, and its timed body ends with the first fill
+  step (the next frame), so the switch's own frame is below that: the 20-container visibility pass
+  alone (`testModeOff20`) is 8-9 ms, and 4 dresses ride on it. `pickAdvancedBarsWrite` and
+  `pickAdvancedIconsWrite` (the preset write alone) measure 15-23 ms: one registry change writes 20
+  containers' settings, and splitting it across frames would leave a half-written preset in the
+  profile for a frame, which a reload or an error could keep. The in-game `[TIMING]` lines (`Test
+  mode on`, `Preset pick`) are what settle both; smoke PLR-11 reads them.
+- `candidates()` on the Spell categories tab is not cached: it reads the starters' own tables once a
+  draw, which is cheap. The suggestions stay exact after an add in the same frame.
 
 ## Complexity
 

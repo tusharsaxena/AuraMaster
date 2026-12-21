@@ -126,7 +126,7 @@ end
 
 --- Write preset `name` over the registry as it stands, a preview's containers included: Apply's
 --- body, and what BeginPreview writes once its snapshot is taken. Refusals are the caller's.
-local function write(name, look, mode)
+local function writeBody(name, look, mode)
     local keys, reason = resolveAll(name)
     if not keys then return nil, reason end
     local deleted = (mode == "replace") and deleteAll() or 0
@@ -136,6 +136,12 @@ local function write(name, look, mode)
     if not created then return nil, msg end
     debug("applied %s (%s, %s): %d deleted, %d created", name, look, mode, deleted, created)
     return true
+end
+
+--- The write as one registry change (ContainerManager.Batch): one sync, one font prime and one
+--- CONTAINERS_CHANGED for the whole preset, not one per container deleted or created.
+local function write(name, look, mode)
+    return NS.ContainerManager.Batch(writeBody, name, look, mode)
 end
 
 --- Apply preset `name` in style `look`: `mode` "replace" deletes every container first, "add" keeps
@@ -158,7 +164,11 @@ function Presets.Apply(name, look, mode)
         if not ok then return nil, msg, mgray end
         debug("apply %s ended the preview up first", tostring(name))
     end
-    return write(name, look, mode)
+    -- Timed for the debug console (performance-§13): the write's own frame; the applies land after.
+    local timer = NS.OpenTimer and NS.OpenTimer("Preset apply", "transition")
+    local ok, msg, wgray = write(name, look, mode)
+    if timer then timer:Done(name) end
+    return ok, msg, wgray
 end
 
 -- ---------------------------------------------------------------------------

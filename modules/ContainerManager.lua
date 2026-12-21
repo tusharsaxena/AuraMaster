@@ -155,7 +155,16 @@ function CM.__dormant() return dormant end
 --- nothing: the stand-up's own CM.Sync builds what the registry holds then, and is told of a profile
 --- change made meanwhile. The message still goes out, so an open settings panel re-renders its
 --- container list.
+-- A batch in progress (CM.Batch): its depth, whether anything inside it announced, and whether any of
+-- those announcements was a profile change.
+local batchDepth, batchAnnounced, batchProfileChanged = 0, false, false
+
 function CM.Announce(profileChanged)
+    if batchDepth > 0 then
+        batchAnnounced = true
+        batchProfileChanged = batchProfileChanged or profileChanged or false
+        return
+    end
     if NS.IsStoodDown() then
         profileMovedWhileDown = profileMovedWhileDown or profileChanged or false
     else
@@ -164,6 +173,25 @@ function CM.Announce(profileChanged)
         CM.RequestApply()
     end
     NS.bus:SendMessage(NS.MSG.CONTAINERS_CHANGED)
+end
+
+--- Run `fn(...)` as ONE registry change: every CM.Announce inside it (a create, a delete, a restore)
+--- is held and made once when the outermost batch ends, so a preset's write of 20 containers syncs
+--- the registry, primes the fonts and sends CONTAINERS_CHANGED once rather than once a container
+--- (PL-R-AuraMaster, the perf audit's ranks 3 and 6: 31-35 ms and 10,585 client calls in one frame
+--- for the Advanced preset, headless). Batches nest. An error inside still announces what was
+--- written, then raises. Answers what `fn` answers.
+function CM.Batch(fn, ...)
+    batchDepth = batchDepth + 1
+    local res = { pcall(fn, ...) }
+    batchDepth = batchDepth - 1
+    if batchDepth == 0 and batchAnnounced then
+        local changed = batchProfileChanged
+        batchAnnounced, batchProfileChanged = false, false
+        CM.Announce(changed)
+    end
+    if not res[1] then error(res[2], 0) end
+    return unpack(res, 2, table.maxn(res))
 end
 
 -- ---------------------------------------------------------------------------
@@ -210,6 +238,13 @@ function CM.QueueSnapshot()
     table.sort(ids, function(a, b) return tostring(a) < tostring(b) end)
     return { all = pendingAll, ids = ids, idSet = idSet, scheduled = scheduled, notice = shownReason,
              mustDefer = CM.MustDefer() }
+end
+
+--- Whether applies are still owed: a flush is scheduled or something is pending. Cheap and
+--- allocation-free (QueueSnapshot copies): the preset picker reads it each frame while a preview lands.
+--- @return boolean
+function CM.Busy()
+    return scheduled or pendingAll or next(pending) ~= nil
 end
 
 --- Whether an apply has to wait: aura buttons are locked while auras are secret, and an aura engine's
@@ -290,11 +325,14 @@ end
 --- Apply every container that is pending (or all of them). Each apply is guarded (B-5): one that
 --- raises is reported with its stack (Style.WithStack, as Style.Element reports a styler) and never
 --- stops the rest of the pass. Returns how many applied cleanly, and an error still to be raised.
-local function applyDirty(all, which)
+local function applyDirty(all, which, cap, list)
     local applied, failed = 0, nil
-    for _, c in ipairs(NS.Database.GetContainers()) do
+    for _, c in ipairs(list or NS.Database.GetContainers()) do
         local inst = CM.instances[c.id]
-        if inst and (all or which[c.id]) then
+        if inst and (all or which[c.id]) and cap and applied >= cap then
+            -- Past this frame's slice: owed to the queue's next frame (THE APPLY IN SLICES below).
+            pending[c.id] = true
+        elseif inst and (all or which[c.id]) then
             applying = inst
             local ok, err = xpcall(runApply, NS.Style.WithStack)
             applying = nil
@@ -316,6 +354,33 @@ local function replaceAttached()
         local inst = CM.instances[c.id]
         if inst and c.attach and c.attach.mode == "container" then NS.Anchors.Place(inst) end
     end
+end
+
+-- THE APPLY IN SLICES (PL-R-AuraMaster, the perf audit's rank 5, fix item 4; performance-§13). A
+-- flush applies at most APPLY_SLICE containers, in registry order, and leaves the rest pending for
+-- the queue's own next frame: the coalescing timer is the frame-paced loop, with the hold rules
+-- below (combat, secrecy, the stand-down) already on it, so a LibKa0s-Stepper-1.0 on top would only
+-- duplicate them. An all-container pass (a skin change, the font primer's refresh after a loading
+-- screen, a timed spell learned, `/am redraw full`, a preset written) measured 21-33 ms in one frame
+-- at 20 containers headless; a slice of four is about a fifth of that. A pass that starts owing
+-- APPLY_WHOLE containers or fewer (the four starters and a few of the player's own) still applies in
+-- its one frame, as before; one that starts owing more stays sliced to its end. A sliced pass hands
+-- every placeholder it would show to the stepped fill (Preview.BeginPass(true)), so a frame holds
+-- one slice and one fill step, never a slice and an inline dress as well. The startup build is whole: it runs under the loading screen, and it is the one
+-- build allowed while auras are secret.
+CM.APPLY_SLICE = 4
+CM.APPLY_WHOLE = 8
+-- True while a sliced pass still owes containers: its later flushes stay sliced, whatever they owe.
+local slicing = false
+
+--- How many containers of `list` (the registry, in order) this flush would apply: every live one for
+--- `all`, else the pending ids live.
+local function owed(all, which, list)
+    local n = 0
+    for _, c in ipairs(list) do
+        if CM.instances[c.id] and (all or which[c.id]) then n = n + 1 end
+    end
+    return n
 end
 
 --- Destroy what was parked, then apply everything pending — unless it has to wait. Returns how many
@@ -356,9 +421,28 @@ function CM.FlushPending(edge)
     destroyParked()
 
     local t0 = Perf.on and debugprofilestop()
-    local all, which = pendingAll, pending
+    local all, which, user = pendingAll, pending, userPending
     pending, pendingAll, userPending = {}, false, false
-    local applied, failed = applyDirty(all, which)
+    -- The apply pass shows previews too (a preset written in test mode): sliced as a visibility
+    -- pass is (modules/Preview.lua, THE STEPPED FILL).
+    NS.Preview.BeginPass()
+    local list, cap = NS.Database.GetContainers(), nil
+    if edge ~= "startup" and (slicing or owed(all, which, list) > CM.APPLY_WHOLE) then cap = CM.APPLY_SLICE end
+    if cap then NS.Preview.QueueAll() end
+    local applied, failed = applyDirty(all, which, cap, list)
+    NS.Preview.EndPass()
+    slicing = cap ~= nil and next(pending) ~= nil
+    -- What the slice left is owed to the next frame, under the same request (its notice included).
+    if next(pending) ~= nil then
+        userPending = userPending or user
+        if not scheduled then
+            scheduled = true
+            flushTimer = C_Timer.NewTimer(0, function()
+                flushTimer = nil
+                CM.FlushPending()
+            end)
+        end
+    end
     replaceAttached()
     -- A unit or filter write can change which units are watched, and a new plan's engine has not
     -- gathered yet: a pass re-predicts once it has (modules/EmptyWatch.lua).
@@ -369,6 +453,16 @@ function CM.FlushPending(edge)
     return applied
 end
 
+--- Every container's visibility, once: false when combat deferred part of one (CM.ApplyVisibility).
+local function visibilityLoop()
+    local done = true
+    for _, inst in pairs(CM.instances) do
+        local _, _, deferred = inst:ApplyVisibility()
+        if deferred then done = false end
+    end
+    return done
+end
+
 --- Re-evaluate every container's show ladder (combat started or ended, a master setting changed).
 --- Answers `false` when combat refused part of the pass -- hiding a stood-down container's anchor is
 --- hiding an aura engine's ancestry, which lockdown forbids, so core/LifecycleSetup.lua holds that
@@ -376,10 +470,16 @@ end
 function CM.ApplyVisibility()
     local t0 = Perf.on and debugprofilestop()
     local done = true
-    for _, inst in pairs(CM.instances) do
-        local _, _, deferred = inst:ApplyVisibility()
-        if deferred then done = false end
-    end
+    -- One all-container pass: past its first slice, the placeholders are dressed in steps
+    -- (modules/Preview.lua, THE STEPPED FILL).
+    -- A container that raises still closes the pass (pcall, the error raised again after EndPass):
+    -- a pass left open would hold the pass depth above 0 for the session, and no later pass would
+    -- arm the stepper (PL-R-AuraMaster review).
+    NS.Preview.BeginPass()
+    local ok, res = pcall(visibilityLoop)
+    NS.Preview.EndPass()
+    if not ok then error(res, 0) end
+    if res == false then done = false end
     -- Listen for aura changes, or stop, from the lock, test mode and combat state this pass saw.
     if NS.EmptyWatch then NS.EmptyWatch.Sync() end
     if t0 then Perf.Note("visibilityPass", debugprofilestop() - t0) end
@@ -983,6 +1083,8 @@ function CM.Init()
     CM.RequestApply(nil, true)   -- the startup build: a reload in combat changed no setting
     CM.FlushPending("startup")
     if NS.TimedSpells and NS.TimedSpells.Sync then NS.TimedSpells.Sync() end
+    -- The placeholders, built in idle time after the world entry (modules/Preview.lua, THE IDLE WARM).
+    NS.Preview.QueueWarm()
 end
 
 -- A SKIN CHANGE RE-DRESSES THE HUD (skinning-§6). The HUD's fonts and bar textures resolve through
