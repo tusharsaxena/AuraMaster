@@ -347,6 +347,8 @@ if not lib then
         "IconChooserIsStoodDown",
         -- Kept tabs (LibKa0s v1.137.0, OptionsTabbed minor 4): no library, no tabbed body to keep.
         "ViewSwitch", "ForgetTabs",
+        -- A kept body's probe (LibKa0s v1.138.0, OptionsTabbed minor 5): no library, nothing kept.
+        "KeepProbe",
     }) do
         Helpers[name] = function() end
     end

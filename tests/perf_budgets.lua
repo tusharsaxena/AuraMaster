@@ -59,6 +59,10 @@
 -- smaller steps moved previewWarm20's steps 7 -> 10. The diagnostics report's timing section moved
 -- reportDiagnostics' lines and calls; filtersTabOverrides', iconsTabTimetext's and pickerReopen's
 -- bytes moved with a rehash.
+--
+-- RE-PINNED 2026-12-22 (IR-RV-AuraMaster, the LibKa0s v1.138.0 re-vendor): railLayout's bytes
+-- 134,700 -> 137,500 (measured 134,737 on both kit profiles, plus about 2%): the figure moved
+-- with the v1.138.0 payload alone, no host change in the same commit.
 
 local CEIL = {
     pickerFirstOpen            = { bytes = 1809300, api = 1894, widgets = 0, frames = 169, engines = 0, dressed = 5 },
@@ -89,7 +93,7 @@ local CEIL = {
     filtersTabOverrides        = { bytes = 370900, api = 2, widgets = 19, frames = 0, engines = 0, dressed = 0 },
     filtersTabSituations       = { bytes = 379400, api = 2, widgets = 20, frames = 0, engines = 0, dressed = 0 },
     filtersTabGeneral          = { bytes = 380000, api = 2, widgets = 38, frames = 0, engines = 0, dressed = 0 },
-    railLayout                 = { bytes = 134700, api = 9, widgets = 11, frames = 0, engines = 0, dressed = 0 },
+    railLayout                 = { bytes = 137500, api = 9, widgets = 11, frames = 0, engines = 0, dressed = 0 },
     layoutTabPositionandgrowth = { bytes = 310700, api = 2, widgets = 30, frames = 0, engines = 0, dressed = 0 },
     layoutTabMouse             = { bytes = 540600, api = 2, widgets = 20, frames = 0, engines = 0, dressed = 0 },
     layoutTabLabel             = { bytes = 696100, api = 6, widgets = 36, frames = 0, engines = 0, dressed = 0 },
