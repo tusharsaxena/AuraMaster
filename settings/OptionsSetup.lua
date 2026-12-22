@@ -349,6 +349,8 @@ if not lib then
         "ViewSwitch", "ForgetTabs",
         -- A kept body's probe (LibKa0s v1.138.0, OptionsTabbed minor 5): no library, nothing kept.
         "KeepProbe",
+        -- A kept body's own objects and later fill (LibKa0s v1.139.0, OptionsTabbed minor 6).
+        "KeepOwn", "KeepDefer",
     }) do
         Helpers[name] = function() end
     end
