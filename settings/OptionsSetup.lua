@@ -598,6 +598,9 @@ local function hostTabs(spec, cfg)
             local render, onLeave, key, n = t.render, t.onLeave, t.key, #out
             out[n + 1] = {
                 key = t.key, label = t.label, tooltip = t.tooltip, before = t.before,
+                -- A tab told when it is left is never kept: a re-show runs no render, so nothing
+                -- would arm its leave again (KEPT TABS, below).
+                keep = onLeave and false or nil,
                 render = function(ctx, rows)
                     local left = tabDrawn(ctx, key, onLeave)
                     return render(ctx, left and NS.ActiveContainer() or cfg, rows)
@@ -624,9 +627,27 @@ local function pageChrome(intro, cfg)
     end
 end
 
+-- KEPT TABS (LibKa0s#160, OptionsTabbed 5). A spec with `keep = true` keeps the body of each tab
+-- the player leaves and re-shows it on the click back, values re-read by its refreshers and no
+-- widget made, across tab clicks and rail clicks (each a view switch). A structural refresh (a
+-- container picked, a profile change, a write that redraws the page) lets every kept body go. The
+-- spec's `keepKey(cfg, id)` names everything its bespoke tabs draw from beyond their rows and their
+-- values -- the container, and the state their notes and sections are gated on -- so a body drawn
+-- for other state is never re-shown: it is built anew.
+
 --- The library's `opts` for one render of a page with a container (or an addon-wide page).
 local function pageOpts(spec, cfg)
-    return { tabs = hostTabs(spec, cfg), cfg = cfg, chrome = pageChrome(spec.intro, cfg) }
+    local opts = { tabs = hostTabs(spec, cfg), cfg = cfg, chrome = pageChrome(spec.intro, cfg) }
+    if spec.keep then
+        opts.keep = true
+        local keyOf = spec.keepKey
+        opts.keepKey = function()
+            local c, id = NS.ActiveContainer()
+            if keyOf then return keyOf(c, id) end
+            return tostring(id)
+        end
+    end
+    return opts
 end
 
 --- Render one tabbed page through the library's O.RenderTabbedSchema: the optional `banner(ctx)`
@@ -648,6 +669,8 @@ end
 ---   intro(ctx, cfg)      drawn above every tab's content, when a container is selected
 ---   afterGroup           the flow engine's { [group] = fn(ctx) } hooks
 ---   pairWith             the flow engine's { [path] = maker(ctx, rowGroup) } right-half partners
+---   keep, keepKey(cfg, id)  keep each tab's body across switches (KEPT TABS above), re-shown only
+---                        while keepKey answers what it did when the tab was drawn
 function Helpers.RenderPage(ctx, pageKey, spec, banner)
     spec = spec or {}
     Helpers.ClearScroll(ctx)

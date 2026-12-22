@@ -60,7 +60,10 @@ layout after it; the earlier names are noted where a row moved.
   (Bars becomes Icons) while every other section stays. The section (`ctx.activeSection`) and each
   section's tab (`ctx.sectionTabs`) are session state and never persisted: returning to a section
   returns to the tab you left. General, the addon page, is addon-wide, renders through
-  `Helpers.RenderPage` and draws no banner.
+  `Helpers.RenderPage` and draws no banner. The Filters section's spec carries `keep` and
+  `keepKey` (LibKa0s#160, `opts.keep` and `opts.keepKey`): a tab you leave is kept and re-shown on
+  the click back, values re-read and no widget made, while the container and the state its notes
+  read are unchanged (`docs/performance.md`, Kept tabs).
 - **Rows that do not apply to the selected container are not drawn.** A row may carry `auraTypes`
   (`settings/Schema.lua:419`): the buff categories and Hide enchants without a duration are not
   offered on a debuff container.
