@@ -4291,7 +4291,7 @@ Open from the frame-budget fixes (PL-R-AuraMaster of Ka0sAddonsCommonTasks
 are empty until the owner runs them.
 
 Open from the icon crop and kept tabs (IR-R-AuraMaster of Ka0sAddonsCommonTasks
-`docs/2026-12-21-IS_REDESIGN_LK140/`, LibKa0s v1.138.0): IRR-1 to IRR-9 in *Icon crop and kept tabs*
+`docs/2026-12-21-IS_REDESIGN_LK140/`, LibKa0s v1.138.0): IRR-1 to IRR-10 in *Icon crop and kept tabs*
 below. Their `Result:` cells are empty until the owner runs them.
 
 ## Help glyph (2026-11-27)
@@ -4341,3 +4341,4 @@ Unrun.
 | IRR-7 | **Another container, another profile, Retail.** On Filters → Categories pick another container in the band → its own categories show (a debuff container's rows, not the buff container's). Switch the profile on the Profiles page and return to Filters → the new profile's containers and values show, with nothing left from the old one. | |
 | IRR-8 | **A long tab's first visit, Retail then WoW Forever.** `/reload`, open Containers → Filters → Categories on a debuff container → the rows in view appear in the click's frame and the rest within a few frames, with no hitch; do it again and scroll down at once → the rows under the view fill first, and no row is ever half drawn. | |
 | IRR-9 | **Window titles, Retail.** Open `/am preset` (the preset picker) and `/am debug` (the debug console) → each title is centered and whole. Narrow the debug console until its title cannot fit → the title slides left and ends in an ellipsis, never drawn under the close or settings marks; widen it again → centered. | |
+| IRR-10 | **Overrides follows a category change, Retail.** On a buff container add a spell to the Whitelist (Filters → Overrides) and to a category on General → Spell categories, then set that category to Hide on Filters → Categories → Overrides shows the spell's "?" mark, whose tooltip reads *Shown here by the whitelist, overriding <category> (set to Hide)*. Go to Categories, set the category to Show, then back to Overrides → the mark's tooltip no longer names the Hide (the tab is drawn anew, not shown from before). | |

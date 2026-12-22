@@ -347,7 +347,9 @@ what the 2026-12-19 audit's Filters → Categories item asked of the library ("k
 across switches", its fix 7 for this addon), so that "not done" entry is gone. The section's
 `keepKey` names the container and the state its bespoke tabs are drawn from beyond their rows (the
 unit, the aura type, the timeless gate, the extra column's colors and the names of the player's own
-categories), so a tab drawn for other state is built anew. A structural refresh (a container
+categories), so a tab drawn for other state is built anew. The Overrides tab's verdict marks read
+the category states and the profile's categorySpells, which neither the key nor the library's id-list
+probe (scalar fields only) sees, so the tab adds its own `KeepProbe` over each mark's lines. A structural refresh (a container
 picked, a profile change, a write that redraws the page) lets every kept body go. The other sections
 and pages draw without `keep` (a tab click builds the tab), and every page takes the library's first
 visit: the rows above the fold in the click's frame, the rest a step a frame. `filtersTabCategories` and

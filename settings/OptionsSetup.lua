@@ -596,16 +596,18 @@ local function hostTabs(spec, cfg)
     for _, t in ipairs(spec.tabs or {}) do
         if not t.auraTypes or (cfg and t.auraTypes[cfg.auraType]) then
             local render, onLeave, key, n = t.render, t.onLeave, t.key, #out
-            out[n + 1] = {
+            local entry = {
                 key = t.key, label = t.label, tooltip = t.tooltip, before = t.before,
-                -- A tab told when it is left is never kept: a re-show runs no render, so nothing
-                -- would arm its leave again (KEPT TABS, below).
-                keep = onLeave and false or nil,
                 render = function(ctx, rows)
                     local left = tabDrawn(ctx, key, onLeave)
                     return render(ctx, left and NS.ActiveContainer() or cfg, rows)
                 end,
             }
+            -- A tab told when it is left is never kept: a re-show runs no render, so nothing would
+            -- arm its leave again (KEPT TABS, below). Every other tab leaves `keep` nil, deferring to
+            -- the page's. An `if`, never an and/or: `x and false or nil` is nil whatever x is.
+            if onLeave then entry.keep = false end
+            out[n + 1] = entry
         end
     end
     return out

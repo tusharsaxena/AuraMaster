@@ -867,7 +867,7 @@ local function overrideList(ctx, cfg, key, heading, blurb)
     end
     H.Section(ctx, heading)
     H.TextRow(ctx, blurb, { gapBelow = true })
-    H.IdList(ctx, {
+    local spec = {
         kind       = "spell",
         -- Every spell list in the addon draws its remove control the same way (B2).
         removeStyle = "icon",
@@ -932,7 +932,21 @@ local function overrideList(ctx, cfg, key, heading, blurb)
             if line then NS.Print(line) end
         end,
         onRemove = function(id) edit(function(set) set[id] = nil end) end,
-    })
+    }
+    H.IdList(ctx, spec)
+    -- A KEPT TAB'S PROBE ON THE VERDICT MARKS (LibKa0s#160). The library's own id-list probe reads
+    -- an entry's scalar fields only, and `help` is a table (CA.Help); the verdicts are read from the
+    -- container's category states and the profile's categorySpells, which a category-cell write (a
+    -- scalar one, never structural) changes without letting the kept body go. So the joined lines
+    -- of every mark are probed: a click back after either moved builds the tab anew.
+    H.KeepProbe(ctx, function()
+        local sig = {}
+        for i, e in ipairs(spec.entries()) do
+            local help = e.help or {}
+            sig[i] = tostring(e.id) .. "=" .. tostring(help.level) .. ":" .. table.concat(help, "\n")
+        end
+        return table.concat(sig, "\0")
+    end)
 end
 
 local function renderOverrides(ctx, cfg)

@@ -605,10 +605,13 @@ All vendored under `libs/`, loaded by the `# Libraries` block of `AuraMaster.toc
 `LibKa0s-Item-1.0` arrives with the whole-folder copy (library-stack-§7) and is not bound by name
 here; the addon handles no items. `LibKa0s-Glow-1.0` and `LibKa0s-Sim-1.0` also arrive with the
 copy and are not bound by name either: there is no glow driver and no simulator here. Nor are the
-copy's other majors, `LibKa0s-Callout-1.0`, `-Charts-1.0`, `-Feed-1.0`, `-ForeverDB-1.0`,
+copy's other majors, `LibKa0s-Callout-1.0`, `-Charts-1.0`, `-Feed-1.0`,
 `-IconBrowser-1.0`, `-Role-1.0`, `-Toast-1.0`, `-Tooltip-1.0`, `-TooltipBlock-1.0`, `-Verdict-1.0`
 and `-WaypointArrow-1.0`: the v1.124.0 re-vendor's `docs/revendor/2026-12-01-v1.124.0/03_DECISIONS.md`
-records why the surfaces that tag added have no use here (N1 to N10). The copy's
+records why the surfaces that tag added have no use here (N1 to N10). The WoW Forever data files
+(`LibKa0sForever.xml`, `ForeverDB*.lua`, `Recipes*.lua`, `GatherNodes.lua`, so `LibKa0s-ForeverDB-1.0`)
+are pruned from the copy, as CLAUDE.md's `LibKa0s forever: no.` line declares (library-stack, since
+v1.138.0): the addon asks ForeverDB for nothing. The copy's
 `media/icons/` ships only the fifteen marks CLAUDE.md's `LibKa0s icons:` line declares. `LibKa0s-Schema-1.0` runs under the
 rows but not the write seam (`docs/schema.md`, "Write seam: why AuraMaster keeps SetByPath").
 Every setup file degrades to a stub when

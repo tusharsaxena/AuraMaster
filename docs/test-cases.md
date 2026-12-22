@@ -21,7 +21,7 @@ Total.
 - loadorder: the offline perf runner and the degraded list derive from the TOC too
 - loadorder: the library registered — NS.Perf is the real probe, not the stub
 
-### test_setups.lua (15)
+### test_setups.lua (16)
 
 - core: NS.Print is reclaimed from AceConsole and prints with the cyan [AM] tag
 - core: NS.Printf is reclaimed from AceConsole and formats inside the secret-safe printer
@@ -32,6 +32,7 @@ Total.
 - env: the metadata reader never calls the deprecated global
 - debug: the logging flag is ours, session-only, and never written to the profile
 - degraded: without LibKa0s the addon still loads and every seam answers
+- degraded: the icon crop and floor fallbacks answer as the library's CropIcon and IconFloor
 - media: the shipped face and bar textures reach LibSharedMedia, from this addon's folder
 - core: the degraded printer names the missing library once, on the first line it prints
 - core: the degraded Printf stringifies every argument before it formats
@@ -2067,7 +2068,7 @@ Total.
 - options: a Filters Overrides help mark draws the library's info art, not the client glyph
 - options: a General spell-categories help mark draws the library's info art, not the client glyph
 
-### test_options_descriptor.lua (19)
+### test_options_descriptor.lua (20)
 
 - options descriptor: a rendered widget reads the selected container and writes it through the seam
 - options descriptor: a color swatch shows the stored color and stores the picker's in the {r, g, b, a} shape
@@ -2088,6 +2089,7 @@ Total.
 - options descriptor: panel refreshes asked for in one frame are one refresh, on the next frame
 - options descriptor: OpenOptionsPage opens a registered page's category, a section's through Containers, and falls back to the panel otherwise
 - options descriptor: every stub composer answers an empty row list
+- options descriptor: on a kept page a tab with onLeave opts out of keeping, the rest defer (#160)
 
 ### test_pages_general.lua (38)
 
@@ -2482,7 +2484,7 @@ Total.
 - refuse in combat: the Presets tab refuses on the press, and its confirm's accept; /am preset's keeps Apply's own
 - refuse in combat: out of combat every act runs, and nothing is refused
 
-### test_pages_filters_overrides.lua (17)
+### test_pages_filters_overrides.lua (19)
 
 - filters: Overrides replaces Always / never, with a Whitelist and a Blacklist section
 - filters: the Overrides NOTE heads the tab on every container whose spell lists can be off (SV-04)
@@ -2501,6 +2503,8 @@ Total.
 - filters: an entry with a verdict keeps its place in the two-column grid
 - filters: an uncategorized blacklisted spell warns that no category hides it
 - filters: a whitelisted spell no category claims, on a buff container, names Uncategorized instead of the generic rank-5 wording
+- filters: a click back onto Overrides after a category moved redraws the verdict (LibKa0s#160)
+- filters: a click back onto Overrides with nothing moved re-shows the kept tab
 
 ### test_pages_situations.lua (12)
 
@@ -3217,7 +3221,7 @@ Total.
 | Suite | Cases |
 |-------|------:|
 | test_loadorder.lua | 10 |
-| test_setups.lua | 15 |
+| test_setups.lua | 16 |
 | test_launcher.lua | 30 |
 | test_launcher_skin_entry.lua | 1 |
 | test_database.lua | 56 |
@@ -3304,7 +3308,7 @@ Total.
 | test_debug_coverage.lua | 11 |
 | test_debug_library_lines.lua | 11 |
 | test_optionssetup.lua | 21 |
-| test_options_descriptor.lua | 19 |
+| test_options_descriptor.lua | 20 |
 | test_pages_general.lua | 38 |
 | test_skinsetup.lua | 21 |
 | test_skin_surfaces.lua | 6 |
@@ -3327,7 +3331,7 @@ Total.
 | test_pages_flush_notes.lua | 6 |
 | test_pages_stray_rows.lua | 2 |
 | test_settings_refuse_combat.lua | 7 |
-| test_pages_filters_overrides.lua | 17 |
+| test_pages_filters_overrides.lua | 19 |
 | test_pages_situations.lua | 12 |
 | test_pages_layout.lua | 53 |
 | test_pages_bars.lua | 16 |
@@ -3375,4 +3379,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2729** |
+| **Total** | **2733** |

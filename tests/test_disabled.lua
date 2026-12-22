@@ -193,18 +193,6 @@ local function baseline(broker)
         retry:__fire("OnEvent", "PLAYER_LOGIN")
         client[retry] = true
     end
-    -- THE FOREVERDB LOAD SCHEDULER'S FRAME, SETTLED, AND NOT OURS. Since LibKa0s v1.137.0
-    -- (ForeverDBLoad minor 1) the library makes one frame at file load, registered for
-    -- PLAYER_ENTERING_WORLD, and unregisters it on that event, which the client fires at login, long
-    -- before a player can switch the addon off. AuraMaster asks ForeverDB for nothing, so the event
-    -- arms no load. The frame is the library's, parentless and never drawn, so it joins the client's
-    -- own, as the Skin retry frame above does.
-    local fdb = mocks.LibStub("LibKa0s-ForeverDB-1.0", true)
-    local loadFrame = fdb and fdb.__loadFrame
-    if loadFrame then
-        loadFrame:__fire("OnEvent", "PLAYER_ENTERING_WORLD")
-        client[loadFrame] = true
-    end
     -- THE STEPPER'S IDLE QUEUE FRAME, SETTLED, AND NOT OURS. Since PL-R-AuraMaster's idle warm
     -- (modules/Preview.lua) the build queues one job on LibKa0s-Stepper-1.0's idle queue, whose frame
     -- (made on a session's first job, shared by every host) is registered for PLAYER_ENTERING_WORLD

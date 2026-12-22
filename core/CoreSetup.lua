@@ -89,19 +89,27 @@ if lib and type(lib.CropIcon) == "function" and type(lib.IconFloor) == "function
     NS.ICON_CROP, NS.CropIcon, NS.IconFloor = lib.ICON_CROP, lib.CropIcon, lib.IconFloor
 else
     NS.ICON_CROP = 0.08
+    -- The library's rules, case for case (tests/test_setups.lua holds the two to the same coords): a
+    -- finite number only (NaN and the infinities are not), an inset in [0, 0.49], a sub-rect only
+    -- when all four of its edges are finite.
+    local function finite(v)
+        return type(v) == "number" and v == v and v > -math.huge and v < math.huge
+    end
     --- Crop `tex` `z` a side (the crop by default), inside `coords = { l, r, t, b }` when given.
     function NS.CropIcon(tex, z, coords)
         if type(tex) ~= "table" or type(tex.SetTexCoord) ~= "function" then return false end
-        z = tonumber(z) or NS.ICON_CROP
+        z = finite(z) and math.min(math.max(z, 0), 0.49) or NS.ICON_CROP
         local l, r, t, b = 0, 1, 0, 1
-        if type(coords) == "table" then l, r, t, b = coords[1], coords[2], coords[3], coords[4] end
+        if type(coords) == "table" and finite(coords[1]) and finite(coords[2]) and finite(coords[3])
+            and finite(coords[4]) then
+            l, r, t, b = coords[1], coords[2], coords[3], coords[4]
+        end
         local dx, dy = (r - l) * z, (b - t) * z
         tex:SetTexCoord(l + dx, r - dx, t + dy, b - dy)
         return true
     end
     function NS.IconFloor(z)
-        z = tonumber(z)
-        if not z or z ~= z then return NS.ICON_CROP end
+        if not finite(z) then return NS.ICON_CROP end
         return math.max(z, NS.ICON_CROP)
     end
 end

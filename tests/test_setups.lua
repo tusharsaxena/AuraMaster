@@ -165,6 +165,35 @@ test("degraded: without LibKa0s the addon still loads and every seam answers", f
     assertEqual(r + g + b + a, 1.0)
 end)
 
+-- The icon crop's degraded fallback (core/CoreSetup.lua, skinning-§11) draws what the library draws:
+-- the same coords for every zoom and sub-rect, and the same floor, NaN, infinities and junk included.
+test("degraded: the icon crop and floor fallbacks answer as the library's CropIcon and IconFloor", function()
+    local NS2 = loadDegraded()
+    assertTrue(NS.CropIcon ~= NS2.CropIcon, "the live env is the library's, the degraded one its own")
+    assertEqual(NS2.ICON_CROP, NS.ICON_CROP)
+    local function coordsOf(env, z, coords)
+        local got = {}
+        local tex = { SetTexCoord = function(_, ...) got = { ... } end }
+        local ok = env.CropIcon(tex, z, coords)
+        for k, v in ipairs(got) do got[k] = ("%.6f"):format(v) end
+        return tostring(ok) .. ":" .. table.concat(got, ",")
+    end
+    local zooms = { nil, 0, 0.05, 0.08, 0.1, 0.6, -1, 0 / 0, math.huge, -math.huge, "0.2", "x" }
+    local rects = { false, { 0.25, 0.5, 0, 0.25 }, { 0 / 0, 1, 0, 1 }, { 0, math.huge, 0, 1 }, { 1, 2 } }
+    for zi = 1, 12 do
+        local z = zooms[zi]
+        for _, rect in ipairs(rects) do
+            local c = rect or nil
+            local where = ("zoom %s, rect %s"):format(tostring(z), rect and table.concat(rect, "/") or "-")
+            -- red under: a fallback that passes a NaN, an infinity, a string or an inset past 0.49
+            -- straight to SetTexCoord (skewed or flipped art on a degraded install)
+            assertEqual(coordsOf(NS2, z, c), coordsOf(NS, z, c), where)
+        end
+        assertEqual(NS2.IconFloor(z), NS.IconFloor(z), "floor of " .. tostring(z))
+    end
+    assertFalse(NS2.CropIcon("not a texture"), "nothing to crop")
+end)
+
 -- ── the seams, one behavior each ──────────────────────────────────────────────────────────────
 
 --- Capture an environment's chat into a list.

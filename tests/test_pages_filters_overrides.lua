@@ -419,3 +419,36 @@ test("filters: a whitelisted spell no category claims, on a buff container, name
     assertTrue(entryHelp(ws, 900004):find("overriding Uncategorized (set to Hide)", 1, true) ~= nil,
         "the counterfactual is rank 4 (Uncategorized itself says Hide), not the generic rank-5 case")
 end)
+
+-- ── kept bodies (LibKa0s#160): a verdict mark is never re-shown stale ────────────────────────
+
+-- A category state is a scalar write (it never lets the kept bodies go) and the library's own id
+-- list probe reads only an entry's scalar fields, while `help` is a table (CA.Help). The verdict
+-- marks are read from the categories and the profile's categorySpells, neither in the keepKey.
+test("filters: a click back onto Overrides after a category moved redraws the verdict (LibKa0s#160)", function()
+    local NS, _, P = filters()
+    NS.SetByPath("container.filter.whitelist", { [900002] = true }, 1)
+    NS.SetByPath("categorySpells", { defensives = { [900002] = true } })
+    NS.SetByPath("container.filter.categories.defensives", "hide", 1)
+    local hide = ("overriding %s (set to Hide)"):format(NS.L["Defensive cooldowns"])
+    local ws = P.tab("filters", "overrides")
+    assertTrue(entryHelp(ws, 900002):find(hide, 1, true) ~= nil, "the first visit names the Hide")
+    P.tab("filters", NS.L["Categories"])
+    NS.SetByPath("container.filter.categories.defensives", "show", 1)
+    local back = P.tab("filters", "overrides")
+    -- red under: no probe over the verdict marks (the kept body re-shown with the Hide sentence)
+    assertTrue(#back > 0, "the tab is built anew")
+    local help = entryHelp(back, 900002)
+    assertTrue(help == nil or help:find(hide, 1, true) == nil, "and no longer names the Hide")
+end)
+
+test("filters: a click back onto Overrides with nothing moved re-shows the kept tab", function()
+    local NS, _, P = filters()
+    NS.SetByPath("container.filter.whitelist", { [900002] = true }, 1)
+    NS.SetByPath("categorySpells", { defensives = { [900002] = true } })
+    NS.SetByPath("container.filter.categories.defensives", "hide", 1)
+    P.tab("filters", "overrides")
+    P.tab("filters", NS.L["Categories"])
+    -- red under: a probe that answers a fresh value every call (the tab never kept)
+    assertEqual(#P.tab("filters", "overrides"), 0, "kept")
+end)
