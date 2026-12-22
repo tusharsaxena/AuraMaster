@@ -66,6 +66,24 @@ test("icons: a wide icon is cropped top and bottom, a tall one left and right, n
     T.assertNear(tc[3], 0.1, 1e-9, "tall: top"); T.assertNear(tc[4], 0.9, 1e-9, "tall: bottom")
 end)
 
+test("icons: a stored zoom below the library's crop draws at the crop, a looser one stands (R11)", function()
+    -- skinning-§11: game icon art is cropped at least Core's ICON_CROP (0.08), floored at draw time,
+    -- so a stored 0.02 (or 0) draws at 0.08 and nothing saved is rewritten.
+    local c = cfg({ icons = { width = 30, height = 30, zoom = 0.02 } })
+    local _, am = dressed(c)
+    local tc = am.icon:__last("SetTexCoord")
+    -- red under: layoutIcon handing the stored zoom to SetTexCoord unfloored
+    T.assertNear(tc[1], 0.08, 1e-9, "left"); T.assertNear(tc[2], 0.92, 1e-9, "right")
+    T.assertNear(tc[3], 0.08, 1e-9, "top"); T.assertNear(tc[4], 0.92, 1e-9, "bottom")
+    assertEqual(c.icons.zoom, 0.02, "the stored value is left as it is")
+    _, am = dressed(cfg({ icons = { width = 40, height = 20, zoom = 0 } }))
+    tc = am.icon:__last("SetTexCoord")
+    -- the aspect crop is taken inside the floored crop: half the unused height plus the crop's share
+    T.assertNear(tc[1], 0.08, 1e-9, "wide: left"); T.assertNear(tc[3], 0.29, 1e-9, "wide: top")
+    T.assertNear(tc[4], 0.71, 1e-9, "wide: bottom")
+    assertEqual(NS.ICON_CROP, 0.08, "the crop is the library's")
+end)
+
 test("icons: the border takes its style, size and color, and the dress's class when asked", function()
     local _, am = dressed(cfg({ icons = { borderShow = true, borderStyle = "Solid", borderSize = 2,
         borderColor = { r = 0.1, g = 0.2, b = 0.3, a = 0.4 }, useClassColorBorder = true } }), false,

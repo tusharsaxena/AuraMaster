@@ -91,6 +91,16 @@ test("bars: the icon zoom crops the texture evenly from every side", function()
     assertEqual(am.icon:__joined("SetTexCoord"), "0.1,0.9,0.1,0.9")
 end)
 
+test("bars: an icon zoom below the library's crop draws at the crop, a looser one stands (R11)", function()
+    local c = cfg({ bars = { iconZoom = 0 } })
+    local _, am = dressed(c)
+    local tc = am.icon:__last("SetTexCoord")
+    -- red under: Style.LayoutIcon handing the stored zoom to SetTexCoord unfloored (skinning-§11)
+    T.assertNear(tc[1], 0.08, 1e-9, "left"); T.assertNear(tc[2], 0.92, 1e-9, "right")
+    T.assertNear(tc[3], 0.08, 1e-9, "top"); T.assertNear(tc[4], 0.92, 1e-9, "bottom")
+    assertEqual(c.bars.iconZoom, 0, "the stored value is left as it is")
+end)
+
 -- ── drain, fill and spark ─────────────────────────────────────────────────────────────────────
 
 test("bars: draining left, the fill runs from the bar's start to the timer's edge and the spark rides its right end", function()
