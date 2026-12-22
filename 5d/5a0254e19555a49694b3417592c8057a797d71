@@ -1,0 +1,7 @@
+IR-R-AuraMaster review fixes. Lenses: correctness, kept-tab staleness, Lua and/or idiom, doc drift, test coverage of degraded fallbacks.
+1. settings/Filters.lua:1022 (medium) stale Overrides verdict on a kept tab: CONFIRMED (red test: click back after Hide->Show re-showed 0 widgets). FIXED: own KeepProbe over each mark's id/level/lines; tests in test_pages_filters_overrides.lua (redraw on change, still kept when nothing moved).
+2+3. settings/OptionsSetup.lua:603 (low, duplicate) keep = onLeave and false or nil is always nil: CONFIRMED (red test). The suggested (onLeave == nil) and nil or false is also wrong (always false; it broke 3 kept-tab tests). FIXED with an explicit if; test in test_options_descriptor.lua.
+4. docs/module-map.md:608 (low) -ForeverDB-1.0 listed as in the copy: CONFIRMED (no ForeverDB file in libs/LibKa0s). FIXED.
+5. tests/test_disabled.lua:196 (low) dead ForeverDB load-frame branch: CONFIRMED (kit loads ForeverDB only via LibKa0sForever.xml, pruned). FIXED: block removed.
+6. core/CoreSetup.lua:90 (low) untested degraded crop fallbacks: CONFIRMED and a real divergence (NaN sub-rect -> NaN coords; no clamp; inf/NaN zoom passed through). FIXED: fallbacks follow the library's rules; parity test in test_setups.lua over 12 zooms x 5 rects.
+Gate: 2733/2733 Retail, 2732 + 2 skipped Forever (both also --jobs auto), luacheck 0/0, tests/perf.lua exit 0 (76 checks, 0 over; one earlier run exited 1, three reruns 0), pytest 458 passed, all files under 1500 lines.
