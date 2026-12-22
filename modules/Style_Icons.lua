@@ -82,14 +82,16 @@ local function layoutIcon(am, frame, ic, w, h)
     am.icon:ClearAllPoints()
     am.icon:SetPoint("TOPLEFT", frame, "TOPLEFT", inset, -inset)
     am.icon:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -inset, inset)
-    local z = tonumber(ic.zoom) or D.icons.zoom
-    local zx, zy = z, z
+    -- Aura art is game icon art: the player's zoom, floored at the library's crop (skinning-§11),
+    -- taken inside the sub-rect that matches the element's shape (the unused side split evenly).
+    local z = NS.IconFloor(tonumber(ic.zoom) or D.icons.zoom)
+    local ax, ay = 0, 0
     if w > h and w > 0 then
-        zy = z + (1 - 2 * z) * (1 - h / w) / 2
+        ay = (1 - h / w) / 2
     elseif h > w and h > 0 then
-        zx = z + (1 - 2 * z) * (1 - w / h) / 2
+        ax = (1 - w / h) / 2
     end
-    am.icon:SetTexCoord(zx, 1 - zx, zy, 1 - zy)
+    NS.CropIcon(am.icon, z, { ax, 1 - ax, ay, 1 - ay })
     return inset
 end
 

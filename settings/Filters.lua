@@ -867,7 +867,7 @@ local function overrideList(ctx, cfg, key, heading, blurb)
     end
     H.Section(ctx, heading)
     H.TextRow(ctx, blurb, { gapBelow = true })
-    H.IdList(ctx, {
+    local spec = {
         kind       = "spell",
         -- Every spell list in the addon draws its remove control the same way (B2).
         removeStyle = "icon",
@@ -932,7 +932,21 @@ local function overrideList(ctx, cfg, key, heading, blurb)
             if line then NS.Print(line) end
         end,
         onRemove = function(id) edit(function(set) set[id] = nil end) end,
-    })
+    }
+    H.IdList(ctx, spec)
+    -- A KEPT TAB'S PROBE ON THE VERDICT MARKS (LibKa0s#160). The library's own id-list probe reads
+    -- an entry's scalar fields only, and `help` is a table (CA.Help); the verdicts are read from the
+    -- container's category states and the profile's categorySpells, which a category-cell write (a
+    -- scalar one, never structural) changes without letting the kept body go. So the joined lines
+    -- of every mark are probed: a click back after either moved builds the tab anew.
+    H.KeepProbe(ctx, function()
+        local sig = {}
+        for i, e in ipairs(spec.entries()) do
+            local help = e.help or {}
+            sig[i] = tostring(e.id) .. "=" .. tostring(help.level) .. ":" .. table.concat(help, "\n")
+        end
+        return table.concat(sig, "\0")
+    end)
 end
 
 local function renderOverrides(ctx, cfg)
@@ -1015,8 +1029,29 @@ local function renderSituations(ctx, cfg, rows)
     H.RenderRows(ctx, zoneRows(rows), nil, nil, { noHeadings = true })
 end
 
+--- What the bespoke tabs draw from beyond their rows and their values (settings/OptionsSetup.lua's
+--- KEPT TABS): the container, its unit and aura type (the view notes, Situations' unit rows), the
+--- timeless gate, the extra column's two colors and the names a player's own categories are drawn
+--- under. A kept tab is re-shown only while this answers what it did when the tab was drawn.
+local function keepKeyOf(cfg, id)
+    if not cfg then return tostring(id) end
+    local filter = cfg.filter or {}
+    local parts = { tostring(id), tostring(cfg.unit), tostring(cfg.auraType),
+        tostring(filter.durationMode), linkColor(), iconColor() }
+    local mark = NS.GeneralSpells and NS.GeneralSpells.MarkedName
+    if mark then
+        for _, def in ipairs(Cat.For(cfg.auraType)) do
+            if Cat.IsUserCategory(def) then parts[#parts + 1] = tostring(mark(def)) end
+        end
+    end
+    return table.concat(parts, "\0")
+end
+
 NS.RegisterContainerSection(PAGE, L["Filters"], {
     tooltip = L["Which auras this container shows, in what order, and where it shows at all."],
+    -- LibKa0s#160: a tab left is kept and re-shown on the click back (docs/performance.md, Filters).
+    keep = true,
+    keepKey = keepKeyOf,
     intro = function(ctx, cfg) H.RenderWarnings(ctx, cfg) end,
     pairWith = {
         ["container.filter.maxDuration"] = maxDurationPresets,

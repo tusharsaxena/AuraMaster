@@ -80,6 +80,40 @@ function NS.Fader(frame, spec)
     return KW.Fader(frame, spec)
 end
 
+-- THE ICON CROP (skinning-§11; R10 and R11 of Ka0sAddonsCommonTasks docs/2026-12-21-IS_REDESIGN_LK140).
+-- Every aura icon this addon draws is game icon art, cropped at least the library's ICON_CROP (0.08)
+-- a side: the player's zoom setting is floored at it when it draws (IconFloor), never when it is
+-- saved, and the crop goes through Core's CropIcon, never a number of this addon's own. Above the
+-- branch, so a degraded install draws the same 0.08 through the same two shapes.
+if lib and type(lib.CropIcon) == "function" and type(lib.IconFloor) == "function" then
+    NS.ICON_CROP, NS.CropIcon, NS.IconFloor = lib.ICON_CROP, lib.CropIcon, lib.IconFloor
+else
+    NS.ICON_CROP = 0.08
+    -- The library's rules, case for case (tests/test_setups.lua holds the two to the same coords): a
+    -- finite number only (NaN and the infinities are not), an inset in [0, 0.49], a sub-rect only
+    -- when all four of its edges are finite.
+    local function finite(v)
+        return type(v) == "number" and v == v and v > -math.huge and v < math.huge
+    end
+    --- Crop `tex` `z` a side (the crop by default), inside `coords = { l, r, t, b }` when given.
+    function NS.CropIcon(tex, z, coords)
+        if type(tex) ~= "table" or type(tex.SetTexCoord) ~= "function" then return false end
+        z = finite(z) and math.min(math.max(z, 0), 0.49) or NS.ICON_CROP
+        local l, r, t, b = 0, 1, 0, 1
+        if type(coords) == "table" and finite(coords[1]) and finite(coords[2]) and finite(coords[3])
+            and finite(coords[4]) then
+            l, r, t, b = coords[1], coords[2], coords[3], coords[4]
+        end
+        local dx, dy = (r - l) * z, (b - t) * z
+        tex:SetTexCoord(l + dx, r - dx, t + dy, b - dy)
+        return true
+    end
+    function NS.IconFloor(z)
+        if not finite(z) then return NS.ICON_CROP end
+        return math.max(z, NS.ICON_CROP)
+    end
+end
+
 if not lib then
     -- Degrade, never error. Settings files do `local print = NS.Print` at load, so a nil printer
     -- would take the settings UI with it and a no-op one would make /am answer nothing. These are

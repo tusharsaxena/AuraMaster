@@ -41,7 +41,7 @@ NS.RegisterSchemaRows({
       label = L["Width (px)"], desc = L["The width of one icon."] },
     { path = P .. "height", page = PAGE, group = G_GENERAL, subgroup = S_SIZE, type = "number", min = 8, max = 128, step = 1,
       label = L["Height (px)"], desc = L["The height of one icon. A non-square icon is cropped, never squashed."] },
-    { path = P .. "zoom", page = PAGE, group = G_GENERAL, subgroup = S_SIZE, type = "number", min = 0, max = 0.3, step = 0.01,
+    { path = P .. "zoom", page = PAGE, group = G_GENERAL, subgroup = S_SIZE, type = "number", min = NS.ICON_CROP, max = 0.3, step = 0.01,
       label = L["Icon zoom"], desc = L["Crop the icon's border art."] },
 })
 

@@ -802,3 +802,69 @@ test("filters: Show all on Spell categories shows exactly that section, whatever
         assertEqual(c.filter.categories[key], "hide", key .. " stays hidden")
     end
 end)
+
+-- ── kept bodies (LibKa0s#160; docs/performance.md's former "keeping a drawn tab" deviation) ──
+
+--- What is on the Filters scroll now, in order.
+local function onScroll(NS)
+    local ctx = NS.Helpers.__pageCtx.filters
+    local scroll = NS.Helpers.EnsureScroll(ctx)
+    local out = {}
+    for i, w in ipairs(scroll.children or {}) do out[i] = w end
+    return out
+end
+
+test("filters: a click back onto Categories re-shows the kept tab, no widget made (LibKa0s#160)", function()
+    local NS, _, P = filters()
+    local first = P.tab("filters", NS.L["Categories"])
+    assertTrue(#first > 0, "the first visit builds the tab")
+    local drawn = onScroll(NS)
+    P.tab("filters", NS.L["General"])
+    local back = P.tab("filters", NS.L["Categories"])
+    -- red under: the Filters section rendering without `keep` (every click rebuilt the grids)
+    assertEqual(#back, 0, "the click back builds nothing")
+    local now = onScroll(NS)
+    assertEqual(#now, #drawn, "the same rows are back on the scroll")
+    for i, w in ipairs(drawn) do assertTrue(now[i] == w, "row " .. i .. " is the kept widget") end
+end)
+
+test("filters: a kept tab is drawn anew when the container's unit moved under it (keepKey)", function()
+    local NS, _, P = filters()
+    P.tab("filters", NS.L["Categories"])
+    P.tab("filters", NS.L["General"])
+    -- Moved behind the panel's back (no refresh), as a slash command or another window might.
+    NS.Database.FindContainer(1).unit = "target"
+    local back = P.tab("filters", NS.L["Categories"])
+    -- red under: a keepKey that ignores the unit (the player's 'always' note re-shown on a target)
+    assertTrue(#back > 0, "the tab is built anew")
+    assertTrue(P.hasText(back, NS.L["On units you can't assist, spell lists don't apply to this container."]),
+        "and says what a target container draws")
+end)
+
+test("filters: a kept tab is drawn anew when a setting its notes read moved (keepKey)", function()
+    local NS, _, P = filters()
+    NS.SetByPath("container.unit", "target", 1)
+    NS.Helpers.SelectContainer(1)
+    P.show("Filters")
+    P.tab("filters", NS.L["Categories"])
+    P.tab("filters", NS.L["General"])
+    NS.Database.FindContainer(1).filter.durationMode = "timeless"
+    local back = P.tab("filters", NS.L["Categories"])
+    -- red under: the timeless note's gate left out of the key (the stale body re-shown without it)
+    assertTrue(#back > 0, "the tab is built anew")
+    assertTrue(P.hasText(back, NS.L["Every aura draws nothing extra here: 'Without a duration' is built from spell lists."]),
+        "with the timeless note")
+end)
+
+test("filters: a click back onto Situations re-shows it, and another container's is its own", function()
+    local NS, _, P = filters()
+    P.tab("filters", NS.L["Situations"])
+    P.tab("filters", NS.L["General"])
+    -- red under: Situations left out of the kept page
+    assertEqual(#P.tab("filters", NS.L["Situations"]), 0, "kept")
+    P.tab("filters", NS.L["General"])
+    -- The selection moved behind the panel's back (no structural refresh lets the kept bodies go).
+    NS.State.SetActiveContainer(3)
+    -- red under: a keepKey that does not name the container (container 1's Situations shown for 3)
+    assertTrue(#P.tab("filters", NS.L["Situations"]) > 0, "another container's tab is built for it")
+end)

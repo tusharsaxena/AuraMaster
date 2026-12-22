@@ -322,10 +322,6 @@ other.
   container), which rebuild plan and dress tables on every apply. Caching them needs a revision
   stamp on container configs that the registry does not keep. Only the structure key's corner was
   made allocation-free (`NS.Container.FlowAnchorPoint`).
-- **Filters → Categories (fix 6) needs nothing here.** The tab already draws only the container's
-  aura type's categories (`rowApplies` over each row's `auraTypes`), and a value write refreshes its
-  grid in place. What is left is about seven ChoiceGrid widgets a category on a tab switch; keeping
-  a drawn tab across switches is a LibKa0s Options candidate (the audit's fix 7 for this addon).
 - **Both clients' seed files are still parsed** (fix 7 said "load only"). One TOC serves both
   clients; skipping a file per client is a packaging change (a per-client TOC or a TOC file
   condition), which is the owner's call. The tables are dropped once read.
@@ -341,6 +337,24 @@ other.
   mode on`, `Preset pick`) are what settle both; smoke PLR-11 reads them.
 - `candidates()` on the Spell categories tab is not cached: it reads the starters' own tables once a
   draw, which is cheap. The suggestions stay exact after an add in the same frame.
+
+## Kept tabs (LibKa0s#160, v1.138.0)
+
+The Containers page's Filters section keeps the body of each tab the player leaves and re-shows it on
+the click back (`keep` on its section spec, settings/OptionsSetup.lua's KEPT TABS): the grids, rows
+and lists come back with their values re-read by their refreshers, and no widget is made. This is
+what the 2026-12-19 audit's Filters → Categories item asked of the library ("keeping a drawn tab
+across switches", its fix 7 for this addon), so that "not done" entry is gone. The section's
+`keepKey` names the container and the state its bespoke tabs are drawn from beyond their rows (the
+unit, the aura type, the timeless gate, the extra column's colors and the names of the player's own
+categories), so a tab drawn for other state is built anew. The Overrides tab's verdict marks read
+the category states and the profile's categorySpells, which neither the key nor the library's id-list
+probe (scalar fields only) sees, so the tab adds its own `KeepProbe` over each mark's lines. A structural refresh (a container
+picked, a profile change, a write that redraws the page) lets every kept body go. The other sections
+and pages draw without `keep` (a tab click builds the tab), and every page takes the library's first
+visit: the rows above the fold in the click's frame, the rest a step a frame. `filtersTabCategories` and
+`filtersTabHarmfulCategories` measure the click from General, so after their first iteration they
+measure the re-show.
 
 ## Complexity
 

@@ -457,7 +457,7 @@ NS.RegisterSchemaRows({
     { path = P .. "iconGap", page = PAGE, group = G_ICON, subgroup = L["Size and position"], type = "number", min = 0, max = 20, step = 1,
       shownWhen = ICON_SHOWN,
       label = L["Icon gap (px)"], desc = L["Space between the icon and the text."] },
-    { path = P .. "iconZoom", page = PAGE, group = G_ICON, subgroup = L["Size and position"], type = "number", min = 0, max = 0.3, step = 0.01,
+    { path = P .. "iconZoom", page = PAGE, group = G_ICON, subgroup = L["Size and position"], type = "number", min = NS.ICON_CROP, max = 0.3, step = 0.01,
       shownWhen = ICON_SHOWN,
       label = L["Icon zoom"], desc = L["Crop the icon's border art."] },
 })

@@ -262,8 +262,8 @@ function Style.LayoutIcon(host, am, s, sdef, side, size, guard)
     am.icon:Show()
     am.icon:SetSize(art, art)
     am.icon:SetPoint(side, host, side, side == "RIGHT" and -inset or inset, 0)
-    local z = tonumber(s.iconZoom) or sdef.iconZoom
-    am.icon:SetTexCoord(z, 1 - z, z, 1 - z)
+    -- Aura art is game icon art: the player's zoom, floored at the library's crop (skinning-§11).
+    NS.CropIcon(am.icon, NS.IconFloor(tonumber(s.iconZoom) or sdef.iconZoom))
 end
 
 -- ---------------------------------------------------------------------------

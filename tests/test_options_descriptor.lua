@@ -485,3 +485,27 @@ test("options descriptor: every stub composer answers an empty row list", functi
         if s[1] == "MasterControls" then assertEqual(type(tail), "function", "MasterControls' tail") end
     end
 end)
+
+-- KEPT TABS (LibKa0s#160): a tab told when it is left is never kept, because a re-show runs no
+-- render to arm its leave again; every other host tab defers to the page's `keep`.
+test("options descriptor: on a kept page a tab with onLeave opts out of keeping, the rest defer (#160)", function()
+    local NS2, m2 = fresh()
+    local P = pages(NS2, m2)
+    P.show("Filters")
+    local ctx = NS2.Helpers.__pageCtx.filters
+    local seen
+    local renderTabbed = NS2.Helpers.RenderTabbedSchema
+    NS2.Helpers.RenderTabbedSchema = function(c, key, after, pair, opts)
+        seen = opts
+        return renderTabbed(c, key, after, pair, opts)
+    end
+    NS2.Helpers.RenderPage(ctx, "filters", { keep = true, tabs = {
+        { key = "left", label = "Left", render = function() end, onLeave = function() end },
+        { key = "plain", label = "Plain", render = function() end },
+    } })
+    NS2.Helpers.RenderTabbedSchema = renderTabbed
+    assertTrue(seen and seen.keep == true, "the page keeps")
+    -- red under: `keep = onLeave and false or nil`, which is nil whatever onLeave is
+    assertEqual(seen.tabs[1].keep, false, "the onLeave tab opts out")
+    assertNil(seen.tabs[2].keep, "the plain tab defers to the page")
+end)

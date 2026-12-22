@@ -59,6 +59,18 @@
 -- smaller steps moved previewWarm20's steps 7 -> 10. The diagnostics report's timing section moved
 -- reportDiagnostics' lines and calls; filtersTabOverrides', iconsTabTimetext's and pickerReopen's
 -- bytes moved with a rehash.
+--
+-- RE-PINNED 2026-12-22 (IR-RV-AuraMaster, the LibKa0s v1.138.0 re-vendor): railLayout's bytes
+-- 134,700 -> 137,500 (measured 134,737 on both kit profiles, plus about 2%): the figure moved
+-- with the v1.138.0 payload alone, no host change in the same commit.
+--
+-- RE-PINNED 2026-12-22 (IR-R-AuraMaster, LibKa0s#160): the Filters section keeps its tabs' bodies
+-- (docs/performance.md, Kept tabs), and a rail click is a view switch, so the ~140 Filters widgets
+-- this run drew stay held out of AceGUI's pool while the Bars and Text sections are measured; their
+-- tabs build those widgets fresh instead of reusing pooled ones. Widgets and API counts are
+-- unchanged; bytes, measured on both kit profiles, plus about 2%: barsTabTimetext 439,300 ->
+-- 524,000 (513,738), barsTabStacktext 384,100 -> 720,000 (705,395), railText 645,100 -> 1,316,000
+-- (1,290,153), textTabText 573,200 -> 1,243,000 (1,218,437).
 
 local CEIL = {
     pickerFirstOpen            = { bytes = 1809300, api = 1894, widgets = 0, frames = 169, engines = 0, dressed = 5 },
@@ -89,14 +101,14 @@ local CEIL = {
     filtersTabOverrides        = { bytes = 370900, api = 2, widgets = 19, frames = 0, engines = 0, dressed = 0 },
     filtersTabSituations       = { bytes = 379400, api = 2, widgets = 20, frames = 0, engines = 0, dressed = 0 },
     filtersTabGeneral          = { bytes = 380000, api = 2, widgets = 38, frames = 0, engines = 0, dressed = 0 },
-    railLayout                 = { bytes = 134700, api = 9, widgets = 11, frames = 0, engines = 0, dressed = 0 },
+    railLayout                 = { bytes = 137500, api = 9, widgets = 11, frames = 0, engines = 0, dressed = 0 },
     layoutTabPositionandgrowth = { bytes = 310700, api = 2, widgets = 30, frames = 0, engines = 0, dressed = 0 },
     layoutTabMouse             = { bytes = 540600, api = 2, widgets = 20, frames = 0, engines = 0, dressed = 0 },
     layoutTabLabel             = { bytes = 696100, api = 6, widgets = 36, frames = 0, engines = 0, dressed = 0 },
     layoutTabScaleandstrata    = { bytes = 105200, api = 2, widgets = 9, frames = 0, engines = 0, dressed = 0 },
     barsTabNametext            = { bytes = 384200, api = 6, widgets = 37, frames = 0, engines = 0, dressed = 0 },
-    barsTabTimetext            = { bytes = 439300, api = 6, widgets = 43, frames = 0, engines = 0, dressed = 0 },
-    barsTabStacktext           = { bytes = 384100, api = 6, widgets = 37, frames = 0, engines = 0, dressed = 0 },
+    barsTabTimetext            = { bytes = 524000, api = 6, widgets = 43, frames = 0, engines = 0, dressed = 0 },
+    barsTabStacktext           = { bytes = 720000, api = 6, widgets = 37, frames = 0, engines = 0, dressed = 0 },
     barsTabIcon                = { bytes = 315000, api = 8, widgets = 30, frames = 0, engines = 0, dressed = 0 },
     barsTabPandemic            = { bytes = 198900, api = 2, widgets = 18, frames = 0, engines = 0, dressed = 0 },
     barsTabBar                 = { bytes = 785900, api = 20, widgets = 81, frames = 0, engines = 0, dressed = 0 },
@@ -106,8 +118,8 @@ local CEIL = {
     iconsTabStacktext          = { bytes = 1046200, api = 6, widgets = 37, frames = 0, engines = 0, dressed = 0 },
     iconsTabPandemic           = { bytes = 192600, api = 2, widgets = 18, frames = 0, engines = 0, dressed = 0 },
     iconsTabGeneral            = { bytes = 257100, api = 2, widgets = 25, frames = 0, engines = 0, dressed = 0 },
-    railText                   = { bytes = 645100, api = 9, widgets = 66, frames = 0, engines = 0, dressed = 0 },
-    textTabText                = { bytes = 573200, api = 6, widgets = 59, frames = 0, engines = 0, dressed = 0 },
+    railText                   = { bytes = 1316000, api = 9, widgets = 66, frames = 0, engines = 0, dressed = 0 },
+    textTabText                = { bytes = 1243000, api = 6, widgets = 59, frames = 0, engines = 0, dressed = 0 },
     textTabIcon                = { bytes = 100400, api = 2, widgets = 8, frames = 0, engines = 0, dressed = 0 },
     textTabPandemic            = { bytes = 138300, api = 2, widgets = 12, frames = 0, engines = 0, dressed = 0 },
     textTabAnimation           = { bytes = 90800, api = 2, widgets = 7, frames = 0, engines = 0, dressed = 0 },
@@ -393,8 +405,9 @@ return function(Loader, buildMocks)
     -- ── MEASURED, the fix elsewhere (fix items 6 and 8) ──
     -- Filters -> Categories (the audit's row 8) already draws only the container's aura type's
     -- categories (settings/Schema.lua's rowApplies over each row's `auraTypes`), and a value write
-    -- refreshes its grid in place; what is left is a tab switch drawing ~7 ChoiceGrid widgets a
-    -- category, which keeping a drawn tab across switches (a LibKa0s Options candidate) would cut.
+    -- refreshes its grid in place; what was left was a tab switch drawing ~7 ChoiceGrid widgets a
+    -- category, which the Filters section's kept tabs (LibKa0s#160, docs/performance.md) cut: the
+    -- first iteration builds the tab, the rest re-show it.
     -- The rail to Bars (row 9) waits on X-1. Both pinned at today's figures, so the library work has
     -- a number to beat and a regression here shows.
     -- The registry is Advanced's 20 here: the first buff and the first debuff container of it.

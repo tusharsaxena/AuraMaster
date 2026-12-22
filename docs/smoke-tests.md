@@ -4290,6 +4290,10 @@ Open from the frame-budget fixes (PL-R-AuraMaster of Ka0sAddonsCommonTasks
 `docs/2026-12-19-PERF_LOADS_WINDOWS/`): PLR-1 to PLR-10 in *Frame budgets* below. Their `Result:` cells
 are empty until the owner runs them.
 
+Open from the icon crop and kept tabs (IR-R-AuraMaster of Ka0sAddonsCommonTasks
+`docs/2026-12-21-IS_REDESIGN_LK140/`, LibKa0s v1.138.0): IRR-1 to IRR-10 in *Icon crop and kept tabs*
+below. Their `Result:` cells are empty until the owner runs them.
+
 ## Help glyph (2026-11-27)
 
 The owner picked the help and missing-icon glyphs (Ka0sAddonsCommonTasks round 6). Unrun.
@@ -4317,3 +4321,24 @@ it says otherwise. Hitches are judged by eye; `/am perf` can confirm one. Unrun.
 | PLR-9 | **Filters → Categories and the Bars rail, Retail.** On a buff container, then a debuff container, switch to Filters → Categories and back a few times; then the rail to Bars → each switch draws without a visible hitch, and the rows are the container's own aura type's. (Measured only; the fix is library work.) | |
 | PLR-10 | **Each client keeps its own seed data, WoW Forever then Retail.** General → Spell categories lists the client's own spells; typing a spell name whose cast and aura ids differ (Forever: Charge) stores the aura's id as before. | |
 | PLR-11 | **[TIMING] lines, Retail then WoW Forever.** `/am debug` on, then `/am preset` (pick Healer, Apply), `/am test on`, `/am test full`, `/am test off` → the console shows a `[TIMING]` line for `Preset picker (first)`, `Preset pick`, `Preset apply`, `Test mode on`, `Test mode full` and `Test mode off`, each with its ms; `/am diagnostics` ends with a `timing` section listing them. Note any line marked `(over the N ms budget)` or any `long frame` line in Result. | |
+
+## Icon crop and kept tabs (2026-12-22)
+
+The LibKa0s v1.138.0 adoptions (IR-R-AuraMaster): every aura icon cropped 0.08 through the library
+with the player's zoom floored at it (skinning-§11, `docs/ARCHITECTURE.md` → *Skins, frame layering
+and tooltip placement*), the Filters section's kept tabs (LibKa0s#160, `docs/performance.md` → *Kept
+tabs*), and the library's first visit and title bounding (#160, #140). Each check names its clients.
+Unrun.
+
+| ID | Check | Result |
+|---|---|---|
+| IRR-1 | **Icon art at the default zoom, Retail then WoW Forever.** `/am test on` with an Icons container, a Bars container with its icon on, and a Text container with its icon on → every aura icon shows no gray bevel at its edge and looks as it did before (the default was already 0.08); nothing is squashed or offset inside its border. | |
+| IRR-2 | **The zoom sliders start at the crop, Retail.** Containers → Icons → General: **Icon zoom** cannot go below 0.08; Bars → Icon and Text → Icon: the same. Drag one to 0.20 → that style's icons crop tighter at once; back to 0.08 → as in IRR-1. | |
+| IRR-3 | **A stored zoom below the crop, Retail.** On a profile from an older build with an Icon zoom below 0.08 (or one set below it before this build), open the slider → it reads 0.08 and the icons draw as at 0.08, with no bevel; the saved value is not rewritten until you move the slider. | |
+| IRR-4 | **A non-square icon, Retail then WoW Forever.** Icons → General: Width 40, Height 20, Icon zoom 0.08 → each icon is cropped top and bottom to fill the box, never squashed, with no bevel on its left and right edges; Width 20, Height 40 → cropped left and right instead. | |
+| IRR-5 | **Filters keeps its tabs, Retail.** Containers → Filters on a buff container: Categories, then General, then Categories again → the grids are back at once, with no visible redraw; set a category to Hide, go to Situations and back → it still reads Hide. The rail to Layout and back to Filters → the tab you left, as you left it. | |
+| IRR-6 | **A kept tab follows what it shows, Retail.** On the same container, change its unit to Target (General section), then back to Filters → Categories → the *Where spell lists don't apply* section names units you can't assist. Switch the skin under General → Skin and return to Categories → the **See spells** links and the **(info)** marks take the new skin's colors. Make a category of your own on General → Spell categories and return → it is in the grid with its *yours* mark. | |
+| IRR-7 | **Another container, another profile, Retail.** On Filters → Categories pick another container in the band → its own categories show (a debuff container's rows, not the buff container's). Switch the profile on the Profiles page and return to Filters → the new profile's containers and values show, with nothing left from the old one. | |
+| IRR-8 | **A long tab's first visit, Retail then WoW Forever.** `/reload`, open Containers → Filters → Categories on a debuff container → the rows in view appear in the click's frame and the rest within a few frames, with no hitch; do it again and scroll down at once → the rows under the view fill first, and no row is ever half drawn. | |
+| IRR-9 | **Window titles, Retail.** Open `/am preset` (the preset picker) and `/am debug` (the debug console) → each title is centered and whole. Narrow the debug console until its title cannot fit → the title slides left and ends in an ellipsis, never drawn under the close or settings marks; widen it again → centered. | |
+| IRR-10 | **Overrides follows a category change, Retail.** On a buff container add a spell to the Whitelist (Filters → Overrides) and to a category on General → Spell categories, then set that category to Hide on Filters → Categories → Overrides shows the spell's "?" mark, whose tooltip reads *Shown here by the whitelist, overriding <category> (set to Hide)*. Go to Categories, set the category to Show, then back to Overrides → the mark's tooltip no longer names the Hide (the tab is drawn anew, not shown from before). | |

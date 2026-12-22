@@ -21,7 +21,7 @@ Total.
 - loadorder: the offline perf runner and the degraded list derive from the TOC too
 - loadorder: the library registered — NS.Perf is the real probe, not the stub
 
-### test_setups.lua (15)
+### test_setups.lua (16)
 
 - core: NS.Print is reclaimed from AceConsole and prints with the cyan [AM] tag
 - core: NS.Printf is reclaimed from AceConsole and formats inside the secret-safe printer
@@ -32,6 +32,7 @@ Total.
 - env: the metadata reader never calls the deprecated global
 - debug: the logging flag is ours, session-only, and never written to the profile
 - degraded: without LibKa0s the addon still loads and every seam answers
+- degraded: the icon crop and floor fallbacks answer as the library's CropIcon and IconFloor
 - media: the shipped face and bar textures reach LibSharedMedia, from this addon's folder
 - core: the degraded printer names the missing library once, on the first line it prints
 - core: the degraded Printf stringifies every argument before it formats
@@ -1476,13 +1477,14 @@ Total.
 - timed: a client without the aura API learns nothing and raises nothing
 - timed: a client that refuses UNIT_AURA leaves TimedSpells not listening, and the rest loads
 
-### test_style_bars.lua (63)
+### test_style_bars.lua (64)
 
 - bars: the element takes its configured size, and a left icon is a square of the bar's height
 - bars: a right icon pins to the right edge and the bar stops short of it by the icon and its gap
 - bars: without an icon the bar fills the whole element and the icon is hidden
 - bars: the background sits under the bar area, never under the icon
 - bars: the icon zoom crops the texture evenly from every side
+- bars: an icon zoom below the library's crop draws at the crop, a looser one stands (R11)
 - bars: draining left, the fill runs from the bar's start to the timer's edge and the spark rides its right end
 - bars: draining right, the fill runs from the timer's edge to the bar's end and the spark rides its left end
 - bars: the spark shows unless turned off, twice the bar's height, in its own width and color
@@ -1542,12 +1544,13 @@ Total.
 - bars: an untyped dispel-colored placeholder keeps the container's class snapshot, not the player's (TD-4)
 - bars: filling a preview element that was never dressed does nothing and raises nothing
 
-### test_style_icons.lua (31)
+### test_style_icons.lua (32)
 
 - icons: the art sits inside a shown border, inset by the border's size
 - icons: a hidden border, or the None style, leaves the art edge to edge
 - icons: a square icon is zoomed evenly from every side
 - icons: a wide icon is cropped top and bottom, a tall one left and right, never squashed
+- icons: a stored zoom below the library's crop draws at the crop, a looser one stands (R11)
 - icons: the border takes its style, size and color, and the dress's class when asked
 - icons: a missing border size paints the template's, so the border and the art's inset still show
 - icons: the cooldown draws a swipe in the configured opacity, its edge and direction on their settings
@@ -2065,7 +2068,7 @@ Total.
 - options: a Filters Overrides help mark draws the library's info art, not the client glyph
 - options: a General spell-categories help mark draws the library's info art, not the client glyph
 
-### test_options_descriptor.lua (19)
+### test_options_descriptor.lua (20)
 
 - options descriptor: a rendered widget reads the selected container and writes it through the seam
 - options descriptor: a color swatch shows the stored color and stores the picker's in the {r, g, b, a} shape
@@ -2086,6 +2089,7 @@ Total.
 - options descriptor: panel refreshes asked for in one frame are one refresh, on the next frame
 - options descriptor: OpenOptionsPage opens a registered page's category, a section's through Containers, and falls back to the panel otherwise
 - options descriptor: every stub composer answers an empty row list
+- options descriptor: on a kept page a tab with onLeave opts out of keeping, the rest defer (#160)
 
 ### test_pages_general.lua (38)
 
@@ -2413,7 +2417,7 @@ Total.
 - containers: Defaults restores Enabled, Unit, Aura type and Style, and never the name
 - containers: the page's Defaults tooltip names the section on screen and the kept name
 
-### test_pages_filters.lua (36)
+### test_pages_filters.lua (40)
 
 - filters: Cast by writes the selected container's filter and no other
 - filters: a buff container's Categories tab offers the weapon-enchant rows; a debuff container's does not
@@ -2451,6 +2455,10 @@ Total.
 - filters: Show all / Hide all on Dispel types and Who cast it set exactly their own section, for this container only (B11-T10)
 - filters: Hide all on Blizzard categories hides exactly that section, as one [Set] line and one apply (feedback #10)
 - filters: Show all on Spell categories shows exactly that section, whatever Blizzard categories say (feedback #10)
+- filters: a click back onto Categories re-shows the kept tab, no widget made (LibKa0s#160)
+- filters: a kept tab is drawn anew when the container's unit moved under it (keepKey)
+- filters: a kept tab is drawn anew when a setting its notes read moved (keepKey)
+- filters: a click back onto Situations re-shows it, and another container's is its own
 
 ### test_pages_flush_notes.lua (6)
 
@@ -2476,7 +2484,7 @@ Total.
 - refuse in combat: the Presets tab refuses on the press, and its confirm's accept; /am preset's keeps Apply's own
 - refuse in combat: out of combat every act runs, and nothing is refused
 
-### test_pages_filters_overrides.lua (17)
+### test_pages_filters_overrides.lua (19)
 
 - filters: Overrides replaces Always / never, with a Whitelist and a Blacklist section
 - filters: the Overrides NOTE heads the tab on every container whose spell lists can be off (SV-04)
@@ -2495,6 +2503,8 @@ Total.
 - filters: an entry with a verdict keeps its place in the two-column grid
 - filters: an uncategorized blacklisted spell warns that no category hides it
 - filters: a whitelisted spell no category claims, on a buff container, names Uncategorized instead of the generic rank-5 wording
+- filters: a click back onto Overrides after a category moved redraws the verdict (LibKa0s#160)
+- filters: a click back onto Overrides with nothing moved re-shows the kept tab
 
 ### test_pages_situations.lua (12)
 
@@ -3043,7 +3053,7 @@ Total.
 
 - prose: no authored file carries a British spelling from localization-§5's published list
 - prose: the gate carries localization-§5's two lists whole, and nothing of its own
-- prose: the exclusions this repository declared suppressed 19 of 300 tracked authored file(s), by: docs/spell-research/ [skipDirs in tests/prose_waivers.lua] (19): docs/spell-research/2026-09-20/ANALYSIS.md, docs/spell-research/2026-09-20/DIFF.md, docs/spell-research/2026-09-20/SOURCES.md, and 16 more (list bounded)
+- prose: the exclusions this repository declared suppressed 19 of 301 tracked authored file(s), by: docs/spell-research/ [skipDirs in tests/prose_waivers.lua] (19): docs/spell-research/2026-09-20/ANALYSIS.md, docs/spell-research/2026-09-20/DIFF.md, docs/spell-research/2026-09-20/SOURCES.md, and 16 more (list bounded)
 - prose: no path this repository narrows the gate by is loaded by a TOC
 - prose: every path this repository narrows the gate by is one .pkgmeta keeps out of the zip
 - prose self-test: the carve-out suppresses the named generated folder, and only it
@@ -3211,7 +3221,7 @@ Total.
 | Suite | Cases |
 |-------|------:|
 | test_loadorder.lua | 10 |
-| test_setups.lua | 15 |
+| test_setups.lua | 16 |
 | test_launcher.lua | 30 |
 | test_launcher_skin_entry.lua | 1 |
 | test_database.lua | 56 |
@@ -3275,8 +3285,8 @@ Total.
 | test_style_borders.lua | 23 |
 | test_castaura.lua | 7 |
 | test_timedspells.lua | 22 |
-| test_style_bars.lua | 63 |
-| test_style_icons.lua | 31 |
+| test_style_bars.lua | 64 |
+| test_style_icons.lua | 32 |
 | test_style_text.lua | 48 |
 | test_style_text_icon.lua | 8 |
 | test_style_text_autosize.lua | 18 |
@@ -3298,7 +3308,7 @@ Total.
 | test_debug_coverage.lua | 11 |
 | test_debug_library_lines.lua | 11 |
 | test_optionssetup.lua | 21 |
-| test_options_descriptor.lua | 19 |
+| test_options_descriptor.lua | 20 |
 | test_pages_general.lua | 38 |
 | test_skinsetup.lua | 21 |
 | test_skin_surfaces.lua | 6 |
@@ -3317,11 +3327,11 @@ Total.
 | test_pages_general_categories.lua | 32 |
 | test_pages_general_spells_page.lua | 4 |
 | test_pages_containers.lua | 35 |
-| test_pages_filters.lua | 36 |
+| test_pages_filters.lua | 40 |
 | test_pages_flush_notes.lua | 6 |
 | test_pages_stray_rows.lua | 2 |
 | test_settings_refuse_combat.lua | 7 |
-| test_pages_filters_overrides.lua | 17 |
+| test_pages_filters_overrides.lua | 19 |
 | test_pages_situations.lua | 12 |
 | test_pages_layout.lua | 53 |
 | test_pages_bars.lua | 16 |
@@ -3369,4 +3379,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2723** |
+| **Total** | **2733** |
