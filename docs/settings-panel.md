@@ -865,7 +865,7 @@ status-bar surface's one tab *Bar*. The Icon tab's subsections, once *Icon* and 
 | Name text (14) | `name.show` (Show) first, alone on its line and unheaded (AUR-L12); *Font:* the composed font block on `name.` (`font` · `fontSize` / `fontColor` · `useClassColorFont` / `fontFlags` · `fontShadow`, then the companions `fontFromSkin`, `fontColorFromSkin` and `fontShadowFromSkin`, Use the skin's font, color and shadow); *Placement:* `name.justify`, `name.point` (Anchor point, AUR-L13), `name.x`, `name.y` |
 | Time text (15) | The same on `time.`, plus *Countdown:* `timeFormat` (Blizzard / short / detailed) |
 | Stack text (14) | The same on `stacks.` |
-| Icon (11) | *Size and position:* `icon` (left / right / hidden), `iconSize` 0–80 (0 = bar height), `iconGap` 0–20, `iconZoom` 0–0.3; *Border:* the composed border block on the icon's leaves `iconBorderShow`, `iconBorderStyle` · `iconBorderSize` · `iconBorderStyleFromSkin` / `iconBorderColor` · `useClassColorIconBorder` · `iconBorderColorFromSkin` (off by default, SF-AM-3) |
+| Icon (11) | *Size and position:* `icon` (left / right / hidden), `iconSize` 0–80 (0 = bar height), `iconGap` 0–20, `iconZoom` 0.08–0.3 (the library's icon crop is the least, skinning-§11); *Border:* the composed border block on the icon's leaves `iconBorderShow`, `iconBorderStyle` · `iconBorderSize` · `iconBorderStyleFromSkin` / `iconBorderColor` · `useClassColorIconBorder` · `iconBorderColorFromSkin` (off by default, SF-AM-3) |
 | Pandemic (5) | *Time color:* `expiringColorOn` (Recolor the time in the pandemic window), `expiringThreshold` 1–60 (Pandemic window (seconds left)), `expiringColor` (Pandemic-window time color); *Highlight:* `pandemic` (Highlight the pandemic window), `pandemicColor` (Pandemic-window highlight color). Once the Highlights tab's *Running out* and *Refresh window* (smoke batch 2, B2-1: labels only, paths unchanged). The dispel type colors are the profile's, on General → Dispel colors |
 
 Behavior worth knowing: the fill is anchored to the edge of an invisible elapsed-time status bar, so
@@ -915,7 +915,7 @@ This section is on the rail only for a container drawn as icons (#6); another st
 
 | Tab | Rows (all under `container.icons.`) |
 |---|---|
-| General (8) | *Size:* `width` 8–128, `height` 8–128 (a non-square icon is cropped, never squashed), `zoom` 0–0.3; *Cooldown:* `cooldown`, `cooldownReverse`, `cooldownEdge`, `swipeAlpha` 0–1, `blizzardNumbers` |
+| General (8) | *Size:* `width` 8–128, `height` 8–128 (a non-square icon is cropped, never squashed), `zoom` 0.08–0.3 (the library's icon crop is the least); *Cooldown:* `cooldown`, `cooldownReverse`, `cooldownEdge`, `swipeAlpha` 0–1, `blizzardNumbers` |
 | Border (8) | No subsection heading: the composed border block `borderShow`, `borderStyle` · `borderSize` · `borderStyleFromSkin` / `borderColor` · `useClassColorBorder` · `borderColorFromSkin` (off by default, SF-AM-3), then `dispelBorder` |
 | Time text (15) | `time.show` first, alone and unheaded (AUR-L12); *Font:* the composed font block on `time.` with its `fontFromSkin`, `fontColorFromSkin` and `fontShadowFromSkin` companions; *Placement:* `.justify`, `.point` (Anchor point), `.x`, `.y`; *Countdown:* `timeFormat` |
 | Stack text (14) | The same on `stacks.` without the countdown |

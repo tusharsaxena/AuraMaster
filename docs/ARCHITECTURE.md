@@ -292,6 +292,15 @@ in `core/Constants.lua`, names every strata and level band the addon writes (fra
 the client's (standalone-windows *Tooltip placement*). The seam, the borders, the tiers and every
 tooltip site: `docs/appearance.md`.
 
+Every aura icon is game icon art and is cropped through the library (skinning-§11, LibKa0s
+v1.138.0): `NS.CropIcon`, `NS.IconFloor` and `NS.ICON_CROP`, bound in `core/CoreSetup.lua` to
+`LibKa0s-Core-1.0`'s `CropIcon`, `IconFloor` and `ICON_CROP` (0.08), with the same shapes for a
+degraded install. The player's Icon zoom (`bars.iconZoom`, `text.iconZoom`, `icons.zoom`) is floored at
+the crop when it draws (`Style.LayoutIcon`, `modules/Style_Icons.lua`'s `layoutIcon`), never when it
+is saved, so a stored value below 0.08 draws at 0.08 and the sliders start there. The Icons style's
+aspect crop is taken inside it through `CropIcon`'s sub-rect. The addon writes no crop number and no
+`|T` icon markup of its own.
+
 ## Taint Notes
 
 No secure template of our own: the only protected machinery is Blizzard's aura engine, and each
