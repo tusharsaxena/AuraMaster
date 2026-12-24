@@ -341,8 +341,9 @@ return function(Loader, buildMocks)
     -- library's idle queue runs it a few seconds after the world entry. Test mode below draws from it.
     B:stepped("previewWarm20", function() flush(); return not NS.Preview.Warming() end, spec("previewWarm20", {
         start = function() NS.Preview.StartWarm() end }))
-    -- Test mode at 20 (ranks 1 and 4): the switch's frame dresses Preview.SYNC_DRESS containers and
-    -- the stepped fill the rest, Preview.STEP_DRESS a frame; each step is held to the step budget.
+    -- Test mode at 20 (ranks 1 and 4): the switch's frame dresses up to Preview.SYNC_CONTAINERS
+    -- containers (Preview.SYNC_SLICE placeholders at most) and the stepped fill the rest,
+    -- Preview.STEP_SLICE placeholders a frame; each step is held to the step budget.
     B:transition("testModeOn20", function() slash("test on"); flush() end, spec("testModeOn20", {
         iters = 5, setup = function() slash("test off"); drain() end }))
     B:stepped("testModeFill20", function() flush(); return NS.Preview.Queued() == 0 end, spec("testModeFill20", {
