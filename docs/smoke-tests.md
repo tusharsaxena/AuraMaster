@@ -14,7 +14,7 @@ check's number is not reused. Checks with no recorded pass, and checks new or co
 
 | ID range | Theme | What it covers |
 |---|---|---|
-| INSTALL-1 to INSTALL-11 | Install, load and upgrade | First login, the starter containers, `/reload`, and SavedVariables from older builds |
+| INSTALL-1 to INSTALL-12 | Install, load and upgrade | First login, the starter containers, `/reload`, SavedVariables from older builds, and the release build's clean load on each client |
 | SLASH-1 to SLASH-11 | Slash commands | `/am` and `/auramaster`, help, unknown verbs, the container verbs, the schema CLI and `/am redraw` |
 | PANEL-1 to PANEL-29 | Settings panel and launcher | The tree, landing page, General page, the Containers band and rail, the Blizzard-frame switches, the minimap button and broker |
 | PROFILE-1 to PROFILE-13 | Profiles | The Profiles page, the `/am profile` verb, and what a profile holds |
@@ -146,6 +146,14 @@ file, `settings/Schema_Validate.lua`. Fully exit and restart the client: the fil
 does not see new files. Log in with Lua errors on → no Lua error and no `schema error:` line in chat,
 and `/am get container.bars.width` answers a number. Fail: a load error naming that file, or a
 `schema error:` line. Result:
+
+**INSTALL-12. The release build loads clean on each client (releasing-§2.B7). Client: Retail, then WoW
+Forever.** On the build being released, with Lua errors on (`/console scriptErrors 1`, or BugSack), on
+each client in turn: log in to the world → no Lua error and no taint warning; then `/reload` → still
+no Lua error, every container is where it was and `/am help` answers in chat. Record each client on
+its own part of the line, with the date it ran. Fail: any Lua error at login or after the reload, on
+either client.
+Result: Retail: ; Forever: 
 
 ## Slash commands
 
@@ -4293,6 +4301,10 @@ are empty until the owner runs them.
 Open from the icon crop and kept tabs (IR-R-AuraMaster of Ka0sAddonsCommonTasks
 `docs/2026-12-21-IS_REDESIGN_LK140/`, LibKa0s v1.138.0): IRR-1 to IRR-10 in *Icon crop and kept tabs*
 below. Their `Result:` cells are empty until the owner runs them.
+
+Open from the 2026-12-24 pre-release remediation (Ka0sAddonsCommonTasks `docs/2026-12-24-SETTINGS_RELEASE/`):
+INSTALL-12, the release build's clean load on each client (releasing-§2.B7), run on every release
+build. Its `Result:` line is empty until the owner runs it.
 
 ## Help glyph (2026-11-27)
 
