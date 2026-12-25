@@ -589,7 +589,7 @@ All vendored under `libs/`, loaded by the `# Libraries` block of `AuraMaster.toc
 | AceConfig-3.0, AceDBOptions-3.0 | The Profiles sub-page only (`settings/Profiles.lua`, options-ui-§3) |
 | LibSharedMedia-3.0 | Texture, border and font lookups through `LSM` (`modules/Style.lua:33`), and the lists behind the library's `Ka0sMedia_*` media pickers |
 | LibDataBroker-1.1, LibDBIcon-1.0 | The launcher's broker object and its minimap button (`core/LauncherSetup.lua`, launcher-§1). Both are OPTIONAL: `LibKa0s-Launcher-1.0` resolves them with `LibStub(…, true)` at Register time, so a client missing either degrades rather than raises |
-| LibKa0s (the release `CLAUDE.md`'s provenance line names) | Fifteen modules bound by name (as measured on 2026-12-08) — table below |
+| LibKa0s (the release `CLAUDE.md`'s provenance line names) | Sixteen modules bound by name (as measured on 2026-12-25) — table below |
 
 | LibKa0s module | Setup file | Publishes |
 |---|---|---|
@@ -608,12 +608,13 @@ All vendored under `libs/`, loaded by the `# Libraries` block of `AuraMaster.toc
 | `LibKa0s-Options-1.0` | `settings/OptionsSetup.lua` | `NS.Helpers` (the panel shell, flow engine, composers, and the `ChoiceGrid` and `IdList` widgets the Filters section and the General page draw) |
 | `LibKa0s-Schema-1.0` | `settings/Schema.lua` | `NS.SchemaRuntime`, the one instance over `NS.Schema`: the path primitives, `NS.FindSchemaRow`, `NS.Bulk` and `NS.ValidateSchema` run on it. The write seam stays the host's `NS.SetByPath` (issue #21). Without the library the host bodies answer, case for case as the library does |
 | `LibKa0s-Widgets-1.0` | `modules/Anchors.lua`, `core/CoreSetup.lua`, `modules/FramePicker.lua`, `settings/PresetPicker.lua` | The window fade seam (`NS.RegisterFade`, `NS.FadeShow`, `NS.FadeHide`, `NS.FadeShown`, `NS.Fader`, `NS.FaderOf`, LibKa0s#98; a plain Show or Hide without the library); the frame picker's overlay (`FramePick`, since v1.132.0); the preset picker's dropdown, title marks and footer (`Dropdown`, `HeaderButtons`, `Footer`); the container drag handle's strip (`DragHandle`), wearing this addon's strings, painter and callbacks, and the test-mode strip (`TestStrip`, `DockTestStrip`, `TEST_STRIP`, AD-88-AM). Without the library no handle and no test-mode strip is built; test mode then marks each root with the host's own TEST badge (`Anchors.UpdateTestBadge`) |
+| `LibKa0s-Stepper-1.0` | none: bound by name in `modules/Preview.lua` and `settings/PresetPicker.lua` | Nothing published. Preview's two steppers, the stepped test-mode fill (`Preview.BeginPass` / `EndPass`, `Preview.STEP_SLICE` placeholders a step) and the idle placeholder warm queued on the library's idle queue (`Preview.QueueWarm`, `Stepper.WhenIdle`), and the preset picker's landing watch (`watchLanding`). Without the library a pass dresses every placeholder at once, the warm is skipped and the picker does not watch the landing |
 
 `LibKa0s-Item-1.0` arrives with the whole-folder copy (library-stack-§7) and is not bound by name
 here; the addon handles no items. `LibKa0s-Glow-1.0` and `LibKa0s-Sim-1.0` also arrive with the
 copy and are not bound by name either: there is no glow driver and no simulator here. Nor are the
 copy's other majors, `LibKa0s-Callout-1.0`, `-Charts-1.0`, `-Feed-1.0`,
-`-IconBrowser-1.0`, `-Role-1.0`, `-Toast-1.0`, `-Tooltip-1.0`, `-TooltipBlock-1.0`, `-Verdict-1.0`
+`-Export-1.0`, `-IconBrowser-1.0`, `-Role-1.0`, `-Toast-1.0`, `-Tooltip-1.0`, `-TooltipBlock-1.0`, `-Verdict-1.0`
 and `-WaypointArrow-1.0`: the v1.124.0 re-vendor's `docs/revendor/2026-12-01-v1.124.0/03_DECISIONS.md`
 records why the surfaces that tag added have no use here (N1 to N10). The WoW Forever data files
 (`LibKa0sForever.xml`, `ForeverDB*.lua`, `Recipes*.lua`, `GatherNodes.lua`, so `LibKa0s-ForeverDB-1.0`)
