@@ -4306,6 +4306,16 @@ Open from the 2026-12-24 pre-release remediation (Ka0sAddonsCommonTasks `docs/20
 INSTALL-12, the release build's clean load on each client (releasing-§2.B7), run on every release
 build. Its `Result:` line is empty until the owner runs it.
 
+On 2026-12-16 and 2026-12-17 the owner marked these open checks passed, each recorded on its `Result:`
+line as `pass (owner-marked <date>)`: DIAG-23, LAYOUT-40, FILT-68, STYLE-33, TEXT-39 and FADE-1 to
+FADE-9 on 2026-12-16, FADE-10 and FADE-11 on 2026-12-17.
+
+On 2026-12-25 the owner reported every check new since the 2.1.0 release, and the release load check
+on each client, as passed, each recorded on its `Result:` line as `owner reported pass (2026-12-25)`:
+INSTALL-12 (Retail and WoW Forever), PANEL-29, CONT-31 to CONT-37, CONT-39, SKIN-4, SKIN-33, SKIN-34,
+PRESETS-7, PRESETS-8, PRESETS-16, PRESETS-23, PRESETS-25, PRESETS-30, PRESETS-35, PRESETS-44,
+PRESETS-52, PLR-1 to PLR-11 and IRR-1 to IRR-10.
+
 ## Help glyph (2026-11-27)
 
 The owner picked the help and missing-icon glyphs (Ka0sAddonsCommonTasks round 6). Unrun.
@@ -4318,7 +4328,8 @@ The owner picked the help and missing-icon glyphs (Ka0sAddonsCommonTasks round 6
 
 The perf audit's fixes (PL-R-AuraMaster, `docs/performance.md` → *The 2026-12-19 perf audit's
 fixes*). Each check names its clients. Start with the Advanced preset applied (20 containers) unless
-it says otherwise. Hitches are judged by eye; `/am perf` can confirm one. Unrun.
+it says otherwise. Hitches are judged by eye; `/am perf` can confirm one. Owner reported pass on
+2026-12-25.
 
 | ID | Check | Result |
 |---|---|---|
@@ -4340,7 +4351,7 @@ The LibKa0s v1.138.0 adoptions (IR-R-AuraMaster): every aura icon cropped 0.08 t
 with the player's zoom floored at it (skinning-§11, `docs/ARCHITECTURE.md` → *Skins, frame layering
 and tooltip placement*), the Filters section's kept tabs (LibKa0s#160, `docs/performance.md` → *Kept
 tabs*), and the library's first visit and title bounding (#160, #140). Each check names its clients.
-Unrun.
+Owner reported pass on 2026-12-25.
 
 | ID | Check | Result |
 |---|---|---|

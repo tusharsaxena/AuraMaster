@@ -42,7 +42,7 @@ out of test mode. The full pipeline is in `docs/data-flow.md`.
 ### Libraries
 
 Everything is vendored under `libs/`: LibStub and CallbackHandler, the Ace3 stack, LibSharedMedia,
-the optional LibDataBroker and LibDBIcon, and LibKa0s with fifteen modules bound by name (as measured on 2026-12-08; the table in `docs/module-map.md` → *Libraries* names them), every
+the optional LibDataBroker and LibDBIcon, and LibKa0s with sixteen modules bound by name (as measured on 2026-12-25; the table in `docs/module-map.md` → *Libraries* names them), every
 one of which degrades to a stub or a fallback when the library is absent. What each library is used for, and
 what each LibKa0s setup file publishes: `docs/module-map.md` → *Libraries*.
 
