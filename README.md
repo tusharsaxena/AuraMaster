@@ -75,7 +75,7 @@ before presets, it opens once for your account and changes nothing unless you ap
 
 Containers start locked. `/am unlock` puts a handle on each one so you can drag it, and `/am lock`
 puts the handles away; the gear on a handle opens that container's settings. Drop a container next
-to another and it attaches there, following that one as it grows. Its handle lights up green
+to another and it attaches there, following that one as it grows. Both handles light up green
 before you let go; hold Shift as you drop to place it without attaching. To detach one, drag it
 away until the marks turn red; let go sooner and it snaps back.
 
@@ -131,8 +131,9 @@ their **Use the skin's color**. The rest of the Skin tab is covered in the [sett
 guide](https://github.com/tusharsaxena/AuraMaster/blob/master/docs/settings-panel.md).
 
 General → Window sets the fades: the preset picker, the debug console and your containers fade in
-over 0.2 seconds, and the windows fade out as they close. A time of 0 skips that half, and unticking
-**Fade windows and displays** shows and hides everything at once. Containers never fade in combat.
+over 0.2 seconds by default, and the windows fade out as they close. A time of 0 skips that half,
+and unticking **Fade windows and displays** shows and hides everything at once. Containers fade in
+when you turn the addon back on, never in combat.
 
 A change made mid-fight waits until combat ends (or until the encounter, key or match is over), and
 chat tells you which. `/am disable` hides every container and `/am enable` brings them back,
