@@ -153,7 +153,7 @@ each client in turn: log in to the world → no Lua error and no taint warning; 
 no Lua error, every container is where it was and `/am help` answers in chat. Record each client on
 its own part of the line, with the date it ran. Fail: any Lua error at login or after the reload, on
 either client.
-Result: Retail: ; Forever: 
+Result: Retail: owner reported pass (2026-12-25); Forever: owner reported pass (2026-12-25)
 
 ## Slash commands
 
@@ -389,7 +389,7 @@ one gap); Text → General on a text container with Size to fit on (the fit note
 picker, the Justify note over the offsets); and a Filters tab showing an orange warning (the gap
 under the last warning, a row gap where it was 10 px). Fail: a note touching its control, a gap
 visibly twice the row gap, or a Lua error.
-Result:
+Result: owner reported pass (2026-12-25)
 
 ## Profiles
 
@@ -917,7 +917,7 @@ container and its strip go and one chat line says how to bring it back; on the C
 **Enable this container** for it → it returns at the same position with every setting as before
 (its style, filters and layout unchanged). Fail: a strip with fewer than three marks, a mark showing
 another mark's or the drag hint's words, a close that changes or loses a setting, or a Lua error.
-Result:
+Result: owner reported pass (2026-12-25)
 
 **CONT-32. A right-click anywhere on a strip opens what its gear opens (SRC-AM-01; LibKa0s
 v1.111.0, WidgetsDragHandle minor 17; standalone-windows *A right-click opens what the gear opens*).
@@ -930,7 +930,7 @@ container, and the X's right-click disables nothing (only its left click does, C
 another container's strip with the panel still open → the band's picker switches to that container.
 In combat, a right-click does what the gear's click does there: the gray combat line, nothing opens.
 Fail: a right-click that opens nothing, another page or another container, or a disabled container.
-Result:
+Result: owner reported pass (2026-12-25)
 
 **CONT-33. The strip placed by the library on every move (SM-PS-AM-1; PS-AM, LibKa0s#120,
 WidgetsDragHandle minor 18's place spec). Client: Retail, then WoW Forever.** `/am unlock` with a wide
@@ -945,7 +945,7 @@ Drag the bar container and let go → its strip is in place at once; General > R
 strip follows its container; switch profile and back → every strip in place. Fail: a strip left
 behind after a move, a strip over its own block or a neighbor's, a capped strip wider or narrower than
 its bar, or a Lua error.
-Result:
+Result: owner reported pass (2026-12-25)
 
 **CONT-34. The test strip docked on the drag strip (SM-PS-AM-2; PS-AM, Widgets minor 31's
 `dock = "anchor"`). Client: Retail, then WoW Forever.** Locked, `/am test` → each chain's top
@@ -957,7 +957,7 @@ the drag strip's right-click does. `/am lock` → the drag strip goes and the te
 its slot. Fail: the test strip over the block, the label or the drag strip, a width different from the
 drag strip's, a right-click that opens nothing while unlocked, a test strip that takes clicks while
 locked, or a Lua error.
-Result:
+Result: owner reported pass (2026-12-25)
 
 **CONT-35. The strip flips off the screen's top (SM-PS-AM-3; PS-AM, the anchor's flip). Client:
 Retail, then WoW Forever.** `/am unlock` and `/am test`, then drag a container whose auras grow down
@@ -968,7 +968,7 @@ up at the bottom of the screen. Then an after follower under a flipped root: its
 overlap the root's flipped strips by more than the strip's own row (note it if they do; the chain's
 spacing is reserved on the before side). Fail: a strip off the screen, the two strips on different
 sides, or a Lua error.
-Result:
+Result: owner reported pass (2026-12-25)
 
 **CONT-36. Secret geometry under the library's placement (SM-PS-AM-4; PS-AM retires AD-88-AM's
 secret-edge guard). Client: Retail, then WoW Forever.** Attach one container to PlayerFrame (Layout >
@@ -979,7 +979,7 @@ before) as wide as its placeholder block, unflipped at worst. `/am lock` → the
 width in the drag strip's slot. Enter and leave combat with both shown. Fail: a Lua error (an
 arithmetic on a secret value), a missing drag strip, a drag strip narrower than its block, a test strip
 missing or drawn as a sliver, or a strip left at a stale spot after combat ends.
-Result:
+Result: owner reported pass (2026-12-25)
 
 **CONT-37. Secret geometry: the width stated to the library, and an overhanging strip (RV-AuraMaster;
 LibKa0s v1.129.0, `place.width`, LibKa0s#131). Client: Retail, then WoW Forever.** Attach a bar
@@ -989,7 +989,7 @@ longer than that, `/reload`, then `/am unlock` and `/am test`. The drag strip is
 not the bar's 30. Set the width back to 300: both strips span the bar. Then CONT-36 again, which
 the change must leave as it was. Fail: a Lua error, a test strip narrower than the drag strip beside
 it, or either strip drawn as a sliver.
-Result:
+Result: owner reported pass (2026-12-25)
 
 **CONT-38. A full container in test mode (TS-4 of `docs/test-sim/2026-12-09/`). Client: Retail, then
 WoW Forever.** On the starter set, `/am test full` → chat says every container shows as many
@@ -1015,7 +1015,7 @@ it, the corner pair) still carry it above their top container, as do side-by-sid
 each. Repeat with **Simple** and **Healer** (Bars and Icons), and `/am unlock` → the strip moves out
 beyond the drag strip on the same side. Fail: a strip partly hidden behind a neighboring container's
 bar or icon, a strip between two containers, a stack with no strip, or a Lua error.
-Result:
+Result: owner reported pass (2026-12-25)
 
 ## Filters and spell categories
 
@@ -2722,7 +2722,7 @@ the spark, the pandemic wash and the running-out color keep their own colors in 
 time or stack count goes blank, or each fills in within about
 1 s (the font primer). Fail: a container on the previous skin's face or texture until `/reload`, a
 fallback square, a white or missing fill, or text that stays blank.
-Result:
+Result: owner reported pass (2026-12-25)
 
 **SKIN-5. The unlock furniture follows the skin (AM-02).** `/am unlock` and `/am test` with a chain
 (see *Before you start*), then pick **Azeroth** and **High Contrast** in turn → the drag strips' fill,
@@ -2949,7 +2949,7 @@ strata → **Container scale**: drag it down and up, then the same with General 
 **Master scale** → after each, with no
 `/reload`, the strip stays at its bar's width and the shortened name fits inside it, nothing cut off
 mid-letter or run past the marks. Fail: a name that only corrects itself when renamed, or a Lua error.
-Result:
+Result: owner reported pass (2026-12-25)
 
 **SKIN-34. A font row and a border row on the only media picker (M3-MEDIA).** On the Skin tab turn
 **Ignore settings panel** off. On a bars container, rail → Bars → a text tab such as **Name text** →
@@ -2958,7 +2958,7 @@ in itself, and a pick reaches the bar. Bars → **Background & border** → open
 skinned list with a swatch per border, the row lines up with its neighbors, and a pick reaches the bar.
 Switch to another skin and open both again: they follow it. Fail: a stock-looking dropdown, a blank list
 or a Lua error.
-Result:
+Result: owner reported pass (2026-12-25)
 
 **SKIN-35. Ka0s Default keeps its pixels (FS-AM-FLIP).** On a new profile on **Ka0s Default**, a bars, an
 icons and a Text container look as they did before this build: blue fill, half-black background,
@@ -3260,7 +3260,7 @@ Not now → your containers back, and General → Spell categories lists no *Spe
 center, Your heals on target and Dispellable by you on target right of center, Your heals on focus
 and Dispellable by you on focus in the focus stack under Player debuffs (all) (PRESETS-28). Target a friendly player you have healed → Your heals on
 target shows your heals on them. Switch to **Icons** and back. Not now → your containers back.
-Result:
+Result: owner reported pass (2026-12-25)
 
 **PRESETS-8. Apply in Replace mode, from the picker and the tab. Client: Retail.** On a new profile
 (nothing of yours changed since its seed), pick **Intermediate**, then **Apply** → no confirm, the
@@ -3273,7 +3273,7 @@ first-run picker and **Apply** → it asks too (the seed is no longer untouched)
 **Empty** and **Apply** → no confirm, and the profile holds no container. On General →
 **Presets**, pick **Healer**, keep *Replace all my containers*, **Apply preset…** → the
 same confirm, naming 3; Apply → Healer's nine stay, the status line no longer says Previewing.
-Result:
+Result: owner reported pass (2026-12-25)
 
 **PRESETS-9. Apply in Add mode. Client: Retail.** On a profile holding Simple's three, open
 General → Presets, pick **Simple**, set *When applied* to **Add next to my
@@ -3333,7 +3333,7 @@ more, suffixed (2). `/am preset bogus` and `/am preset simple sideways` → the 
 preset [simple|intermediate|advanced|healer|empty] [bars|icons] [add]", nothing changed. `/am preset
 empty add` → "The Empty preset has no containers to add." `/am preset empty` → the confirm, Apply →
 no containers. `/am disable`, `/am preset` → the disabled line naming `/am enable`; `/am enable`.
-Result:
+Result: owner reported pass (2026-12-25)
 
 **PRESETS-17. Another Ka0s addon's skin picker. Client: Retail.** With another Ka0s addon enabled
 (any that shows a first-run skin picker) on a brand-new character → Aura Master's preset picker
@@ -3404,7 +3404,7 @@ up: close it and confirm that the skin picker which follows opens on the same sp
 then **Advanced**, each in Bars and Icons → the call-outs start at about the window's top and run
 down behind it, at every size, which the owner accepts since round 4 (PRESETS-39; known,
 `docs/known-limitations.md`). Drag the window → it moves and stays on screen. `/reload` with the window down, `/am preset` → it opens in the same place.
-Result:
+Result: owner reported pass (2026-12-25)
 
 **PRESETS-24. The picker opens unlocked and in test mode, with lock and test buttons. Client: Retail,
 then WoW Forever.** With the containers locked (`/am lock`) and test mode off, `/am preset` → the
@@ -3421,7 +3421,7 @@ else, then **Apply** → it stays where you dropped it. Result:
 preset`, pick **Intermediate**, leave the containers unlocked and test mode on, **Apply** (and accept
 the confirm if one shows) → the window closes, the containers are locked (no handles) and test mode
 is off. `/am unlock`, then `/am preset`, pick nothing, **Apply** → the same: locked, test mode off.
-Result:
+Result: owner reported pass (2026-12-25)
 
 **PRESETS-26. Not now, the close mark, Escape and a `/reload` put the lock back. Client: Retail.** With the
 containers locked, `/am preset`, pick **Healer**, then **Not now** → your containers back, test mode
@@ -3487,7 +3487,7 @@ status line reads "Previewing …", **Stop preview** puts your containers back, 
 asks before it keeps (PRESETS-8 to PRESETS-12 run the rest from this tab). On a new profile the
 first-run picker's footer reads "Change it later on the General page > Presets.", with "The skin picker opens
 next." under its description.
-Result:
+Result: owner reported pass (2026-12-25)
 
 The next six check the owner's round-3 feedback (presets spec section 17). The owner's screenshots
 came from a 21:9 screen; run each at your own size, and at 1920 x 1080 where it says so.
@@ -3564,7 +3564,7 @@ target, [7] Dispellable by you on target, [8] Your heals on focus, [9] Dispellab
 No number is skipped or repeated within a preset. Each in Icons too → the same names. A brand-new
 profile's seed reads [1] to [3] as Simple does (INSTALL-2). On a non-English client the numbers are
 the same and the name after each is in the client's language. Not now → your containers back.
-Result:
+Result: owner reported pass (2026-12-25)
 
 **PRESETS-36. The unlock hint in chat. Client: Retail, then WoW Forever.** `/am preset` → close the
 picker with **Apply** → chat prints one line, "[AM] Type /am unlock to enter unlock mode and move
@@ -3683,7 +3683,7 @@ of its own under the description instead, PRESETS-2). **Apply** and **Not now** 
 above the rule, nothing drawn under it. Switch the skin (General → Skin) to **Glass** and to **WoW
 Forever** → the rule and the line take each skin's colors, the footer's height stays the same. The
 window's other text, tooltips and buttons are as before. No Lua error. Close it with **Not now**.
-Result:
+Result: owner reported pass (2026-12-25)
 
 **PRESETS-45. The picker's title marks (AD-86-AM, LibKa0s#86). Client: Retail, then WoW Forever.**
 `/am preset` → in the title bar's top-right corner, left to right, a gray gear and the close X, the
@@ -3790,7 +3790,7 @@ gold, not that skin's accent. On WoW Forever do it first under the default **WoW
 selected preset is gold, not the skin's tan accent. Fail: a selected preset drawn like its neighbors, or
 in a skin's accent instead of gold, in any skin, the old preset still marked after a pick, or a Lua
 error.
-Result:
+Result: owner reported pass (2026-12-25)
 
 **PRESETS-53. A preset's icon rows draw no time text (the owner's 2026-11-26 request). Client: Retail,
 then WoW Forever.** On a spare profile, `/am preset advanced bars` → confirm → target a player or NPC
@@ -4322,17 +4322,17 @@ it says otherwise. Hitches are judged by eye; `/am perf` can confirm one. Unrun.
 
 | ID | Check | Result |
 |---|---|---|
-| PLR-1 | **Test mode at 20, Retail then WoW Forever.** Out of combat, `/am test on` → the placeholders appear over a few frames, no hitch; every container fills, followers hang where they belong while the rest fill. `/am test full` → the full sets fill over about half a second, no hitch; `/am test off` → all hide at once. | |
-| PLR-2 | **Combat during the fill, Retail.** `/am test full`, then pull a target dummy at once → the fill pauses and the preview ends with combat as before; after combat nothing half-dressed is left on screen. | |
-| PLR-3 | **The idle warm, Retail then WoW Forever.** `/reload`, wait ten seconds out of combat, then `/am test on` → the placeholders appear in the first frame or two, no visible hitch. `/reload` and pull at once → no hitch during the pull; the warm runs once combat is over. | |
-| PLR-4 | **The picker's loading line, Retail.** `/am preset`, pick Advanced → the status line under the dropdown reads **Filling the preview...** for a moment and then the usual status; the 20 previews land over a few frames, no hitch. | |
-| PLR-5 | **Quick picks fold, Retail.** In the picker, click through Simple, Intermediate, Healer and Advanced quickly (a quarter second apart or faster) → the dropdown follows each click at once, the screen previews Simple at once and then, about a third of a second after the last click, Advanced; Intermediate and Healer are never built (`/am debug` shows two `Preset pick` [TIMING] lines), and no chat errors. Apply while **Filling the preview...** shows → Apply works and the containers come up as previewed. | |
-| PLR-6 | **The apply pass in slices, Retail then WoW Forever.** `/am redraw full` → every container redraws over a few frames, no hitch; switch the skin under General → Skin → the same. A `/reload` builds every container in the loading screen as before. | |
-| PLR-7 | **A pass held by combat, Retail.** Change the skin, then pull before it lands → the rest waits for combat to end (the usual "will apply when combat ends." line for a player change), then lands over a few frames. | |
-| PLR-8 | **Spell categories, a page at a time, Retail then WoW Forever.** General → Spell categories on Hard crowd control → 40 spells and a **Show 22 more** button under them (Forever: its own count); click it → the rest appear. Pick Defensive cooldowns → a page again. Add a spell by id → the whole list shows with the new spell in it, and the chat line names any other category claiming it. Hover an entry → its **Also in:** line as before. | |
-| PLR-9 | **Filters → Categories and the Bars rail, Retail.** On a buff container, then a debuff container, switch to Filters → Categories and back a few times; then the rail to Bars → each switch draws without a visible hitch, and the rows are the container's own aura type's. (Measured only; the fix is library work.) | |
-| PLR-10 | **Each client keeps its own seed data, WoW Forever then Retail.** General → Spell categories lists the client's own spells; typing a spell name whose cast and aura ids differ (Forever: Charge) stores the aura's id as before. | |
-| PLR-11 | **[TIMING] lines, Retail then WoW Forever.** `/am debug` on, then `/am preset` (pick Healer, Apply), `/am test on`, `/am test full`, `/am test off` → the console shows a `[TIMING]` line for `Preset picker (first)`, `Preset pick`, `Preset apply`, `Test mode on`, `Test mode full` and `Test mode off`, each with its ms; `/am diagnostics` ends with a `timing` section listing them. Note any line marked `(over the N ms budget)` or any `long frame` line in Result. | |
+| PLR-1 | **Test mode at 20, Retail then WoW Forever.** Out of combat, `/am test on` → the placeholders appear over a few frames, no hitch; every container fills, followers hang where they belong while the rest fill. `/am test full` → the full sets fill over about half a second, no hitch; `/am test off` → all hide at once. | owner reported pass (2026-12-25) |
+| PLR-2 | **Combat during the fill, Retail.** `/am test full`, then pull a target dummy at once → the fill pauses and the preview ends with combat as before; after combat nothing half-dressed is left on screen. | owner reported pass (2026-12-25) |
+| PLR-3 | **The idle warm, Retail then WoW Forever.** `/reload`, wait ten seconds out of combat, then `/am test on` → the placeholders appear in the first frame or two, no visible hitch. `/reload` and pull at once → no hitch during the pull; the warm runs once combat is over. | owner reported pass (2026-12-25) |
+| PLR-4 | **The picker's loading line, Retail.** `/am preset`, pick Advanced → the status line under the dropdown reads **Filling the preview...** for a moment and then the usual status; the 20 previews land over a few frames, no hitch. | owner reported pass (2026-12-25) |
+| PLR-5 | **Quick picks fold, Retail.** In the picker, click through Simple, Intermediate, Healer and Advanced quickly (a quarter second apart or faster) → the dropdown follows each click at once, the screen previews Simple at once and then, about a third of a second after the last click, Advanced; Intermediate and Healer are never built (`/am debug` shows two `Preset pick` [TIMING] lines), and no chat errors. Apply while **Filling the preview...** shows → Apply works and the containers come up as previewed. | owner reported pass (2026-12-25) |
+| PLR-6 | **The apply pass in slices, Retail then WoW Forever.** `/am redraw full` → every container redraws over a few frames, no hitch; switch the skin under General → Skin → the same. A `/reload` builds every container in the loading screen as before. | owner reported pass (2026-12-25) |
+| PLR-7 | **A pass held by combat, Retail.** Change the skin, then pull before it lands → the rest waits for combat to end (the usual "will apply when combat ends." line for a player change), then lands over a few frames. | owner reported pass (2026-12-25) |
+| PLR-8 | **Spell categories, a page at a time, Retail then WoW Forever.** General → Spell categories on Hard crowd control → 40 spells and a **Show 22 more** button under them (Forever: its own count); click it → the rest appear. Pick Defensive cooldowns → a page again. Add a spell by id → the whole list shows with the new spell in it, and the chat line names any other category claiming it. Hover an entry → its **Also in:** line as before. | owner reported pass (2026-12-25) |
+| PLR-9 | **Filters → Categories and the Bars rail, Retail.** On a buff container, then a debuff container, switch to Filters → Categories and back a few times; then the rail to Bars → each switch draws without a visible hitch, and the rows are the container's own aura type's. (Measured only; the fix is library work.) | owner reported pass (2026-12-25) |
+| PLR-10 | **Each client keeps its own seed data, WoW Forever then Retail.** General → Spell categories lists the client's own spells; typing a spell name whose cast and aura ids differ (Forever: Charge) stores the aura's id as before. | owner reported pass (2026-12-25) |
+| PLR-11 | **[TIMING] lines, Retail then WoW Forever.** `/am debug` on, then `/am preset` (pick Healer, Apply), `/am test on`, `/am test full`, `/am test off` → the console shows a `[TIMING]` line for `Preset picker (first)`, `Preset pick`, `Preset apply`, `Test mode on`, `Test mode full` and `Test mode off`, each with its ms; `/am diagnostics` ends with a `timing` section listing them. Note any line marked `(over the N ms budget)` or any `long frame` line in Result. | owner reported pass (2026-12-25) |
 
 ## Icon crop and kept tabs (2026-12-22)
 
@@ -4344,13 +4344,13 @@ Unrun.
 
 | ID | Check | Result |
 |---|---|---|
-| IRR-1 | **Icon art at the default zoom, Retail then WoW Forever.** `/am test on` with an Icons container, a Bars container with its icon on, and a Text container with its icon on → every aura icon shows no gray bevel at its edge and looks as it did before (the default was already 0.08); nothing is squashed or offset inside its border. | |
-| IRR-2 | **The zoom sliders start at the crop, Retail.** Containers → Icons → General: **Icon zoom** cannot go below 0.08; Bars → Icon and Text → Icon: the same. Drag one to 0.20 → that style's icons crop tighter at once; back to 0.08 → as in IRR-1. | |
-| IRR-3 | **A stored zoom below the crop, Retail.** On a profile from an older build with an Icon zoom below 0.08 (or one set below it before this build), open the slider → it reads 0.08 and the icons draw as at 0.08, with no bevel; the saved value is not rewritten until you move the slider. | |
-| IRR-4 | **A non-square icon, Retail then WoW Forever.** Icons → General: Width 40, Height 20, Icon zoom 0.08 → each icon is cropped top and bottom to fill the box, never squashed, with no bevel on its left and right edges; Width 20, Height 40 → cropped left and right instead. | |
-| IRR-5 | **Filters keeps its tabs, Retail.** Containers → Filters on a buff container: Categories, then General, then Categories again → the grids are back at once, with no visible redraw; set a category to Hide, go to Situations and back → it still reads Hide. The rail to Layout and back to Filters → the tab you left, as you left it. | |
-| IRR-6 | **A kept tab follows what it shows, Retail.** On the same container, change its unit to Target (General section), then back to Filters → Categories → the *Where spell lists don't apply* section names units you can't assist. Switch the skin under General → Skin and return to Categories → the **See spells** links and the **(info)** marks take the new skin's colors. Make a category of your own on General → Spell categories and return → it is in the grid with its *yours* mark. | |
-| IRR-7 | **Another container, another profile, Retail.** On Filters → Categories pick another container in the band → its own categories show (a debuff container's rows, not the buff container's). Switch the profile on the Profiles page and return to Filters → the new profile's containers and values show, with nothing left from the old one. | |
-| IRR-8 | **A long tab's first visit, Retail then WoW Forever.** `/reload`, open Containers → Filters → Categories on a debuff container → the rows in view appear in the click's frame and the rest within a few frames, with no hitch; do it again and scroll down at once → the rows under the view fill first, and no row is ever half drawn. | |
-| IRR-9 | **Window titles, Retail.** Open `/am preset` (the preset picker) and `/am debug` (the debug console) → each title is centered and whole. Narrow the debug console until its title cannot fit → the title slides left and ends in an ellipsis, never drawn under the close or settings marks; widen it again → centered. | |
-| IRR-10 | **Overrides follows a category change, Retail.** On a buff container add a spell to the Whitelist (Filters → Overrides) and to a category on General → Spell categories, then set that category to Hide on Filters → Categories → Overrides shows the spell's "?" mark, whose tooltip reads *Shown here by the whitelist, overriding <category> (set to Hide)*. Go to Categories, set the category to Show, then back to Overrides → the mark's tooltip no longer names the Hide (the tab is drawn anew, not shown from before). | |
+| IRR-1 | **Icon art at the default zoom, Retail then WoW Forever.** `/am test on` with an Icons container, a Bars container with its icon on, and a Text container with its icon on → every aura icon shows no gray bevel at its edge and looks as it did before (the default was already 0.08); nothing is squashed or offset inside its border. | owner reported pass (2026-12-25) |
+| IRR-2 | **The zoom sliders start at the crop, Retail.** Containers → Icons → General: **Icon zoom** cannot go below 0.08; Bars → Icon and Text → Icon: the same. Drag one to 0.20 → that style's icons crop tighter at once; back to 0.08 → as in IRR-1. | owner reported pass (2026-12-25) |
+| IRR-3 | **A stored zoom below the crop, Retail.** On a profile from an older build with an Icon zoom below 0.08 (or one set below it before this build), open the slider → it reads 0.08 and the icons draw as at 0.08, with no bevel; the saved value is not rewritten until you move the slider. | owner reported pass (2026-12-25) |
+| IRR-4 | **A non-square icon, Retail then WoW Forever.** Icons → General: Width 40, Height 20, Icon zoom 0.08 → each icon is cropped top and bottom to fill the box, never squashed, with no bevel on its left and right edges; Width 20, Height 40 → cropped left and right instead. | owner reported pass (2026-12-25) |
+| IRR-5 | **Filters keeps its tabs, Retail.** Containers → Filters on a buff container: Categories, then General, then Categories again → the grids are back at once, with no visible redraw; set a category to Hide, go to Situations and back → it still reads Hide. The rail to Layout and back to Filters → the tab you left, as you left it. | owner reported pass (2026-12-25) |
+| IRR-6 | **A kept tab follows what it shows, Retail.** On the same container, change its unit to Target (General section), then back to Filters → Categories → the *Where spell lists don't apply* section names units you can't assist. Switch the skin under General → Skin and return to Categories → the **See spells** links and the **(info)** marks take the new skin's colors. Make a category of your own on General → Spell categories and return → it is in the grid with its *yours* mark. | owner reported pass (2026-12-25) |
+| IRR-7 | **Another container, another profile, Retail.** On Filters → Categories pick another container in the band → its own categories show (a debuff container's rows, not the buff container's). Switch the profile on the Profiles page and return to Filters → the new profile's containers and values show, with nothing left from the old one. | owner reported pass (2026-12-25) |
+| IRR-8 | **A long tab's first visit, Retail then WoW Forever.** `/reload`, open Containers → Filters → Categories on a debuff container → the rows in view appear in the click's frame and the rest within a few frames, with no hitch; do it again and scroll down at once → the rows under the view fill first, and no row is ever half drawn. | owner reported pass (2026-12-25) |
+| IRR-9 | **Window titles, Retail.** Open `/am preset` (the preset picker) and `/am debug` (the debug console) → each title is centered and whole. Narrow the debug console until its title cannot fit → the title slides left and ends in an ellipsis, never drawn under the close or settings marks; widen it again → centered. | owner reported pass (2026-12-25) |
+| IRR-10 | **Overrides follows a category change, Retail.** On a buff container add a spell to the Whitelist (Filters → Overrides) and to a category on General → Spell categories, then set that category to Hide on Filters → Categories → Overrides shows the spell's "?" mark, whose tooltip reads *Shown here by the whitelist, overriding <category> (set to Hide)*. Go to Categories, set the category to Show, then back to Overrides → the mark's tooltip no longer names the Hide (the tab is drawn anew, not shown from before). | owner reported pass (2026-12-25) |
