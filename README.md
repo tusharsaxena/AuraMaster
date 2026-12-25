@@ -176,8 +176,8 @@ over 0.2 seconds by default, and the windows fade out as they close. A time of 0
 and unticking **Fade windows and displays** shows and hides everything at once. Containers fade in
 when you turn the addon back on, never in combat.
 
-Everything else is on the addon's page under Settings → AddOns, which `/am` on its own opens, and
-`/am help` (or `/auramaster help`) lists every command.
+Everything else is on the addon's page under Settings → AddOns, which `/am` on its own (or
+`/am config`) opens, and `/am help` (or `/auramaster help`) lists every command.
 
 ## How the containers work
 
