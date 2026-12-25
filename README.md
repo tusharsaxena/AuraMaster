@@ -148,8 +148,8 @@ Unlocked or in test mode a container always shows, so you can find it.
 ### Layout and style
 
 Layout puts the container anywhere on screen, after another container, or on a frame such as your
-unit frame or an action bar; **Pick a frame…** closes the settings so you can click the one you want (`/am pick` does the same
-from chat).
+unit frame or an action bar; **Pick a frame…** closes the settings so you can click the one you want
+(`/am pick` does the same from chat).
 Growth direction, spacing, scale, opacity, strata, tooltips, click-through and the optional name
 label are on Layout too. The last entry in the list, Bar style, Icon style or Text style, holds the
 textures, fonts, colors and borders. A Text container draws each aura as one line from a template
@@ -176,7 +176,7 @@ over 0.2 seconds by default, and the windows fade out as they close. A time of 0
 and unticking **Fade windows and displays** shows and hides everything at once. Containers fade in
 when you turn the addon back on, never in combat.
 
-Everything else is on the addon's page under Settings → AddOns, which `/am` on its own opens.
+Everything else is on the addon's page under Settings → AddOns, which `/am` on its own opens, and
 `/am help` (or `/auramaster help`) lists every command.
 
 ## How the containers work
