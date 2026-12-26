@@ -113,26 +113,32 @@ end
 --- it can cancel is canceled; the show ladder answers no at its source (modules/Container.lua's
 --- ShouldShow reads the latch as step 0), so a combat transition or a settings change cannot re-show
 --- a container behind the latch's back.
+--- Call `owner[name]()` when the owner and the function are there (a module not loaded, or a
+--- degraded stub without the member, is skipped).
+local function callIf(owner, name)
+    if owner and owner[name] then owner[name]() end
+end
+
 local function standDown()
     local addon = NS.addon
     if addon and addon.UnregisterLifecycleEvents then addon:UnregisterLifecycleEvents() end
-    if NS.TimedSpells and NS.TimedSpells.StandDown then NS.TimedSpells.StandDown() end
+    callIf(NS.TimedSpells, "StandDown")
     -- Its unit frames and swap events, closed by hand (modules/EmptyWatch.lua).
-    if NS.EmptyWatch and NS.EmptyWatch.Stop then NS.EmptyWatch.Stop() end
-    if NS.ContainerManager and NS.ContainerManager.StopListening then NS.ContainerManager.StopListening() end
+    callIf(NS.EmptyWatch, "Stop")
+    callIf(NS.ContainerManager, "StopListening")
     -- The frame picker's overlay runs an OnUpdate; a stood-down addon runs none.
-    if NS.FramePicker and NS.FramePicker.Stop then NS.FramePicker.Stop() end
+    callIf(NS.FramePicker, "Stop")
     -- The first-run skin picker is a window this addon shows; it goes down unmarked (a pending
     -- preview put back), so it comes back on the next login the addon stands up for
     -- (core/SkinSetup.lua).
-    if NS.HideSkinPicker then NS.HideSkinPicker() end
+    callIf(NS, "HideSkinPicker")
     -- Its two one-shots too: the login's start and the notice's combat retry, either of which would
     -- otherwise wake the stood-down addon and could write the notice record (core/SkinSetup.lua).
-    if NS.CancelSkinOffers then NS.CancelSkinOffers() end
+    callIf(NS, "CancelSkinOffers")
     -- The first-run preset picker likewise, its preview restored (settings/PresetPicker.lua).
-    if NS.HidePresetPicker then NS.HidePresetPicker() end
+    callIf(NS, "HidePresetPicker")
     -- The preview's stepped fill, so a stood-down addon has no step left to wake (modules/Preview.lua).
-    if NS.Preview and NS.Preview.CancelFill then NS.Preview.CancelFill() end
+    callIf(NS.Preview, "CancelFill")
     if not applySecure() then
         holdPending()
         traceEdge("stand-down: hiding held until combat ends")

@@ -69,6 +69,17 @@ end
 --- draws Preview.FullSet's placeholders, up to what it can hold, instead of its default set. Any other
 --- start, and the mode ending, puts the default set back (NS.State.testFull).
 --- @return boolean  whether test mode is now what was asked for
+--- Make the switch: store it, trace it for a caller outside the seam, and run the visibility pass.
+local function switchTestMode(on, why, full)
+    NS.State.testMode = on
+    if why and NS.Debug then NS.Debug("Preview", "test mode %s (%s)", modeWord(on, full), why) end
+    -- Timed for the debug console (performance-§13): the switch's own frame, the visibility
+    -- pass and the first slice of the stepped fill.
+    local timer = NS.OpenTimer and NS.OpenTimer("Test mode " .. (full and "full" or on and "on" or "off"), "transition")
+    NS.bus:SendMessage(NS.MSG.VISIBILITY_CHANGED)
+    if timer then timer:Done() end
+end
+
 function Preview.SetTestMode(on, why, full)
     on = not not on
     full = on and not not full
@@ -76,15 +87,7 @@ function Preview.SetTestMode(on, why, full)
     local moved = NS.State.testMode ~= on
     -- A FULL flip while on is a switch too; while off it only clears the held state.
     if holdFull(full) then moved = moved or on end
-    if moved then
-        NS.State.testMode = on
-        if why and NS.Debug then NS.Debug("Preview", "test mode %s (%s)", modeWord(on, full), why) end
-        -- Timed for the debug console (performance-§13): the switch's own frame, the visibility
-        -- pass and the first slice of the stepped fill.
-        local timer = NS.OpenTimer and NS.OpenTimer("Test mode " .. (full and "full" or on and "on" or "off"), "transition")
-        NS.bus:SendMessage(NS.MSG.VISIBILITY_CHANGED)
-        if timer then timer:Done() end
-    end
+    if moved then switchTestMode(on, why, full) end
     local H = NS.Helpers
     if H and H.RefreshScalars then H.RefreshScalars() end
     return true
@@ -472,25 +475,34 @@ local warmer
 
 --- Build `container`'s placeholders for its current style up to its default set, parked. Answers how
 --- many it built, or nil, building nothing, when that set is more than `room` (the step's room left).
-local function warmOne(container, room)
-    local cfg = container:Cfg()
-    if not cfg or container.previewShown or waiting[container] or container.parked then return 0 end
-    local plan = compilePlan(cfg)
-    local auras = Preview.AurasFor(cfg, plan)
-    local count = #auras
+--- How many placeholders `cfg`'s default set warms: its placeholder auras, under the per-group cap.
+local function warmCount(cfg)
+    local count = #Preview.AurasFor(cfg, compilePlan(cfg))
     local cap = tonumber(cfg.filter and cfg.filter.maxAuras) or 0
     if cap > 0 and cap < count then count = cap end
+    return count
+end
+
+--- `container`'s pool for `style`, created on demand; unlike poolFor it parks nothing.
+local function warmPool(container, style)
     local pools = container.previewPools
     if not pools then
         pools = {}
         container.previewPools = pools
     end
-    local style = NS.Style.StyleKey(cfg)
     local pool = pools[style]
     if not pool then
         pool = NS.Pool.New()
         pools[style] = pool
     end
+    return pool
+end
+
+local function warmOne(container, room)
+    local cfg = container:Cfg()
+    if not cfg or container.previewShown or waiting[container] or container.parked then return 0 end
+    local count = warmCount(cfg)
+    local pool = warmPool(container, NS.Style.StyleKey(cfg))
     local free, active = NS.Pool.Counts(pool)
     if active > 0 or free >= count then return 0 end
     if count > room then return nil end

@@ -397,7 +397,7 @@ applies these access restrictions from `PLAYER_ENTERING_WORLD`.
   button's first dressing has an unrestricted window. That build ignores aura secrecy (never combat
   lockdown): a `/reload` or relog mid-key logs in with auras already secret, and holding the build
   there left every container blank until the key ended (`FlushPending("startup")`,
-  `modules/ContainerManager.lua:400`).
+  `modules/ContainerManager.lua:437`).
 - **Defers every structural apply and restyle** while `Compat.AurasAreSecret()` or
   `InCombatLockdown()` is true (`ContainerManager.MustDefer`, `modules/ContainerManager.lua:252`),
   prints one notice, and flushes on `PLAYER_REGEN_ENABLED`, `PLAYER_ENTERING_WORLD` and
@@ -554,7 +554,7 @@ placeholder hang on an unlocked container, and is accepted.
 nor secrecy in either setter and both end in `UpdateAllAuras`, so the switch runs in combat. It runs at
 every build and update, on `PLAYER_TARGET_CHANGED` and `PLAYER_FOCUS_CHANGED` before the refresh, and
 on `UNIT_FACTION` and `UNIT_FLAGS` for `target`, `focus` and `player` (`CM.ApplyViews`,
-`modules/ContainerManager.lua:531`), which catches duels, mind control and an NPC turning hostile.
+`modules/ContainerManager.lua:548`), which catches duels, mind control and an NPC turning hostile.
 A Situations write switches the view the same way, at once (the rows' `view` effect). A move logs
 `[Filter] <container>: spell lists off, every aura (NPC; unit cannot be assisted)` or `... on ...`,
 and `/am diagnostics` prints each container's mode, view and situation. The Filters section says so four times: the

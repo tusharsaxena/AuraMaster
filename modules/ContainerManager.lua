@@ -397,14 +397,45 @@ local function mustHold(edge)
     return CM.MustDefer()
 end
 
-function CM.FlushPending(edge)
-    -- A flush run directly (the startup build, an event edge) makes the queued one redundant: cancel
-    -- it, so `flushTimer` always names the one live coalescing timer, the one a stand-down cancels.
+--- A flush run directly (the startup build, an event edge) makes the queued one redundant: cancel
+--- it, so `flushTimer` always names the one live coalescing timer, the one a stand-down cancels.
+local function cancelQueuedFlush()
     if flushTimer then
         flushTimer:Cancel()
         flushTimer = nil
     end
     scheduled = false
+end
+
+--- The slice cap for this flush, or nil for a whole pass (THE APPLY IN SLICES, above).
+local function sliceCap(edge, all, which, list)
+    if edge ~= "startup" and (slicing or owed(all, which, list) > CM.APPLY_WHOLE) then return CM.APPLY_SLICE end
+    return nil
+end
+
+--- What the slice left is owed to the next frame, under the same request (its notice included).
+local function scheduleRemainder(user)
+    if next(pending) == nil then return end
+    userPending = userPending or user
+    if scheduled then return end
+    scheduled = true
+    flushTimer = C_Timer.NewTimer(0, function()
+        flushTimer = nil
+        CM.FlushPending()
+    end)
+end
+
+--- After a pass: a unit or filter write can change which units are watched, and a new plan's engine
+--- has not gathered yet, so a pass re-predicts once it has (modules/EmptyWatch.lua); then the timing
+--- and the debug line.
+local function notePassDone(t0, applied)
+    if NS.EmptyWatch then NS.EmptyWatch.Sync() end
+    if t0 then Perf.Note("applyPass", debugprofilestop() - t0) end
+    if NS.Debug then NS.Debug("Apply", "applied %s container(s)", applied) end
+end
+
+function CM.FlushPending(edge)
+    cancelQueuedFlush()
     -- The latch, not a flag of this file's own: a stood-down addon applies nothing, for either
     -- reason it is down (slash-commands-§7). Stand-up's own RequestApply drains the queue.
     if NS.IsStoodDown() then return 0 end
@@ -426,29 +457,15 @@ function CM.FlushPending(edge)
     -- The apply pass shows previews too (a preset written in test mode): sliced as a visibility
     -- pass is (modules/Preview.lua, THE STEPPED FILL).
     NS.Preview.BeginPass()
-    local list, cap = NS.Database.GetContainers(), nil
-    if edge ~= "startup" and (slicing or owed(all, which, list) > CM.APPLY_WHOLE) then cap = CM.APPLY_SLICE end
+    local list = NS.Database.GetContainers()
+    local cap = sliceCap(edge, all, which, list)
     if cap then NS.Preview.QueueAll() end
     local applied, failed = applyDirty(all, which, cap, list)
     NS.Preview.EndPass()
     slicing = cap ~= nil and next(pending) ~= nil
-    -- What the slice left is owed to the next frame, under the same request (its notice included).
-    if next(pending) ~= nil then
-        userPending = userPending or user
-        if not scheduled then
-            scheduled = true
-            flushTimer = C_Timer.NewTimer(0, function()
-                flushTimer = nil
-                CM.FlushPending()
-            end)
-        end
-    end
+    scheduleRemainder(user)
     replaceAttached()
-    -- A unit or filter write can change which units are watched, and a new plan's engine has not
-    -- gathered yet: a pass re-predicts once it has (modules/EmptyWatch.lua).
-    if NS.EmptyWatch then NS.EmptyWatch.Sync() end
-    if t0 then Perf.Note("applyPass", debugprofilestop() - t0) end
-    if NS.Debug then NS.Debug("Apply", "applied %s container(s)", applied) end
+    notePassDone(t0, applied)
     if failed ~= nil then error(failed, 0) end
     return applied
 end
