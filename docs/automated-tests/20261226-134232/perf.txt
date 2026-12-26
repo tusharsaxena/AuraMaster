@@ -1,0 +1,100 @@
+Ka0s Aura Master — offline perf  (v2.1.1, label 'offline')
+200 writes coalesced into 1 apply pass; 4 containers
+
+scenario                iters      ms/iter     api/iter   bytes/iter
+compile                  2000      0.01424          0.0       4136.0
+applyPass                 200      2.52106         30.0     105379.0
+restyle                   200      1.98102          0.0      51306.0
+restyleText               200      1.08531          0.0      32067.6
+restyleTextGlow           200      4.61276          0.0     144963.6
+visibilityPass           1000      0.03948          8.0        384.0
+unitSwap                 1000      0.00599          1.0          0.0
+viewSwap                 1000      0.00243          0.0          0.0
+viewSwapAbsent           1000      0.00322          0.0          0.0
+probeOverheadOff         1000      0.03372          9.0        384.0
+probeOverheadOn          1000      0.03020          9.0        384.5
+probeAbsent              1000      0.03266          9.0        384.0
+unitAuraFiltered         1000      0.00020          0.0          0.0
+emptyWatchAura           1000      0.00007          0.0          0.0
+
+timings are for orientation only — compare scenarios within a run, never across machines
+applyPass: 30.0 engine calls per pass over 4 containers
+
+budget: pickerFirstOpen open ok ms=11.658/100 bytes=1786871/1809300 api=1863/1894 dressed=4/5 engines=0/0 frames=166/169 widgets=0/0
+budget: pickerHide frame ok ms=0.007/32 bytes=168/200 api=0/0 dressed=0/0 engines=0/0 frames=0/0 widgets=0/0
+budget: pickerReopen frame ok ms=1.718/32 bytes=52196/53200 api=216/218 dressed=0/0 engines=0/0 frames=0/0 widgets=0/0
+budget: pickSimpleBars transition ok ms=9.037/32 bytes=1353047/1380000 api=1534/1565 containers=3/4 dressed=3/4 engines=3/4 frames=133/136 widgets=0/0
+budget: pickIntermediateBars transition ok ms=12.308/32 bytes=2145811/2455700 api=2096/2138 containers=8/9 dressed=4/5 engines=8/9 frames=92/94 widgets=0/0
+budget: pickHealerBars transition ok ms=11.510/32 bytes=1242380/1277900 api=1510/1541 containers=9/10 dressed=0/0 engines=8/9 frames=17/18 widgets=0/0
+budget: pickSimpleIcons transition ok ms=5.678/32 bytes=887647/908200 api=1076/1098 containers=3/4 dressed=3/4 engines=3/4 frames=73/75 widgets=0/0
+budget: pickIntermediateIcons transition ok ms=12.192/32 bytes=1652581/1879900 api=1485/1515 containers=8/9 dressed=4/5 engines=8/9 frames=33/34 widgets=0/0
+budget: pickHealerIcons transition ok ms=10.335/32 bytes=1167498/1190900 api=1482/1512 containers=9/10 dressed=0/0 engines=8/9 frames=8/9 widgets=0/0
+budget: pickEmpty transition ok ms=3.002/32 bytes=112126/115800 api=372/380 containers=0/0 dressed=0/0 engines=0/0 frames=0/0 widgets=0/0
+budget: applySimple frame ok ms=2.290/32 bytes=235776/244500 api=189/193 dressed=0/0 engines=3/4 frames=3/4 widgets=0/0
+budget: testModeOn transition ok ms=8.200/32 bytes=505155/511900 api=1292/1315 dressed=4/5 engines=0/0 frames=0/0 widgets=0/0
+budget: testModeOff transition ok ms=1.671/32 bytes=102659/103600 api=178/179 dressed=0/0 engines=0/0 frames=0/0 widgets=0/0
+budget: testModeFull transition ok ms=12.190/32 bytes=1220853/1242400 api=1915/1954 dressed=2/3 engines=0/0 frames=107/110 widgets=0/0
+budget: aboutFirstOpen open ok ms=0.660/100 bytes=309496/357200 api=7/8 dressed=0/0 engines=0/0 frames=0/0 widgets=32/33
+budget: generalFirstOpen open ok ms=1.128/100 bytes=372307/378600 api=15/16 dressed=0/0 engines=0/0 frames=8/9 widgets=26/27
+budget: generalReshow repaint ok ms=0.157/32 bytes=928/1000 api=6/7 dressed=0/0 engines=0/0 frames=0/0 widgets=0/0
+budget: generalTabPresets transition ok ms=0.858/32 bytes=281550/319500 api=1/2 dressed=0/0 engines=0/0 frames=0/0 widgets=23/24
+budget: generalTabDispelcolors transition ok ms=1.357/32 bytes=240499/327600 api=1/2 dressed=0/0 engines=0/0 frames=0/0 widgets=21/22
+budget: generalTabWindow transition ok ms=1.128/32 bytes=103234/187700 api=1/2 dressed=0/0 engines=0/0 frames=0/0 widgets=7/8
+budget: generalTabAppearance transition ok ms=2.836/32 bytes=499912/510000 api=1/2 dressed=0/0 engines=0/0 frames=0/0 widgets=48/49
+budget: generalTabMastercontrols transition ok ms=1.630/32 bytes=283227/287700 api=1/2 dressed=0/0 engines=0/0 frames=0/0 widgets=24/25
+budget: containersFirstOpen open ok ms=1.364/100 bytes=400621/407300 api=16/17 dressed=0/0 engines=0/0 frames=8/9 widgets=32/33
+budget: containersReshow repaint ok ms=0.082/32 bytes=928/1000 api=6/7 dressed=0/0 engines=0/0 frames=0/0 widgets=0/0
+budget: railFilters transition ok ms=1.484/32 bytes=434746/575000 api=11/12 dressed=0/0 engines=0/0 frames=3/4 widgets=39/40
+budget: filtersTabOverrides transition ok ms=1.171/32 bytes=205486/370900 api=1/2 dressed=0/0 engines=0/0 frames=0/0 widgets=18/19
+budget: filtersTabSituations transition ok ms=1.567/32 bytes=214447/379400 api=1/2 dressed=0/0 engines=0/0 frames=0/0 widgets=19/20
+budget: filtersTabGeneral transition ok ms=0.668/32 bytes=41394/380000 api=1/2 dressed=0/0 engines=0/0 frames=0/0 widgets=0/38
+budget: railLayout transition ok ms=1.317/32 bytes=136785/137500 api=8/9 dressed=0/0 engines=0/0 frames=0/0 widgets=10/11
+budget: layoutTabPositionandgrowth transition ok ms=2.148/32 bytes=308486/310700 api=1/2 dressed=0/0 engines=0/0 frames=0/0 widgets=29/30
+budget: layoutTabMouse transition ok ms=2.176/32 bytes=244440/540600 api=1/2 dressed=0/0 engines=0/0 frames=0/0 widgets=19/20
+budget: layoutTabLabel transition ok ms=2.167/32 bytes=519728/696100 api=5/6 dressed=0/0 engines=0/0 frames=0/0 widgets=35/36
+budget: layoutTabScaleandstrata transition ok ms=0.787/32 bytes=104251/105200 api=1/2 dressed=0/0 engines=0/0 frames=0/0 widgets=8/9
+budget: barsTabNametext transition ok ms=2.455/32 bytes=377778/384200 api=5/6 dressed=0/0 engines=0/0 frames=0/0 widgets=36/37
+budget: barsTabTimetext transition ok ms=2.302/32 bytes=513738/524000 api=5/6 dressed=0/0 engines=0/0 frames=0/0 widgets=42/43
+budget: barsTabStacktext transition ok ms=3.094/32 bytes=705395/720000 api=5/6 dressed=0/0 engines=0/0 frames=0/0 widgets=36/37
+budget: barsTabIcon transition ok ms=1.620/32 bytes=310021/315000 api=7/8 dressed=0/0 engines=0/0 frames=0/0 widgets=29/30
+budget: barsTabPandemic transition ok ms=1.068/32 bytes=196177/198900 api=1/2 dressed=0/0 engines=0/0 frames=0/0 widgets=17/18
+budget: barsTabBar transition ok ms=3.328/32 bytes=771644/785900 api=19/20 dressed=0/0 engines=0/0 frames=0/0 widgets=79/81
+budget: railIcons transition ok ms=1.834/32 bytes=282823/954200 api=8/9 dressed=0/0 engines=0/0 frames=0/0 widgets=26/27
+budget: iconsTabBorder transition ok ms=1.235/32 bytes=202816/874200 api=7/8 dressed=0/0 engines=0/0 frames=0/0 widgets=18/19
+budget: iconsTabTimetext transition ok ms=2.804/32 bytes=425627/1101400 api=5/6 dressed=0/0 engines=0/0 frames=0/0 widgets=42/43
+budget: iconsTabStacktext transition ok ms=1.843/32 bytes=371524/1046200 api=5/6 dressed=0/0 engines=0/0 frames=0/0 widgets=36/37
+budget: iconsTabPandemic transition ok ms=1.259/32 bytes=189986/192600 api=1/2 dressed=0/0 engines=0/0 frames=0/0 widgets=17/18
+budget: iconsTabGeneral transition ok ms=1.811/32 bytes=253257/257100 api=1/2 dressed=0/0 engines=0/0 frames=0/0 widgets=24/25
+budget: railText transition ok ms=4.343/32 bytes=1290148/1316000 api=8/9 dressed=0/0 engines=0/0 frames=0/0 widgets=64/66
+budget: textTabText transition ok ms=3.154/32 bytes=1218437/1243000 api=5/6 dressed=0/0 engines=0/0 frames=0/0 widgets=57/59
+budget: textTabIcon transition ok ms=0.971/32 bytes=99565/100400 api=1/2 dressed=0/0 engines=0/0 frames=0/0 widgets=7/8
+budget: textTabPandemic transition ok ms=0.925/32 bytes=136729/138300 api=1/2 dressed=0/0 engines=0/0 frames=0/0 widgets=11/12
+budget: textTabAnimation transition ok ms=1.016/32 bytes=90154/90800 api=1/2 dressed=0/0 engines=0/0 frames=0/0 widgets=6/7
+budget: textTabGeneral transition ok ms=2.629/32 bytes=604699/610100 api=1/2 dressed=0/0 engines=0/0 frames=0/0 widgets=62/64
+budget: reportDiagnostics frame ok ms=12.641/32 bytes=619141/633400 api=186/191 dressed=0/0 engines=0/0 frames=18/18 lines=71/74 widgets=0/0
+budget: reportContainers frame ok ms=0.328/32 bytes=7031/7100 api=5/6 dressed=0/0 engines=0/0 frames=0/0 lines=4/5 widgets=0/0
+budget: reportList frame ok ms=5.378/32 bytes=249341/254400 api=0/0 dressed=0/0 engines=0/0 frames=0/0 lines=331/338 widgets=0/0
+budget: reportProfiles frame ok ms=0.118/32 bytes=2016/2100 api=0/0 dressed=0/0 engines=0/0 frames=0/0 lines=3/4 widgets=0/0
+budget: redrawFull frame ok ms=6.425/32 bytes=411050/437200 api=617/630 dressed=0/0 engines=0/0 frames=18/19 widgets=0/0
+budget: previewWarm20 step ok ms=6.820/10 bytes=5062940/5344200 api=5550/5645 steps=9/10 dressed=0/0 engines=0/0 frames=609/621 widgets=0/0
+budget: testModeOn20 transition ok ms=24.167/32 bytes=2220165/2487900 api=3311/3378 dressed=6/7 engines=0/0 frames=15/15 widgets=0/0
+budget: testModeFill20 step ok ms=9.022/10 bytes=1729016/1896700 api=4944/5043 steps=8/8 dressed=15/15 engines=0/0 frames=0/0 widgets=0/0
+budget: testModeFull20 transition ok ms=24.079/32 bytes=2649423/3290000 api=3558/3630 dressed=3/4 engines=0/0 frames=119/122 widgets=0/0
+budget: testModeFullFill20 step ok ms=5.749/10 bytes=12601258/13845100 api=18792/19168 steps=34/35 dressed=17/18 engines=0/0 frames=1150/1173 widgets=0/0
+budget: testModeOff20 transition ok ms=16.921/32 bytes=445466/489000 api=748/759 dressed=0/0 engines=0/0 frames=0/0 widgets=0/0
+budget: pickerOpen20 open ok ms=8.342/100 bytes=144130/156000 api=1021/1038 dressed=0/0 engines=0/0 frames=0/0 widgets=0/0
+budget: pickAdvancedBarsWrite transition ok ms=26.134/32 bytes=2708978/2762900 api=4725/4820 containers=20/21 dressed=0/0 engines=0/0 frames=100/102 widgets=0/0
+budget: pickAdvancedIconsWrite transition ok ms=19.400/32 bytes=1665012/1685300 api=4060/4142 containers=20/21 dressed=0/0 engines=0/0 frames=0/0 widgets=0/0
+budget: applyAdvancedWrite frame ok ms=20.275/32 bytes=2108367/2147400 api=2683/2733 dressed=0/0 engines=0/0 frames=100/102 widgets=0/0
+budget: redrawFull20 frame ok ms=14.383/32 bytes=656462/722100 api=1630/1663 dressed=0/0 engines=0/0 frames=18/19 widgets=0/0
+budget: redrawFull20Slices step ok ms=18.263/32 bytes=2358930/2406100 api=2595/2647 steps=5/6 dressed=0/0 engines=0/0 frames=0/0 widgets=0/0
+budget: pickAdvancedLand20 step ok ms=12.970/32 bytes=10225192/11341100 api=10003/10204 steps=11/12 dressed=19/20 engines=32/33 frames=803/820 widgets=0/0
+budget: generalTabSpellcategories transition ok ms=9.887/32 bytes=1512122/1542300 api=97/99 dressed=0/0 engines=0/0 frames=0/0 widgets=147/150
+budget: spellCategoryPickLongest transition ok ms=5.806/32 bytes=1824151/1860800 api=109/132 dressed=0/0 engines=0/0 frames=0/0 widgets=187/191
+budget: filtersTabCategories transition ok ms=3.337/32 bytes=1339865/2692000 api=1/2 dressed=0/0 engines=0/0 frames=0/0 widgets=138/141
+budget: filtersTabHarmfulCategories transition ok ms=2.059/32 bytes=33963/1942000 api=1/2 dressed=0/0 engines=0/0 frames=0/0 widgets=0/170
+budget: railBars transition ok ms=3.975/32 bytes=804636/2156200 api=26/27 dressed=0/0 engines=0/0 frames=0/0 widgets=81/83
+budget: pickIntermediateLand step ok ms=11.119/32 bytes=2334220/2565500 api=2527/2578 steps=3/4 dressed=8/9 engines=8/9 frames=129/132 widgets=0/0
+budget: pickHealerLand step ok ms=4.851/32 bytes=2224737/2445100 api=3532/3603 steps=6/7 dressed=9/10 engines=13/14 frames=21/22 widgets=0/0
+budget: 76 checks, 0 over (factor 2)
+wrote docs/automated-tests/20261226-134232/perf.json
