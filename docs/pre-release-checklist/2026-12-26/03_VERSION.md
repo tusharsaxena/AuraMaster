@@ -1,24 +1,31 @@
 # AuraMaster: version proposal, 2026-12-26
 
 - Base: 2.1.0 (TOC `## Version:` at 2.1.0-release)
-- Proposed: **2.1.1** (patch), the version the bump 1b5dce0 "Release 2.1.1" wrote. The owner confirmed it (go-ahead of 2026-12-26).
+- Proposed: **2.2.0** (minor), the version the bump 866ec0d "Release 2.2.0" wrote, on the owner's ruling below. The owner confirmed it.
 - Helper's proposal: minor 2.2.0, set by a486815 "README: Usage in feature sub-sections (documentation-§1 item 5)"
 - Flags (default keys removed): none
 
-## Commits that set the level
+## The owner's ruling
+
+The owner ruled 2.2.0 for every addon on 2026-12-26, after the first bumps were pushed and synced: "for all of the addons, make them a minor version increase - so they should all be on 2.2.0 now" (Ka0sAddonsCommonTasks/docs/2026-12-26-RELEASE/00_PLAN.md, *Later rulings*). AuraMaster had been bumped to 2.1.1 (1b5dce0) and was re-versioned to 2.2.0 (866ec0d: the TOC, `NS.version`, docs/module-map.md, docs/debug.md, tests/test_setups.lua, and the same Version History row retitled). No `2.1.1-release` tag was ever created.
+
+## releasing-§3 read from the diffs
+
+Read from the diffs alone, the level is patch (2.1.1):
 
 - 44c0c7d "IR-R-AuraMaster: icon art cropped 0.08 through the library": patch (look tweak, no new control)
 - 0294086 "IR-R-AuraMaster: #160: the Filters section keeps its tabs": patch (fix/perf)
 - 8853b0d "PL-R-AuraMaster: STEP + PARTIAL + DEBOUNCE preset write: one registry change, picker loading state": patch (perf)
 - fe50577 "PRR2-LK: re-vendor LibKa0s v1.142.0": patch (re-vendor)
-- Since the first run of the day: ecdd430 (README wording, patch), 74f3758, 2dbe3c2, 1828e2a (docs only, none), 14532d7 (CCN refactor, behavior unchanged: none), 1b5dce0 (the bump: version strings, the 2.1.1 row, the release bundle: none)
+- ecdd430 (README wording, patch); 74f3758, 2dbe3c2, 1828e2a, 318d26b (docs only, none); 14532d7 (CCN refactor, behavior unchanged: none); 1b5dce0 and 866ec0d (the bumps: version strings, the row, the release bundles: none)
+- The helper's minor comes from a486815 "README: Usage in feature sub-sections", which adds no player surface. No settings row or slash verb added (Slash.lua unchanged; new strings are "Filling the preview...", the Spell categories "Show %d more" page button and its tooltip, perf pagination); defaults/ changes only drop the other client's seed tables.
 
-## Level changed from the commit words
-
-Lowered from the helper's minor: a486815 "README: Usage in feature sub-sections" adds no player surface. No settings row or slash verb added (Slash.lua unchanged; new strings are "Filling the preview...", the Spell categories "Show %d more" page button and its tooltip, perf pagination); defaults/ changes only drop the other client's seed tables.
+The release takes the owner's 2.2.0, the level the helper's own heuristic also proposes.
 
 ## Every commit since 2.1.0-release, as the helper ranked it
 
+- 866ec0d288 Release 2.2.0 — helper: patch (player files changed, nothing new named)
+- 318d26bcb2 REL: pre-release record after the bump and the CurseForge sync — helper: none (touches only paths .pkgmeta ignores)
 - 1b5dce06fd Release 2.1.1 — helper: patch (player files changed, nothing new named)
 - 14532d786f REL: complexity: four functions back under CCN 15 for the 2.1.1 release gate — helper: patch (player files changed, nothing new named)
 - 1828e2a378 REL: doc drift (B13): Documentation map names the pre-release record — helper: none (touches only paths .pkgmeta ignores)
