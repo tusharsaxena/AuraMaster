@@ -1,7 +1,7 @@
 # AuraMaster: version proposal, 2026-12-26
 
 - Base: 2.1.0 (TOC `## Version:` at 2.1.0-release)
-- Proposed: **2.1.1** (patch). The owner confirms it.
+- Proposed: **2.1.1** (patch), the version the bump 1b5dce0 "Release 2.1.1" wrote. The owner confirmed it (go-ahead of 2026-12-26).
 - Helper's proposal: minor 2.2.0, set by a486815 "README: Usage in feature sub-sections (documentation-§1 item 5)"
 - Flags (default keys removed): none
 
@@ -11,7 +11,7 @@
 - 0294086 "IR-R-AuraMaster: #160: the Filters section keeps its tabs": patch (fix/perf)
 - 8853b0d "PL-R-AuraMaster: STEP + PARTIAL + DEBOUNCE preset write: one registry change, picker loading state": patch (perf)
 - fe50577 "PRR2-LK: re-vendor LibKa0s v1.142.0": patch (re-vendor)
-- Since this morning's run: ecdd430 (README wording, patch), 74f3758, 2dbe3c2, 1828e2a (docs only, none), 14532d7 (CCN refactor, behavior unchanged: none)
+- Since the first run of the day: ecdd430 (README wording, patch), 74f3758, 2dbe3c2, 1828e2a (docs only, none), 14532d7 (CCN refactor, behavior unchanged: none), 1b5dce0 (the bump: version strings, the 2.1.1 row, the release bundle: none)
 
 ## Level changed from the commit words
 
@@ -19,6 +19,12 @@ Lowered from the helper's minor: a486815 "README: Usage in feature sub-sections"
 
 ## Every commit since 2.1.0-release, as the helper ranked it
 
+- 1b5dce06fd Release 2.1.1 — helper: patch (player files changed, nothing new named)
+- 14532d786f REL: complexity: four functions back under CCN 15 for the 2.1.1 release gate — helper: patch (player files changed, nothing new named)
+- 1828e2a378 REL: doc drift (B13): Documentation map names the pre-release record — helper: none (touches only paths .pkgmeta ignores)
+- 2dbe3c2398 TS3: test/sim re-look 2026-12-26 (bundle and rulings) — helper: none (touches only paths .pkgmeta ignores)
+- 74f3758a90 REL: quirks catalogs restamped to standard v2.142.0 (releasing-§2.B3, B6) — helper: none (touches only paths .pkgmeta ignores)
+- ecdd430b3c REL: release blocker fixes (README names /am config) — helper: patch (reads as a fix, re-vendor or wording change)
 - 012c5288bc README: review fixes on the Usage restructure — helper: patch (reads as a fix, re-vendor or wording change)
 - a4868154c9 README: Usage in feature sub-sections (documentation-§1 item 5) — helper: minor (reads as something new a player can use)
 - 0a81955266 SD-FIN-10: verify fixes (both handles light up on attach, container fade-in on re-enable) — helper: patch (reads as a fix, re-vendor or wording change)

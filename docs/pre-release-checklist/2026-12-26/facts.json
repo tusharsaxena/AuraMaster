@@ -1,7 +1,7 @@
 {
   "repo": "/mnt/d/Profile/Users/Tushar/Documents/GIT/AuraMaster",
   "addon": "AuraMaster",
-  "head": "14532d786fbd7e7f7fc2c3182266043aa3281f19",
+  "head": "1b5dce06fda60a939905d3c49637b0b514b9b94f",
   "roster": {
     "roster": "/mnt/d/Profile/Users/Tushar/Documents/GIT/WowAddonStandards/standards/ADDONS.md",
     "clients": "retail+forever",
@@ -11,11 +11,9 @@
     "current": "master",
     "default": "master",
     "dirty": [],
-    "record": [
-      "?? docs/pre-release-checklist/"
-    ],
+    "record": [],
     "upstream": "origin/master",
-    "ahead": 2,
+    "ahead": 0,
     "behind": 0,
     "note": "ahead/behind are as of the last fetch; the command fetches first"
   },
@@ -26,7 +24,7 @@
     "date": "2026-12-17",
     "ancestor_of_head": true
   },
-  "commits_since_tag": 44,
+  "commits_since_tag": 45,
   "smoke": {
     "file": "docs/smoke-tests.md",
     "checks": 524,
@@ -505,10 +503,10 @@
     "note": "whether each number is the current Live one is judged by the command (wow-bump-interface, clients-§1)"
   },
   "version": {
-    "toc": "2.1.0",
+    "toc": "2.1.1",
     "at_tag": "2.1.0",
-    "readme_top": "2.1.0",
-    "readme_top_date": "2026-12-17"
+    "readme_top": "2.1.1",
+    "readme_top_date": "2026-12-26"
   },
   "proposal": {
     "base": "2.1.0",
@@ -523,6 +521,12 @@
       }
     ],
     "commits": [
+      {
+        "sha": "1b5dce06fd",
+        "subject": "Release 2.1.1",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
       {
         "sha": "14532d786f",
         "subject": "REL: complexity: four functions back under CCN 15 for the 2.1.1 release gate",
@@ -824,6 +828,13 @@
         "markers_in_file": [
           "OnUpdate"
         ]
+      },
+      {
+        "path": "core/Namespace.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
       },
       {
         "path": "defaults/CastToAura_Forever.lua",
@@ -1391,6 +1402,11 @@
     "last_commit_date": "2026-12-12",
     "visual_candidates": [
       {
+        "sha": "1b5dce06fd",
+        "date": "2026-12-26",
+        "subject": "Release 2.1.1"
+      },
+      {
         "sha": "14532d786f",
         "date": "2026-12-26",
         "subject": "REL: complexity: four functions back under CCN 15 for the 2.1.1 release gate"
@@ -1538,10 +1554,12 @@
       "media/screenshots"
     ],
     "player_files_changed": [
+      "AuraMaster.toc",
       "README.md",
       "core/CoreSetup.lua",
       "core/DebugLogSetup.lua",
       "core/LifecycleSetup.lua",
+      "core/Namespace.lua",
       "defaults/CastToAura_Forever.lua",
       "defaults/Categories.lua",
       "libs/LibKa0s/Callout.lua",
