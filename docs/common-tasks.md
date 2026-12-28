@@ -108,7 +108,7 @@ path it walks, for when something about it has to be changed or debugged.
 ## Re-validate the Retail seed lists against a new build
 
 Every `spells` list in `defaults/Categories_Retail.lua` is re-checked against the live Retail build on
-wago.tools by `tools/spell-research/retail.py` (issue #27). `/dev-copilot:validate-seeds AuraMaster retail`
+wago.tools by `tools/spell-research/retail.py` (issue #27). `/dev-copilot:wow-validate-seeds AuraMaster retail`
 (or `forever`) runs the whole loop from the contract in `docs/validate-seeds.md`; by hand, for Retail, it is:
 
 1. `python3 tools/spell-research/retail.py status` — `CURRENT` means the newest bundle already covers

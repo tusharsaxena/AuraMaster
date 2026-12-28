@@ -348,7 +348,7 @@ Every `.md` under `docs/` appears in exactly one table below (documentation-§3)
 generated directories are named once and never enumerated: `docs/audits/`, `docs/reviews/`,
 `docs/automated-tests/<run>/`, `docs/perf-analysis/<run>/`, `docs/revendor/<date>-v<tag>/` (a
 span bundle is `<date>-v<A>-v<B>/`, and the one untagged bundle is `docs/revendor/2026-09-12/`),
-`docs/superpowers/`, `docs/test-sim/<date>/` (the test and sim mode re-looks of `/dev-copilot:wow-test-sim-mode-data`, whose `04_PLAN.md` ledger alone moves after approval), `docs/settings-rework/<date>/` (the settings reworks of `/dev-copilot:wow-settings-rework`). The kit's prose gate skips both stores since kit revision 73. `docs/pre-release-checklist/<date>/` holds the records of `/dev-copilot:wow-pre-release-check`, one bundle a day, frozen once a release tag carries it. A new spec and plan pair in `docs/superpowers/` takes the documentation-§3 shape,
+`docs/superpowers/`, `docs/test-sim/<date>/` (the test and sim mode re-looks of `/dev-copilot:wow-test-sim-mode-data`, whose `04_PLAN.md` ledger alone moves after approval), `docs/settings-rework/<date>/` (the settings reworks of `/dev-copilot:wow-settings-rework`). The kit's prose gate skips both stores since kit revision 73. `docs/pre-release-checklist/<date>/` holds the records of `/dev-copilot:wow-release-checklist`, one bundle a day, frozen once a release tag carries it. A new spec and plan pair in `docs/superpowers/` takes the documentation-§3 shape,
 `specs/<date>-<topic>-design.md` and `plans/<date>-<topic>.md`, with research under `research/`;
 the files added before 2026-12-08 that break it keep their names, as renaming them is forbidden.
 
@@ -396,7 +396,7 @@ the files added before 2026-12-08 that break it keep their names, as renaming th
 |---|---|
 | `appearance.md` | The skin seam and borders, the frame layering tiers, and every tooltip site and who places it |
 | `curseforge.json` | The CurseForge-only project settings (categories, flags, relations, logo hash) that `/dev-copilot:wow-update-curseforge-project` manages; absent keys are unmanaged |
-| `validate-seeds.md` | The seed-validation contract `/dev-copilot:validate-seeds AuraMaster <retail\|forever>` runs: each client's tools, files, ruling precedent, steps and gate |
+| `validate-seeds.md` | The seed-validation contract `/dev-copilot:wow-validate-seeds AuraMaster <retail\|forever>` runs: each client's tools, files, ruling precedent, steps and gate |
 | `spell-research/` | Frozen per-build derivation bundles written by `tools/spell-research/research.py`, with `tools/spell-research/retail.py` (the Retail re-validation) or, for WoW Forever, `tools/spell-research/forever.py`; the dated bundles are not enumerated |
 
 ## Documented deviations
