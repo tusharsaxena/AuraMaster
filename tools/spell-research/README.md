@@ -418,7 +418,7 @@ Issue #27. Retail's lists are hand-curated, so nothing regenerates them. What a 
 is a re-check: which ids the build added that a list should carry, and which shipped ids have
 gone stale. `retail.py` does that against one pinned build and records every answer as data, so
 the next run asks only about what is new. The one-line recipe is the project command
-`/dev-copilot:validate-seeds AuraMaster retail`, which runs the contract in `docs/validate-seeds.md`
+`/dev-copilot:wow-validate-seeds AuraMaster retail`, which runs the contract in `docs/validate-seeds.md`
 (the same contract has a `forever` flavor over `forever.py`), and `docs/common-tasks.md` has
 the same steps by hand.
 
