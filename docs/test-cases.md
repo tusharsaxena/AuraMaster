@@ -2044,7 +2044,7 @@ Total.
 - library lines: the apply queue's hold trace is re-armed by a Clear (the onClear hook)
 - library lines: a screen fallback is said again after a Clear
 
-### test_optionssetup.lua (21)
+### test_optionssetup.lua (22)
 
 - options: NS.Helpers IS the library instance
 - options: General and Containers register, in TOC order; the former sub-pages do not, and Profiles opts out without AceDBOptions
@@ -2067,6 +2067,7 @@ Total.
 - options: the info art the descriptor routes to is declared on the LibKa0s icons line and vendored on disk
 - options: a Filters Overrides help mark draws the library's info art, not the client glyph
 - options: a General spell-categories help mark draws the library's info art, not the client glyph
+- options: a composed row's tooltip says its default once
 
 ### test_options_descriptor.lua (20)
 
@@ -2927,12 +2928,14 @@ Total.
 - picker: after a /reload with the window up, Not now leaves the containers locked
 - picker: every close prints the unlock hint once
 
-### test_fade.lua (14)
+### test_fade.lua (16)
 
 - fade: General draws the Window tab after Dispel colors and before Skin
-- fade: the Window tab's three rows write general.fade, fadeIn and fadeOut, on, 0.2 s and 0.2 s
+- fade: the Window tab's three fade rows write general.fade, fadeIn and fadeOut, on, 0.2 s and 0.2 s
+- window tab: Tool window scale is the fourth row, 0.5 to 2, default 1
+- window tab: a new Tool window scale reaches the open debug console at once
 - fade: the library reads this profile's Window settings, and the sliders gray while the fade is off
-- fade: the General page's Defaults puts the three Window rows back
+- fade: the General page's Defaults puts the Window rows back
 - fade: the preset picker fades in to full alpha
 - fade: a close fades the preset picker out, then hides it, and the close runs once
 - fade: showing the preset picker while it fades out reverses the fade, and a later Escape still closes it
@@ -3053,7 +3056,7 @@ Total.
 
 - prose: no authored file carries a British spelling from localization-§5's published list
 - prose: the gate carries localization-§5's two lists whole, and nothing of its own
-- prose: the exclusions this repository declared suppressed 19 of 301 tracked authored file(s), by: docs/spell-research/ [skipDirs in tests/prose_waivers.lua] (19): docs/spell-research/2026-09-20/ANALYSIS.md, docs/spell-research/2026-09-20/DIFF.md, docs/spell-research/2026-09-20/SOURCES.md, and 16 more (list bounded)
+- prose: the exclusions this repository declared suppressed 19 of 305 tracked authored file(s), by: docs/spell-research/ [skipDirs in tests/prose_waivers.lua] (19): docs/spell-research/2026-09-20/ANALYSIS.md, docs/spell-research/2026-09-20/DIFF.md, docs/spell-research/2026-09-20/SOURCES.md, and 16 more (list bounded)
 - prose: no path this repository narrows the gate by is loaded by a TOC
 - prose: every path this repository narrows the gate by is one .pkgmeta keeps out of the zip
 - prose self-test: the carve-out suppresses the named generated folder, and only it
@@ -3133,12 +3136,13 @@ Total.
 - diagnostics contract: both forms run while the addon is disabled
 - diagnostics contract: no other name runs the report
 
-### test_lizard_sighted.lua (8)
+### test_lizard_sighted.lua (9)
 
 - lizard sighted: every hazard lizard loses a function over is neutralized
 - lizard sighted: fields, strings, comments and look-alike names come through unchanged
 - lizard sighted: a method definition is rewritten to its dot form with self
 - lizard sighted: no line is added or removed, CRLF included
+- lizard sighted: a multi-line loop header keeps its line count
 - lizard sighted: countFunctions counts the keyword, not strings, comments or longer names
 - lizard sighted: listedCounts reads the per-file table, once per file
 - lizard sighted: parity names every file whose counts differ, and only those
@@ -3307,7 +3311,7 @@ Total.
 | test_bulklog.lua | 20 |
 | test_debug_coverage.lua | 11 |
 | test_debug_library_lines.lua | 11 |
-| test_optionssetup.lua | 21 |
+| test_optionssetup.lua | 22 |
 | test_options_descriptor.lua | 20 |
 | test_pages_general.lua | 38 |
 | test_skinsetup.lua | 21 |
@@ -3354,7 +3358,7 @@ Total.
 | test_presets_preview.lua | 20 |
 | test_presets_seed.lua | 8 |
 | test_presetpicker.lua | 53 |
-| test_fade.lua | 14 |
+| test_fade.lua | 16 |
 | test_presetpicker_titlebar.lua | 12 |
 | test_presetpicker_selected.lua | 3 |
 | test_presetpicker_loading.lua | 7 |
@@ -3372,11 +3376,11 @@ Total.
 | test_eol.lua | 2 |
 | test_layout_cap.lua | 13 |
 | test_diagnostics_contract.lua | 8 |
-| test_lizard_sighted.lua | 8 |
+| test_lizard_sighted.lua | 9 |
 | test_skin_values.lua | 3 |
 | test_skin_switch.lua | 46 |
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2733** |
+| **Total** | **2737** |

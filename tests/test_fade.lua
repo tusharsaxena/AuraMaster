@@ -1,6 +1,6 @@
 -- tests/test_fade.lua — the window fade (LibKa0s#98; FF-2 of Ka0sAddonsCommonTasks
--- docs/2026-12-15-FADE_AND_FOLDED_MARKER, calls C1-C5 and C8): the General > Window tab and its three
--- rows, the config this addon registers with LibKa0s-Widgets-1.0's fader, and the two families of
+-- docs/2026-12-15-FADE_AND_FOLDED_MARKER, calls C1-C5 and C8): the General > Window tab, its three
+-- fade rows and its Tool window scale (LibKa0s#167), the config this addon registers with LibKa0s-Widgets-1.0's fader, and the two families of
 -- frames it routes through the fader -- the first-run preset picker (a standalone window: fades in
 -- and out) and each container's anchor (a HUD display on the aura engine's ancestry: fades in only,
 -- hides at once), and test mode's placeholders, under a holder of their own that fades in and hides at
@@ -16,8 +16,8 @@ local freshEnv = dofile("tests/fresh_env.lua")
 local pages = dofile("tests/page_helpers.lua")
 
 local T = _G.AM_TEST
-local test, assertEqual, assertTrue, assertFalse, assertNear =
-    T.test, T.assertEqual, T.assertTrue, T.assertFalse, T.assertNear
+local test, assertEqual, assertTrue, assertFalse, assertNear, assertNil =
+    T.test, T.assertEqual, T.assertTrue, T.assertFalse, T.assertNear, T.assertNil
 
 local OWNER = "AuraMaster"
 
@@ -80,7 +80,7 @@ test("fade: General draws the Window tab after Dispel colors and before Skin", f
         "Master controls,Presets,Spell categories,Dispel colors,Window,Appearance")
 end)
 
-test("fade: the Window tab's three rows write general.fade, fadeIn and fadeOut, on, 0.2 s and 0.2 s", function()
+test("fade: the Window tab's three fade rows write general.fade, fadeIn and fadeOut, on, 0.2 s and 0.2 s", function()
     local NS = freshEnv()
     local want = {
         { "general.fade", "bool", true, NS.L["Fade windows and displays"] },
@@ -102,6 +102,41 @@ test("fade: the Window tab's three rows write general.fade, fadeIn and fadeOut, 
     end
 end)
 
+-- LK-167 (LibKa0s#167, v1.148.0): FadeRows' opt-in fourth row, the size of the library's own windows.
+test("window tab: Tool window scale is the fourth row, 0.5 to 2, default 1", function()
+    -- red under: FadeRows without `toolScale = true` (three rows), or a profile default without the key
+    local NS, _, W = fresh()
+    local rows = {}
+    for _, r in ipairs(NS.Schema) do
+        if r.page == "general" and r.group == NS.L["Window"] then rows[#rows + 1] = r end
+    end
+    assertEqual(#rows, 4, "the Window tab holds four rows")
+    local row = rows[4]
+    assertEqual(row.path, "general.toolScale"); assertEqual(row.type, "number")
+    assertEqual(row.label, "Tool window scale")
+    assertEqual(row.default, 1); assertEqual(row.min, 0.5); assertEqual(row.max, 2); assertEqual(row.step, 0.05)
+    assertNil(row.disabledIf, "the fade switch does not dim it")
+    assertEqual(NS.db.profile.general.toolScale, 1, "stored in the profile")
+    assertEqual(W.ToolScale(OWNER), 1, "the fade source answers it")
+    NS.SetByPath("general.toolScale", 1.5)
+    assertEqual(W.ToolScale(OWNER), 1.5, "a write reaches the library")
+end)
+
+test("window tab: a new Tool window scale reaches the open debug console at once", function()
+    -- red under: a host onChange in place of the library's (the console keeps its size until reopened)
+    local NS = fresh()
+    NS.DebugLog:Show()
+    local f = NS.DebugLog._frameForTest
+    assertTrue(f ~= nil and f:IsShown(), "the console is open")
+    local got = {}
+    f.SetScale = function(_, s) got[#got + 1] = s end
+    f.GetScale = function() return got[#got] or 1 end
+    NS.SetByPath("general.toolScale", 1.5)
+    assertEqual(#got, 1, "resized while open"); assertEqual(got[1], 1.5, "the new scale")
+    NS.SetByPath("general.toolScale", 1)
+    assertEqual(#got, 2, "and back"); assertEqual(got[2], 1, "the default")
+end)
+
 test("fade: the library reads this profile's Window settings, and the sliders gray while the fade is off", function()
     local NS, _, W = fresh()
     -- red under: no W.RegisterFade (the library answers its defaults whatever the profile says)
@@ -119,19 +154,21 @@ test("fade: the library reads this profile's Window settings, and the sliders gr
     assertTrue(NS.FindSchemaRow("general.fadeOut").disabledIf(), "fade-out grays too")
 end)
 
-test("fade: the General page's Defaults puts the three Window rows back", function()
+test("fade: the General page's Defaults puts the Window rows back", function()
     local NS, m = freshEnv()
     local P = pages(NS, m)
     P.show("General")
     NS.SetByPath("general.fade", false)
     NS.SetByPath("general.fadeIn", 0.75)
     NS.SetByPath("general.fadeOut", 0)
+    NS.SetByPath("general.toolScale", 1.5)
     assertEqual(NS.GetSetting("general.fadeIn"), 0.75, "the write took")
     m.__subcategories.General.defaultsOnClick()
     -- red under: the rows off the General page (a page the press does not reach), or a default off C1
     assertEqual(NS.GetSetting("general.fade"), true)
     assertEqual(NS.GetSetting("general.fadeIn"), 0.2)
     assertEqual(NS.GetSetting("general.fadeOut"), 0.2)
+    assertEqual(NS.GetSetting("general.toolScale"), 1)
 end)
 
 -- ── the preset picker (a standalone window) ──────────────────────────────────────────────────

@@ -184,10 +184,12 @@ NS.RegisterSchemaRows(GD.ROWS)
 -- after Dispel colors and before the Skin group: the standard's place for it, after the page's
 -- schema-drawn tabs and before Skin (options-ui, standard v2.133.0). The two sliders gray while the
 -- fade is off (the instance's owner is this folder, which core/CoreSetup.lua's NS.RegisterFade
--- registered). The library's fader reads the profile at every show and hide, so no row re-applies
--- anything: `effect = "none"`. On a load without LibKa0s the stub's FadeRows answers no rows.
+-- registered). `toolScale` adds the fourth, Tool window scale (LibKa0s#167; `general.toolScale`, 1, 0.5
+-- to 2), whose own onChange, the library's, resizes the library's open windows. The library's fader reads
+-- the profile at every show and hide, so no row re-applies anything here: `effect = "none"`. On a load without LibKa0s the stub's FadeRows answers no rows.
 local WINDOW_ROWS = H.FadeRows({
     base = "general",
+    toolScale = true,
     strings = {
         TAB          = L["Window"],
         FADE         = L["Fade windows and displays"],
@@ -196,6 +198,8 @@ local WINDOW_ROWS = H.FadeRows({
         FADE_IN_TIP  = L["How long a window or display takes to fade in, in seconds. 0 shows it at once."],
         FADE_OUT     = L["Fade-out duration (s)"],
         FADE_OUT_TIP = L["How long a window or display takes to fade out, in seconds. 0 hides it at once."],
+        TOOL_SCALE     = L["Tool window scale"],
+        TOOL_SCALE_TIP = L["Scales this addon's debug console, copy, export, simulator, performance, icon and skin picker windows. Separate from Master scale."],
     },
 })
 for _, row in ipairs(WINDOW_ROWS) do row.effect = "none" end

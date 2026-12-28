@@ -86,7 +86,12 @@ local BG_TOOLTIPS = {
     [P .. "useClassColorBg"] = L["Draw the background in the class color instead of the swatch beside it."],
     [P .. "bgColorMode"] = L["One color, or each debuff's dispel type (colors on the General page > Dispel colors). Buffs and many debuffs have no dispel type, class debuffs such as Judgment or Consecration included: those keep the background color."],
 }
-for _, row in ipairs(bg) do row.tooltip = BG_TOOLTIPS[row.path] or row.tooltip end
+-- The library's default sentence (LibKa0s#168) goes after the words in defaultAfter, so a row given
+-- words of its own restamps them.
+for _, row in ipairs(bg) do
+    local words = BG_TOOLTIPS[row.path]
+    if words then row.tooltip, row.defaultAfter = words, words end
+end
 NS.RegisterSchemaRows(bg)
 local border = H.BorderGroup({
     prefix = P, page = PAGE, group = G_BAR, subgroup = L["Border"], show = true, classColor = UNIT, fromSkin = "bar",
@@ -207,7 +212,10 @@ local iconBorder = H.BorderGroup({
 for _, row in ipairs(iconBorder) do
     row.shownWhen = ICON_SHOWN
     if row.path == P .. "iconBorderSize" then NS.IconBorderSizeRow(row) end
-    if row.path == P .. "iconBorderShow" then row.tooltip = L["Draw a border around the icon; its art sits inside it."] end
+    if row.path == P .. "iconBorderShow" then
+        row.tooltip = L["Draw a border around the icon; its art sits inside it."]
+        row.defaultAfter = row.tooltip -- the library's default sentence goes after these words (LibKa0s#168)
+    end
     if row.path == P .. "iconBorderStyle" then row.tooltip = L["The border texture. Solid redraws at once; any other texture, and a new thickness for one, reaches the aura buttons already on screen after a /reload."] end
 end
 NS.RegisterSchemaRows(iconBorder)

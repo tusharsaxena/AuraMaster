@@ -1,7 +1,7 @@
 # Settings panel
 
 How the options are organized, what each control does, and which schema key it writes. The rows
-below are derived from the live schema (`NS.Schema`, 323 rows as measured on 2026-12-15, as is every per-page row count below, on a profile with no categories of the
+below are derived from the live schema (`NS.Schema`, 324 rows as measured on 2026-12-28, as is every per-page row count below, on a profile with no categories of the
 player's own — each of those adds one more `container.filter.categories.<key>` row at runtime) by
 loading the addon headlessly and
 walking it page → group → subgroup; a page, tab or row listed here that the schema does not produce
@@ -432,8 +432,8 @@ text type word, backdrop or edge, so there is no None swatch. Icons do not read 
 colors on our Solid shape (owner, 2026-09-13; batch 8 DB-2), and the tab line and each row's tooltip say so. Profile-wide, so a
 write re-applies every container.
 
-**Window** — the library's three fade rows (LibKa0s-Options-1.0's `O.FadeRows{ base = "general" }`,
-OptionsAppearance minor 9; LibKa0s#98), their own group and so a tab of their own, after Dispel
+**Window** — the library's three fade rows and its Tool window scale (LibKa0s-Options-1.0's
+`O.FadeRows{ base = "general", toolScale = true }`, OptionsWindowTab minor 1; LibKa0s#98 and #167), their own group and so a tab of their own, after Dispel
 colors and before Skin (the standard's place, v2.133.0: after the page's schema-drawn tabs, before
 Skin):
 
@@ -442,9 +442,11 @@ Skin):
 | Fade windows and displays | `general.fade` | bool | On (default): the preset picker and each container fade in when they show (the picker out when it closes too); the debug console, its copy window and the perf panel follow it. Off: everything shows and hides at once |
 | Fade-in duration (s) | `general.fadeIn` | number | 0 to 1 in 0.05 steps, default 0.2; 0 shows at once. Grayed while the fade is off |
 | Fade-out duration (s) | `general.fadeOut` | number | 0 to 1 in 0.05 steps, default 0.2; 0 hides at once. Grayed while the fade is off |
+| Tool window scale | `general.toolScale` | number | 0.5 to 2 in 0.05 steps, default 1: the size of the debug console, copy, performance and skin picker windows, separate from Master scale. The fade switch does not gray it |
 
 The library's fader reads them at every show and hide (core/CoreSetup.lua's `NS.RegisterFade`), so a
-write applies to the next show with nothing re-applied: `effect = "none"`. A container is the aura
+write applies to the next show with nothing re-applied: `effect = "none"`. A Tool window scale write
+resizes the open windows at once, each around its own center (the row's `onChange` is the library's). A container is the aura
 engine's ancestry, so it fades in only, on the stand-up, and hides at once (call C4 of the fade run);
 its visibility rules, target swaps and test mode stay the engine's own instant enable. The words are
 the library's, passed through this addon's locale. On a load without LibKa0s the stub's `FadeRows`
