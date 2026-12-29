@@ -187,9 +187,17 @@ NS.RegisterSchemaRows(GD.ROWS)
 -- registered). `toolScale` adds the fourth, Tool window scale (LibKa0s#167; `general.toolScale`, 1, 0.5
 -- to 2), whose own onChange, the library's, resizes the library's open windows. The library's fader reads
 -- the profile at every show and hide, so no row re-applies anything here: `effect = "none"`. On a load without LibKa0s the stub's FadeRows answers no rows.
+--
+-- The scale row's tooltip is the library's, composed from what TOOL_SCALE lists (LibKa0s#179): the library
+-- windows this addon opens and no others, so an export window, a simulator or an icon browser added here
+-- one day joins the list. masterScale because Master controls hold a Master scale row.
+local TOOL_SCALE = {
+    windows = { "debugConsole", "copy", "performance", "skinPicker" },
+    masterScale = true,
+}
 local WINDOW_ROWS = H.FadeRows({
     base = "general",
-    toolScale = true,
+    toolScale = TOOL_SCALE,
     strings = {
         TAB          = L["Window"],
         FADE         = L["Fade windows and displays"],
@@ -199,7 +207,6 @@ local WINDOW_ROWS = H.FadeRows({
         FADE_OUT     = L["Fade-out duration (s)"],
         FADE_OUT_TIP = L["How long a window or display takes to fade out, in seconds. 0 hides it at once."],
         TOOL_SCALE     = L["Tool window scale"],
-        TOOL_SCALE_TIP = L["Scales this addon's debug console, copy, export, simulator, performance, icon and skin picker windows. Separate from Master scale."],
     },
 })
 for _, row in ipairs(WINDOW_ROWS) do row.effect = "none" end
