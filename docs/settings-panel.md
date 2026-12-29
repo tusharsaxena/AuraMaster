@@ -433,7 +433,7 @@ colors on our Solid shape (owner, 2026-09-13; batch 8 DB-2), and the tab line an
 write re-applies every container.
 
 **Window** — the library's three fade rows and its Tool window scale (LibKa0s-Options-1.0's
-`O.FadeRows{ base = "general", toolScale = true }`, OptionsWindowTab minor 1; LibKa0s#98 and #167), their own group and so a tab of their own, after Dispel
+`O.FadeRows{ base = "general", toolScale = { windows = {...}, masterScale = true } }`, OptionsWindowTab minor 2; LibKa0s#98 and #167), their own group and so a tab of their own, after Dispel
 colors and before Skin (the standard's place, v2.133.0: after the page's schema-drawn tabs, before
 Skin):
 
@@ -449,7 +449,8 @@ write applies to the next show with nothing re-applied: `effect = "none"`. A Too
 resizes the open windows at once, each around its own center (the row's `onChange` is the library's). A container is the aura
 engine's ancestry, so it fades in only, on the stand-up, and hides at once (call C4 of the fade run);
 its visibility rules, target swaps and test mode stay the engine's own instant enable. The words are
-the library's, passed through this addon's locale. On a load without LibKa0s the stub's `FadeRows`
+the library's, passed through this addon's locale, except Tool window scale's tooltip: the library composes it from
+the windows `settings/General.lua`'s `TOOL_SCALE` names (LibKa0s#179), "Scales this addon's debug console, copy, performance and skin picker windows. Separate from Master scale.". On a load without LibKa0s the stub's `FadeRows`
 answers no rows and nothing fades.
 
 #### The Presets tab (`settings/GeneralPresets.lua`)

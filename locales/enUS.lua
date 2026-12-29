@@ -365,7 +365,6 @@ L["How long a window or display takes to fade in, in seconds. 0 shows it at once
 L["Fade-out duration (s)"] = "Fade-out duration (s)"
 L["How long a window or display takes to fade out, in seconds. 0 hides it at once."] = "How long a window or display takes to fade out, in seconds. 0 hides it at once."
 L["Tool window scale"] = "Tool window scale"
-L["Scales this addon's debug console, copy, export, simulator, performance, icon and skin picker windows. Separate from Master scale."] = "Scales this addon's debug console, copy, export, simulator, performance, icon and skin picker windows. Separate from Master scale."
 L["Reset this profile to the addon's defaults? Everything you have configured or added in it is discarded — your other profiles are not affected."] = "Reset this profile to the addon's defaults? Everything you have configured or added in it is discarded — your other profiles are not affected."
 L["All settings reset to defaults."] = "All settings reset to defaults."
 L["Cannot reset settings — the settings helpers failed to load."] = "Cannot reset settings — the settings helpers failed to load."

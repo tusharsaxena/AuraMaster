@@ -2928,11 +2928,12 @@ Total.
 - picker: after a /reload with the window up, Not now leaves the containers locked
 - picker: every close prints the unlock hint once
 
-### test_fade.lua (16)
+### test_fade.lua (17)
 
 - fade: General draws the Window tab after Dispel colors and before Skin
 - fade: the Window tab's three fade rows write general.fade, fadeIn and fadeOut, on, 0.2 s and 0.2 s
 - window tab: Tool window scale is the fourth row, 0.5 to 2, default 1
+- window tab: Tool window scale's tooltip names this addon's own tool windows and Master scale
 - window tab: a new Tool window scale reaches the open debug console at once
 - fade: the library reads this profile's Window settings, and the sliders gray while the fade is off
 - fade: the General page's Defaults puts the Window rows back
@@ -3358,7 +3359,7 @@ Total.
 | test_presets_preview.lua | 20 |
 | test_presets_seed.lua | 8 |
 | test_presetpicker.lua | 53 |
-| test_fade.lua | 16 |
+| test_fade.lua | 17 |
 | test_presetpicker_titlebar.lua | 12 |
 | test_presetpicker_selected.lua | 3 |
 | test_presetpicker_loading.lua | 7 |
@@ -3383,4 +3384,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2737** |
+| **Total** | **2738** |

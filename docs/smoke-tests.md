@@ -33,7 +33,7 @@ check's number is not reused. Checks with no recorded pass, and checks new or co
 | DEGRADED-1 to DEGRADED-2 | Library-absent install | The launcher libraries missing; test mode without LibKa0s |
 | LOC-1 to LOC-2 | Non-English client | Spell names from the client, adding a spell by its localized name |
 | PRESETS-1 to PRESETS-54 | Presets | Each client: a new profile's Simple seed at the real screen size, the first-run preset picker before the skin picker (Escape, Not now, Empty), each preset in each style, Apply in Replace and Add, Stop preview, leaving the tab, closing the panel, a `/reload`, a profile switch and combat mid-preview, `/am preset` and its confirm, another Ka0s addon's skin picker, the cost of a swap, an existing profile after schema v19; the owner's round 1: the side stacks growing up, the corner group's place, the call-outs' look and place, the picker on the skin picker's spot with the call-outs clear of it, the side stacks' lower base, opened unlocked, its lock and test buttons, Apply locking, Not now putting the lock back; the owner's round 2: the call-outs' glow, the focus stack of its own and its clearance from the far stack, Player debuffs lined up with the focus column, the Presets tab on the General page; the owner's round 3: the right-hand cluster lined up, Player debuffs attached to Player buffs, equal bar widths, debuff bars colored by dispel type over a 50% background, the numbered names, the unlock hint in chat; the owner's round 4: the player stack nearer the center, the target cluster mirroring it, the call-outs at the picker's top, the picker once per account for existing players and never twice for a new one; the owner's round 5: every pick unlocking and turning test mode on, Empty previewing an empty screen; the SmokeTest baseline (Advanced), an icon row's side follower; the picker's footer on the library's (LibKa0s#89); the picker's title marks, settings and close (LibKa0s#86); the owner's 2026-11-23 restack: the towers' new order and colors in the preview, a fresh Advanced and Intermediate, bars 240 on every screen, an existing profile after schema v23 on each client; the picker keeping its gear under the companion rule (standard v2.119.0); its dropdown's selected preset reading apart in every skin (standard v2.120.0); a preset's icon rows without time text, fresh and after schema v25 |
-| FADE-1 to FADE-13 | Window fade (LibKa0s#98) | The General > Window tab and its three rows; the preset picker fading in and out, a reversal by a double toggle, 0 s and the fade off; a container fading in on the stand-up and hiding at once on the stand-down, at its own opacity; the library's own windows following the setting; test mode fading its placeholders in and ending at once, and held across a stand-down to fade in with the stand-up; Tool window scale, the tab's fourth row, and the default a composed row's tooltip says |
+| FADE-1 to FADE-14 | Window fade (LibKa0s#98) | The General > Window tab and its three rows; the preset picker fading in and out, a reversal by a double toggle, 0 s and the fade off; a container fading in on the stand-up and hiding at once on the stand-down, at its own opacity; the library's own windows following the setting; test mode fading its placeholders in and ending at once, and held across a stand-down to fade in with the stand-up; Tool window scale, the tab's fourth row, the default a composed row's tooltip says, and the windows Tool window scale's tooltip names |
 | FOREVER-1 to FOREVER-16 | WoW Forever | Each check names its client: the AddOns list and a clean load on Forever, the default skin per client, a rank-1 aura in a buff container, Forever's own spell lists, each Blizzard token and flag row measured on Forever, the gate on an empty category, hiding the Blizzard buff and debuff frames, weapon enchants, a typed cast id rewritten, the Retail regression, and the test-mode placeholders naming Forever's own spells |
 
 ## Before you start
@@ -4064,6 +4064,12 @@ Window → Fade-in duration ("Default: 0.2 seconds.") and, on a container drawn 
 Background opacity ("Default: 100%."). Each tooltip gives the default once, and before any "Needs ..." line.
 Fail: no default, the default twice, or a Lua error. Result: pass (owner-marked 2026-12-29)
 
+**FADE-14. Tool window scale names this addon's windows (R2-AM, LibKa0s#179). Client: Retail, then WoW Forever.**
+Settings → General → Window → hover **Tool window scale** → "Scales this addon's debug console, copy, performance
+and skin picker windows. Separate from Master scale.", then "Default: 1." Open each: `/am debug`, the console's
+**Copy**, `/am perf` and `/am skin`. Fail: an export, simulator or icon window named, one of the four missing, or
+a Lua error. Result:
+
 ## Pending sign-off
 
 On 2026-10-10 the owner marked every check in this
@@ -4325,6 +4331,10 @@ build. Its `Result:` line is empty until the owner runs it.
 Open from the LibKa0s v1.148.0 re-vendor (2026-12-28; `docs/revendor/2026-12-28-v1.148.0/`, RV-AM of
 Ka0sAddonsCommonTasks `docs/2026-12-28-ISSUE_BATCH/`): FADE-12, Tool window scale, and FADE-13, the default a
 composed row's tooltip says. Their `Result:` lines are empty until the owner runs them.
+
+Open from the LibKa0s v1.149.0 re-vendor (2026-12-29; `docs/revendor/2026-12-29-v1.149.0/`, R2-AM of
+Ka0sAddonsCommonTasks `docs/2026-12-29-ISSUE_BATCH_2/`): FADE-14, the windows Tool window scale's tooltip names. Its
+`Result:` line is empty until the owner runs it.
 
 On 2026-12-16 and 2026-12-17 the owner marked these open checks passed, each recorded on its `Result:`
 line as `pass (owner-marked <date>)`: DIAG-23, LAYOUT-40, FILT-68, STYLE-33, TEXT-39 and FADE-1 to
