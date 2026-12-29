@@ -4056,13 +4056,13 @@ before. No container changes size, nor does the preset picker (`/am preset`). Fo
 stays put. Set the row back to 1 → every open one returns to its size. At scale 2, on the smallest screen you
 use, the console's title bar and close mark can still be reached; drag it, `/reload`, open it → it is on screen.
 Fail: a window that jumps, one that opens somewhere else or off screen, a close mark out of reach, or a Lua
-error. Result:
+error. Result: pass (owner-marked 2026-12-29)
 
 **FADE-13. A composed row's tooltip says its default (RV-AM, LibKa0s#168). Client: Retail, then WoW Forever.**
 Hover three rows the library composes: General → Master controls → Master scale ("Default: 1."), General →
 Window → Fade-in duration ("Default: 0.2 seconds.") and, on a container drawn as bars, Containers → Bars →
 Background opacity ("Default: 100%."). Each tooltip gives the default once, and before any "Needs ..." line.
-Fail: no default, the default twice, or a Lua error. Result:
+Fail: no default, the default twice, or a Lua error. Result: pass (owner-marked 2026-12-29)
 
 ## Pending sign-off
 
