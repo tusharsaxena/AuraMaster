@@ -21,7 +21,7 @@ otherwise (`docs/profiles.md`).
 | `locked` | bool | `true` | Lock frame; unlocked shows the drag handles and an outline; live auras keep drawing |
 | `hideBlizzardBuffs` | bool | `false` | Reparent `BuffFrame` away (out of combat) |
 | `hideBlizzardDebuffs` | bool | `false` | Reparent `DebuffFrame` away (out of combat) |
-| `general` | map | `{ fade = true, fadeIn = 0.2, fadeOut = 0.2 }` | General → Window (LibKa0s#98): whether this addon's windows and displays fade, and the fade-in and fade-out times in seconds (0 to 1, 0 = at once). Read by the library's fader at every show and hide (`NS.RegisterFade`). Additive: no schema step |
+| `general` | map | `{ fade = true, fadeIn = 0.2, fadeOut = 0.2, toolScale = 1 }` | General → Window (LibKa0s#98): whether this addon's windows and displays fade, and the fade-in and fade-out times in seconds (0 to 1, 0 = at once). Read by the library's fader at every show and hide (`NS.RegisterFade`). `toolScale` (LibKa0s#167) is Tool window scale, the size of the library's own windows for this addon (0.5 to 2), read through the same source. Additive: no schema step |
 | `categorySpells` | map | `{}` | `[categoryKey] = { [spellId] = true (added) \| false (removed) }`, layered over the client's starter lists (`defaults/Categories_Retail.lua` or `defaults/Categories_Forever.lua`) and shared by every container (schema v2) and edited on General → Spell categories. Written whole through the `categorySpells` carve-out |
 | `dispelColors` | map | the palette below | One color per dispel type (`Magic`, `Curse`, `Disease`, `Poison`, `Bleed`; no `None` since schema v5, feedback #7) for a bar's fill or background colored by dispel type (an icon's dispel border keeps Blizzard's own colors); shared by every container (schema v2) and edited on General → Dispel colors |
 | `enchantSlots` | map | `{ mainHand = true, offHand = true, ranged = true }` | Which weapon slots the `weaponEnchants` category draws (schema v3, B3); shared by every container, like `categorySpells`. A container showing enchants with every slot off falls back to all three |
@@ -270,7 +270,7 @@ and its one writer (the library's `P.Save`, behind `/am perf finish`) are named 
 
 ## Settings schema, registries and named non-setting state
 
-`NS.Schema` holds **323** rows (as measured on 2026-12-15) across seven pages: General 31 (its Window tab's three `general.*` fade rows, its Dispel colors tab's five, its
+`NS.Schema` holds **324** rows (as measured on 2026-12-28) across seven pages: General 32 (its Window tab's three `general.*` fade rows and `general.toolScale`, its Dispel colors tab's five, its
 Spell categories tab's three `enchantSlots` rows, its Skin tab's eight `skin.*` rows and the preset picker's two skipRender
 latches, `presets.pickerSeen` and `global.presets.pickerSeen`, among them), Containers 5 (`N-1`, batch 7 — split
 out of General's own tab), Filters 57, Layout 41 (the Label tab's eleven among them, batch 8 and B9 LJ-1; batch 9's Side row replaced by batch 11's two anchor-point rows),

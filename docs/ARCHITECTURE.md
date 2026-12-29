@@ -91,7 +91,7 @@ order, the presets and the per-client feature table (clients-§4): `docs/module-
 
 ## Settings Schema
 
-`NS.Schema` holds **323** rows (as measured on 2026-12-15) across seven pages (General 31, Containers 5, Filters 57, Layout 41,
+`NS.Schema` holds **324** rows (as measured on 2026-12-28) across seven pages (General 32, Containers 5, Filters 57, Layout 41,
 Bars 89, Icons 50, Text 50), plus one runtime row per user category. It drives the panel,
 `/am list|get|set|reset` and the resets through one write seam, `NS.SetByPath`.
 

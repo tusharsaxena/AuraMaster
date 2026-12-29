@@ -16,7 +16,8 @@
 -- flip of 2026-11-20 (SD-SK-AM).
 --
 -- FF-2 (LibKa0s#98, the window fade) adds the General > Window tab's three rows, general.fade,
--- general.fadeIn and general.fadeOut, with their profile defaults (on, 0.2, 0.2).
+-- general.fadeIn and general.fadeOut, with their profile defaults (on, 0.2, 0.2). RV-AM (LibKa0s#167)
+-- adds the tab's fourth, general.toolScale (default 1).
 --
 -- Not a suite (tests/run.lua does not list it): data the pin suite dofiles.
 return {
@@ -325,6 +326,7 @@ return {
     [[row general.fade type=bool default=true min=nil max=nil step=nil values=- session=false]],
     [[row general.fadeIn type=number default=0.2 min=0 max=1 step=0.05 values=- session=false]],
     [[row general.fadeOut type=number default=0.2 min=0 max=1 step=0.05 values=- session=false]],
+    [[row general.toolScale type=number default=1 min=0.5 max=2 step=0.05 values=- session=false]],
     [[row global.minimap.shown type=bool default=true min=nil max=nil step=nil values=- session=false]],
     [[row global.presets.pickerSeen type=bool default=false min=nil max=nil step=nil values=- session=false]],
     [[row hideBlizzardBuffs type=bool default=false min=nil max=nil step=nil values=- session=false]],
@@ -374,6 +376,7 @@ return {
     [[default profile.general.fade=true]],
     [[default profile.general.fadeIn=0.2]],
     [[default profile.general.fadeOut=0.2]],
+    [[default profile.general.toolScale=1]],
     [[default profile.hideBlizzardBuffs=false]],
     [[default profile.hideBlizzardDebuffs=false]],
     [[default profile.locked=true]],

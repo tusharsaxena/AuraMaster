@@ -30,7 +30,8 @@ NS.RejectedEvents = setmetatable(NS.RejectedEvents or {}, {
 -- THE WINDOW FADE (LibKa0s#98; LibKa0s-Widgets-1.0's WidgetsFade minor 1). Every window and HUD
 -- display this addon shows or hides itself goes through these three, so the library's fader animates
 -- it with this profile's General > Window settings (`general.fade`, `general.fadeIn`,
--- `general.fadeOut`), read at every show and hide. Above the Core branch: the fade is the Widgets
+-- `general.fadeOut`), read at every show and hide; the same table answers Tool window scale,
+-- `general.toolScale` (LibKa0s#167), for the library's own windows. Above the Core branch: the fade is the Widgets
 -- major's, so both arms publish it. Without Widgets (a degraded install) a show is a Show and a hide a
 -- Hide, as before. A toggle reads NS.FadeShown, the LOGICAL state: false from the moment a fade-out
 -- starts, though the frame stays on screen until it ends.
