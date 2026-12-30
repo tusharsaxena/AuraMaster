@@ -2374,7 +2374,7 @@ Total.
 - general → spell categories: Restore sits above the Add line and clears that category's edits and no other's (B2)
 - general → spell categories: Restore sits on the Category dropdown's line, to its right (feedback #3)
 
-### test_save_boxes.lua (31)
+### test_save_boxes.lua (32)
 
 - save boxes: Name: typing, leaving, closing and a redraw store nothing and keep the text
 - save boxes: Name: Enter and the Save button store the text, green through the redraw that follows
@@ -2407,6 +2407,7 @@ Total.
 - save boxes: New category's name: an add box, which holds unsaved text until it makes the category and is then empty
 - save boxes: New category's name: a refused name stays unsaved; Escape and a profile switch empty the box
 - save boxes: every EditBox the settings files make is a save box, but the read-only Preview
+- save boxes: the older smoke steps for the two category boxes describe the boxes drawn now
 
 ### test_pages_general_spells_page.lua (4)
 
@@ -3365,7 +3366,7 @@ Total.
 | test_skin_picker.lua | 29 |
 | test_glyphs.lua | 1 |
 | test_pages_general_categories.lua | 32 |
-| test_save_boxes.lua | 31 |
+| test_save_boxes.lua | 32 |
 | test_pages_general_spells_page.lua | 4 |
 | test_pages_containers.lua | 35 |
 | test_pages_filters.lua | 40 |
@@ -3420,4 +3421,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2770** |
+| **Total** | **2771** |

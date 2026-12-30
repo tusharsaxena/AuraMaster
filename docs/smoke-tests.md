@@ -1228,10 +1228,12 @@ anything."; Restore afterward. Result: pass (owner-marked 2026-10-10)
 
 **FILT-31. Make a category.** FILT-31 to FILT-39 run in order, on a player-buff bar container and a
 target-debuff container. General → **Spell categories** → under **Make a new category**, type
-`Cooldowns I watch`, leave **Aura type** on *Buffs*, click **Create category** → the dropdown jumps to
+`Cooldowns I watch`, leave **Aura type** on *Buffs*, click **Add** inside the box → the dropdown jumps to
 **[Buffs] Cooldowns I watch (yours)**, `[Buffs]` in muted green and `(yours)` in muted gold; a line
 under the rename box and in chat says it was created, empty, and where to set it to Show or Hide. The
-list is empty, and there is no Restore button on the picker's line. Result: pass (owner-marked 2026-10-10)
+list is empty, and there is no Restore button on the picker's line. (Amended by SB-REV, 2026-12-31: the
+**Add** button inside the name box replaced a *Create category* button beside it. The result below was
+given for that button; FILT-69 checks this one.) Result: pass (owner-marked 2026-10-10)
 
 **FILT-32. It is a real category everywhere.** Filters → Categories on the buff container → the Spell
 Categories grid holds **Cooldowns I watch (yours)** with **Hide** lit (a new category starts hidden
@@ -1266,8 +1268,11 @@ settings on the same tab → gone. Again, then Profiles → switch profile → c
 General → Master controls and back keeps it. Result: pass (owner-marked 2026-10-10)
 
 **FILT-37. An empty or duplicate name.** Clear the rename box, Enter → a line saying a category needs
-a name, and the box snaps back to the stored name. Create a second category with a name you already
-used → both are kept, the line says so, and the dropdown shows two entries reading the same. Result: pass (owner-marked 2026-10-10)
+a name, and the box stays empty, not saved; **Escape** puts the stored name back. Create a second
+category with a name you already used → both are kept, the line says so, and the dropdown shows two
+entries reading the same. (Amended by SB-REV, 2026-12-31: the refused text stays, where the stored name
+was put back at once before. The result below was given for that; FILT-70 checks the refusal now.)
+Result: pass (owner-marked 2026-10-10)
 
 **FILT-38. Delete it.** Pick the second category, **Delete this category…** → the confirmation names it
 and says the spell list goes, every container in every profile forgets whether it showed or hid it,
@@ -4387,9 +4392,9 @@ PRESETS-52, PLR-1 to PLR-11 and IRR-1 to IRR-10.
 
 Open from the save boxes (SB-AM of Ka0sAddonsCommonTasks `docs/2026-12-31-SAVE_BOXES/`,
 `docs/revendor/2026-12-31-v1.151.0/`): PANEL-30, the text rows the library draws, and FILT-69 and FILT-70, the
-two category name boxes. Their `Result:` lines are empty until the owner runs them. FILT-31's **Create
-category** button is now the **Add** button inside the name box, which FILT-69 checks; its other steps and its
-recorded result stand.
+two category name boxes. Their `Result:` lines are empty until the owner runs them. FILT-31 and
+FILT-37 are amended for the new boxes, and their recorded results are for the boxes before: FILT-69 and
+FILT-70 check what changed.
 
 ## Help glyph (2026-11-27)
 

@@ -7,7 +7,8 @@
 -- itself and hands to O.SaveBox (settings/GeneralUserCategories.lua).
 
 local T = _G.AM_TEST
-local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
+local test, assertEqual, assertTrue, assertFalse, assertNil =
+    T.test, T.assertEqual, T.assertTrue, T.assertFalse, T.assertNil
 local fresh = dofile("tests/fresh_env.lua")
 local pages = dofile("tests/page_helpers.lua")
 local bench = dofile("tests/save_box_bench.lua")
@@ -336,4 +337,20 @@ test("save boxes: every EditBox the settings files make is a save box, but the r
     assertTrue(files > 10, "the settings files were read")
     assertEqual(made, 3, "Rename, New category's name and the Text page's Preview")
     assertEqual(saved, 2)
+end)
+
+test("save boxes: the older smoke steps for the two category boxes describe the boxes drawn now", function()
+    -- red under: FILT-31 clicking a button that is gone, or FILT-37 passing on the stored name put back
+    local f = assert(io.open("docs/smoke-tests.md", "r"))
+    local body = f:read("*a"):gsub("\r", "")
+    f:close()
+    local function step(id)
+        local text = body:match("%*%*" .. id:gsub("%-", "%%-") .. "%. .-\n\n")
+        return (assert(text, "no " .. id):gsub("%s+", " "))
+    end
+    local create, empty = step("FILT-31"), step("FILT-37")
+    assertNil(create:find("click **Create category**", 1, true), "the Create category button is gone")
+    assertTrue(create:find("**Add**", 1, true) ~= nil, "the button inside the box makes the category")
+    assertNil(empty:find("the box snaps back", 1, true), "a refused name stays in the box")
+    assertTrue(empty:find("the box stays empty, not saved", 1, true) ~= nil)
 end)
