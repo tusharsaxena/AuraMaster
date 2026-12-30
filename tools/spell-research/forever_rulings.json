@@ -2083,6 +2083,10 @@
     "reason": "rank 2 of Dash, DRUID Feral Combat SkillLineAbility, self speed aura (31)",
     "ruling": "accept"
   },
+  "offensiveCDs:10060": {
+    "reason": "Power Infusion belongs in Support: the owner moved 10060 there on 2026-09-25 (decisions.json, move|support|PRIEST|power infusion|10060#10060#move, sheet R0034), and it already ships there on Forever (support:10060)",
+    "ruling": "reject"
+  },
   "offensiveCDs:11129": {
     "reason": "Combustion, MAGE Fire talent (Talent + SkillLineAbility), the charge-holding Combustion buff on self, 3 min recast",
     "ruling": "accept"
