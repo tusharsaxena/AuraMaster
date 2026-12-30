@@ -154,6 +154,15 @@ local function confirmFirst(path, value)
     return true
 end
 
+--- A text row's save asked for a redraw (a rename re-lists every picker, a template moves the
+--- controls around it): run it now, inside the save. The library's save box allows for a redraw during
+--- a save and shows its two green seconds on the box drawn in place of the one saved; a redraw a frame
+--- later releases that box with nothing carried over, so *Saved* flashed for one frame.
+local function redrawTextRow(path)
+    local row = NS.FindSchemaRow(path)
+    if row and row.dialogControl == "EditBox" then NS.FlushPanelRefresh() end
+end
+
 local descriptor = {
     parentTitle   = PARENT_TITLE,
     mainPanelName = "AuraMasterMainPanel",
@@ -166,16 +175,20 @@ local descriptor = {
 
     get          = panelRead,
     -- A refusal that carries its row's own reason (the Text template's parser) is printed, the same
-    -- two lines `/am set` prints: the panel's EditBox re-reads the stored value on refresh, so the
-    -- reason is the only trace of why the typed one did not stick. A bare refusal stays silent, as it
-    -- always has. A row's confirmWrite may hand the write to a popup instead (confirmFirst).
+    -- two lines `/am set` prints. A bare refusal stays silent, as it always has. A row's confirmWrite
+    -- may hand the write to a popup instead (confirmFirst).
+    -- IT ANSWERS WHETHER THE VALUE WAS STORED, for a text row's save box (options-ui-§36): a refused
+    -- text stays in the box, not saved. Without an answer the library compares the stored value before
+    -- and after, and reads a name made unique back to the one already stored as refused.
     set          = function(path, value)
-        if confirmFirst(path, value) then return end
+        if confirmFirst(path, value) then return false end
         local ok, err, why = NS.SetByPath(path, value)
         if not ok and why then
             print(err)
             print("  " .. why)
         end
+        if ok then redrawTextRow(path) end
+        return ok and true or false
     end,
     -- THE PANEL'S ONE RESET SEAM, and therefore where the minimap veto lives (above).
     applyDefault = function(row)
@@ -458,13 +471,19 @@ end
 -- which rows exist — is run on the NEXT frame, so the render never releases the widget whose
 -- callback is still on the stack. Coalesced: ten requests in one frame are one refresh.
 local refreshQueued = false
+
+--- Run a refresh already asked for now; nothing without one. For a save box, whose save is the one
+--- callback the library lets a redraw release its own widget from (redrawTextRow above).
+function NS.FlushPanelRefresh()
+    if not refreshQueued then return end
+    refreshQueued = false
+    Helpers.RefreshAllPanels()
+end
+
 function NS.RequestPanelRefresh()
     if refreshQueued then return end
     refreshQueued = true
-    C_Timer.After(0, function()
-        refreshQueued = false
-        Helpers.RefreshAllPanels()
-    end)
+    C_Timer.After(0, NS.FlushPanelRefresh)
 end
 
 -- The registry changed (a container created, deleted, renamed, copied onto): every banner lists

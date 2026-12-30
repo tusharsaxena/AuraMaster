@@ -16,7 +16,7 @@ check's number is not reused. Checks with no recorded pass, and checks new or co
 |---|---|---|
 | INSTALL-1 to INSTALL-12 | Install, load and upgrade | First login, the starter containers, `/reload`, SavedVariables from older builds, and the release build's clean load on each client |
 | SLASH-1 to SLASH-11 | Slash commands | `/am` and `/auramaster`, help, unknown verbs, the container verbs, the schema CLI and `/am redraw` |
-| PANEL-1 to PANEL-29 | Settings panel and launcher | The tree, landing page, General page, the Containers band and rail, the Blizzard-frame switches, the minimap button and broker |
+| PANEL-1 to PANEL-30 | Settings panel and launcher | The tree, landing page, General page, the Containers band and rail, the Blizzard-frame switches, the minimap button and broker, the text rows' save boxes |
 | PROFILE-1 to PROFILE-13 | Profiles | The Profiles page, the `/am profile` verb, and what a profile holds |
 | STATE-1 to STATE-5 | Master switch | Enable and disable, visibility, the inert disabled addon |
 | COMBAT-1 to COMBAT-8 | Combat and restrictions | Deferred changes, the settings lock, resets in combat, Mythic+ keys, the settings confirmations refused in combat |
@@ -390,6 +390,23 @@ picker, the Justify note over the offsets); and a Filters tab showing an orange 
 under the last warning, a row gap where it was 10 px). Fail: a note touching its control, a gap
 visibly twice the row gap, or a Lua error.
 Result: owner reported pass (2026-12-25)
+
+**PANEL-30. The text rows are save boxes (SB-AM, LibKa0s v1.151.0). Client: Retail, then WoW Forever.**
+With two containers, open Containers → General: **Name** reads the name with a plain edge, a check mark
+and **Saved**. Type another name → orange edge, lit **Save**, and the picker and drag handle still read
+the old one. Click elsewhere, click another rail entry and back, close and open the window → still
+there, still orange. Pick the other container → its own name, not orange; pick the first again → your
+text, orange. **Escape** → the stored name. Type again and press **Enter** → the picker follows, and the
+box shows a green edge and **Saved** for two seconds although the page is drawn again, then the plain
+edge. Rename it back with the **Save** button. Empty the box and save → it stays empty and orange;
+Escape. The same steps on Layout → Position and growth → **Frame name** (Attach to *Named frame*) and on
+a Text container's **Custom template**, where a template with a token that does not exist (`$nope$`) is
+refused with the reason in chat and stays in the box, orange. Last, type in **Name** without saving, then
+switch the profile on the Profiles page and back → the box reads the stored name, not orange, and the
+container keeps its name in both profiles; type again and `/reload` → it is gone. Fail: text stored or lost
+by clicking away, text shown on another container or carried into another profile, an edge and a word that
+disagree, or a Lua error.
+Result:
 
 ## Profiles
 
@@ -4345,6 +4362,10 @@ on each client, as passed, each recorded on its `Result:` line as `owner reporte
 INSTALL-12 (Retail and WoW Forever), PANEL-29, CONT-31 to CONT-37, CONT-39, SKIN-4, SKIN-33, SKIN-34,
 PRESETS-7, PRESETS-8, PRESETS-16, PRESETS-23, PRESETS-25, PRESETS-30, PRESETS-35, PRESETS-44,
 PRESETS-52, PLR-1 to PLR-11 and IRR-1 to IRR-10.
+
+Open from the save boxes (SB-AM of Ka0sAddonsCommonTasks `docs/2026-12-31-SAVE_BOXES/`,
+`docs/revendor/2026-12-31-v1.151.0/`): PANEL-30, the text rows the library draws. Its `Result:` line is empty until
+the owner runs it.
 
 ## Help glyph (2026-11-27)
 

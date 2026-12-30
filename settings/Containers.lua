@@ -59,7 +59,11 @@ local ROWS = {
     {
         path = "container.name", page = PAGE, group = GROUP, subgroup = S_SHOWS, type = "string", dialogControl = "EditBox",
         maxLetters = 40, label = L["Name"],
-        desc = L["What this container is called in the picker, on its drag handle and in /am containers. Press Enter to apply."],
+        -- Unsaved text is kept for the container it was typed for (options-ui-§36). The library reads
+        -- that off the path's parent table, and `container` alone resolves to nothing here, so the row
+        -- names it. The container's own table, not its id: another profile reuses the ids.
+        draftKey = function() return (NS.ActiveContainer()) end,
+        desc = L["What this container is called in the picker, on its drag handle and in /am containers. Press Enter or click Save to apply."],
         validate = function(v) return type(v) == "string" and v:match("%S") ~= nil end,
         -- Every write — the panel, `/am set`, Rename — stores the trimmed name made unique
         -- case-insensitively, so `/am select|delete <name>` can never match two containers.

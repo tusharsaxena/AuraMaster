@@ -2374,6 +2374,29 @@ Total.
 - general → spell categories: Restore sits above the Add line and clears that category's edits and no other's (B2)
 - general → spell categories: Restore sits on the Category dropdown's line, to its right (feedback #3)
 
+### test_save_boxes.lua (20)
+
+- save boxes: Name: typing, leaving, closing and a redraw store nothing and keep the text
+- save boxes: Name: Enter and the Save button store the text, green through the redraw that follows
+- save boxes: Name: Escape puts the stored text back and lets go of the keys
+- save boxes: Name: unsaved text stays with its subject, and is there when that one is picked again
+- save boxes: Name: a profile switch drops the unsaved text, there and back
+- save boxes: Name: in combat a save is refused and the text stays
+- save boxes: Frame name: typing, leaving, closing and a redraw store nothing and keep the text
+- save boxes: Frame name: Enter and the Save button store the text, green through the redraw that follows
+- save boxes: Frame name: Escape puts the stored text back and lets go of the keys
+- save boxes: Frame name: unsaved text stays with its subject, and is there when that one is picked again
+- save boxes: Frame name: a profile switch drops the unsaved text, there and back
+- save boxes: Frame name: in combat a save is refused and the text stays
+- save boxes: Custom template: typing, leaving, closing and a redraw store nothing and keep the text
+- save boxes: Custom template: Enter and the Save button store the text, green through the redraw that follows
+- save boxes: Custom template: Escape puts the stored text back and lets go of the keys
+- save boxes: Custom template: unsaved text stays with its subject, and is there when that one is picked again
+- save boxes: Custom template: a profile switch drops the unsaved text, there and back
+- save boxes: Custom template: in combat a save is refused and the text stays
+- save boxes: Name: an empty name is refused and stays unsaved; a taken one is stored made unique
+- save boxes: Custom template: a template the parser refuses stays in the box, with the reason in chat
+
 ### test_pages_general_spells_page.lua (4)
 
 - claim index: FC.ClaimIndex answers what FC.ClaimingCategories answers, for every id of both aura types
@@ -3331,6 +3354,7 @@ Total.
 | test_skin_picker.lua | 29 |
 | test_glyphs.lua | 1 |
 | test_pages_general_categories.lua | 32 |
+| test_save_boxes.lua | 20 |
 | test_pages_general_spells_page.lua | 4 |
 | test_pages_containers.lua | 35 |
 | test_pages_filters.lua | 40 |
@@ -3385,4 +3409,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2739** |
+| **Total** | **2759** |

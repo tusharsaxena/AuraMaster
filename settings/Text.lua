@@ -132,7 +132,7 @@ NS.RegisterSchemaRows({
       label = L["Height (px)"], desc = L["The height of one line. Center stacks a line of several fields in rows, and the box grows to fit them. Grayed out while Size to fit is on: the height then follows the content, and this value is used only if it cannot be measured."] },
     { path = P .. "template", page = PAGE, group = G_GENERAL, subgroup = L["Text template"], type = "string",
       dialogControl = "EditBox", maxLetters = C.TEXT_TEMPLATE_MAX, wide = true, label = L["Custom template"],
-      desc = L["What each line says, built from the tokens listed below. Press Enter to apply."],
+      desc = L["What each line says, built from the tokens listed below. Press Enter or click Save to apply."],
       validate = TT.Validate, onChange = structural },
     { path = P .. "justifyH", page = PAGE, group = G_GENERAL, subgroup = S_PLACEMENT, type = "string",
       values = NS.Choices(C.TEXT_JUSTIFY_H, C.JUSTIFY_LABELS), label = L["Justify"],
