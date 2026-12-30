@@ -155,9 +155,9 @@ local function confirmFirst(path, value)
 end
 
 --- A text row's save asked for a redraw (a rename re-lists every picker, a template moves the
---- controls around it): run it now, inside the save. The library's save box allows for a redraw during
---- a save and shows its two green seconds on the box drawn in place of the one saved; a redraw a frame
---- later releases that box with nothing carried over, so *Saved* flashed for one frame.
+--- controls around it): run it now, inside the save, so the box is drawn again once and not a frame
+--- after its text turned green. The green two seconds no longer depend on it: from OptionsSaveBox
+--- minor 2 (LibKa0s v1.151.1) they reach a box drawn later too.
 local function redrawTextRow(path)
     local row = NS.FindSchemaRow(path)
     if row and row.dialogControl == "EditBox" then NS.FlushPanelRefresh() end
@@ -191,9 +191,11 @@ local descriptor = {
         return ok and true or false
     end,
     -- THE PANEL'S ONE RESET SEAM, and therefore where the minimap veto lives (above).
+    -- It answers false for a row it left alone (LibKa0s v1.151.1), so a page's Defaults keeps the
+    -- unsaved text of a row it does not reset: the container's Name, whose row is `noReset`.
     applyDefault = function(row)
-        if vetoedFromPanelReset(row) then return end
-        NS.ApplyDefault(row)
+        if vetoedFromPanelReset(row) then return false end
+        return (NS.ApplyDefault(row))
     end,
     allRows      = function() return NS.Schema end,
     rowsForPage  = function(pageKey, filter) return NS.SchemaForPage(pageKey, filter) end,
@@ -364,7 +366,7 @@ if not lib then
         "KeepProbe",
         -- A kept body's own objects and later fill (LibKa0s v1.139.0, OptionsTabbed minor 6).
         "KeepOwn", "KeepDefer",
-        -- The save box (LibKa0s v1.151.0, OptionsSaveBox minor 1): no library, so no box made, no
+        -- The save box (LibKa0s v1.151.0, OptionsSaveBox): no library, so no box made, no
         -- state to read and no unsaved text to drop.
         "SaveBox", "SaveBoxState", "DropSaveDrafts",
     }) do

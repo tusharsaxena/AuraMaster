@@ -65,8 +65,8 @@ local function rerender()
 end
 
 --- Re-render now, for a save box's own save: the library lets a redraw release the box it is saving
---- from, and shows the two green seconds on the one drawn in its place. A frame later they would be
---- lost (settings/OptionsSetup.lua's NS.FlushPanelRefresh).
+--- from, and shows the two green seconds on the one drawn in its place, so the page is drawn again once
+--- and not a frame after the box turned green (settings/OptionsSetup.lua's NS.FlushPanelRefresh).
 local function redraw()
     rerender()
     if NS.FlushPanelRefresh then NS.FlushPanelRefresh() end

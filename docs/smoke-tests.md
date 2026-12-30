@@ -391,7 +391,7 @@ under the last warning, a row gap where it was 10 px). Fail: a note touching its
 visibly twice the row gap, or a Lua error.
 Result: owner reported pass (2026-12-25)
 
-**PANEL-30. The text rows are save boxes (SB-AM, LibKa0s v1.151.0). Client: Retail, then WoW Forever.**
+**PANEL-30. The text rows are save boxes (SB-AM, LibKa0s v1.151.1). Client: Retail, then WoW Forever.**
 With two containers, open Containers → General: **Name** reads the name with a plain edge, a check mark
 and **Saved**. Type another name → orange edge, lit **Save**, and the picker and drag handle still read
 the old one. Click elsewhere, click another rail entry and back, close and open the window → still
@@ -401,7 +401,10 @@ box shows a green edge and **Saved** for two seconds although the page is drawn 
 edge. Rename it back with the **Save** button. Empty the box and save → it stays empty and orange;
 Escape. The same steps on Layout → Position and growth → **Frame name** (Attach to *Named frame*) and on
 a Text container's **Custom template**, where a template with a token that does not exist (`$nope$`) is
-refused with the reason in chat and stays in the box, orange. Last, type in **Name** without saving, then
+refused with the reason in chat and stays in the box, orange. On Containers → General, type another name
+in **Name** without saving and press the page's **Defaults** → your text is still there, orange, and the
+container keeps its name; do the same with **Frame name** on Layout → that text is gone, as Defaults
+resets that row (choose *Named frame* again to see the box). Last, type in **Name** without saving, then
 switch the profile on the Profiles page and back → the box reads the stored name, not orange, and the
 container keeps its name in both profiles; type again and `/reload` → it is gone. Fail: text stored or lost
 by clicking away, text shown on another container or carried into another profile, an edge and a word that
@@ -4391,7 +4394,7 @@ PRESETS-7, PRESETS-8, PRESETS-16, PRESETS-23, PRESETS-25, PRESETS-30, PRESETS-35
 PRESETS-52, PLR-1 to PLR-11 and IRR-1 to IRR-10.
 
 Open from the save boxes (SB-AM of Ka0sAddonsCommonTasks `docs/2026-12-31-SAVE_BOXES/`,
-`docs/revendor/2026-12-31-v1.151.0/`): PANEL-30, the text rows the library draws, and FILT-69 and FILT-70, the
+`docs/revendor/2026-12-31-v1.151.0/` and `2026-12-31-v1.151.1/`): PANEL-30, the text rows the library draws, and FILT-69 and FILT-70, the
 two category name boxes. Their `Result:` lines are empty until the owner runs them. FILT-31 and
 FILT-37 are amended for the new boxes, and their recorded results are for the boxes before: FILT-69 and
 FILT-70 check what changed.

@@ -219,6 +219,37 @@ test("save boxes: Name: an empty name is refused and stays unsaved; a taken one 
     end)
 end)
 
+test("save boxes: Defaults keeps unsaved text in Name, which it never resets, and drops it in a box it does reset", function()
+    onBench(function(e)
+        local name, frame = BOXES[1], BOXES[2]
+        name.setup(e)
+        frame.setup(e)
+        name.open(e, 1)
+        e.B.type(e.box(name.label), name.new)
+        e.m.__subcategories.Containers.defaultsOnClick()
+        e.B.frame()
+        -- red under: the descriptor's applyDefault dropping NS.ApplyDefault's false for a noReset row
+        assertEqual(e.box(name.label):GetText(), name.new); assertEqual(e.state(e.box(name.label)), "unsaved")
+        assertEqual(name.stored(e, 1), name.old)
+
+        frame.open(e, 2)
+        e.B.type(e.box(frame.label), frame.new)
+        frame.open(e, 1)
+        e.B.type(e.box(frame.label), frame.new)
+        e.m.__subcategories.Containers.defaultsOnClick()
+        e.B.frame()
+        e.NS.SetByPath("container.attach.mode", "frame", 1)
+        e.B.frame()
+        frame.open(e, 1)
+        -- red under: applyDefault answering false for a row it wrote
+        assertEqual(e.box(frame.label):GetText(), frame.stored(e, 1))
+        assertTrue(e.state(e.box(frame.label)) ~= "unsaved", "Defaults left the text of a row it reset")
+        frame.open(e, 2)
+        -- red under: a Defaults that drops the text typed for the other container (LibKa0s v1.151.0)
+        assertEqual(e.box(frame.label):GetText(), frame.new); assertEqual(e.state(e.box(frame.label)), "unsaved")
+    end)
+end)
+
 test("save boxes: Custom template: a template the parser refuses stays in the box, with the reason in chat", function()
     onBench(function(e)
         local row = BOXES[3]

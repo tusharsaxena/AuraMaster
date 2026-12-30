@@ -2374,7 +2374,7 @@ Total.
 - general → spell categories: Restore sits above the Add line and clears that category's edits and no other's (B2)
 - general → spell categories: Restore sits on the Category dropdown's line, to its right (feedback #3)
 
-### test_save_boxes.lua (32)
+### test_save_boxes.lua (33)
 
 - save boxes: Name: typing, leaving, closing and a redraw store nothing and keep the text
 - save boxes: Name: Enter and the Save button store the text, green through the redraw that follows
@@ -2401,6 +2401,7 @@ Total.
 - save boxes: Rename this category: a profile switch drops the unsaved text, there and back
 - save boxes: Rename this category: in combat a save is refused and the text stays
 - save boxes: Name: an empty name is refused and stays unsaved; a taken one is stored made unique
+- save boxes: Defaults keeps unsaved text in Name, which it never resets, and drops it in a box it does reset
 - save boxes: Custom template: a template the parser refuses stays in the box, with the reason in chat
 - save boxes: Rename this category: a name with nothing left in it is refused, said on the page, and stays unsaved
 - save boxes: Rename this category: a name the store tidies back to its own is saved
@@ -3093,7 +3094,7 @@ Total.
 
 - prose: no authored file carries a British spelling from localization-§5's published list
 - prose: the gate carries localization-§5's two lists whole, and nothing of its own
-- prose: the exclusions this repository declared suppressed 23 of 323 tracked authored file(s), by: docs/spell-research/ [skipDirs in tests/prose_waivers.lua] (23): docs/spell-research/2026-09-20/ANALYSIS.md, docs/spell-research/2026-09-20/DIFF.md, docs/spell-research/2026-09-20/SOURCES.md, and 20 more (list bounded)
+- prose: the exclusions this repository declared suppressed 27 of 327 tracked authored file(s), by: docs/spell-research/ [skipDirs in tests/prose_waivers.lua] (27): docs/spell-research/2026-09-20/ANALYSIS.md, docs/spell-research/2026-09-20/DIFF.md, docs/spell-research/2026-09-20/SOURCES.md, and 24 more (list bounded)
 - prose: no path this repository narrows the gate by is loaded by a TOC
 - prose: every path this repository narrows the gate by is one .pkgmeta keeps out of the zip
 - prose self-test: the carve-out suppresses the named generated folder, and only it
@@ -3366,7 +3367,7 @@ Total.
 | test_skin_picker.lua | 29 |
 | test_glyphs.lua | 1 |
 | test_pages_general_categories.lua | 32 |
-| test_save_boxes.lua | 32 |
+| test_save_boxes.lua | 33 |
 | test_pages_general_spells_page.lua | 4 |
 | test_pages_containers.lua | 35 |
 | test_pages_filters.lua | 40 |
@@ -3421,4 +3422,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2771** |
+| **Total** | **2772** |

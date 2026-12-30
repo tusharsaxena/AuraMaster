@@ -70,20 +70,22 @@ layout after it; the earlier names are noted where a row moved.
 - **Structural rows re-render the panel.** Changing a container's unit, aura type or style, or its
   attach mode, calls `NS.RequestPanelRefresh` (next frame, coalesced), because the set of rows other
   pages offer changes with it. Every `CONTAINERS_CHANGED` does the same.
-- **Text rows are save boxes** (options-ui-§36, LibKa0s v1.151.0). Name, Frame name and Custom template
+- **Text rows are save boxes** (options-ui-§36, LibKa0s v1.151.1). Name, Frame name and Custom template
   store on Enter or the **Save** button inside the box, never on leaving it, and always show whether the
   text is stored: an orange edge and a lit **Save** while it is not, a green edge for two seconds after a
   save, then a check mark and **Saved**. Escape puts the stored text back. The library draws all of it;
-  three things are this addon's:
+  four things are this addon's:
   - *Unsaved text stays with its container.* The library keeps it by the settings table the row's path
     sits in, which is that container's own `attach` or `text` section. `container.name` has no such
     table to read, so its row names the container's table with `draftKey` (`settings/Containers.lua`).
     `/reload` ends unsaved text, and so does a profile switch, copy or reset (`docs/profiles.md`).
+  - *Defaults drops the unsaved text of the rows it resets, and no other.* The descriptor's `applyDefault`
+    answers false for a row it leaves alone, so text typed in Name, which is never reset, stays.
   - *A refusal is told apart.* The descriptor's `set` answers whether the value was stored, so a refused
     template stays in the box, not saved, with the parser's reason in chat.
   - *The redraw a save asks for runs inside the save* (`redrawTextRow`, `NS.FlushPanelRefresh`,
-    `settings/OptionsSetup.lua`): a rename and a template both redraw the page, and a redraw a frame
-    later would release the box and end its green two seconds after one frame.
+    `settings/OptionsSetup.lua`): a rename and a template both redraw the page, and this way it is
+    drawn again once, not a frame after the box turned green.
 - **In combat a page is locked, by the library alone** (LibKa0s v1.46.1, options-ui-§2, §13). A page
   shown in combat, or open when combat starts, is covered whole, its bands and tab strip included,
   by a gray "Settings are locked during combat." cover and is not rendered; writes, Defaults,
