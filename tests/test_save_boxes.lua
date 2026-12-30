@@ -132,7 +132,8 @@ for _, row in ipairs(BOXES) do
     test("save boxes: " .. row.name .. ": Enter and the Save button store the text, green through the redraw that follows", function()
         -- red under: the redraw left for the next frame, which releases the box and its green seconds
         on(function(e, box)
-            for i, act in ipairs({ function(w) e.B.press(w, "Enter") end, e.B.click }) do
+            local function enter(w) e.B.press(w, "Enter") end
+            for i, act in ipairs({ enter, e.B.click }) do
                 local value = i == 1 and row.new or row.old
                 e.B.type(box(), value)
                 act(box())
