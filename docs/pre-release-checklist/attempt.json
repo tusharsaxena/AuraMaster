@@ -13,8 +13,8 @@
       "recommendation": "Fix it. One small shared helper, two call sites and a test.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -29,8 +29,8 @@
       "recommendation": "Fix it. It is small and closes a MUST.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -45,8 +45,8 @@
       "recommendation": "Track the eleven now, which only edits the Disposition column. Split Schema.lua in this release if there is room; otherwise track it with them.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended: Track the eleven now, which only edits the Disposition column. Split Schema.lua in this release if there is room; otherwise track it with them.",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -61,24 +61,8 @@
       "recommendation": "Fix it. It is a move with no code change.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
-      "applied": false
-    },
-    {
-      "id": "AM-54",
-      "asked_by": "audit",
-      "apply_in": "fixes",
-      "kind": "code",
-      "question": "Correct two stale facts in the docs: the LibKa0s tag in DEPENDENCIES.md and the General row count in docs/settings-panel.md (AM-54, documentation-§7 and §5, MUST, Low; plan step 2.1)?",
-      "evidence": "DEPENDENCIES.md:115",
-      "before": "DEPENDENCIES.md checks for v1.145.0 while CLAUDE.md vendors v1.150.0. docs/settings-panel.md:152 says General has 31 rows; it has 32.",
-      "after": "DEPENDENCIES.md no longer types a tag, and the heading says 32.",
-      "recommendation": "Fix it.",
-      "changes_files": true,
-      "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -93,8 +77,8 @@
       "recommendation": "Adopt all 12. Documentation only.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended: Adopt all 12. Documentation only.",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -109,8 +93,8 @@
       "recommendation": "Build it. One row and one check in a pass that already runs when combat starts and ends.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -125,8 +109,8 @@
       "recommendation": "Keep it. The lines are alike and are read as one block.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, keep it",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -141,8 +125,8 @@
       "recommendation": "Fix. One change in one place and a test.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -157,8 +141,8 @@
       "recommendation": "Fix. These are the shared library's own words.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -173,8 +157,8 @@
       "recommendation": "Fix.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -189,8 +173,8 @@
       "recommendation": "Fix.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -205,8 +189,8 @@
       "recommendation": "Fix. The saved setting keeps its name.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -221,8 +205,8 @@
       "recommendation": "Fix.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -237,8 +221,8 @@
       "recommendation": "Fix.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -253,8 +237,8 @@
       "recommendation": "Fix. The saved settings keep their names.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -269,8 +253,8 @@
       "recommendation": "Report it, once for all.",
       "changes_files": false,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended: Report it, once for all.",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -285,8 +269,8 @@
       "recommendation": "Yes, reject: a Traveler ability outside the covered classes, filed under ALL. There are no Traveler rows in the 2026-09-24 combat logs, so this rests on the build data.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -301,8 +285,8 @@
       "recommendation": "Yes, reject: a Traveler ability outside the covered classes. The rogue Sprint already ships. There are no Traveler rows in the 2026-09-24 combat logs, so this rests on the build data.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -317,8 +301,8 @@
       "recommendation": "Yes, reject: a talent effect filed under ALL, not a class ability a player would track; its link to the Traveler is inferred from the ids around it. There are no Traveler rows in the 2026-09-24 combat logs, so this rests on the build data.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -333,8 +317,8 @@
       "recommendation": "Yes, reject: a passive proc of the Traveler. The owner has rejected procs of this kind (Felfire Haste). There are no Traveler rows in the 2026-09-24 combat logs, so this rests on the build data.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -349,8 +333,8 @@
       "recommendation": "Yes, reject: a short attack ability of the Traveler, not a stance. There are no Traveler rows in the 2026-09-24 combat logs, so this rests on the build data.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -365,8 +349,8 @@
       "recommendation": "Yes, reject: a copy of 360022, which already ships and covers the normal classes. Accept it only if you want Dracthyr Travelers covered too.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -381,8 +365,8 @@
       "recommendation": "Yes, reject: an always-on passive, which the Racials list leaves out, as in the earlier racial passive rulings.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -397,8 +381,8 @@
       "recommendation": "Yes, reject: an ability of the Traveler's kit, not one of the covered classes. It is a real stun, so accept it if you want Traveler CC shown. There are no Traveler rows in the 2026-09-24 combat logs, so this rests on the build data.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -413,8 +397,8 @@
       "recommendation": "Yes, reject: your ruling of 2026-11-14 excludes runes, and Improved Barkskin was rejected on the same ground. The normal 22842 already ships. No Forever combat logs exist.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -429,8 +413,8 @@
       "recommendation": "Yes, reject: it looks like an NPC or unused copy, like 21791 and 25817, which were rejected. The four real ranks already ship in Raid cooldowns. No Forever combat logs exist.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -445,8 +429,8 @@
       "recommendation": "Yes, reject: it looks like an NPC or unused copy, like 21791 and 25817, which were rejected. The four real ranks already ship in Raid cooldowns. No Forever combat logs exist.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -461,8 +445,8 @@
       "recommendation": "Yes, reject: a heal channel is not a stance, and it looks like an NPC or unused copy, like 21791 and 25817, which were rejected. The four real ranks already ship in Raid cooldowns. No Forever combat logs exist.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -477,8 +461,8 @@
       "recommendation": "Yes. It repeats on every visibility pass and nobody reads the result.",
       "changes_files": true,
       "blocks_release": true,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -493,8 +477,8 @@
       "recommendation": "Yes. The cost is small, but the rule has no smaller size, and the console already does this work.",
       "changes_files": true,
       "blocks_release": true,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -509,8 +493,8 @@
       "recommendation": "Yes. \"My container vanished\" is the likeliest report, and today neither the log nor the report can answer it. The 2026-09-29 ruling stays: the swap events themselves are not traced, only what they changed.",
       "changes_files": true,
       "blocks_release": true,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -525,8 +509,8 @@
       "recommendation": "Yes. It is written at login, before logging can be on, so it goes through the queue that holds such lines.",
       "changes_files": true,
       "blocks_release": true,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -541,8 +525,8 @@
       "recommendation": "Yes. Every other engine call in this file already logs its error once; this one drops it, and the enchant is simply missing.",
       "changes_files": true,
       "blocks_release": true,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -557,8 +541,8 @@
       "recommendation": "Yes. Replace deletes first, so a failure half-way is the worst thing this flow can do, and it leaves no trace.",
       "changes_files": true,
       "blocks_release": true,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -573,8 +557,8 @@
       "recommendation": "Yes. The word is wrong as well as unhelpful: a plain color is not a secret, and a reader would look for a taint problem that is not there.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -589,8 +573,8 @@
       "recommendation": "Yes. The two causes need different answers, and today both read as missing.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -605,8 +589,8 @@
       "recommendation": "Yes. Those settings are the first to suspect when a container hides, and the report leaves them out.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -621,8 +605,8 @@
       "recommendation": "Yes. Each is rare, and each looks like nothing happened.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -637,8 +621,8 @@
       "recommendation": "Yes. A copied log then shows what the player tried. The library already does this for its own commands.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -653,8 +637,8 @@
       "recommendation": "Yes. The first one explains containers that changed overnight. The line per container inside a migration step stays as it is, by the note in docs/debug.md.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -669,8 +653,8 @@
       "recommendation": "Yes. The summary already says it, and trying four presets in the picker pushes a hundred lines through the console.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -685,8 +669,8 @@
       "recommendation": "Yes. The queue holds 32 lines, so the newest steps, the ones worth reading, are lost today.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -701,8 +685,8 @@
       "recommendation": "Yes. The steps are how the work is spread over frames, not something a reader asks about.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -717,8 +701,8 @@
       "recommendation": "Yes. The next check looks for that heading.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -733,8 +717,8 @@
       "recommendation": "Yes, report it. It is the library's to fix, and it does not hold this release.",
       "changes_files": false,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -749,8 +733,8 @@
       "recommendation": "Yes, report it. It is the library's to fix, and it does not hold this release.",
       "changes_files": false,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -765,8 +749,8 @@
       "recommendation": "Yes, report it. It is the library's to fix, and it does not hold this release.",
       "changes_files": false,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -781,8 +765,8 @@
       "recommendation": "Yes, report it. It is the library's to fix, and it does not hold this release.",
       "changes_files": false,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -797,8 +781,8 @@
       "recommendation": "Leave it. Our blink could look different from the real one, and the color, the part a player picks, already shows.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "leave",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -813,8 +797,40 @@
       "recommendation": "Leave it. It adds hover handling to frames that today only stop the hover from reaching the world, and Tooltips in combat could still not be shown, because test mode ends in combat.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "leave",
+      "date": "2026-12-31",
+      "applied": false
+    },
+    {
+      "id": "DEAD:core/Constants.lua:C.FONT_MONO_NAME",
+      "asked_by": "docs",
+      "apply_in": "fixes",
+      "kind": "code",
+      "question": "Remove the constant C.FONT_MONO_NAME, which nothing in the addon or its tests reads?",
+      "evidence": "core/Constants.lua:23",
+      "before": "C.FONT_MONO_NAME = \"JetBrains Mono\" is defined and never read; C.FONT_MONO, the line above it, is the one in use.",
+      "after": "The line is gone. Nothing changes in game.",
+      "recommendation": "Remove it.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": "yes, as recommended: Remove it.",
+      "date": "2026-12-31",
+      "applied": false
+    },
+    {
+      "id": "DOCS:generated:docs/test-cases.md",
+      "asked_by": "docs",
+      "apply_in": "docs",
+      "kind": "docs",
+      "question": "Regenerate docs/test-cases.md, whose one stale line counts the files the prose check skips?",
+      "evidence": "docs/test-cases.md:3060",
+      "before": "The line says 19 of 305 files are skipped. The case list and the pass count are right.",
+      "after": "The line matches the tree when it is regenerated (23 of 317 today). The number moves again with each new record under docs/spell-research or docs.",
+      "recommendation": "Regenerate it with lua tests/run.lua --list, after the seed answers are carried out.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": "yes, as recommended: Regenerate it with lua tests/run.lua --list, after the seed answers are carried out.",
+      "date": "2026-12-31",
       "applied": false
     }
   ],
