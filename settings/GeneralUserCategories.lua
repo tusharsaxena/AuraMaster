@@ -64,6 +64,14 @@ local function rerender()
     if NS.RequestPanelRefresh then NS.RequestPanelRefresh() end
 end
 
+--- Re-render now, for a save box's own save: the library lets a redraw release the box it is saving
+--- from, and shows the two green seconds on the one drawn in its place. A frame later they would be
+--- lost (settings/OptionsSetup.lua's NS.FlushPanelRefresh).
+local function redraw()
+    rerender()
+    if NS.FlushPanelRefresh then NS.FlushPanelRefresh() end
+end
+
 --- The profile the panel is looking at, for the answer line's stamp. `"?"` before there is a store
 --- (the headless harness, and every render before ADDON_LOADED), which is one state and never two
 --- different profiles wearing one name.
@@ -135,7 +143,7 @@ end
 --     "Aura Master cannot read 1 of this profile's saved categories..."
 --     [ Forget unreadable categories… ]
 --     ---- Make a new category ------------------------------------------------
---     [ New category's name _____ ]     [ Create category ]
+--     [ New category's name _______________________ [Add] ]
 --     [ Aura type v ]
 --     ---- Spells in this category -------------------------------------------
 --
@@ -148,16 +156,16 @@ end
 --     is being edited -- the same subject as the dropdown it follows. Below the list it would be
 --     off-screen behind sixty spell entries on exactly the categories a player edits most.
 --   * RENAME IS THE NAME BOX ITSELF, not a name box plus a Rename button. The box is the category's
---     name: it shows the stored one, and committing it (Enter, or the box's own accept) stores it.
---     A button beside it would be a second way to do the one thing the box already does. It is
---     LABELED with the act rather than the noun, and the create form is put under a heading of its
---     own, because two Enter-committing name boxes a row apart are two boxes to type in the wrong
---     one of -- renderManage says how the two are told apart and why that is enough.
+--     name: it shows the stored one, and saving it (Enter, or the Save button inside the box,
+--     options-ui-§36) stores it. It is LABELED with the act rather than the noun, and the create form
+--     is put under a heading of its own, because two name boxes a row apart are two boxes to type in
+--     the wrong one of -- renderManage says how the two are told apart and why that is enough.
 --   * DELETE IS A BUTTON ON THE NAME'S OWN LINE, in the right half, exactly where the picker line
 --     above puts Restore -- so the two destructive-ish acts of this tab sit in one column, and
 --     neither is reachable without first picking the category it acts on.
---   * CREATE IS TWO CONTROLS AND A BUTTON, in reading order: what it is called, what it holds, make
---     it. The aura type is HERE and only here, because it is fixed at creation (the ledger: the
+--   * CREATE IS TWO CONTROLS: what it is called, in a box whose own Add button makes it (an add box,
+--     options-ui-§36, which is why the Create category button that stood beside it is gone), and what
+--     it holds. The aura type is HERE and only here, because it is fixed at creation (the ledger: the
 --     compiler groups by aura type and every container's stored Show/Hide is keyed by category key,
 --     so letting the type move would silently carry a category between two grids and orphan that
 --     state). A control that could only ever be set once would read as a control that is broken.
@@ -179,14 +187,9 @@ end
 -- future slash path both hit the same refusal the drawing rule is derived from. This tab never
 -- decides the rule; it reads it off `Cat.IsUserCategory` and lets the acts answer.
 
--- The create form's state. Session, like `spellCategory`: it means nothing outside an open panel,
--- and it is carried across renders so a rerender (adding a spell, switching category) does not
--- throw away half-typed text.
-local newName, newType = "", "HELPFUL"
-
--- Forward declaration: the new-category name box commits with Enter, and the Create button is the
--- same act. Declared here so one definition serves both rather than the box growing a copy of it.
-local doCreate
+-- The create form's aura type. Session, like `spellCategory`: it means nothing outside an open panel,
+-- and it is carried across renders. The name being typed is the library's to keep (newNameCell).
+local newType = "HELPFUL"
 
 --- The category set changed, so every container's compiled plan may have: a category added or
 --- removed changes what `categorizedUnion` is the complement of, and a deleted one takes a whole
@@ -199,37 +202,55 @@ local function reapplyAll()
     end
 end
 
+--- What the player called category `key`, as stored now: the definition is found again on each ask,
+--- because a rename's sync tears it down and builds another.
+local function storedName(key)
+    return Cat.LabelOf(Cat.Find("HELPFUL", key) or Cat.Find("HARMFUL", key))
+end
+
+--- Rename category `key`, answering whether it was: a refusal says why and leaves the text in the box,
+--- not saved.
+local function rename(key, text)
+    local was = storedName(key)
+    local ok, why = Cat.RenameUserCategory(key, text)
+    if ok then
+        -- THE OLD NAME, SAID OUT LOUD, IS THE WHOLE OF THE UNDO. A rename is recoverable by typing the
+        -- previous name back and by nothing else, so the previous name has to still be somewhere the
+        -- player can read it -- and the box itself no longer holds it.
+        say(L["Renamed '%s' to '%s'. To undo it, type '%s' back into the box."]
+            :format(was, storedName(key), was))
+    else
+        say(why)
+    end
+    redraw()
+    return ok and true or false
+end
+
 --- The picked category's name box: the rename, for a category the player made.
 ---
---- ON ENTER, NOT ON EVERY KEYSTROKE. A rename per keystroke would write a record (and re-run the
---- sync, and rebuild every schema row) for every character typed, and would store "H" on the way to
---- "Healing done". The box is redrawn from the STORE on the refresh that follows, so a refused or
---- empty name visibly snaps back to the stored one rather than leaving the box lying.
+--- A SAVE BOX (options-ui-§36): Enter or the Save button inside it renames, never a keystroke, which
+--- would write a record (and re-run the sync, and rebuild every schema row) for every character typed
+--- and store "H" on the way to "Healing done". Unsaved text is kept for THIS category, by its key, so
+--- picking another in the dropdown never shows it there; a profile change drops it
+--- (core/AuraMaster.lua). An empty name is refused and stays in the box, not saved.
 local function nameCell(def)
-    return { make = function(_, parent, rel)
+    return { make = function(ctx, parent, rel)
+        local key = def.key
         local box = NS.AceGUI:Create("EditBox")
         NS.SkinPaintAce(box)   -- this owner's skin (core/SkinSetup.lua)
         box:SetLabel(L["Rename this category"])
-        box:SetText(Cat.LabelOf(def))
         box:SetMaxLetters(Cat.USER_NAME_MAX)
         box:SetRelativeWidth(rel or 0.5)
-        box:SetCallback("OnEnterPressed", function(_, _, text)
-            local was = Cat.LabelOf(def)
-            local ok, why = Cat.RenameUserCategory(def.key, text)
-            if not ok then
-                say(why)
-            else
-                -- THE OLD NAME, SAID OUT LOUD, IS THE WHOLE OF THE UNDO. A rename is recoverable by
-                -- typing the previous name back and by nothing else, so the previous name has to
-                -- still be somewhere the player can read it -- and the box itself no longer holds
-                -- it, because it is redrawn from the store.
-                say(L["Renamed '%s' to '%s'. To undo it, type '%s' back into the box."]
-                    :format(was, Cat.SanitizeUserName(text) or text, was))
-            end
-            rerender()
-        end)
+        local opts = {
+            draftKey = "rename category " .. key,
+            stored = function() return storedName(key) end,
+            onSave = function(text) return rename(key, text) end,
+        }
+        local function sync() H.SaveBox(box, opts) end
+        sync()
+        ctx.refreshers[#ctx.refreshers + 1] = sync
         H.AttachTooltip(box, L["Rename this category"],
-            L["What this category is called, in the lists and on every container's Filters tab. Press Enter to rename it. Renaming keeps everything else: its spells, and each container's Show or Hide for it."])
+            L["What this category is called, in the lists and on every container's Filters tab. Press Enter or click Save to rename it. Renaming keeps everything else: its spells, and each container's Show or Hide for it."])
         parent:AddChild(box)
         return box
     end }
@@ -378,28 +399,6 @@ local function renderBroken(ctx)
     end } })
 end
 
---- The new category's name box. Typing is remembered across renders (`newName`), and Enter creates,
---- so the form can be completed without reaching for the mouse.
-local function newNameCell()
-    return { make = function(_, parent, rel)
-        local box = NS.AceGUI:Create("EditBox")
-        NS.SkinPaintAce(box)   -- this owner's skin (core/SkinSetup.lua)
-        box:SetLabel(L["New category's name"])
-        box:SetText(newName)
-        box:SetMaxLetters(Cat.USER_NAME_MAX)
-        box:SetRelativeWidth(rel or 0.5)
-        box:SetCallback("OnTextChanged", function(_, _, text) newName = text end)
-        box:SetCallback("OnEnterPressed", function(_, _, text)
-            newName = text
-            doCreate()
-        end)
-        H.AttachTooltip(box, L["New category's name"],
-            L["A name for a category of your own. Two categories may share a name — each keeps its own spells — but a name you can tell apart in a dropdown is easier to live with."])
-        parent:AddChild(box)
-        return box
-    end }
-end
-
 --- The new category's aura type. Reads `C.AURA_TYPE_LABELS`, the same two words the dropdown's
 --- markers and every container's own Aura type row use, in `C.AURA_TYPES` order.
 local function newTypeCell()
@@ -422,25 +421,27 @@ local function newTypeCell()
     end }
 end
 
---- Create the category the form describes, then select it: a category made and not shown would
---- leave the player to find it in a dropdown of fourteen.
-function doCreate()
-    local key, why = Cat.CreateUserCategory(newName, newType)
+--- Create the category the form describes, called `name`, then select it: a category made and not
+--- shown would leave the player to find it in a dropdown of fourteen. Answers whether it was made: a
+--- refusal leaves the name in the box, not saved.
+local function create(name)
+    local key, why = Cat.CreateUserCategory(name, newType)
     if not key then
         say(why)
-        return rerender()
+        redraw()
+        return false
     end
     -- THE SANITIZED NAME, NEVER THE RAW BOX TEXT. `Cat.SanitizeUserName` strips `|` precisely because
     -- the client reads it as the escape character, and the create has just succeeded, so a clean
     -- name is guaranteed. Formatting the box's own text instead would hand a `|c` or a `|T` typed
     -- into the box straight to the chat frame and to this panel's own line.
-    local clean = Cat.SanitizeUserName(newName) or newName
+    local clean = Cat.SanitizeUserName(name) or name
     -- THE SELECTION MOVES FIRST, and the answer line's stamp is why it is written here rather than
     -- below: `say` stamps the line with whatever category is selected, and a line about a category
     -- just made has to be stamped with THAT one or the very next draw drops it as a line about
-    -- something else. The box is still cleared after the branch below, which reads it.
+    -- something else.
     spellCategory = key
-    if Cat.UserCategoryNameTaken(NS.db.profile, newName, key) then
+    if Cat.UserCategoryNameTaken(NS.db.profile, name, key) then
         -- INFORMS, DOES NOT REFUSE (the ledger): the key is identity, so two categories with one
         -- name are two categories. The line is for the player who typed the same name twice by
         -- accident and would otherwise wonder which of the two the dropdown is showing them.
@@ -448,24 +449,27 @@ function doCreate()
     else
         say(L["Created '%s', empty. Add spells to it below, then set it to Show or Hide on each container's Filters > Categories tab."]:format(clean))
     end
-    newName = ""
     reapplyAll()
-    rerender()
+    redraw()
+    return true
 end
 
---- The Create button. Cell-filling in the left half of a line of its own, under the two controls it
---- reads, because it acts on both of them.
-local function createCell()
-    return { make = function(_, parent)
-        local btn = NS.AceGUI:Create("Button")
-        NS.SkinPaintAce(btn)   -- this owner's skin (core/SkinSetup.lua)
-        btn:SetText(L["Create category"])
-        btn:SetRelativeWidth(H.BUTTON_PAIR_REL)
-        btn:SetCallback("OnClick", doCreate)
-        H.AttachTooltip(btn, L["Create category"],
-            L["Makes a category of your own, empty. Fill it from the list below, then set it to Show or Hide on each container's Filters > Categories tab like any other category."])
-        parent:AddChild(btn)
-        return btn
+--- The new category's name: an ADD BOX (options-ui-§36). There is no stored name to compare with, so a
+--- typed one stays in it, not saved, until Enter or the Add button inside the box makes the category;
+--- the box is empty again after. The draft key keeps the text through a redraw. Alone on its line, so
+--- it takes the whole width, as the picker does when nothing shares its line (owner, 2026-09-22).
+local function newNameCell()
+    return { wide = true, make = function(_, parent)
+        local box = NS.AceGUI:Create("EditBox")
+        NS.SkinPaintAce(box)   -- this owner's skin (core/SkinSetup.lua)
+        box:SetLabel(L["New category's name"])
+        box:SetMaxLetters(Cat.USER_NAME_MAX)
+        box:SetFullWidth(true)
+        H.SaveBox(box, { add = true, draftKey = "new category", word = L["Add"], onSave = create })
+        H.AttachTooltip(box, L["New category's name"],
+            L["Type a name and press Enter, or click Add, to make a category of your own, empty and of the Aura type below. Fill it from the list under it, then set it to Show or Hide on each container's Filters > Categories tab like any other category. Two categories may share a name — each keeps its own spells — but a name you can tell apart in a dropdown is easier to live with."])
+        parent:AddChild(box)
+        return box
     end }
 end
 
@@ -508,15 +512,14 @@ end
 --- written above `notice`.
 ---
 --- THE CREATE FORM SITS UNDER ITS OWN HEADING, and finding #4 is why. "Rename this category" and the
---- create form's name box are two Enter-committing edit boxes a row apart; the rename takes effect
+--- create form's name box are two save boxes a row apart; the rename takes effect
 --- at once and has no undo but retyping the old name. Three things now tell them apart, and none of
 --- them is a color or an icon: they are under DIFFERENT HEADINGS, so the block the player is reading
 --- says which act they are in; their labels name ACTS rather than the noun they share ("Rename this
 --- category" against "New category's name", where the old "Name" and "New category" differed by one
---- word); and only one of them is ever pre-filled -- the rename box is redrawn from the store on
---- every render, so it always holds the live name, while the create box holds an empty string until
---- the player types. A rename that does go through now says the OLD name back (`nameCell`), which is
---- the only undo a rename has.
+--- word); and only one of them is ever pre-filled -- the rename box shows the stored name, while the
+--- create box is empty until the player types. A rename that does go through says the OLD name back
+--- (`rename`), which is the only undo a rename has.
 local function renderManage(ctx, def)
     settleNotice(def)
     -- Directly under the picker, under no heading, and only for a category the player made: a
@@ -527,18 +530,12 @@ local function renderManage(ctx, def)
     if notice then H.TextRow(ctx, notice) end
     renderBroken(ctx)
     H.Section(ctx, L["Make a new category"], { gapAbove = true })
-    -- NAME AND CREATE ON ONE LINE, AURA TYPE UNDER THEM (owner, from the live panel, 2026-09-22).
-    -- It pairs the box with the button that consumes it, the way Rename pairs with Delete above,
-    -- and it leaves Aura type on its own line where a dropdown reads as a setting rather than as
-    -- the second half of a form.
-    --
-    -- IT DOES PUT THE SUBMIT ABOVE AN INPUT, which is the one thing to know about this order: a
-    -- player who reads strictly top to bottom meets Create before Aura type. That is survivable
-    -- because the type has a value from the moment the block draws -- it defaults to Buffs and
-    -- cannot be empty -- so pressing Create without having looked at it creates a buff category
-    -- rather than failing. The name is the only field that can be empty, and it is the one on the
-    -- button's own line.
-    H.RenderGrid(ctx, { newNameCell(), createCell() })
+    -- THE NAME ON ITS OWN LINE, AURA TYPE UNDER IT (owner, from the live panel, 2026-09-22; the
+    -- Create button that shared the name's line is inside the box since the save box, options-ui-§36).
+    -- Aura type keeps a line of its own, where a dropdown reads as a setting rather than as the second
+    -- half of a form. The Add button is above it, which is survivable because the type has a value
+    -- from the moment the block draws -- it defaults to Buffs -- and the name's tooltip says it is read.
+    H.RenderGrid(ctx, { newNameCell() })
     H.RenderGrid(ctx, { newTypeCell() })
 end
 

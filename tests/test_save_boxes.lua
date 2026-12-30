@@ -3,7 +3,8 @@
 -- Every case drives the real page, on screen, through tests/save_box_bench.lua, whose edit boxes behave as
 -- the client's. Three are the library's own rows; what is this addon's in them is that unsaved text stays
 -- with its container, that a refusal is told apart, and that the redraw a save asks for keeps the green
--- seconds.
+-- seconds. The other two, General -> Spell categories' rename and new-category boxes, this addon makes
+-- itself and hands to O.SaveBox (settings/GeneralUserCategories.lua).
 
 local T = _G.AM_TEST
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
@@ -41,6 +42,15 @@ local function openContainer(e, id, section, tab)
     if tab and e.NS.Helpers.__pageCtx[key].activeTab ~= tab then e.P.tab(key, tab) end
 end
 
+--- Open General's Spell categories tab on category `key` (the first one when nil).
+local function openCategories(e, key)
+    e.NS.GeneralSpells.Select(key)
+    e.NS.Helpers.RefreshAllPanels()
+    e.show("General")
+    local tab = e.NS.L["Spell categories"]
+    if e.NS.Helpers.__pageCtx.general.activeTab ~= tab then e.P.tab("general", tab) end
+end
+
 -- Each box of one subject of several: `setup` once, `open(e, n)` shows it for subject 1 or 2, `stored(e, n)`
 -- what is saved there, and two values it accepts.
 local BOXES = {
@@ -74,6 +84,15 @@ local BOXES = {
         end,
         open = function(e, n) openContainer(e, n, "Text") end,
         stored = function(e, n) return e.NS.Database.FindContainer(n).text.template end,
+    },
+    {
+        name = "Rename this category", label = "Rename this category", old = "Affixes", new = "Boss debuffs",
+        setup = function(e)
+            local Cat = e.NS.Categories
+            e.keys = { Cat.CreateUserCategory("Affixes", "HELPFUL"), Cat.CreateUserCategory("Other", "HARMFUL") }
+        end,
+        open = function(e, n) openCategories(e, e.keys[n]) end,
+        stored = function(e, n) return e.NS.db.profile.userCategories[e.keys[n]].name end,
     },
 }
 
@@ -211,4 +230,109 @@ test("save boxes: Custom template: a template the parser refuses stays in the bo
         assertEqual(e.box(row.label):GetText(), "$bogus$"); assertEqual(e.state(e.box(row.label)), "unsaved")
         assertTrue(table.concat(lines, "\n"):find("Unknown token $bogus$.", 1, true) ~= nil, table.concat(lines, "\n"))
     end)
+end)
+
+test("save boxes: Rename this category: a name with nothing left in it is refused, said on the page, and stays unsaved", function()
+    onBench(function(e)
+        local row = BOXES[4]
+        row.setup(e)
+        row.open(e, 1)
+        for _, text in ipairs({ "", "||" }) do
+            e.B.type(e.box(row.label), text)
+            e.B.press(e.box(row.label), "Enter")
+            e.B.frame()
+            -- red under: the stored name put back over the refused one
+            assertEqual(e.box(row.label):GetText(), text); assertEqual(e.state(e.box(row.label)), "unsaved")
+            assertEqual(row.stored(e, 1), row.old)
+        end
+        local said = {}
+        for _, w in ipairs(e.m.LibStub("AceGUI-3.0").__created) do
+            if not w.__released and w.text == e.NS.L["A category needs a name."] then said[#said + 1] = w end
+        end
+        assertEqual(#said, 1, "the answer line")
+    end)
+end)
+
+test("save boxes: Rename this category: a name the store tidies back to its own is saved", function()
+    onBench(function(e)
+        local row = BOXES[4]
+        row.setup(e)
+        row.open(e, 1)
+        e.B.type(e.box(row.label), "Affix|es")
+        e.B.click(e.box(row.label))
+        -- red under: onSave answering nothing, which reads an unmoved name as refused
+        assertEqual(e.box(row.label):GetText(), "Affixes"); assertEqual(e.state(e.box(row.label)), "justSaved")
+    end)
+end)
+
+test("save boxes: New category's name: an add box, which holds unsaved text until it makes the category and is then empty", function()
+    onBench(function(e)
+        local L, label = e.NS.L, e.NS.L["New category's name"]
+        local function made(name)
+            for _, rec in pairs(e.NS.db.profile.userCategories) do
+                if rec.name == name then return rec end
+            end
+        end
+        openCategories(e)
+        local w = e.box(label)
+        assertEqual(e.state(w), "empty"); assertEqual(e.B.word(w), L["Add"])
+        e.B.type(w, "Affixes")
+        e.B.leave(w)
+        e.NS.RequestPanelRefresh()
+        e.B.frame()
+        -- red under: no draftKey, or a create on leaving the box
+        assertEqual(e.box(label):GetText(), "Affixes"); assertEqual(e.state(e.box(label)), "unsaved")
+        assertEqual(made("Affixes"), nil, "a category was made without Enter or the button")
+
+        for _, dd in ipairs(e.m.LibStub("AceGUI-3.0").__created) do
+            if dd.labelText == L["Aura type"] and not dd.__released then dd:__fire("OnValueChanged", "HARMFUL") end
+        end
+        e.B.click(e.box(label))
+        e.B.frame()
+        assertEqual(made("Affixes").auraType, "HARMFUL", "of the type the form shows")
+        assertEqual(e.box(label):GetText(), ""); assertEqual(e.state(e.box(label)), "justSaved")
+        assertEqual(e.box(L["Rename this category"]):GetText(), "Affixes", "the new category is the one shown")
+        e.B.wait()
+        assertEqual(e.state(e.box(label)), "empty")
+        e.B.type(e.box(label), "Second")
+        e.B.press(e.box(label), "Enter")
+        assertTrue(made("Second") ~= nil, "Enter makes one too")
+    end)
+end)
+
+test("save boxes: New category's name: a refused name stays unsaved; Escape and a profile switch empty the box", function()
+    onBench(function(e)
+        local label = e.NS.L["New category's name"]
+        openCategories(e)
+        e.B.type(e.box(label), "||")
+        e.B.press(e.box(label), "Enter")
+        e.B.frame()
+        assertEqual(e.box(label):GetText(), "||"); assertEqual(e.state(e.box(label)), "unsaved")
+        assertEqual(next(e.NS.db.profile.userCategories or {}), nil, "nothing was made")
+        e.B.press(e.box(label), "Escape")
+        assertEqual(e.box(label):GetText(), ""); assertEqual(e.state(e.box(label)), "empty")
+        e.B.type(e.box(label), "Affixes")
+        e.NS.db:SetProfile("Raid")
+        e.B.frame()
+        assertEqual(e.box(label):GetText(), "", "typed under the profile that is gone")
+    end)
+end)
+
+test("save boxes: every EditBox the settings files make is a save box, but the read-only Preview", function()
+    -- red under: a new hand-made box whose OnEnterPressed the addon sets itself (anti-pattern #151)
+    local made, saved, files = 0, 0, 0
+    for _, path in ipairs(T.loadedAddonFiles) do
+        if path:gsub("\\", "/"):match("^settings/") then
+            files = files + 1
+            local f = assert(io.open((path:gsub("\\", "/")), "r"))
+            local body = f:read("*a")
+            f:close()
+            made = made + select(2, body:gsub('Create%("EditBox"%)', ""))
+            saved = saved + select(2, body:gsub("H%.SaveBox%(", ""))
+            assertEqual(body:find('SetCallback%("OnEnterPressed"'), nil, path .. " sets OnEnterPressed itself")
+        end
+    end
+    assertTrue(files > 10, "the settings files were read")
+    assertEqual(made, 3, "Rename, New category's name and the Text page's Preview")
+    assertEqual(saved, 2)
 end)

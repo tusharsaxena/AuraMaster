@@ -288,9 +288,11 @@ separated things that belong together. What keeps the tab reading as blocks rath
 the gap below — the picker and its two acts are consecutive rows, and **Make a new category** closes
 them off. What it draws:
 
-- **A category the player made:** a **Rename this category** box, pre-filled from the store on every
-  render and committing on Enter (never per keystroke — that would write a record, re-run the sync and
-  rebuild every schema row per character), and **Delete this category…** in the right half of the same
+- **A category the player made:** a **Rename this category** save box (options-ui-§36; `O.SaveBox`),
+  showing the stored name and storing on Enter or its **Save** button (never per keystroke — that would
+  write a record, re-run the sync and rebuild every schema row per character). Unsaved text is kept for
+  that category by its key, so it never shows on another one picked in the dropdown, and a name with
+  nothing left in it is refused and stays in the box. Beside it, **Delete this category…** in the right half of the same
   line, the column Restore sits in above. A rename keeps the key, so the spells and every container's
   Show or Hide survive it, and the answer line says the OLD name back, which is a rename's only undo.
   Delete asks first, through `AURAMASTER_DELETE_CATEGORY`: the confirmation names what is lost — the
@@ -322,10 +324,13 @@ them off. What it draws:
   It deliberately survives a hop to another tab of this page and back: the panel never left the
   screen, and the sentence is still about the category on it.
 
-**Make a new category** — its own heading, and three controls in reading order: **New category's
-name**, **Aura type** and **Create category**. The heading, labels that name acts rather than the noun
+**Make a new category** — its own heading, and two controls: **New category's name**, an add box
+(options-ui-§36, `opts.add`) across the whole line whose own **Add** button, or Enter, makes the
+category and empties the box, and **Aura type** under it, which that act reads. The *Create category*
+button that stood beside the name until LibKa0s v1.151.0 is gone: the button inside the box replaces it.
+The heading, labels that name acts rather than the noun
 the two boxes share, and only the rename box ever being pre-filled are the three things that tell the
-two Enter-committing name boxes apart. The aura type is set here and nowhere else, because it is fixed
+two name boxes apart. The aura type is set here and nowhere else, because it is fixed
 at creation — the compiler groups by aura type and every container's stored Show/Hide is keyed by
 category key, so a type that could move would carry a category between two grids and orphan that
 state. A name is capped at `Cat.USER_NAME_MAX` characters in the box and at the store, is stripped of

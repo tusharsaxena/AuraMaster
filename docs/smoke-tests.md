@@ -22,7 +22,7 @@ check's number is not reused. Checks with no recorded pass, and checks new or co
 | COMBAT-1 to COMBAT-8 | Combat and restrictions | Deferred changes, the settings lock, resets in combat, Mythic+ keys, the settings confirmations refused in combat |
 | DIAG-1 to DIAG-23 | Debug, diagnostics, perf | The debug console, its minimize mark, bulk `[Set]` lines, `/am diagnostics`, `/am perf`, the event trace, resizing the console, its copy window and the perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own lines (a slash refusal, a stand-down edge, the launcher's at-enable line) |
 | CONT-1 to CONT-39 | Containers | Create, duplicate, delete, rename, copy; handles, strips, the close mark and the settings mark, their order and tints, the strip's right-click; test mode (no TEST marker on a locked container, the strip's TEST tag, the docked test-mode strip); unit swaps; empty placeholders; the library's unlock anchor (PS-AM: where the strip sits on every move, the test strip docked on it, the flip off the screen's top, secret geometry); a full container in test mode (`/am test full`) |
-| FILT-1 to FILT-68 | Filters and spell categories | Cast by, the category grids, Overrides, the add-a-spell box, aura ids, your own categories, weapon enchants and their names, the help marks' art, where spell lists apply, the Situations tab, its zones and its Unit type gate |
+| FILT-1 to FILT-70 | Filters and spell categories | Cast by, the category grids, Overrides, the add-a-spell box, aura ids, your own categories, weapon enchants and their names, the help marks' art, where spell lists apply, the Situations tab, its zones and its Unit type gate, the category name save boxes |
 | LAYOUT-1 to LAYOUT-40 | Layout | Anchor modes, attaching, chains, growth, anchor points, seams, the name label, mouse and tooltips, the tooltip position with no cursor choice, the library's frame picker |
 | DRAG-1 to DRAG-21 | Layout | Drag to attach (issue #22): dropping a container on another, the highlight on the target's strip, the side a drop picks, Shift, loops, detaching and its leeway (green hold, snap back, red past it), the growth-conflict popup, combat, a parent holding auras, frame-attached containers, the strip's tooltip, a drop between pulls in a key, a dropped side surviving a growth change, a drag cut short, a before-side drop with the line between the two join dots, the strip edge following the mark, the strip's tooltip through the library's placer, then above the strip, then above the nearest readable container for a secret strip |
 | STYLE-1 to STYLE-33 | Bars and Icons style, fonts | Bars and Icons tabs, the spark, borders, dispel colors, pandemic, the font primer, the pandemic wash in test mode, the Needs tooltip tails |
@@ -1499,6 +1499,28 @@ under the grid on the buffs container. Filters → Situations → *Which units* 
 rows on the target container; *Always your own character or pet.* on the player one), then *Show in*
 over the six zone checkboxes, each heading once. Fail: a heading missing, drawn twice or out of that
 order, a row under the wrong heading, or a Lua error. Result: pass (owner-marked 2026-12-16)
+
+**FILT-69. New category's name is an add box (SB-AM, LibKa0s v1.151.0). Client: Retail, then WoW Forever.**
+General → **Spell categories** → under **Make a new category** the name box takes the whole line, its
+button reads a muted **Add**, and there is no **Create category** button. Type `Affixes` → orange edge,
+lit **Add**. Click elsewhere, click another tab and back, close and open the window → no category is made,
+the name is still there, still orange. **Escape** → empty. Set **Aura type** to *Debuffs*, type `Affixes`
+and press **Enter** → **[Debuffs] Affixes (yours)** is made and selected, and the box is empty with a green
+edge and **Saved** for two seconds, then the muted **Add**. Make another with the **Add** button. Type a
+single `|` and save → *A category needs a name.* on the page and in chat, and the text stays, orange.
+Fail: a category made by clicking away, a made name left in the box, or a Lua error.
+Result:
+
+**FILT-70. Rename this category is a save box (SB-AM, LibKa0s v1.151.0). Client: Retail, then WoW Forever.**
+With two categories of your own, pick the first → **Rename this category** reads its name with a check mark
+and **Saved**. Type another → orange edge, lit **Save**, the dropdown unchanged. Click elsewhere, close and
+open the window → still there, still orange. Pick the other category → its own name, not orange; pick the
+first again → your text, orange. **Escape** → the stored name. Type again and press **Enter** → the dropdown
+follows, the line under it says the old name, and the box shows a green edge and **Saved** for two seconds
+although the page is drawn again. Rename it back with the **Save** button. Empty the box and save → the
+reason on the page and in chat, and the box stays empty and orange. Fail: a rename by clicking away, the
+text on another category, the stored name put back over a refused one, or a Lua error.
+Result:
 
 ## Layout
 
@@ -4364,8 +4386,10 @@ PRESETS-7, PRESETS-8, PRESETS-16, PRESETS-23, PRESETS-25, PRESETS-30, PRESETS-35
 PRESETS-52, PLR-1 to PLR-11 and IRR-1 to IRR-10.
 
 Open from the save boxes (SB-AM of Ka0sAddonsCommonTasks `docs/2026-12-31-SAVE_BOXES/`,
-`docs/revendor/2026-12-31-v1.151.0/`): PANEL-30, the text rows the library draws. Its `Result:` line is empty until
-the owner runs it.
+`docs/revendor/2026-12-31-v1.151.0/`): PANEL-30, the text rows the library draws, and FILT-69 and FILT-70, the
+two category name boxes. Their `Result:` lines are empty until the owner runs them. FILT-31's **Create
+category** button is now the **Add** button inside the name box, which FILT-69 checks; its other steps and its
+recorded result stand.
 
 ## Help glyph (2026-11-27)
 

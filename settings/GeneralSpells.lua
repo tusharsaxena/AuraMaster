@@ -14,7 +14,7 @@ local _, NS = ...
 --                          nothing here at all
 --                       "Created 'Affixes', empty. Add spells to it below..." <- the answer line
 --                       ---- Make a new category ---------------------------------------------
---                       [New category's name][ Create category ]
+--                       [New category's name _______________ [Add] ]
 --                       [ Aura type ▾ ]
 --                       ---- Spells in this category ----------------------------------------
 --                       [Add a spell ____________________________][ Add ]

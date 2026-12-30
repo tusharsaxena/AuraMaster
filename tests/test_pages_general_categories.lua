@@ -27,7 +27,6 @@ local function manage(NS, ws, P)
         delete = P.find(ws, "Button", NS.L["Delete this category…"]),
         newName = P.find(ws, "EditBox", NS.L["New category's name"]),
         auraType = P.find(ws, "Dropdown", NS.L["Aura type"]),
-        create = P.find(ws, "Button", NS.L["Create category"]),
     }
 end
 
@@ -49,12 +48,12 @@ end
 --     [ Category ................................ ]   <- the whole row
 --     [ Rename ] [ Delete ]
 --     ---- Make a new category ----
---     [ New category's name ] [ Create category ]
+--     [ New category's name ......... [Add] ]
 --     [ Aura type ]
 --
 -- Pinned because every other case on this tab finds its widgets by LABEL, which is exactly what a
 -- layout change does not disturb -- the arrangement could drift back with the whole suite green.
-test("general → spell categories: the picker owns its row, and Create sits beside the name (owner 2026-09-22)", function()
+test("general → spell categories: the picker and the new name each own their row, with no Create button (owner 2026-09-22; options-ui-§36)", function()
     local NS, _, P, ws = spells()
     local picker = P.find(ws, "Dropdown", NS.L["Category"])
     -- The shipped branch puts Restore beside the picker, so make a user category first: that is
@@ -62,7 +61,6 @@ test("general → spell categories: the picker owns its row, and Create sits bes
     assertTrue(picker ~= nil, "the picker is drawn")
     local m = manage(NS, ws, P)
     m.newName:__fire("OnEnterPressed", "Cooldowns I watch")
-    m.create:__fire("OnClick")
     ws = P.rerender("General")
     picker = P.find(ws, "Dropdown", NS.L["Category"])
     -- red under the half-width picker, which left empty space where a control looked like it had
@@ -71,9 +69,10 @@ test("general → spell categories: the picker owns its row, and Create sits bes
 
     local m2 = manage(NS, ws, P)
     local nameLine = lineOf(ws, m2.newName)
-    -- red under the previous arrangement, which paired the name with Aura type and gave Create a
-    -- line of its own
-    assertEqual(lineOf(ws, m2.create), nameLine, "Create sits beside the box it consumes")
+    -- red under: the separate button left beside the box that makes the category itself (the save
+    -- box's Add, options-ui-§36), or the box left at half width with nothing beside it
+    assertNil(P.find(ws, "Button", "Create category"), "the button inside the box replaces it")
+    assertTrue(m2.newName.fullWidth == true, "the name takes the whole row when nothing shares it")
     assertTrue(lineOf(ws, m2.auraType) > nameLine, "Aura type is on its own line under them")
 end)
 
@@ -89,15 +88,14 @@ end
 test("general → spell categories: the create form makes a category, shows it, and it is usable at once", function()
     local NS, _, P, ws = spells()
     local m1 = manage(NS, ws, P)
-    assertTrue(m1.newName ~= nil and m1.auraType ~= nil and m1.create ~= nil, "the create form is drawn")
+    assertTrue(m1.newName ~= nil and m1.auraType ~= nil, "the create form is drawn")
     -- The two aura types, in C.AURA_TYPES order and in the words every other surface uses, so the
     -- choice reads the same here as on the container's own Aura type row.
     assertEqual(table.concat(m1.auraType.order, ","), "HELPFUL,HARMFUL")
     assertEqual(m1.auraType.list.HARMFUL, NS.L[NS.Constants.AURA_TYPE_LABELS.HARMFUL])
 
-    m1.newName:__fire("OnTextChanged", "My affixes")
     m1.auraType:__fire("OnValueChanged", "HARMFUL")
-    m1.create:__fire("OnClick")
+    m1.newName:__fire("OnEnterPressed", "My affixes")
 
     local key = onlyUserKey(NS)
     assertTrue(key ~= nil, "the category was created")
@@ -122,7 +120,7 @@ test("general → spell categories: the create form makes a category, shows it, 
     local dd = P.find(ws2, "Dropdown", NS.L["Category"])
     assertEqual(dd.value, key, "the new category is selected")
     assertEqual(dd.list[key], marked(NS, key, "HARMFUL"), "and marked as a debuff category")
-    assertEqual(manage(NS, ws2, P).newName.text, "", "the form is cleared for the next one")
+    assertEqual(manage(NS, ws2, P).newName.text or "", "", "the form is cleared for the next one")
 end)
 
 test("general → spell categories: the name box renames without moving the key, and keeps the container's Show/Hide", function()
@@ -169,7 +167,7 @@ test("general → spell categories: a shipped category draws no controls, no hea
     for _, w in ipairs(ws) do
         assertFalse(w.type == "Heading" and w.text == "This category", "no heading over nothing")
     end
-    assertTrue(shipped.create ~= nil, "but a category can still be made from here")
+    assertTrue(shipped.newName ~= nil, "but a category can still be made from here")
     -- The create form still opens the next block, which is what keeps this from reading as a run-on.
     local head
     for i, w in ipairs(ws) do
@@ -300,7 +298,7 @@ test("general → spell categories: Weapon enchants is promised no spell list, R
     assertFalse(P.hasText(ws, "one of Aura Master's own categories"), "and no lock sentence either")
     assertTrue(P.hasText(ws, "there is nothing to add or remove here"), "it says what it actually is")
     assertNil(P.find(ws, "Button", NS.L["Restore this category's starter list"]))
-    assertTrue(P.find(ws, "Button", NS.L["Create category"]) ~= nil,
+    assertTrue(P.find(ws, "EditBox", NS.L["New category's name"]) ~= nil,
         "but a category can still be made from here")
 end)
 
@@ -336,7 +334,7 @@ test("general → spell categories: the rename box and the create box cannot be 
     assertEqual(mine.newName.labelText, NS.L["New category's name"])
     -- Only one of them is ever pre-filled: the rename box is redrawn from the store every render.
     assertEqual(mine.name.text, "Affixes")
-    assertEqual(mine.newName.text, "")
+    assertEqual(mine.newName.text or "", "")
     -- And a heading sits between them, so the block being read says which act it is.
     local head
     for i, w in ipairs(ws) do
@@ -349,23 +347,22 @@ end)
 
 test("general → spell categories: every act of the block answers in the panel, not only in chat", function()
     local NS, m, P, ws = spells()
-    -- EMPTY NAME. red under: the refusal being NS.Print alone, so Create with an empty box
-    -- re-rendered with nothing visibly different and the panel looked broken.
-    manage(NS, ws, P).create:__fire("OnClick")
+    -- A NAME WITH NOTHING LEFT IN IT once `|` is stripped. red under: the refusal being NS.Print
+    -- alone, so the page re-rendered with nothing visibly different and looked broken. (An empty box
+    -- is not refused: its Add is muted and does nothing.)
+    manage(NS, ws, P).newName:__fire("OnEnterPressed", "||")
     local ws2 = P.rerender("General")
     assertTrue(P.hasText(ws2, NS.L["A category needs a name."]), "the refusal is on the panel")
 
     -- A SUCCESSFUL CREATE says what was made and what to do with it.
     local made = manage(NS, ws2, P)
-    made.newName:__fire("OnTextChanged", "Affixes")
-    made.create:__fire("OnClick")
+    made.newName:__fire("OnEnterPressed", "Affixes")
     local ws3 = P.rerender("General")
     assertTrue(P.hasText(ws3, "Created 'Affixes'"), "and so is the act that worked")
 
     -- A DUPLICATE NAME is reported rather than refused (the ledger), and reported HERE.
     local dup = manage(NS, ws3, P)
-    dup.newName:__fire("OnTextChanged", "Affixes")
-    dup.create:__fire("OnClick")
+    dup.newName:__fire("OnEnterPressed", "Affixes")
     local ws4 = P.rerender("General")
     assertTrue(P.hasText(ws4, "There is already a category called 'Affixes'"))
 
@@ -481,8 +478,7 @@ end)
 --- Make a category, then answer the widgets of the render that shows the line saying so.
 local function withNotice(NS, P, ws)
     local made = manage(NS, ws, P)
-    made.newName:__fire("OnTextChanged", "Affixes")
-    made.create:__fire("OnClick")
+    made.newName:__fire("OnEnterPressed", "Affixes")
     local drawn = P.rerender("General")
     assertTrue(P.hasText(drawn, "Created 'Affixes'"), "the act answered on the panel")
     return drawn
@@ -499,7 +495,7 @@ test("general → spell categories: the answer line dies with the profile it was
     assertFalse(P.hasText(P.rerender("General"), "Created 'Affixes'"),
         "the line does not follow the player into another profile")
     -- And the block still draws: the line went, not the render.
-    assertTrue(P.find(P.rerender("General"), "Button", NS.L["Create category"]) ~= nil)
+    assertTrue(P.find(P.rerender("General"), "EditBox", NS.L["New category's name"]) ~= nil)
 end)
 
 test("general → spell categories: the answer line ends when the page leaves the screen", function()
