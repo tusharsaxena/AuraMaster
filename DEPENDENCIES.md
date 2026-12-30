@@ -112,7 +112,8 @@ or want that case to actually compare:
 
 ```sh
 git clone https://github.com/tusharsaxena/LibKa0s.git ../LibKa0s
-git -C ../LibKa0s rev-parse --short v1.145.0   # verify: prints a commit (the tag on CLAUDE.md's Bundles line)
+# verify: prints a commit for the tag on CLAUDE.md's Bundles line
+git -C ../LibKa0s rev-parse --short "$(sed -n 's/^Bundles.*) \(v[0-9.]*\) (MIT).*/\1/p' CLAUDE.md)"
 ```
 
 ### Not dependencies of this repo

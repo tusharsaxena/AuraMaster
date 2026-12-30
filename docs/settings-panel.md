@@ -12,7 +12,7 @@ is a defect in this doc (documentation-§3).
 | Page | Tabs | Covers |
 |---|---|---|
 | Ka0s Aura Master (landing) | — untabbed (options-ui-§13) | Logo, the TOC's one-line Notes, and the slash command list generated from `NS.COMMANDS`. `/am` and `/am config` open the panel here |
-| General | Master controls · Presets · Spell categories · Dispel colors · Window · Skin | Turn the addon off, when containers show at all, master scale and opacity, lock (unlocked shows the drag handles), debug console, test mode (placeholder auras), the two resets; a ready-made set of containers for the whole profile, previewed on the screen first; hiding Blizzard's buff and debuff frames; whether windows and containers fade in and out; which spells each spell category matches, and one color per dispel type, both shared by every container |
+| General | Master controls · Presets · Spell categories · Dispel colors · Window · Skin | Turn the addon off, when containers show at all, master scale and opacity, lock (unlocked shows the drag handles), debug console, test mode (placeholder auras), the two resets; a ready-made set of containers for the whole profile, previewed on the screen first; hiding Blizzard's buff and debuff frames; whether windows and containers fade in and out, and the size of the library's tool windows; which spells each spell category matches, and one color per dispel type, both shared by every container |
 | Containers | a nav rail (options-ui-§13): General · Filters · Layout · the container's own style | One page per container (#6): the band's picker chooses the container, the rail chooses which part of it the tabs below show, and only the scroll moves |
 | Containers → General (rail) | General | A top-level page (`N-1`, batch 7): create, select, rename, enable, unit, aura type and style of a container, and duplicate, delete, copy settings between containers |
 | Containers → Filters (rail) | General · Categories · Overrides · Situations | Who cast it, timed or permanent, maximum duration, sort order and cap (per group), then the engine-group note and the five-rank priority block at the foot of the tab; what draws where spell lists don't apply, per NPC and per player, then the Show/Hide category grids (weapon enchants among them); the whitelist and blacklist spell lists, each entry's verdict in its "?" mark; the kinds of zone the container shows in, and the kinds of unit (NPC or player, friendly, neutral or hostile) a target or focus container shows for. Tabs vary with the aura type |
@@ -149,7 +149,7 @@ with its closed box justified LEFT, in a widget pool of its own, so its justific
 or arrives from, another panel's stock Dropdown. A row that names a control (`EditBox`, `Ka0sMedia_*`) keeps it.
 Every `container.` path is relative to the selected container (`docs/schema.md`).
 
-### General (31 rows, `settings/General.lua`, `settings/GeneralSpells.lua`, `settings/GeneralUserCategories.lua`, `settings/GeneralDispel.lua`)
+### General (32 rows, `settings/General.lua`, `settings/GeneralSpells.lua`, `settings/GeneralUserCategories.lua`, `settings/GeneralDispel.lua`)
 
 **Master controls** — composed by the library's `MasterControls` from one declaration
 (options-ui-§15), in canonical order, two per line, then the host's two extras:

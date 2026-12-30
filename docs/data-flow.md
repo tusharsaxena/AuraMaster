@@ -314,6 +314,9 @@ player switched off. There is no `StandUp()` to call; the only route out is rele
 | The coalescing apply timer | canceled by `CM.StopListening`; `CM.RequestApply` returns immediately, so nothing re-arms |
 | `modules/FontPrimer.lua` | `FontPrimer.Stop()`, from `CM.StopListening`: the hide timer and the follow-up refresh, canceled, and the frame hidden; a stood-down addon hears no loading-screen event, so the primer stops waiting for one. The fonts it drew stay loaded, so what it primed is kept, and `PrimeAll` does nothing while stood down |
 | `modules/FramePicker.lua` | `FP.Stop()` — this addon's pick on the library's shared overlay ended, its `OnUpdate` cleared (another addon's pick is left alone) |
+| `core/SkinSetup.lua` | `NS.HideSkinPicker()`: the first-run skin picker hidden unmarked, a pending preview put back; `NS.CancelSkinOffers()`: its login start and combat retry, canceled |
+| `settings/PresetPicker.lua` | `NS.HidePresetPicker()`: the preset picker hidden, its preview restored |
+| `modules/Preview.lua` | `Preview.CancelFill()`: the stepped test-mode fill, canceled |
 | Every container | `ContainerClass:ShouldShow` answers no at **step 0**, so the engine is disabled, the preview and handle hidden and the anchor hidden |
 | Blizzard's buff and debuff frames | reparented back where they belong: an addon that is not running must not still be hiding them |
 

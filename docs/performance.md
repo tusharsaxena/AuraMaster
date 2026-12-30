@@ -167,6 +167,7 @@ So `standDown` (`core/LifecycleSetup.lua:122`) calls `addon:UnregisterLifecycleE
 events `core/AuraMaster.lua` registers — then `NS.TimedSpells.StandDown()`, which drops TimedSpells'
 own `UNIT_AURA`, its three gate events and its two bus subscriptions, `NS.EmptyWatch.Stop()`,
 `CM.StopListening()` (which also stops the font primer, `FontPrimer.Stop`), `FramePicker.Stop()`,
+the skin and preset pickers hidden and the skin picker's one-shots canceled, `Preview.CancelFill()`,
 then the combat-restricted half (Blizzard frames handed back and a visibility pass), held for
 `PLAYER_REGEN_ENABLED` when combat refuses it. `Container:ShouldShow` checks **the latch** as step 0, so
 every engine is disabled and nothing — a combat transition, a target swap, a settings change — can

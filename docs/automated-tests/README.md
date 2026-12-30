@@ -50,8 +50,8 @@ There are **two checkpoints**, and a suite's answer differs between them:
 
 | Suite | Command | Run + commit | Release tag |
 |---|---|---|---|
-| `lint` | `luacheck .` | **gates** | **gates** |
-| `tests` | `lua tests/run.lua` | **gates** | **gates** |
+| `lint` | `~/.claude/dev-copilot/bin/ka0s-bounded luacheck .` | **gates** | **gates** |
+| `tests` | `lua tests/run.lua`, then `KA0S_KIT_CLIENT=forever lua tests/run.lua` | **gates**, both profiles | **gates**, both profiles |
 | `perf` | `lua tests/perf.lua` | does not gate — recorded | **gates** — `pass` required |
 | `complexity` | `bash tests/_kit/run-automated-tests.sh --suite complexity` (lizard over the kit's sighted shadow) | does not gate — recorded | **gates** — `pass`, zero functions above CCN 15 |
 
