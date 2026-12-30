@@ -351,6 +351,9 @@ if not lib then
         "KeepProbe",
         -- A kept body's own objects and later fill (LibKa0s v1.139.0, OptionsTabbed minor 6).
         "KeepOwn", "KeepDefer",
+        -- The save box (LibKa0s v1.151.0, OptionsSaveBox minor 1): no library, so no box made, no
+        -- state to read and no unsaved text to drop.
+        "SaveBox", "SaveBoxState", "DropSaveDrafts",
     }) do
         Helpers[name] = function() end
     end

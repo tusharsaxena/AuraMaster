@@ -788,7 +788,7 @@ Total.
 - state: the session flags start off, are never saved, and a reload starts them clean
 - state: test mode is session-only and off at login; unlocking keeps real auras drawing (B1)
 
-### test_lifecycle.lua (18)
+### test_lifecycle.lua (19)
 
 - lifecycle: the twelve lifecycle events are registered to their handlers, and nothing else is
 - lifecycle: a focus change refreshes the focus containers, a target change the target ones
@@ -797,6 +797,7 @@ Total.
 - lifecycle: combat starting runs no held apply; combat ending does
 - lifecycle: a profile switch out of combat rebuilds every container for the new profile at once
 - lifecycle: every profile event clears the container selection and re-renders the panel once
+- lifecycle: a profile switch, copy and reset each drop unsaved settings text before anything else
 - lifecycle: a copied profile is prepared before its containers are built
 - lifecycle: a reset profile is seeded with the Simple preset again, numbered from 1
 - lifecycle: a profile switch applies the new profile's Blizzard-frame settings
@@ -3057,7 +3058,7 @@ Total.
 
 - prose: no authored file carries a British spelling from localization-§5's published list
 - prose: the gate carries localization-§5's two lists whole, and nothing of its own
-- prose: the exclusions this repository declared suppressed 19 of 305 tracked authored file(s), by: docs/spell-research/ [skipDirs in tests/prose_waivers.lua] (19): docs/spell-research/2026-09-20/ANALYSIS.md, docs/spell-research/2026-09-20/DIFF.md, docs/spell-research/2026-09-20/SOURCES.md, and 16 more (list bounded)
+- prose: the exclusions this repository declared suppressed 23 of 321 tracked authored file(s), by: docs/spell-research/ [skipDirs in tests/prose_waivers.lua] (23): docs/spell-research/2026-09-20/ANALYSIS.md, docs/spell-research/2026-09-20/DIFF.md, docs/spell-research/2026-09-20/SOURCES.md, and 20 more (list bounded)
 - prose: no path this repository narrows the gate by is loaded by a TOC
 - prose: every path this repository narrows the gate by is one .pkgmeta keeps out of the zip
 - prose self-test: the carve-out suppresses the named generated folder, and only it
@@ -3258,7 +3259,7 @@ Total.
 | test_secrets.lua | 6 |
 | test_bus.lua | 8 |
 | test_state.lua | 2 |
-| test_lifecycle.lua | 18 |
+| test_lifecycle.lua | 19 |
 | test_anchors.lua | 51 |
 | test_anchors_handle.lua | 29 |
 | test_anchors_tooltip.lua | 5 |
@@ -3384,4 +3385,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2738** |
+| **Total** | **2739** |
