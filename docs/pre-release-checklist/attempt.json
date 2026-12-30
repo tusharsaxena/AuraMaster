@@ -784,6 +784,38 @@
       "answer": null,
       "date": null,
       "applied": false
+    },
+    {
+      "id": "SIM:2026-12-09:TS-6",
+      "asked_by": "sim",
+      "apply_in": "fixes",
+      "kind": "code",
+      "question": "Make the Text style's running-out blink show in test mode too (TS-6)?",
+      "evidence": "docs/test-sim/2026-12-30/03_FIX_LIST.md:22",
+      "before": "In test mode the time text takes its running-out color but does not blink. Live auras do blink.",
+      "after": "The placeholder that is running out blinks as well, with a blink of the addon's own, because the game's cannot run on a placeholder.",
+      "recommendation": "Leave it. Our blink could look different from the real one, and the color, the part a player picks, already shows.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
+    },
+    {
+      "id": "SIM:2026-12-09:TS-7",
+      "asked_by": "sim",
+      "apply_in": "fixes",
+      "kind": "code",
+      "question": "Give the test mode placeholders a tooltip, so that Tooltip position can be judged there (TS-7)?",
+      "evidence": "docs/test-sim/2026-12-30/03_FIX_LIST.md:23",
+      "before": "Hovering a placeholder shows no tooltip.",
+      "after": "Hovering a placeholder shows its spell's tooltip where Tooltip position puts it, while Show tooltips is on.",
+      "recommendation": "Leave it. It adds hover handling to frames that today only stop the hover from reaching the world, and Tooltips in combat could still not be shown, because test mode ends in combat.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,
