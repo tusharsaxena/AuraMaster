@@ -118,6 +118,8 @@ SEEDS_TABLE = "NS.CategorySeedsForever"
 CAST_TABLE = "NS.CastToAuraForever"
 CAST_PATH = "defaults/CastToAura_Forever.lua"
 SELECTOR = 'if NS.Compat.ClientKey() == "forever" then NS.CastToAura = NS.CastToAuraForever end'
+# The last line drops the Forever name, so the client that does not use the table can collect it.
+RELEASE = CAST_TABLE + " = nil"
 
 RULINGS_PATH = HERE / "forever_rulings.json"
 RULINGS = ("accept", "reject")
@@ -489,7 +491,8 @@ def _check_emit(accepted: list[Candidate], empty_keys: list[str]) -> None:
 
 def emit_cast_to_aura_forever(result: dict, build: str, date: str) -> str:
     """defaults/CastToAura_Forever.lua: research.derive_cast_aura's Forever table in Retail's
-    REWRITE/CHOICES shape, published as NS.CastToAuraForever, then the one-time client selector."""
+    REWRITE/CHOICES shape, published as NS.CastToAuraForever, then the one-time client selector and the
+    line that drops the Forever name."""
     entries = {int(spell): entry for spell, entry in result["entries"].items()}
     text = research.format_cast_aura_lua(dict(result, entries=entries), build + " (WoW Forever)", date,
                                          table=CAST_TABLE, path=CAST_PATH,
@@ -500,6 +503,10 @@ def emit_cast_to_aura_forever(result: dict, build: str, date: str) -> str:
         "-- WoW Forever this file's table replaces it, once, at load (clients-§5). NS.Compat loads before",
         "-- defaults/ in the TOC, and modules/CastAura.lua reads NS.CastToAura without asking the client.",
         SELECTOR,
+        "-- Then the Forever name goes (PL-R-AuraMaster fix item 7): on Forever NS.CastToAura holds the table,",
+        "-- on Retail nothing does, and the collector takes the client's unused table rather than keeping",
+        "-- it for the session. Both files are parsed on both clients (one TOC); only the reference is dropped.",
+        RELEASE,
     ]
     return text + research.NEWLINE.join(tail) + research.NEWLINE
 

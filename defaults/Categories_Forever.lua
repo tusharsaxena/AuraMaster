@@ -2,8 +2,8 @@ local _, NS = ...
 
 -- defaults/Categories_Forever.lua -- GENERATED. Do not edit by hand. Part 1 of 1.
 --
---   Build 1.60.1.70938 (WoW Forever), derived 2026-11-14 by tools/spell-research/forever.py emit.
---   Provenance: docs/spell-research/2026-11-14-forever/ (candidates.json, RULINGS.md); every id's ruling and
+--   Build 1.60.1.71619 (WoW Forever), derived 2026-12-30 by tools/spell-research/forever.py emit.
+--   Provenance: docs/spell-research/2026-12-30-forever/ (candidates.json, RULINGS.md); every id's ruling and
 --   its reason is in tools/spell-research/forever_rulings.json. Re-run forever.py to refresh it.
 --
 -- WHAT THIS IS. WoW Forever's seed lists for the `spells` categories, by category key and class:
@@ -51,7 +51,7 @@ NS.CategorySeedsForever.defensives = {
     },
     DRUID = {
         22812, -- Barkskin; name-map of Retail 22812
-        22842, -- Frenzied Regeneration; hand
+        22842, -- Frenzied Regeneration; name-map of Retail 22842
     },
 }
 

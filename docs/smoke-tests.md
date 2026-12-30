@@ -3943,7 +3943,7 @@ target buff container on a mob with a buff, record **Stealable / purgeable** and
 Dispellable by you** (a priest's Dispel Magic or a shaman's Purge as the class to test with). On a
 player buff container, record **Cancelable** on any self buff. Result:
 
-**FOREVER-11. A gated category is absent. Client: WoW Forever.** Build 1.60.1.70938's data gates no
+**FOREVER-11. A gated category is absent. Client: WoW Forever.** Build 1.60.1.71619's data gates no
 category: `NS.CategorySeedsForever.EMPTY` is empty, so this check confirms the full set and is the
 one to re-run when a re-derive gates a key. Filters → Categories → the spell-category grid lists all
 eleven buff categories on a buff container and CC Loss of Control, CC Root, CC Snare and Racials on a

@@ -126,7 +126,8 @@ wago.tools by `tools/spell-research/retail.py` (issue #27). `/dev-copilot:wow-va
    roll `tests/test_categories_clients.lua`'s Retail snapshot for any list that grew, write the bundle's
    `ANALYSIS.md`, and run the green gate plus `python3 -m pytest -q tools/spell-research`.
 
-The first run is `docs/spell-research/2026-11-15-retail/` (build 12.1.5.70783).
+The first run is `docs/spell-research/2026-11-15-retail/` (build 12.1.5.70783); the newest is `docs/spell-research/2026-12-30-retail/`
+(build 12.1.7.71586).
 
 ## Re-derive the CC spell lists
 `hardCC` (CC Loss of Control), `ccRoot` (CC Root) and `ccSnare` (CC Snare) are not hand-assembled:

@@ -723,6 +723,10 @@
     "reason": "named exclusion in the 2026-09-20 curation note: an encounter, trinket or incidental stun",
     "ruling": "reject"
   },
+  "hardCC:1256851": {
+    "reason": "owner ruled 2026-12-31: a real stun, but from the Traveler's kit, outside the 13 covered classes (no Traveler rows in the 2026-09-24 logs; build data only)",
+    "ruling": "reject"
+  },
   "hardCC:1258862": {
     "reason": "the long tail the 2026-09-20 curation left out (rule 3), a family-bridged name match; derived set unchanged since 12.1.0.69875",
     "ruling": "reject"
@@ -1363,12 +1367,28 @@
     "reason": "the Chi Torpedo cast; the speed aura 119085 ships",
     "ruling": "reject"
   },
+  "movement:1217201": {
+    "reason": "owner ruled 2026-12-31: a Traveler dash, outside the 13 covered classes, filed under ALL (no Traveler rows in the 2026-09-24 logs; build data only)",
+    "ruling": "reject"
+  },
+  "movement:1224039": {
+    "reason": "owner ruled 2026-12-31: the Traveler's Sprint, outside the 13 covered classes; the rogue Sprint ships (no Traveler rows in the 2026-09-24 logs; build data only)",
+    "ruling": "reject"
+  },
   "movement:1231980": {
     "reason": "filed under ALL: an item, delve or NPC copy, not a class ability; not seen in the logs",
     "ruling": "reject"
   },
   "movement:1232421": {
     "reason": "passive: an always-on aura, which the owner leaves out of these lists",
+    "ruling": "reject"
+  },
+  "movement:1246688": {
+    "reason": "owner ruled 2026-12-31: a talent effect filed under ALL, not a class ability a player would track; its Traveler link is inferred from neighboring ids (no Traveler rows in the 2026-09-24 logs; build data only)",
+    "ruling": "reject"
+  },
+  "movement:1249435": {
+    "reason": "owner ruled 2026-12-31: a passive proc of the Traveler, the kind the owner rejected (Felfire Haste) (no Traveler rows in the 2026-09-24 logs; build data only)",
     "ruling": "reject"
   },
   "movement:1253887": {
@@ -1653,6 +1673,14 @@
   },
   "racials:1238686": {
     "reason": "a racial's non-combat or movement aura (flight, camp, glide), not seen as a player buff in the logs",
+    "ruling": "reject"
+  },
+  "racials:1253989": {
+    "reason": "owner ruled 2026-12-31: a Traveler-only copy (class mask 16384) of 360022, which ships and covers the normal classes",
+    "ruling": "reject"
+  },
+  "racials:1254008": {
+    "reason": "owner ruled 2026-12-31: an always-on passive for the Traveler alone; Racials leaves out passives",
     "ruling": "reject"
   },
   "racials:1260715": {
@@ -2101,6 +2129,10 @@
   },
   "stances:1278914": {
     "reason": "Dream Guide: a hero-talent proc aura, not a form",
+    "ruling": "reject"
+  },
+  "stances:1282885": {
+    "reason": "owner ruled 2026-12-31: a short attack ability of the Traveler, not a stance (no Traveler rows in the 2026-09-24 logs; build data only)",
     "ruling": "reject"
   },
   "stances:183416": {

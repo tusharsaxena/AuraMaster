@@ -226,9 +226,9 @@ Blizzard's own DB2 exports, and read by `modules/CastAura.lua`. Both add boxes �
 here and the Filters section's Overrides lists — go through it, and it does one of three things:
 
 * **Rewrites**, when the data found a real `EffectTriggerSpell` edge from the cast to an aura. The
-  aura's id is stored and the swap is announced in chat. 58 ids.
+  aura's id is stored and the swap is announced in chat. 62 ids.
 * **Offers**, when the only candidates are aura-applying spells of the same *name*. The id is stored
-  exactly as typed and the candidates are listed for you to pick from. 590 ids. **Never resolved
+  exactly as typed and the candidates are listed for you to pick from. 607 ids. **Never resolved
   automatically** — a name is shared across the whole game, and picking one for you is how an entry
   ends up holding an unrelated spell that happens to reuse the word.
 * **Says nothing**, for every ordinary spell.

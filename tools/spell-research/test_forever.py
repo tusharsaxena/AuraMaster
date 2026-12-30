@@ -253,7 +253,9 @@ class EmitTest(unittest.TestCase):
         # The cast table is the only file that names NS.Compat, on its one selector line, last.
         compat = [line for line in self.cast.split("\r\n") if "NS.Compat" in line and not line.startswith("--")]
         self.assertEqual(compat, [forever.SELECTOR])
-        self.assertTrue(self.cast.endswith(forever.SELECTOR + "\r\n"))
+        self.assertTrue(self.cast.endswith("\r\n" + forever.RELEASE + "\r\n"))
+        # The release comes after the selector: before it, Forever would select nil.
+        self.assertLess(self.cast.index(forever.SELECTOR), self.cast.index("\r\n" + forever.RELEASE))
         self.assertIn("NS.CastToAuraForever.REWRITE = {", self.cast)
         self.assertIn("[910001] = 910002,", self.cast)
         self.assertNotIn("NS.CastToAura.REWRITE", self.cast)
@@ -281,7 +283,7 @@ class EmitTest(unittest.TestCase):
             'NS.CastToAura = retail\n'
             'NS.Compat = { ClientKey = function() return client end }\n'
             'load(cast, NS)\n'
-            'print(NS.CastToAuraForever.REWRITE[910001], NS.CastToAura == NS.CastToAuraForever,'
+            'print(NS.CastToAura.REWRITE[910001], NS.CastToAuraForever == nil,'
             ' NS.CastToAura == retail)\n')
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -296,7 +298,7 @@ class EmitTest(unittest.TestCase):
                 out[client] = proc.stdout.split("\n")
         self.assertEqual(out["forever"][0].split("\t"), ["871", "true", "true", "2", "true"])
         self.assertEqual(out["forever"][1].split("\t"), ["910002", "true", "false"])
-        self.assertEqual(out["retail"][1].split("\t"), ["910002", "false", "true"])
+        self.assertEqual(out["retail"][1].split("\t"), ["nil", "true", "true"])
 
     def test_emit_splits_under_cap(self):
         many = []

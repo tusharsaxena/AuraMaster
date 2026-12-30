@@ -659,6 +659,10 @@
     "reason": "NPC copy of Shield Wall: no SkillLineAbility/Talent/grant edge, 75% value and 30 s recast",
     "ruling": "reject"
   },
+  "defensives:428708": {
+    "reason": "owner ruled 2026-12-31: granted only by the bracer rune Improved Frenzied Regeneration (431458, 431389); runes are excluded (owner ruling of 2026-11-14), as Improved Barkskin was; 22842 ships (no Forever combat logs; build data only)",
+    "ruling": "reject"
+  },
   "defensives:428713": {
     "reason": "rune ability: ally-targeted Barkskin granted only by the Improved Barkskin rune (431388 override; Engrave Helm 431449)",
     "ruling": "reject"
@@ -1497,6 +1501,10 @@
   },
   "healing:1236154": {
     "reason": "Power Word: Shield 18000-point copy with no SkillLineAbility or trigger; NPC/encounter copy",
+    "ruling": "reject"
+  },
+  "healing:1250468": {
+    "reason": "owner ruled 2026-12-31: NPC or unused copy: no skill line, talent, trigger or override gives it to a druid, no rank, 5 per tick against 87 for rank 1; the four real ranks ship in Raid cooldowns (no Forever combat logs; build data only)",
     "ruling": "reject"
   },
   "healing:1253568": {
@@ -2355,6 +2363,10 @@
     "reason": "Will of the Forsaken, Racial - Undead active, self charm/fear/sleep immunity aura; Retail lists it in Racials",
     "ruling": "accept"
   },
+  "raidCDs:1250468": {
+    "reason": "owner ruled 2026-12-31: NPC or unused copy: no skill line, talent, trigger or override gives it to a druid, no rank, 5 per tick against 87 for rank 1; the four real ranks ship in Raid cooldowns (no Forever combat logs; build data only)",
+    "ruling": "reject"
+  },
   "raidCDs:1253568": {
     "reason": "NPC copy of Tranquility: no SkillLineAbility/Talent/grant edge, area-source targets (22/30) unlike the player's party aura",
     "ruling": "reject"
@@ -2433,6 +2445,10 @@
   },
   "stances:1238640": {
     "reason": "Ghost Wolf: Retail keeps it in Movement, not Stances (owner 2026-09-25)",
+    "ruling": "reject"
+  },
+  "stances:1250468": {
+    "reason": "owner ruled 2026-12-31: a heal channel is not a stance; NPC or unused copy: no skill line, talent, trigger or override gives it to a druid, no rank, 5 per tick against 87 for rank 1; the four real ranks ship in Raid cooldowns (no Forever combat logs; build data only)",
     "ruling": "reject"
   },
   "stances:1256867": {
