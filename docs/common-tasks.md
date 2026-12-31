@@ -278,10 +278,11 @@ step, in the same change:
    transform `profile.containers[*]` in each, not only `db.profile`. Keep the per-profile body a pure
    function over one profile table, as `Database.MigrateV2` is, so a test can run it over a raw one;
    the step bodies live in `core/Database_Migrations.lua`, beside the ones before them.
-   Test the stored value with `== nil`, never `or` (savedvariables-§5).
+   Test the stored value with `== nil`, never `or` (savedvariables-§5). Hand the step's log line to
+   `note(name, fmt, …)`, never to the console: the runner writes it only for a profile the step changed.
 3. `RunMigrations` calls the step under `pcall`, stamps its `to` only if it returned without
-   raising, logs one `[Migrate]` line, and then `PrepareProfile` backfills whatever the step did not
-   set. `NS.SCHEMA_VERSION` follows the new last step by itself; `defaults/Profile.lua`'s
+   raising, logs one `[Migrate]` summary for the whole climb, and then `PrepareProfile` backfills
+   whatever the step did not set. `NS.SCHEMA_VERSION` follows the new last step by itself; `defaults/Profile.lua`'s
    `schemaVersion` stays 0 (savedvariables-§1). The step must leave a fresh default profile
    unchanged, because a fresh install runs the whole ladder.
 4. A case in `tests/test_database.lua` with a v1-shaped profile (and a second, inactive profile), and

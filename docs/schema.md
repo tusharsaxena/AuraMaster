@@ -631,9 +631,13 @@ compare with the rest of the seam.
 
 The account-wide ladder is `SCHEMA_STEPS` in `core/Database.lua:374`: one `{ to = N, apply = fn }`
 row per stored-shape change, applied in order by `NS.RunMigrations` while
-`global.schemaVersion < to`, each logging one `[Migrate]` debug line. The ladder runs at
-`OnInitialize`, before logging can be on, so its summary lines go through the console's at-enable
-queue (`NS.DebugLog.DebugAtEnable`) and land after `[Init]` when logging is turned on.
+`global.schemaVersion < to`. A climb leaves one `[Migrate]` summary in the log (from which version to
+which, how many steps ran and how many changed something), then the per-profile line of each step that
+changed that profile, the 20 newest at most (`STEP_LINES_MAX`), and the error of a step that failed. A
+step that changed nothing in a profile writes no line for it, so a new account's whole climb is one
+line. The ladder runs at `OnInitialize`, before logging can be on, so all of these go through the
+console's at-enable queue (`NS.DebugLog.DebugAtEnable`) and land after `[Init]` when logging is turned
+on.
 
 The stamp follows savedvariables-§1 as ruled at WowAddonStandards v2.65.0:
 
@@ -665,7 +669,7 @@ The stamp follows savedvariables-§1 as ruled at WowAddonStandards v2.65.0:
 - **Schema v1** is the shape the addon shipped with at 0.1.0.
 - **Schema v2** (`Database.MigrateV2`) runs over **every** stored profile: AceDB's raw
   `sv.profiles`, the inactive ones included, or the no-AceDB fallback's one profile. It logs one
-  `[Migrate] v2 profile '<name>'` line each, and stamps `global.schemaVersion` to `2`.
+  `[Migrate] v2 profile '<name>'` line for each profile it changed, and stamps `global.schemaVersion` to `2`.
   - The container key rules `PrepareProfile` applies (below) run first, so a string twin of a
     numeric id and a non-numeric key are dropped before any merge and never supply a palette or an
     editor.
@@ -681,7 +685,7 @@ The stamp follows savedvariables-§1 as ruled at WowAddonStandards v2.65.0:
   - `layout.strata`: a stored `"MEDIUM"` (the v1 default) becomes `"HIGH"`; any other value is kept.
   - Additive keys ride the ordinary backfill with no step.
 - **Schema v3** (`Database.MigrateV3`, `core/Database_Migrations.lua:404`) runs over **every** stored profile,
-  same reach as v2. It logs one `[Migrate] v3 profile '<name>'` line each, and
+  same reach as v2. It logs one `[Migrate] v3 profile '<name>'` line for each profile it changed, and
   stamps `global.schemaVersion` to `3`. Only a container whose `auraType` is a known one
   (`HELPFUL`/`HARMFUL`/`ENCHANT`) is converted; a missing or corrupt `auraType` is left completely
   alone rather than half-converted, does not count toward the step's "over N container(s)" total,
@@ -737,7 +741,7 @@ The stamp follows savedvariables-§1 as ruled at WowAddonStandards v2.65.0:
     `kind == "enchant"` exclusion above is what keeps this order safe now that B3 has added it.
 - **Schema v4** (`Database.MigrateV4`, `core/Database_Migrations.lua`, batch 7 fix rounds 2 and 3) runs over
   **every** stored profile, same reach as v2/v3. It logs one `[Migrate] v4 profile '<name>'` line
-  each naming how many containers converted and how many lost the capability, and
+  for each profile it changed, naming how many containers converted and how many lost the capability, and
   `Database.CurrentSchemaVersion()` answers `4`. The owner retired the per-container "Only these
   categories" toggle (`filter.onlyShown`) entirely: `categories.uncategorized = "hide"` (buffs) or
   `categories.uncategorizedDebuffs = "hide"` (debuffs, batch 7 `U-1`..`U-5`, restored fix round 3;
@@ -763,7 +767,7 @@ The stamp follows savedvariables-§1 as ruled at WowAddonStandards v2.65.0:
   absent is untouched entirely, not even the dead-key clear (idempotent: nothing at `true` to act on
   on a second run either).
 - **Schema v5** (`Database.MigrateV5`, `core/Database_Migrations.lua`, feedback #6, 2026-09-19) runs over
-  **every** stored profile and logs one `[Migrate] v5 profile '<name>'` line each, plus one
+  **every** stored profile and logs one `[Migrate] v5 profile '<name>'` line for each it changed, plus one
   `[Migrate] v5 container '<key>' (<name>)` line per container it converts. The **Weapon enchants aura type retires**: weapon enchants are the buff category
   `weaponEnchants` only. Every container with `auraType == "ENCHANT"` becomes an **enchant-only buff
   container** — `auraType = "HELPFUL"`, `unit = "player"` (enchants are only ever the player's), and
@@ -783,7 +787,7 @@ The stamp follows savedvariables-§1 as ruled at WowAddonStandards v2.65.0:
   The v3 and v4 steps keep their `ENCHANT` handling, because an old profile climbs them before it
   reaches v5.
 - **Schema v6** (`Database.MigrateV6`, `core/Database_Migrations.lua`, issue #10 checkpoint 3, 2026-09-20) runs
-  over **every** stored profile and logs one `[Migrate] v6 profile '<name>'` line each;
+  over **every** stored profile and logs one `[Migrate] v6 profile '<name>'` line for each it changed;
   `Database.CurrentSchemaVersion()` answers `6`. It stamps the two keys a player's own spell
   categories live in — `userCategories` and `userCategoryOrder` — and **converts nothing**: both are
   maps the player fills, so absence and emptiness are indistinguishable and every read of them is
@@ -792,7 +796,7 @@ The stamp follows savedvariables-§1 as ruled at WowAddonStandards v2.65.0:
   without re-deriving it. Idempotent in the strongest sense: it creates only what is absent and
   replaces only a non-table leaf.
 - **Schema v7** (`Database.MigrateV7`, `core/Database_Migrations.lua`, owner 2026-09-25) runs over **every**
-  stored profile and logs one `[Migrate] v7 profile '<name>'` line each;
+  stored profile and logs one `[Migrate] v7 profile '<name>'` line for each it changed;
   `Database.CurrentSchemaVersion()` answers `7`. It retires the `consumables` buff category and
   seeds the three that arrived with it so that no stored container draws differently: each
   container's `groupBuffs` takes its `support` state (the raid buffs were Support's), and `stances`
@@ -803,7 +807,7 @@ The stamp follows savedvariables-§1 as ruled at WowAddonStandards v2.65.0:
   `categorySpells`; a player's Support edit on a group buff, and a Utility edit on Shadowmeld, move
   to the new category unless it already holds its own. Idempotent: the seeds are `== nil` tests.
 - **Schema v8** (`Database.MigrateV8`, `core/Database_Migrations.lua`, batch 8, owner 2026-09-25, D5/D8) runs over
-  **every** stored profile and logs one `[Migrate] v8 profile '<name>'` line each;
+  **every** stored profile and logs one `[Migrate] v8 profile '<name>'` line for each it changed;
   `Database.CurrentSchemaVersion()` answers `8`. The seam between a container and the container it is
   attached to is now the child's own spacing, and `attach.x` / `attach.y` nudge on top of it, so a
   container in the `container` mode whose offsets are still the old template default `0` / `-4` has
@@ -817,7 +821,7 @@ The stamp follows savedvariables-§1 as ruled at WowAddonStandards v2.65.0:
   Idempotent: a second run finds `0` / `0` and a stored `autoSize`, and changes nothing. It is
   unreleased, so the later batch 8 tasks extend this same step (D8).
 - **Schema v9** (`Database.MigrateV9`, `core/Database_Migrations.lua`, batch 9, owner 2026-09-25, E6/MG-1) runs over
-  **every** stored profile and logs one `[Migrate] v9 profile '<name>'` line each;
+  **every** stored profile and logs one `[Migrate] v9 profile '<name>'` line for each it changed;
   `Database.CurrentSchemaVersion()` answers `9`. It removes `text.autoSize` from every container whose
   `style` is not `"text"` (no stored style is the template's bars): an early v8 build stamped it on
   every container whatever its style, and Size to fit is Text-only. The backfill after the ladder then
@@ -834,7 +838,7 @@ The stamp follows savedvariables-§1 as ruled at WowAddonStandards v2.65.0:
   `0` / `-4`. The attach side and the screen reset joined this step after a first v9 build had been
   pushed, so an install that ran that build carries v9 without them; v10 re-runs them.
 - **Schema v10** (`Database.MigrateV10`, `core/Database_Migrations.lua`, batch 10, owner 2026-09-25, F7) runs
-  over **every** stored profile and logs one `[Migrate] v10 profile '<name>'` line each;
+  over **every** stored profile and logs one `[Migrate] v10 profile '<name>'` line for each it changed;
   `Database.CurrentSchemaVersion()` answers `10`. It re-runs exactly v9's two late halves, with v9's
   rules: `attach.edge = "after-start"` on every container with an `attach` table whose `edge` is
   missing or not one of the nine tokens, and a `screen` container's old `0` / `-4` (absent counts as
@@ -843,7 +847,7 @@ The stamp follows savedvariables-§1 as ruled at WowAddonStandards v2.65.0:
   nothing. Tests climb from v8, from a full v9 and from an early v9 profile missing both halves
   (`tests/test_migrations.lua`).
 - **Schema v11** (`Database.MigrateV11`, `core/Database_Migrations.lua`, batch 11, owner 2026-09-26, G4) runs
-  over **every** stored profile and logs one `[Migrate] v11 profile '<name>'` line each;
+  over **every** stored profile and logs one `[Migrate] v11 profile '<name>'` line for each it changed;
   `Database.CurrentSchemaVersion()` answers `11`. It turns batch 9's side into two absolute points:
   an `attach.edge` equal to `after-start` (or not one of the nine tokens, which v9 and v10 read as
   `after-start`) is dropped, so the container becomes Automatic and takes G3's default; any other side
@@ -860,7 +864,7 @@ The stamp follows savedvariables-§1 as ruled at WowAddonStandards v2.65.0:
   move to the center or the end (G4 names the Text-under-Text case); every other one stays put. Idempotent: a
   second run finds no `attach.edge`. Tests climb from v1, v8, v9 and v10 (`tests/test_migrations.lua`).
 - **Schema v12** (`Database.MigrateV12`, `core/Database_Migrations.lua`, owner 2026-10-04) runs over **every**
-  stored profile and logs one `[Migrate] v12 profile '<name>'` line each;
+  stored profile and logs one `[Migrate] v12 profile '<name>'` line for each it changed;
   `Database.CurrentSchemaVersion()` answers `12`. It splits the debuff category `softCC` (Soft CC,
   roots & snares) into `ccRoot` (CC Root) and `ccSnare` (CC Snare); `hardCC` keeps its key and is
   relabeled CC Loss of Control, which stores nothing. Every container that stored a `softCC` state
@@ -874,7 +878,7 @@ The stamp follows savedvariables-§1 as ruled at WowAddonStandards v2.65.0:
   (`tests/test_database_categories.lua`).
 - **Schema v13** (`Database.MigrateV13`, `core/Database_Migrations.lua`, the skinning rollout's AM-03,
   the owner's ruling O2) runs over **every** stored profile and logs one `[Migrate] v13 profile '<name>'`
-  line each. It puts the HUD back on the skin, once, for
+  line for each it changed. It puts the HUD back on the skin, once, for
   every player: on every stored container, each "Use the skin's ..." companion of
   `Database.SKIN_PICKS` (the two bar textures, `bars.barTextureFromSkin` and `bars.bgTextureFromSkin`, and
   the `fontFromSkin` of every font block: `bars.name`, `bars.time`, `bars.stacks`, `icons.time`,
@@ -886,7 +890,7 @@ The stamp follows savedvariables-§1 as ruled at WowAddonStandards v2.65.0:
   makes it once: a companion the player turns off afterwards stays off (`tests/test_skin_hud.lua`).
 - **Schema v14** (`Database.MigrateV14`, `core/Database_Migrations.lua`, AM-01 of the 2026-10-30 skin
   fonts run, LibKa0s v1.82.0, ruling D-07 and its Addendum 01) runs over **every** stored profile and
-  logs one `[Migrate] v14 profile '<name>'` line each.
+  logs one `[Migrate] v14 profile '<name>'` line for each profile it changed.
   On every stored container, a `fontFlags` of `Database.FLAG_BLOCKS` (`bars.name`, `bars.time`,
   `bars.stacks`, `icons.time`, `icons.stacks`, `text.font`, `label.font`) equal to the old default
   `"OUTLINE"` becomes `"@skin"`, From skin, which draws OUTLINE under the Font outline's default, so
@@ -907,7 +911,7 @@ The stamp follows savedvariables-§1 as ruled at WowAddonStandards v2.65.0:
   which FollowOnce's dotted paths cannot reach, so it walks a view with string keys.
 - **Schema v15** (`Database.MigrateV15`, `core/Database_Migrations.lua`, AM-03 of the same run, the
   owner's ruling D-15) runs over **every** stored profile and logs one `[Migrate] v15 profile '<name>'`
-  line each; `Database.CurrentSchemaVersion()` answers `15`. v13 put every text block on the skin's
+  line for each it changed; `Database.CurrentSchemaVersion()` answers `15`. v13 put every text block on the skin's
   face, so the owner's Text containers stopped drawing their stored Ka0s Kait and the glow behind the
   text, tuned against it, smeared (image-36, image-37; the glow code never changed). On every stored
   container, a block of `Database.FLAG_BLOCKS` whose `fontFromSkin` is on and whose stored `font` is
@@ -962,7 +966,7 @@ The stamp follows savedvariables-§1 as ruled at WowAddonStandards v2.65.0:
   profile without the record is untouched (`tests/test_defaults_v22.lua`).
 - **Schema v23** (`Database.RestackPresets`, `core/Database_PresetRestack.lua`, the owner's 2026-11-23
   preset feedback) runs over **every** stored profile on the parent's size (`Presets.ParentSize`), and
-  logs one `[Migrate] v23 profile '<name>'` line for a profile it changed or noted. A container is a
+  logs one `[Migrate] v23 profile '<name>'` line for a profile it changed. A container is a
   preset role only by the exact name the v22 builder wrote (`[NN] <name>`), and a field changes only
   while it still holds that builder's value: Player buffs, short's fill gray to the template's blue
   and the cooldown roles' (Player cooldowns in every preset, Target cooldowns, NPCs, Intermediate's
@@ -983,7 +987,7 @@ The stamp follows savedvariables-§1 as ruled at WowAddonStandards v2.65.0:
   v23 is fixed as it first ran (66a4833): a client may already have stamped it.
 - **Schema v24** (`Database.TurnFarPair`, the same file, the owner's second 2026-11-23 change) runs over
   **every** stored profile after v23, so a profile from v22 runs both and one a v23 build stamped runs
-  it alone, and logs one `[Migrate] v24 profile '<name>'` line for a profile it changed or noted.
+  it alone, and logs one `[Migrate] v24 profile '<name>'` line for a profile it changed.
   Under v23's rule: Player special (mine) (by the name v23 leaves, [07] restacked or [09] where its
   tower stayed) from the template's blue and [10] Target special (mine) from gray to #393939, by the
   fill rule; and the far pair, [17] Target debuffs (all) on the screen with [18] Target buffs (all)

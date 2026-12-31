@@ -831,7 +831,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended: Regenerate it with lua tests/run.lua --list, after the seed answers are carried out.",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "AM-57",
@@ -859,6 +859,22 @@
       "before": "On Layout > Label, the seven Font rows gray while Show name label is off and do not say why. On Text style > Text, Use the skin's color beside Glow color stays live and says nothing while Glow behind the text is off (settings/Text.lua:407).",
       "after": "The font rows end \"Needs Show name label.\" The glow row ends \"Needs Glow behind the text.\" and grays with the other glow rows. No name, path or default changes.",
       "recommendation": "Yes. The last review's answers did this for every other row and missed these eight.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
+    },
+    {
+      "id": "DOCS:modules/Container.lua:CM.TraceVisible",
+      "asked_by": "docs",
+      "apply_in": "docs",
+      "kind": "docs",
+      "question": "Correct a comment that names CM.TraceVisible, which does not exist, to the function that is there, traceVisible in modules/ContainerManager.lua?",
+      "evidence": "modules/Container.lua:808",
+      "before": "--- alone (CM.TraceVisible, modules/Diagnostics.lua): it builds text, so ask only while one is written.",
+      "after": "--- alone (ContainerManager's traceVisible, modules/Diagnostics.lua): it builds text, so ask only while one is written.",
+      "recommendation": "Correct it. Only the comment changes, and nothing changes in game.",
       "changes_files": true,
       "blocks_release": false,
       "answer": null,
