@@ -149,7 +149,7 @@ features** answers on one tagged line naming `/am enable` and does nothing else:
     [AM] Ka0s Aura Master is disabled — enable it with /am enable
 
 That wording is the **collection's**, not this addon's: `LibKa0s-Slash-1.0` builds it from the
-descriptor's `brandName` and `slash`, so eleven addons say it the same way and none of it is an
+descriptor's `brandName` and `slash`, so every Ka0s addon says it the same way and none of it is an
 `L[]` key here.
 
 Refusing: `skin`, `new`, `delete`, `preset`, `lock`, `unlock`, `test`, `pick`, `resetposition`, `forgettimed`, `redraw`.

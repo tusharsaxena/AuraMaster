@@ -294,7 +294,7 @@ them off. What it draws:
   list is still the player's; the owner asked for it gone, and nothing is lost, because the lead-in
   above the picker already describes the list in the words its own controls use, and the Weapon
   enchants branch says in its own lead-in that there is no spell list to add to. Disabled controls
-  were declined for the same block long before: on ten of the twelve shipped entries they would be
+  were declined for the same block long before: on most of the sixteen shipped entries they would be
   mostly things that do not work, and they would not say why. The lock itself was never drawn from
   here — `Cat.RenameUserCategory` and `Cat.DeleteUserCategory` enforce it.
 - **Only while the profile holds a record the sync cannot read:** a line saying how many there are,
@@ -314,8 +314,8 @@ them off. What it draws:
   It deliberately survives a hop to another tab of this page and back: the panel never left the
   screen, and the sentence is still about the category on it.
 
-**Make a new category** — its own heading, and three controls in reading order: **New category's
-name**, **Aura type** and **Create category**. The heading, labels that name acts rather than the noun
+**Make a new category** — its own heading, and three controls: **New category's name** with **Create
+category** beside it, and **Aura type** on the line under them (owner, 2026-09-22). The heading, labels that name acts rather than the noun
 the two boxes share, and only the rename box ever being pre-filled are the three things that tell the
 two Enter-committing name boxes apart. The aura type is set here and nowhere else, because it is fixed
 at creation — the compiler groups by aura type and every container's stored Show/Hide is keyed by
@@ -323,7 +323,7 @@ category key, so a type that could move would carry a category between two grids
 state. A name is capped at `Cat.USER_NAME_MAX` characters in the box and at the store, is stripped of
 `|` and control characters, and a DUPLICATE is kept and reported rather than refused: the key is
 identity, so two categories called the same thing are two categories. Creating selects the new
-category, so it is not left to be found in a dropdown of twelve and counting. A new category starts
+category, so it is not left to be found in a dropdown of sixteen and counting. A new category starts
 **hidden in every container that already exists** and shown in any container made after it (the
 owner, 2026-09-30): the act seeds Hide into each stored container (`defaults/UserCategories.lua`'s
 `seedExistingHidden`), while the container template, and so the row's default and a page's Defaults,
@@ -493,7 +493,8 @@ the library draws itself through the page's chrome) and the panel's `OnHide` all
 `modules/Presets.lua`'s own profile-event path. The tab ends only a preview it started
 (`NS.Presets.Previewed`'s token), so a preview the first-run picker has up is the picker's. In combat
 a pick is refused on a gray combat line and Apply preset… by the library's refusal (above); combat's
-start has already ended the preview by then (`docs/module-map.md` → *Presets*). While the addon is
+start has already ended the preview by then (`docs/module-map.md` → *Presets*). A stand-down ends it
+with a restore too (`Presets.StandDown`). While the addon is
 disabled, or a performance capture holds it, a pick and Apply preset… are refused on one chat line
 (`NS.Slash.RefuseWhileDown`): nothing is previewed and the dropdown goes back to the selection it had.
 

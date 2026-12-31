@@ -275,7 +275,7 @@ and its one writer (the library's `P.Save`, behind `/am perf finish`) are named 
 `NS.Schema` holds **325** rows (as measured on 2026-12-31) across seven pages: General 32 (its Window tab's three `general.*` fade rows and `general.toolScale`, its Dispel colors tab's five, its
 Spell categories tab's three `enchantSlots` rows, its Skin tab's eight `skin.*` rows and the preset picker's two skipRender
 latches, `presets.pickerSeen` and `global.presets.pickerSeen`, among them), Containers 5 (`N-1`, batch 7 — split
-out of General's own tab), Filters 58, Layout 41 (the Label tab's eleven among them, batch 8 and B9 LJ-1; batch 9's Side row replaced by batch 11's two anchor-point rows),
+out of General's own tab), Filters 58, Layout 41 (the Label tab's thirteen among them, batch 8 and B9 LJ-1; batch 9's Side row replaced by batch 11's two anchor-point rows),
 Bars 89, Icons 50 and Text 50 (its `autoSize` among them; the nine "Use the skin's ..." companions,
 `barTextureFromSkin`, `bgTextureFromSkin` and every font block's `fontFromSkin`, are spread across
 Layout, Bars, Icons and Text). The
