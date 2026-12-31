@@ -14,7 +14,7 @@ local _, NS = ...
 --                          nothing here at all
 --                       "Created 'Affixes', empty. Add spells to it below..." <- the answer line
 --                       ---- Make a new category ---------------------------------------------
---                       [New category's name _______________ [Add] ]
+--                       [New category's name][ Create category ]
 --                       [ Aura type ▾ ]
 --                       ---- Spells in this category ----------------------------------------
 --                       [Add a spell ____________________________][ Add ]
@@ -329,8 +329,8 @@ local ID_TOOLTIP = (L["Type a spell id or a name and pick from the list, or shif
 --
 -- THE WORDS ARE NOT OURS TO CHOOSE. `C.AURA_TYPE_LABELS` is what the panel already calls these two
 -- things everywhere a player meets them: the container's own Aura type dropdown
--- (settings/Containers.lua:87), the gray summary behind every container in the picker
--- (settings/OptionsSetup.lua:511) and the `/am list` line (settings/Slash.lua:224) -- those three
+-- (settings/Containers.lua:83), the gray summary behind every container in the picker
+-- (settings/OptionsSetup.lua:487) and the `/am list` line (settings/Slash.lua:224) -- those three
 -- are its readers, and the Filters section is not among them; its category rows are labeled from the
 -- category, not from the aura type. So the marker reads the table rather than defining a second
 -- vocabulary here. Read, not copied: a translation that moves those two labels moves the markers

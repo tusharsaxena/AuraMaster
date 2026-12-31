@@ -203,7 +203,6 @@ Kit.run{
         "test_skin_picker",
         "test_glyphs",
         "test_pages_general_categories",
-        "test_save_boxes",
         "test_pages_general_spells_page",
         "test_pages_containers",
         "test_pages_filters",

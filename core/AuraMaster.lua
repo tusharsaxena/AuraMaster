@@ -257,10 +257,6 @@ end
 
 --- Before the trace, so the trace follows the registry the new profile will run with.
 local function prepareProfile()
-    -- UNSAVED SETTINGS TEXT GOES FIRST (options-ui-§36): it was typed under the profile that is gone,
-    -- and the redraws below would bring it back into the new profile's boxes, whose containers and
-    -- categories can carry the same keys.
-    if NS.Helpers and NS.Helpers.DropSaveDrafts then NS.Helpers.DropSaveDrafts() end
     -- A PRESET PREVIEW ENDS FIRST (modules/Presets.lua): one this session showed is restored into
     -- the profile it was taken in, never this one, and a snapshot this profile arrived holding (a
     -- preview another session never ended) is restored here, so the sync, the prepare and the

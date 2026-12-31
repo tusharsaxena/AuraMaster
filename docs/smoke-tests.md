@@ -16,13 +16,13 @@ check's number is not reused. Checks with no recorded pass, and checks new or co
 |---|---|---|
 | INSTALL-1 to INSTALL-13 | Install, load and upgrade | First login, the starter containers, `/reload`, SavedVariables from older builds, and the release build's clean load on each client |
 | SLASH-1 to SLASH-11 | Slash commands | `/am` and `/auramaster`, help, unknown verbs, the container verbs, the schema CLI and `/am redraw` |
-| PANEL-1 to PANEL-30 | Settings panel and launcher | The tree, landing page, General page, the Containers band and rail, the Blizzard-frame switches, the minimap button and broker, the text rows' save boxes |
+| PANEL-1 to PANEL-29 | Settings panel and launcher | The tree, landing page, General page, the Containers band and rail, the Blizzard-frame switches, the minimap button and broker |
 | PROFILE-1 to PROFILE-13 | Profiles | The Profiles page, the `/am profile` verb, and what a profile holds |
 | STATE-1 to STATE-6 | Master switch | Enable and disable, visibility, the inert disabled addon |
 | COMBAT-1 to COMBAT-8 | Combat and restrictions | Deferred changes, the settings lock, resets in combat, Mythic+ keys, the settings confirmations refused in combat |
 | DIAG-1 to DIAG-28 | Debug, diagnostics, perf | The debug console, its minimize mark, bulk `[Set]` lines, `/am diagnostics`, `/am perf`, the event trace, resizing the console, its copy window and the perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own lines (a slash refusal, a stand-down edge, the launcher's at-enable line), and what the log says about placement, visibility, presets, typed words and a settings upgrade |
 | CONT-1 to CONT-39 | Containers | Create, duplicate, delete, rename, copy; handles, strips, the close mark and the settings mark, their order and tints, the strip's right-click; test mode (no TEST marker on a locked container, the strip's TEST tag, the docked test-mode strip); unit swaps; empty placeholders; the library's unlock anchor (PS-AM: where the strip sits on every move, the test strip docked on it, the flip off the screen's top, secret geometry); a full container in test mode (`/am test full`) |
-| FILT-1 to FILT-71 | Filters and spell categories | Cast by, the category grids, Overrides, the add-a-spell box, aura ids, your own categories, weapon enchants and their names, the help marks' art, where spell lists apply, the Situations tab, its zones, its Unit type gate and Container visibility, the category name save boxes |
+| FILT-1 to FILT-71 | Filters and spell categories | Cast by, the category grids, Overrides, the add-a-spell box, aura ids, your own categories, weapon enchants and their names, the help marks' art, where spell lists apply, the Situations tab, its zones, its Unit type gate and Container visibility |
 | LAYOUT-1 to LAYOUT-40 | Layout | Anchor modes, attaching, chains, growth, anchor points, seams, the name label, mouse and tooltips, the tooltip position with no cursor choice, the library's frame picker |
 | DRAG-1 to DRAG-21 | Layout | Drag to attach (issue #22): dropping a container on another, the highlight on the target's strip, the side a drop picks, Shift, loops, detaching and its leeway (green hold, snap back, red past it), the growth-conflict popup, combat, a parent holding auras, frame-attached containers, the strip's tooltip, a drop between pulls in a key, a dropped side surviving a growth change, a drag cut short, a before-side drop with the line between the two join dots, the strip edge following the mark, the strip's tooltip through the library's placer, then above the strip, then above the nearest readable container for a secret strip |
 | STYLE-1 to STYLE-33 | Bars and Icons style, fonts | Bars and Icons tabs, the spark, borders, dispel colors, pandemic, the font primer, the pandemic wash in test mode, the Needs tooltip tails |
@@ -397,26 +397,6 @@ picker, the Justify note over the offsets); and a Filters tab showing an orange 
 under the last warning, a row gap where it was 10 px). Fail: a note touching its control, a gap
 visibly twice the row gap, or a Lua error.
 Result: owner reported pass (2026-12-25)
-
-**PANEL-30. The text rows are save boxes (SB-AM, LibKa0s v1.151.1). Client: Retail, then WoW Forever.**
-With two containers, open Containers → General: **Name** reads the name with a plain edge, a check mark
-and **Saved**. Type another name → orange edge, lit **Save**, and the picker and drag handle still read
-the old one. Click elsewhere, click another rail entry and back, close and open the window → still
-there, still orange. Pick the other container → its own name, not orange; pick the first again → your
-text, orange. **Escape** → the stored name. Type again and press **Enter** → the picker follows, and the
-box shows a green edge and **Saved** for two seconds although the page is drawn again, then the plain
-edge. Rename it back with the **Save** button. Empty the box and save → it stays empty and orange;
-Escape. The same steps on Layout → Position and growth → **Frame name** (Attach to *Named frame*) and on
-a Text container's **Custom template**, where a template with a token that does not exist (`$nope$`) is
-refused with the reason in chat and stays in the box, orange. On Containers → General, type another name
-in **Name** without saving and press the page's **Defaults** → your text is still there, orange, and the
-container keeps its name; do the same with **Frame name** on Layout → that text is gone, as Defaults
-resets that row (choose *Named frame* again to see the box). Last, type in **Name** without saving, then
-switch the profile on the Profiles page and back → the box reads the stored name, not orange, and the
-container keeps its name in both profiles; type again and `/reload` → it is gone. Fail: text stored or lost
-by clicking away, text shown on another container or carried into another profile, an edge and a word that
-disagree, or a Lua error.
-Result:
 
 ## Profiles
 
@@ -1286,12 +1266,10 @@ anything."; Restore afterward. Result: pass (owner-marked 2026-10-10)
 
 **FILT-31. Make a category.** FILT-31 to FILT-39 run in order, on a player-buff bar container and a
 target-debuff container. General → **Spell categories** → under **Make a new category**, type
-`Cooldowns I watch`, leave **Aura type** on *Buffs*, click **Add** inside the box → the dropdown jumps to
+`Cooldowns I watch`, leave **Aura type** on *Buffs*, click **Create category** → the dropdown jumps to
 **[Buffs] Cooldowns I watch (yours)**, `[Buffs]` in muted green and `(yours)` in muted gold; a line
 under the rename box and in chat says it was created, empty, and where to set it to Show or Hide. The
-list is empty, and there is no Restore button on the picker's line. (Amended by SB-REV, 2026-12-31: the
-**Add** button inside the name box replaced a *Create category* button beside it. The result below was
-given for that button; FILT-69 checks this one.) Result: pass (owner-marked 2026-10-10)
+list is empty, and there is no Restore button on the picker's line. Result: pass (owner-marked 2026-10-10)
 
 **FILT-32. It is a real category everywhere.** Filters → Categories on the buff container → the Spell
 Categories grid holds **Cooldowns I watch (yours)** with **Hide** lit (a new category starts hidden
@@ -1326,11 +1304,8 @@ settings on the same tab → gone. Again, then Profiles → switch profile → c
 General → Master controls and back keeps it. Result: pass (owner-marked 2026-10-10)
 
 **FILT-37. An empty or duplicate name.** Clear the rename box, Enter → a line saying a category needs
-a name, and the box stays empty, not saved; **Escape** puts the stored name back. Create a second
-category with a name you already used → both are kept, the line says so, and the dropdown shows two
-entries reading the same. (Amended by SB-REV, 2026-12-31: the refused text stays, where the stored name
-was put back at once before. The result below was given for that; FILT-70 checks the refusal now.)
-Result: pass (owner-marked 2026-10-10)
+a name, and the box snaps back to the stored name. Create a second category with a name you already
+used → both are kept, the line says so, and the dropdown shows two entries reading the same. Result: pass (owner-marked 2026-10-10)
 
 **FILT-38. Delete it.** Pick the second category, **Delete this category…** → the confirmation names it
 and says the spell list goes, every container in every profile forgets whether it showed or hid it,
@@ -1562,28 +1537,6 @@ under the grid on the buffs container. Filters → Situations → *Which units* 
 rows on the target container; *Always your own character or pet.* on the player one), then *Show in*
 over the six zone checkboxes, each heading once. Fail: a heading missing, drawn twice or out of that
 order, a row under the wrong heading, or a Lua error. Result: pass (owner-marked 2026-12-16)
-
-**FILT-69. New category's name is an add box (SB-AM, LibKa0s v1.151.0). Client: Retail, then WoW Forever.**
-General → **Spell categories** → under **Make a new category** the name box takes the whole line, its
-button reads a muted **Add**, and there is no **Create category** button. Type `Affixes` → orange edge,
-lit **Add**. Click elsewhere, click another tab and back, close and open the window → no category is made,
-the name is still there, still orange. **Escape** → empty. Set **Aura type** to *Debuffs*, type `Affixes`
-and press **Enter** → **[Debuffs] Affixes (yours)** is made and selected, and the box is empty with a green
-edge and **Saved** for two seconds, then the muted **Add**. Make another with the **Add** button. Type a
-single `|` and save → *A category needs a name.* on the page and in chat, and the text stays, orange.
-Fail: a category made by clicking away, a made name left in the box, or a Lua error.
-Result:
-
-**FILT-70. Rename this category is a save box (SB-AM, LibKa0s v1.151.0). Client: Retail, then WoW Forever.**
-With two categories of your own, pick the first → **Rename this category** reads its name with a check mark
-and **Saved**. Type another → orange edge, lit **Save**, the dropdown unchanged. Click elsewhere, close and
-open the window → still there, still orange. Pick the other category → its own name, not orange; pick the
-first again → your text, orange. **Escape** → the stored name. Type again and press **Enter** → the dropdown
-follows, the line under it says the old name, and the box shows a green edge and **Saved** for two seconds
-although the page is drawn again. Rename it back with the **Save** button. Empty the box and save → the
-reason on the page and in chat, and the box stays empty and orange. Fail: a rename by clicking away, the
-text on another category, the stored name put back over a refused one, or a Lua error.
-Result:
 
 **FILT-71. Container visibility (settings review D-2). Client: Retail, then WoW Forever.** Locked, out of
 combat, General visibility *Always*: Containers → Filters → Situations ends with **Combat** and one dropdown,
@@ -4497,12 +4450,6 @@ on each client, as passed, each recorded on its `Result:` line as `owner reporte
 INSTALL-12 (Retail and WoW Forever), PANEL-29, CONT-31 to CONT-37, CONT-39, SKIN-4, SKIN-33, SKIN-34,
 PRESETS-7, PRESETS-8, PRESETS-16, PRESETS-23, PRESETS-25, PRESETS-30, PRESETS-35, PRESETS-44,
 PRESETS-52, PLR-1 to PLR-11 and IRR-1 to IRR-10.
-
-Open from the save boxes (SB-AM of Ka0sAddonsCommonTasks `docs/2026-12-31-SAVE_BOXES/`,
-`docs/revendor/2026-12-31-v1.151.0/` and `2026-12-31-v1.151.1/`): PANEL-30, the text rows the library draws, and FILT-69 and FILT-70, the
-two category name boxes. Their `Result:` lines are empty until the owner runs them. FILT-31 and
-FILT-37 are amended for the new boxes, and their recorded results are for the boxes before: FILT-69 and
-FILT-70 check what changed.
 
 Open from the standards audit of 2026-12-31 (`docs/audits/2026-12-31/`): STATE-6, the settings controls
 that refuse while the addon is disabled (AM-53), and INSTALL-13, the load of the split schema file

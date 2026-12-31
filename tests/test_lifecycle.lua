@@ -172,27 +172,6 @@ test("lifecycle: every profile event clears the container selection and re-rende
     end
 end)
 
--- Text typed into a settings box and not saved was typed under the profile that is gone
--- (options-ui-§36, LibKa0s v1.151.0): O.DropSaveDrafts is the handler's first act.
-test("lifecycle: a profile switch, copy and reset each drop unsaved settings text before anything else", function()
-    local NS = fresh()
-    local H, order = NS.Helpers, {}
-    local drop, sync = H.DropSaveDrafts, NS.Categories.SyncUserCategories
-    H.DropSaveDrafts = function(rows)
-        order[#order + 1] = rows == nil and "drop" or "some"
-        return drop(rows)
-    end
-    NS.Categories.SyncUserCategories = function(...)
-        if order[#order] ~= "prepare" then order[#order + 1] = "prepare" end
-        return sync(...)
-    end
-    NS.db:SetProfile("Raid")
-    NS.db:CopyProfile("Default")
-    NS.db:ResetProfile()
-    -- red under: prepareProfile without H.DropSaveDrafts, or with it after the new profile is prepared
-    assertEqual(table.concat(order, ","), "drop,prepare,drop,prepare,drop,prepare")
-end)
-
 test("lifecycle: a copied profile is prepared before its containers are built", function()
     local sv = { profiles = { Legacy = {
         seeded = true,

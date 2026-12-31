@@ -75,22 +75,6 @@ layout after it; the earlier names are noted where a row moved.
   the value out at the hover from the row as it is, so no page file types it. A composed row comes
   stamped (`defaultAfter`); `NS.RegisterSchemaRows` stamps every row this addon writes, and a row's
   fixed ending is its `tail`, never part of `desc`. Color swatches and boxes that start empty say none.
-- **Text rows are save boxes** (options-ui-§36, LibKa0s v1.151.1). Name, Frame name and Custom template
-  store on Enter or the **Save** button inside the box, never on leaving it, and always show whether the
-  text is stored: an orange edge and a lit **Save** while it is not, a green edge for two seconds after a
-  save, then a check mark and **Saved**. Escape puts the stored text back. The library draws all of it;
-  four things are this addon's:
-  - *Unsaved text stays with its container.* The library keeps it by the settings table the row's path
-    sits in, which is that container's own `attach` or `text` section. `container.name` has no such
-    table to read, so its row names the container's table with `draftKey` (`settings/Containers.lua`).
-    `/reload` ends unsaved text, and so does a profile switch, copy or reset (`docs/profiles.md`).
-  - *Defaults drops the unsaved text of the rows it resets, and no other.* The descriptor's `applyDefault`
-    answers false for a row it leaves alone, so text typed in Name, which is never reset, stays.
-  - *A refusal is told apart.* The descriptor's `set` answers whether the value was stored, so a refused
-    template stays in the box, not saved, with the parser's reason in chat.
-  - *The redraw a save asks for runs inside the save* (`redrawTextRow`, `NS.FlushPanelRefresh`,
-    `settings/OptionsSetup.lua`): a rename and a template both redraw the page, and this way it is
-    drawn again once, not a frame after the box turned green.
 - **In combat a page is locked, by the library alone** (LibKa0s v1.46.1, options-ui-§2, §13). A page
   shown in combat, or open when combat starts, is covered whole, its bands and tab strip included,
   by a gray "Settings are locked during combat." cover and is not rendered; writes, Defaults,
@@ -296,11 +280,9 @@ separated things that belong together. What keeps the tab reading as blocks rath
 the gap below — the picker and its two acts are consecutive rows, and **Make a new category** closes
 them off. What it draws:
 
-- **A category the player made:** a **Rename this category** save box (options-ui-§36; `O.SaveBox`),
-  showing the stored name and storing on Enter or its **Save** button (never per keystroke — that would
-  write a record, re-run the sync and rebuild every schema row per character). Unsaved text is kept for
-  that category by its key, so it never shows on another one picked in the dropdown, and a name with
-  nothing left in it is refused and stays in the box. Beside it, **Delete this category…** in the right half of the same
+- **A category the player made:** a **Rename this category** box, pre-filled from the store on every
+  render and committing on Enter (never per keystroke — that would write a record, re-run the sync and
+  rebuild every schema row per character), and **Delete this category…** in the right half of the same
   line, the column Restore sits in above. A rename keeps the key, so the spells and every container's
   Show or Hide survive it, and the answer line says the OLD name back, which is a rename's only undo.
   Delete asks first, through `AURAMASTER_DELETE_CATEGORY`: the confirmation names what is lost — the
@@ -332,13 +314,10 @@ them off. What it draws:
   It deliberately survives a hop to another tab of this page and back: the panel never left the
   screen, and the sentence is still about the category on it.
 
-**Make a new category** — its own heading, and two controls: **New category's name**, an add box
-(options-ui-§36, `opts.add`) across the whole line whose own **Add** button, or Enter, makes the
-category and empties the box, and **Aura type** under it, which that act reads. The *Create category*
-button that stood beside the name until LibKa0s v1.151.0 is gone: the button inside the box replaces it.
-The heading, labels that name acts rather than the noun
+**Make a new category** — its own heading, and three controls in reading order: **New category's
+name**, **Aura type** and **Create category**. The heading, labels that name acts rather than the noun
 the two boxes share, and only the rename box ever being pre-filled are the three things that tell the
-two name boxes apart. The aura type is set here and nowhere else, because it is fixed
+two Enter-committing name boxes apart. The aura type is set here and nowhere else, because it is fixed
 at creation — the compiler groups by aura type and every container's stored Show/Hide is keyed by
 category key, so a type that could move would carry a category between two grids and orphan that
 state. A name is capped at `Cat.USER_NAME_MAX` characters in the box and at the store, is stripped of
@@ -530,7 +509,7 @@ selected, with the page moved to General/General) on one row. With no container,
 |---|---|---|---|
 | Enable this container | `container.enabled` | bool | The tab's master switch: first, alone on its line (`solo`) and unheaded, the tab's one unheaded setting row, a governing row of options-ui-§7's kind (a) (U-05b). A disabled container keeps its settings. Labeled *Enabled* until item 020 (AUR-L-new5, options-ui-§21's act names) |
 | *Name and what it shows* | — | subsection | An options-ui-§7 subgroup heading over the four rows below. Unit, Aura type and Style took it in batch 8 (as *What it shows, and how*); the settings rework 2026-12-09 (D-5, Q2) moved Name under it too, where it had sat unheaded beside Enable |
-| Name | `container.name` | string, save box | Non-blank (an empty one is refused and stays in the box); Enter or Save applies; made unique; renames the handle and every picker; never reset (`noReset`) |
+| Name | `container.name` | string, edit box | Non-blank; Enter applies; made unique; renames the handle and every picker; never reset (`noReset`) |
 | Unit | `container.unit` | string | `player` / `target` / `focus` / `pet`, each in its own color (`C.UNIT_TOKENS`, drawn through `NS.PanelEscape`, so they follow the skin with the Scope cleared); structural |
 | Aura type | `container.auraType` | string | Buffs / Debuffs, green / red (`C.AURA_TYPE_TOKENS`, the Spell categories markers' colors); structural (weapon enchants are a buff category, schema v5) |
 | Style | `container.style` | string | Bars / Icons / Text, each in its own color (`C.STYLE_TOKENS`); structural (rebuilds the engine) |
@@ -767,7 +746,7 @@ note under its heading.
 | *Screen:* X position / Y position | `container.position.x` / `.y` | number −2000–2000 | Measured from the screen anchor point (*X* / *Y* until AUR-L08) |
 | *Another container:* Parent container | `container.attach.container` | number (dropdown) | Labeled "Parent container" (the owner, 2026-09-26; the banner picker keeps "Container"). None, then every other container by name (B2-2); a choice that would loop is refused; one whose chain flows differently asks first (GC-1, below); structural, and it re-applies the container it left. Beside it (`pairWith`) a read-only line, "Its *point* joins the *relative point* of '*target*'", names the two points in effect, picked or Automatic (`Anchors.AttachPoints`, batch 11 G2) |
 | *Another container:* Parent container anchor point / This container anchor point | `container.attach.relPoint` / `.childPoint` | string (dropdown) | Batch 11 G1, in place of batch 9's Side row. Each offers "Automatic (*the point Automatic gives*)" first, then the nine points; the entry names Automatic's own point (`Anchors.AutoPoints`) even while the row holds a pick, so it says what choosing it would do; Automatic stores nothing (`nilAs = "auto"`, docs/schema.md), a point stores its token, and one picked point leaves the other Automatic. Any pair is stored, with no validate refusal and no fallback note. Structural (the attachment line and the other row's Automatic entry redraw); the write re-places the container, its parent and its followers. `/am set` takes the nine names in any case or `auto`; `container.attach.edge` is not a path |
-| *Named frame:* Frame name | `container.attach.frame` | string, save box | A global frame name; **Pick a frame…** beside it |
+| *Named frame:* Frame name | `container.attach.frame` | string, edit box | A global frame name; **Pick a frame…** beside it |
 | *Named frame:* Named frame anchor point / This container anchor point | `container.attach.relativePoint` / `.point` | string | The corner of the frame, on the left / the corner of the container's **first aura** that is attached, on the right: the same order and names as Another container's two rows (the owner, 2026-09-26); This container anchor point is structural (it redraws the facing-growth hint) |
 | *Offset:* X offset / Y offset | `container.attach.x` / `.y` | number −500–500 | Used by both attached modes: from the named frame's point, or as a nudge on top of the seam gap (SS-2). A drag's drop, attaching or detaching, sets both to 0 |
 
@@ -996,7 +975,7 @@ cheat sheet last under **Template reference**. Under **Text template** (Task 20,
 "What each line says"; sentence case since AUR-L21): a **Template** dropdown of the aura
 type's built-in templates (Name; Name + time; Name, stacks, time — the default; Time / max; and on
 debuffs Name (type) and Name, type, time; Centered: name over time, which also sets Justify to Center)
-plus **Custom**, then the **Custom template** save box (drawn only for Custom: a template matching no
+plus **Custom**, then the **Custom template** box (drawn only for Custom: a template matching no
 built-in reads as Custom by itself), then **Time format** (`timeFormat`, how the duration tokens
 write a time; on the Font tab's *Countdown* subsection until AUR-L17, the tab now named Text), then a read-only **Preview** — an AceGUI EditBox, PrettyChat's own
 shape (`SetLabel`, `SetFullWidth(true)`, `SetDisabled(true)`), holding the line rendered on a sample

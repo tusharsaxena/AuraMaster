@@ -289,7 +289,7 @@ acquires buttons rather than creating them.
 | `UNIT_FACTION`, `UNIT_FLAGS` (player) | The player's own side moved (mind control): `CM.ApplyViews` for both target and focus, on `CM.viewPlayerFrame`, then one `EW.OnViewsMoved` if any view moved, then `CM.ApplyUnitGate` for both |
 | `ADDON_LOADED` (any) | Frame-attached containers whose frame did not exist yet are placed again |
 | `ITEM_DATA_LOAD_RESULT`, `GET_ITEM_INFO_RECEIVED` | When the item is the weapon equipped in slot 16 or 17 and the load succeeded, the weapon-enchant reset is armed 0.5 s later (`CM.OnWeaponItemData`); one timer, keeping the later deadline, so a burst flips once. The reset turns each live engine with enchant frames off and on again, so the weapon names are drawn afresh (`docs/midnight-quirks.md` → *Weapon enchants*) |
-| Profile changed, copied or reset | `NS.OnProfileChanged`: unsaved settings text dropped (`O.DropSaveDrafts`), `PrepareProfile`, selection cleared, `ContainerManager.Announce` (the new profile's fonts primed, instances follow the registry, apply all, `CONTAINERS_CHANGED`), Blizzard frames, panel refresh |
+| Profile changed, copied or reset | `NS.OnProfileChanged`: `PrepareProfile`, selection cleared, `ContainerManager.Announce` (the new profile's fonts primed, instances follow the registry, apply all, `CONTAINERS_CHANGED`), Blizzard frames, panel refresh |
 
 ## Event subscriptions
 

@@ -154,15 +154,6 @@ local function confirmFirst(path, value)
     return true
 end
 
---- A text row's save asked for a redraw (a rename re-lists every picker, a template moves the
---- controls around it): run it now, inside the save, so the box is drawn again once and not a frame
---- after its text turned green. The green two seconds no longer depend on it: from OptionsSaveBox
---- minor 2 (LibKa0s v1.151.1) they reach a box drawn later too.
-local function redrawTextRow(path)
-    local row = NS.FindSchemaRow(path)
-    if row and row.dialogControl == "EditBox" then NS.FlushPanelRefresh() end
-end
-
 local descriptor = {
     parentTitle   = PARENT_TITLE,
     mainPanelName = "AuraMasterMainPanel",
@@ -175,27 +166,21 @@ local descriptor = {
 
     get          = panelRead,
     -- A refusal that carries its row's own reason (the Text template's parser) is printed, the same
-    -- two lines `/am set` prints. A bare refusal stays silent, as it always has. A row's confirmWrite
-    -- may hand the write to a popup instead (confirmFirst).
-    -- IT ANSWERS WHETHER THE VALUE WAS STORED, for a text row's save box (options-ui-§36): a refused
-    -- text stays in the box, not saved. Without an answer the library compares the stored value before
-    -- and after, and reads a name made unique back to the one already stored as refused.
+    -- two lines `/am set` prints: the panel's EditBox re-reads the stored value on refresh, so the
+    -- reason is the only trace of why the typed one did not stick. A bare refusal stays silent, as it
+    -- always has. A row's confirmWrite may hand the write to a popup instead (confirmFirst).
     set          = function(path, value)
-        if confirmFirst(path, value) then return false end
+        if confirmFirst(path, value) then return end
         local ok, err, why = NS.SetByPath(path, value)
         if not ok and why then
             print(err)
             print("  " .. why)
         end
-        if ok then redrawTextRow(path) end
-        return ok and true or false
     end,
     -- THE PANEL'S ONE RESET SEAM, and therefore where the minimap veto lives (above).
-    -- It answers false for a row it left alone (LibKa0s v1.151.1), so a page's Defaults keeps the
-    -- unsaved text of a row it does not reset: the container's Name, whose row is `noReset`.
     applyDefault = function(row)
-        if vetoedFromPanelReset(row) then return false end
-        return (NS.ApplyDefault(row))
+        if vetoedFromPanelReset(row) then return end
+        NS.ApplyDefault(row)
     end,
     allRows      = function() return NS.Schema end,
     rowsForPage  = function(pageKey, filter) return NS.SchemaForPage(pageKey, filter) end,
@@ -366,9 +351,6 @@ if not lib then
         "KeepProbe",
         -- A kept body's own objects and later fill (LibKa0s v1.139.0, OptionsTabbed minor 6).
         "KeepOwn", "KeepDefer",
-        -- The save box (LibKa0s v1.151.0, OptionsSaveBox): no library, so no box made, no
-        -- state to read and no unsaved text to drop.
-        "SaveBox", "SaveBoxState", "DropSaveDrafts",
     }) do
         Helpers[name] = function() end
     end
@@ -473,19 +455,13 @@ end
 -- which rows exist — is run on the NEXT frame, so the render never releases the widget whose
 -- callback is still on the stack. Coalesced: ten requests in one frame are one refresh.
 local refreshQueued = false
-
---- Run a refresh already asked for now; nothing without one. For a save box, whose save is the one
---- callback the library lets a redraw release its own widget from (redrawTextRow above).
-function NS.FlushPanelRefresh()
-    if not refreshQueued then return end
-    refreshQueued = false
-    Helpers.RefreshAllPanels()
-end
-
 function NS.RequestPanelRefresh()
     if refreshQueued then return end
     refreshQueued = true
-    C_Timer.After(0, NS.FlushPanelRefresh)
+    C_Timer.After(0, function()
+        refreshQueued = false
+        Helpers.RefreshAllPanels()
+    end)
 end
 
 -- The registry changed (a container created, deleted, renamed, copied onto): every banner lists

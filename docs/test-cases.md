@@ -810,7 +810,7 @@ Total.
 - state: the session flags start off, are never saved, and a reload starts them clean
 - state: test mode is session-only and off at login; unlocking keeps real auras drawing (B1)
 
-### test_lifecycle.lua (19)
+### test_lifecycle.lua (18)
 
 - lifecycle: the twelve lifecycle events are registered to their handlers, and nothing else is
 - lifecycle: a focus change refreshes the focus containers, a target change the target ones
@@ -819,7 +819,6 @@ Total.
 - lifecycle: combat starting runs no held apply; combat ending does
 - lifecycle: a profile switch out of combat rebuilds every container for the new profile at once
 - lifecycle: every profile event clears the container selection and re-renders the panel once
-- lifecycle: a profile switch, copy and reset each drop unsaved settings text before anything else
 - lifecycle: a copied profile is prepared before its containers are built
 - lifecycle: a reset profile is seeded with the Simple preset again, numbered from 1
 - lifecycle: a profile switch applies the new profile's Blizzard-frame settings
@@ -2395,7 +2394,7 @@ Total.
 
 ### test_pages_general_categories.lua (32)
 
-- general → spell categories: the picker and the new name each own their row, with no Create button (owner 2026-09-22; options-ui-§36)
+- general → spell categories: the picker owns its row, and Create sits beside the name (owner 2026-09-22)
 - general → spell categories: the create form makes a category, shows it, and it is usable at once
 - general → spell categories: the name box renames without moving the key, and keeps the container's Show/Hide
 - general → spell categories: a shipped category draws no controls, no heading and no sentence (owner 2026-09-21)
@@ -2427,42 +2426,6 @@ Total.
 - general → spell categories: choosing another category lists its starters, by name where the client knows them
 - general → spell categories: Restore sits above the Add line and clears that category's edits and no other's (B2)
 - general → spell categories: Restore sits on the Category dropdown's line, to its right (feedback #3)
-
-### test_save_boxes.lua (33)
-
-- save boxes: Name: typing, leaving, closing and a redraw store nothing and keep the text
-- save boxes: Name: Enter and the Save button store the text, green through the redraw that follows
-- save boxes: Name: Escape puts the stored text back and lets go of the keys
-- save boxes: Name: unsaved text stays with its subject, and is there when that one is picked again
-- save boxes: Name: a profile switch drops the unsaved text, there and back
-- save boxes: Name: in combat a save is refused and the text stays
-- save boxes: Frame name: typing, leaving, closing and a redraw store nothing and keep the text
-- save boxes: Frame name: Enter and the Save button store the text, green through the redraw that follows
-- save boxes: Frame name: Escape puts the stored text back and lets go of the keys
-- save boxes: Frame name: unsaved text stays with its subject, and is there when that one is picked again
-- save boxes: Frame name: a profile switch drops the unsaved text, there and back
-- save boxes: Frame name: in combat a save is refused and the text stays
-- save boxes: Custom template: typing, leaving, closing and a redraw store nothing and keep the text
-- save boxes: Custom template: Enter and the Save button store the text, green through the redraw that follows
-- save boxes: Custom template: Escape puts the stored text back and lets go of the keys
-- save boxes: Custom template: unsaved text stays with its subject, and is there when that one is picked again
-- save boxes: Custom template: a profile switch drops the unsaved text, there and back
-- save boxes: Custom template: in combat a save is refused and the text stays
-- save boxes: Rename this category: typing, leaving, closing and a redraw store nothing and keep the text
-- save boxes: Rename this category: Enter and the Save button store the text, green through the redraw that follows
-- save boxes: Rename this category: Escape puts the stored text back and lets go of the keys
-- save boxes: Rename this category: unsaved text stays with its subject, and is there when that one is picked again
-- save boxes: Rename this category: a profile switch drops the unsaved text, there and back
-- save boxes: Rename this category: in combat a save is refused and the text stays
-- save boxes: Name: an empty name is refused and stays unsaved; a taken one is stored made unique
-- save boxes: Defaults keeps unsaved text in Name, which it never resets, and drops it in a box it does reset
-- save boxes: Custom template: a template the parser refuses stays in the box, with the reason in chat
-- save boxes: Rename this category: a name with nothing left in it is refused, said on the page, and stays unsaved
-- save boxes: Rename this category: a name the store tidies back to its own is saved
-- save boxes: New category's name: an add box, which holds unsaved text until it makes the category and is then empty
-- save boxes: New category's name: a refused name stays unsaved; Escape and a profile switch empty the box
-- save boxes: every EditBox the settings files make is a save box, but the read-only Preview
-- save boxes: the older smoke steps for the two category boxes describe the boxes drawn now
 
 ### test_pages_general_spells_page.lua (4)
 
@@ -3149,7 +3112,7 @@ Total.
 
 - prose: no authored file carries a British spelling from localization-§5's published list
 - prose: the gate carries localization-§5's two lists whole, and nothing of its own
-- prose: the exclusions this repository declared suppressed 27 of 339 tracked authored file(s), by: docs/spell-research/ [skipDirs in tests/prose_waivers.lua] (27): docs/spell-research/2026-09-20/ANALYSIS.md, docs/spell-research/2026-09-20/DIFF.md, docs/spell-research/2026-09-20/SOURCES.md, and 24 more (list bounded)
+- prose: the exclusions this repository declared suppressed 27 of 337 tracked authored file(s), by: docs/spell-research/ [skipDirs in tests/prose_waivers.lua] (27): docs/spell-research/2026-09-20/ANALYSIS.md, docs/spell-research/2026-09-20/DIFF.md, docs/spell-research/2026-09-20/SOURCES.md, and 24 more (list bounded)
 - prose: no path this repository narrows the gate by is loaded by a TOC
 - prose: every path this repository narrows the gate by is one .pkgmeta keeps out of the zip
 - prose self-test: the carve-out suppresses the named generated folder, and only it
@@ -3352,7 +3315,7 @@ Total.
 | test_secrets.lua | 6 |
 | test_bus.lua | 8 |
 | test_state.lua | 2 |
-| test_lifecycle.lua | 19 |
+| test_lifecycle.lua | 18 |
 | test_anchors.lua | 51 |
 | test_anchors_handle.lua | 29 |
 | test_anchors_tooltip.lua | 5 |
@@ -3425,7 +3388,6 @@ Total.
 | test_skin_picker.lua | 29 |
 | test_glyphs.lua | 1 |
 | test_pages_general_categories.lua | 32 |
-| test_save_boxes.lua | 33 |
 | test_pages_general_spells_page.lua | 4 |
 | test_pages_containers.lua | 35 |
 | test_pages_filters.lua | 40 |
@@ -3480,4 +3442,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2818** |
+| **Total** | **2784** |
