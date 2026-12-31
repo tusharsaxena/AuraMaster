@@ -925,8 +925,8 @@
       "recommendation": "Yes, set the new trigger. The cut the row names would save only about 45 lines and leave two files writing the container list, which has one named writer today.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, set the new trigger",
+      "date": "2026-12-31",
       "applied": false
     }
   ],
