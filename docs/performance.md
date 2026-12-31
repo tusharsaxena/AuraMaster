@@ -283,7 +283,8 @@ any breach fails the run as an assertion does.
 
 Bytes are gross allocation, so a mock registry's rehash lands in whichever check crosses its size: a
 change that creates fewer frames early can move it into a later, unrelated tab. Such a row is
-re-pinned in the commit that moved it, and `tests/perf_budgets.lua`'s header lists them.
+re-pinned in the commit that moved it, and `tests/perf_budgets.lua`'s header lists them. A row that
+moved on the WoW Forever profile alone goes in that file's `FOREVER_BYTES`, so Retail's stays tight.
 
 ## The 2026-12-19 perf audit's fixes (PL-R-AuraMaster)
 

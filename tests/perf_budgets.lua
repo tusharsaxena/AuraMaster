@@ -71,10 +71,22 @@
 -- unchanged; bytes, measured on both kit profiles, plus about 2%: barsTabTimetext 439,300 ->
 -- 524,000 (513,738), barsTabStacktext 384,100 -> 720,000 (705,395), railText 645,100 -> 1,316,000
 -- (1,290,153), textTabText 573,200 -> 1,243,000 (1,218,437).
+--
+-- RE-PINNED 2026-12-31 (AM-58), measured on both kit profiles, plus about 2%. No time budget moved.
+--   pickerHide           bytes 200 -> 300 (232, was 168). The hide drops the picker's two
+--                        subscriptions (AM-52). The 64 bytes are the kit's: mock_ace.lua's unregisterAll
+--                        makes a throwaway table (`self.queue or {}`), and with that one taken out the
+--                        check reads 168 again. The addon's own code allocates nothing there.
+--   filtersTabSituations widgets 20 -> 26 (25, was 19). The Combat section (settings review
+--                        2026-12-30, D-2): a heading and one dropdown, each in the library's usual two
+--                        layout groups, as every other section's are. Kept tabs draw it once a panel.
+--   railLayout, layoutTabPositionandgrowth, layoutTabScaleandstrata: bytes 137,500 -> 140,500
+--                        (137,745), 310,700 -> 317,400 (311,126), 105,200 -> 107,400 (105,211). Every
+--                        row's tooltip now ends in its default (D-4), text built with the row.
 
 local CEIL = {
     pickerFirstOpen            = { bytes = 1809300, api = 1894, widgets = 0, frames = 169, engines = 0, dressed = 5 },
-    pickerHide                 = { bytes = 200, api = 0, widgets = 0, frames = 0, engines = 0, dressed = 0 },
+    pickerHide                 = { bytes = 300, api = 0, widgets = 0, frames = 0, engines = 0, dressed = 0 },
     pickerReopen               = { bytes = 53200, api = 218, widgets = 0, frames = 0, engines = 0, dressed = 0 },
     pickSimpleBars             = { bytes = 1380000, api = 1565, widgets = 0, frames = 136, engines = 4, dressed = 4, containers = 4 },
     pickIntermediateBars       = { bytes = 2455700, api = 2138, widgets = 0, frames = 94, engines = 9, dressed = 5, containers = 9 },
@@ -99,13 +111,13 @@ local CEIL = {
     containersReshow           = { bytes = 1000, api = 7, widgets = 0, frames = 0, engines = 0, dressed = 0 },
     railFilters                = { bytes = 575000, api = 12, widgets = 40, frames = 4, engines = 0, dressed = 0 },
     filtersTabOverrides        = { bytes = 370900, api = 2, widgets = 19, frames = 0, engines = 0, dressed = 0 },
-    filtersTabSituations       = { bytes = 379400, api = 2, widgets = 20, frames = 0, engines = 0, dressed = 0 },
+    filtersTabSituations       = { bytes = 379400, api = 2, widgets = 26, frames = 0, engines = 0, dressed = 0 },
     filtersTabGeneral          = { bytes = 380000, api = 2, widgets = 38, frames = 0, engines = 0, dressed = 0 },
-    railLayout                 = { bytes = 137500, api = 9, widgets = 11, frames = 0, engines = 0, dressed = 0 },
-    layoutTabPositionandgrowth = { bytes = 310700, api = 2, widgets = 30, frames = 0, engines = 0, dressed = 0 },
+    railLayout                 = { bytes = 140500, api = 9, widgets = 11, frames = 0, engines = 0, dressed = 0 },
+    layoutTabPositionandgrowth = { bytes = 317400, api = 2, widgets = 30, frames = 0, engines = 0, dressed = 0 },
     layoutTabMouse             = { bytes = 540600, api = 2, widgets = 20, frames = 0, engines = 0, dressed = 0 },
     layoutTabLabel             = { bytes = 696100, api = 6, widgets = 36, frames = 0, engines = 0, dressed = 0 },
-    layoutTabScaleandstrata    = { bytes = 105200, api = 2, widgets = 9, frames = 0, engines = 0, dressed = 0 },
+    layoutTabScaleandstrata    = { bytes = 107400, api = 2, widgets = 9, frames = 0, engines = 0, dressed = 0 },
     barsTabNametext            = { bytes = 384200, api = 6, widgets = 37, frames = 0, engines = 0, dressed = 0 },
     barsTabTimetext            = { bytes = 524000, api = 6, widgets = 43, frames = 0, engines = 0, dressed = 0 },
     barsTabStacktext           = { bytes = 720000, api = 6, widgets = 37, frames = 0, engines = 0, dressed = 0 },
@@ -153,6 +165,13 @@ local CEIL = {
     pickIntermediateLand       = { bytes = 2565500, api = 2578, widgets = 0, frames = 132, engines = 9, dressed = 9, steps = 4 },
     pickHealerLand             = { bytes = 2445100, api = 3603, widgets = 0, frames = 22, engines = 14, dressed = 10, steps = 7 },
 }
+
+-- Bytes the WoW Forever profile alone needs more of, so Retail's ceiling stays tight. railLayout: the
+-- Combat section's widgets moved a rehash (4,096 nodes, 163,840 bytes) into it there, 301,585.
+local FOREVER_BYTES = { railLayout = 307700 }
+if dofile("tests/_kit/mock_client.lua").current() == "forever" then
+    for name, bytes in pairs(FOREVER_BYTES) do CEIL[name].bytes = bytes end
+end
 
 return function(Loader, buildMocks)
     local PB = dofile("tests/_kit/perf_budget.lua")
