@@ -880,6 +880,38 @@
       "answer": null,
       "date": null,
       "applied": false
+    },
+    {
+      "id": "README:Master scale, Master opacity and Tool window scale",
+      "asked_by": "readme",
+      "apply_in": "readme",
+      "kind": "readme",
+      "question": "Mention the three addon-wide size and opacity sliders in the README, which names none of them?",
+      "evidence": "README.md:151 (Layout and style), README.md:172 (Skins and fades); settings/General.lua:204; docs/settings-panel.md, General page",
+      "before": "Layout and style names each container's own scale and opacity. Skins and fades names only the fades on General > Window.",
+      "after": "Layout and style gains: \"**Master scale** and **Master opacity** on General → Master controls apply on top of that, to every container at once.\" Skins and fades gains: \"**Tool window scale**, on the same tab, resizes the debug console and the skin picker.\"",
+      "recommendation": "Add both sentences. Both sub-sections stay under their 300-word cap.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
+    },
+    {
+      "id": "README:Text style animation",
+      "asked_by": "readme",
+      "apply_in": "readme",
+      "kind": "readme",
+      "question": "Mention in the README that a Text container's lines can pulse, blink or bounce?",
+      "evidence": "README.md:155 (Layout and style); settings/Text.lua:534",
+      "before": "Layout and style names the template and the glow of a Text container, and not its Animation tab.",
+      "after": "Layout and style gains: \"The Animation tab can make the whole line pulse, blink or bounce.\"",
+      "recommendation": "Add it. One sentence, within the word budget.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,

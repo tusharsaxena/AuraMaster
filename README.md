@@ -13,16 +13,15 @@
 Aura Master lets you build your own buff and debuff displays. Each one is a container. You pick
 whose auras it shows (yours, your target's, your focus's or your pet's), whether it shows buffs,
 debuffs or your weapon enchants, and whether they draw as timer bars, as icons or as lines of text.
-
-Make as many as you like, and trim each one down to the auras you actually care about. Each
-container picks from the built-in spell categories (offensive cooldowns, defensive cooldowns,
-movement abilities, utility spells and so on) or ones you make yourself, and has its own whitelist
-and blacklist for anything the categories don't cover.
+Make as many as you like, put them anywhere on screen or attach them to each other or to any in-game
+frame, and trim each one down to the auras you actually care about. Each container picks from the
+built-in spell categories (offensive cooldowns, defensive cooldowns, movement abilities, utility
+spells and so on) or ones you make yourself, and has its own whitelist and blacklist for anything
+the categories don't cover.
 
 Aura Master is built on the Aura Container API that arrived in 12.1. The game hides aura details
 from addons during combat, so Aura Master never reads your auras at all. It tells the game's own
 aura display what to show and how to style it, and the game does the rest, in combat and out of it.
-A container can sit anywhere on screen, or attach to another container or to any in-game frame.
 
 Supports Retail and WoW Forever.
 
