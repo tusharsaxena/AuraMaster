@@ -28,7 +28,7 @@ check's number is not reused. Checks with no recorded pass, and checks new or co
 | STYLE-1 to STYLE-33 | Bars and Icons style, fonts | Bars and Icons tabs, the spark, borders, dispel colors, pandemic, the font primer, the pandemic wash in test mode, the Needs tooltip tails |
 | TEXT-1 to TEXT-39 | Text style | Templates and tokens, justify, the icon, dispel type word, backdrop and edge, animation, Size to fit, the glow behind the text |
 | LAYER-1 to LAYER-6 | Frame layering | Bar borders over the fill, the outline and the name label over the auras, the snap highlight over a Dialog container, the strip at low opacity, the Strata tooltip |
-| SETLAYOUT-1 to SETLAYOUT-10 | Settings layout (item 020, settings rework 2026-12-09) | Every settings page item 020 moved, regrouped or relabeled, read as `docs/settings-panel.md` describes, with no setting lost, moved or reset; the confirm buttons' ellipsis |
+| SETLAYOUT-1 to SETLAYOUT-11 | Settings layout (item 020, settings rework 2026-12-09, settings review 2026-12-30) | Every settings page item 020 moved, regrouped or relabeled, read as `docs/settings-panel.md` describes, with no setting lost, moved or reset; the confirm buttons' ellipsis; the default in every tooltip |
 | SKIN-1 to SKIN-59 | Skins | The skinning rollout: the one-time HUD reset under Ka0s Default, Ka0s Default otherwise unchanged, the Skin tab, each skin on the HUD, the unlock furniture, the settings pages and the tool windows, other addons stock, the font and texture companions and overrides, combat, EllesmereUI on, off and back, the copy, profiles, tooltips and popups, the first-run skin picker; the library follow-ups (each skin's HUD face, Ignore fonts on the HUD, the picker's title, the strings newly in the skin's face); the skin fonts run (the Font outline, From skin flags, `/am skin`, width parity, the HUD size scale, the own faces and glow back, the strips' re-fit); the LibKa0s v1.108.0 re-vendor (the strip edge on a switch, the spark's row); the six colors kept off the skin and v21's move undone (owner 2026-11-22); High Contrast's 1 px HUD shadow (LibKa0s v1.112.0) |
 | DEGRADED-1 to DEGRADED-2 | Library-absent install | The launcher libraries missing; test mode without LibKa0s |
 | LOC-1 to LOC-2 | Non-English client | Spell names from the client, adding a spell by its localized name |
@@ -2720,6 +2720,14 @@ colors** → the first bullet ends "(Text style > Text)". On a new profile the f
 reads "Change it later on the General page > Presets." on one line, nothing cut off. Change a Label
 Placement row, `/reload` → kept. Result: pass (owner-marked 2026-12-10)
 
+**SETLAYOUT-11. Every row says its default (settings review D-4). Client: Retail, then WoW Forever.**
+Hover any few rows on General → Master controls and Spell categories and on each Containers section →
+each tooltip ends with its default, in the row's own words: Bar style → Bar → **Height (px)** "Default:
+18 px.", Layout → Scale and strata → **Frame strata** "Default: Medium.", General → Spell categories →
+**Main hand** "Default: on.". Layout → **Container scale** reads "Default: 1." and then "Multiplied by
+Master scale…". Color swatches, **Name** and **Frame name** say none. Change a row → its tooltip still
+gives the default, not the value you set. Result:
+
 ## Skins
 
 The skinning rollout's checks (Ka0sAddonsCommonTasks `docs/2026-10-29-SKINNING_ROLLOUT/`, items AM-01
@@ -4418,6 +4426,9 @@ FILT-70 check what changed.
 Open from the standards audit of 2026-12-31 (`docs/audits/2026-12-31/`): STATE-6, the settings controls
 that refuse while the addon is disabled (AM-53), and INSTALL-13, the load of the split schema file
 (AM-42). Their `Result:` lines are empty until the owner runs them.
+
+Open from the settings review of 2026-12-30 (`docs/settings/2026-12-30/`), as ruled on 2026-12-31:
+SETLAYOUT-11, the default in every tooltip. Its `Result:` line is empty until the owner runs it.
 
 ## Help glyph (2026-11-27)
 

@@ -106,6 +106,7 @@ Kit.run{
         "test_schema",
         "test_schema_paths",
         "test_settings_pin",
+        "test_settings_words",
         "test_filtercompiler",
         "test_filtercompiler_uncategorized",
         "test_filtercompiler_categories",

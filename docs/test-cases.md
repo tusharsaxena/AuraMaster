@@ -308,6 +308,11 @@ Total.
 
 - settings pin: every stored path, default, range and choice set is the snapshot's
 
+### test_settings_words.lua (2)
+
+- settings words: every row but a color swatch and an empty box says its default, once
+- settings words: the default comes after a row's words and before its fixed tail
+
 ### test_filtercompiler.lua (62)
 
 - filter: an unfiltered buff container is one HELPFUL group with no candidate filters
@@ -3278,6 +3283,7 @@ Total.
 | test_schema.lua | 38 |
 | test_schema_paths.lua | 38 |
 | test_settings_pin.lua | 1 |
+| test_settings_words.lua | 2 |
 | test_filtercompiler.lua | 62 |
 | test_filtercompiler_uncategorized.lua | 23 |
 | test_filtercompiler_categories.lua | 9 |
@@ -3427,4 +3433,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2777** |
+| **Total** | **2779** |

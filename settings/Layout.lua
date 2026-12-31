@@ -372,11 +372,13 @@ end
 NS.RegisterSchemaRows({
     {
         path = "container.layout.scale", page = PAGE, group = G_FRAME, type = "number", min = 0.5, max = 3, step = 0.05,
-        label = L["Container scale"], desc = L["This container's scale. Multiplied by Master scale on the General page > Master controls."],
+        label = L["Container scale"], desc = L["This container's scale."],
+        tail = L["Multiplied by Master scale on the General page > Master controls."],
     },
     {
         path = "container.layout.alpha", page = PAGE, group = G_FRAME, type = "number", min = 0, max = 1, step = 0.05,
-        isPercent = true, label = L["Container opacity"], desc = L["This container's opacity. Multiplied by Master opacity on the General page > Master controls."],
+        isPercent = true, label = L["Container opacity"], desc = L["This container's opacity."],
+        tail = L["Multiplied by Master opacity on the General page > Master controls."],
     },
     {
         path = "container.layout.strata", page = PAGE, group = G_FRAME, type = "string",
@@ -592,6 +594,8 @@ NS.RegisterSchemaRows({
         desc = L["How the name lines up in its space. Until you pick one, Bars and Text containers center it and Icons containers line it up with the first icon."],
         validate = function(v) return v == C.LABEL_JUSTIFY_AUTO or JUSTIFY_OK[v] == true end,
         panelGet = function() return NS.Anchors.LabelJustify(NS.ActiveContainer()) end,
+        -- What the stored AUTO means, for the default sentence: no entry of the list names it.
+        defaultText = L["centered on bars and text, left on icons"],
         disabledIf = labelOff,
     },
     {

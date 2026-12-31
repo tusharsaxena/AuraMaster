@@ -65,11 +65,16 @@ layout after it; the earlier names are noted where a row moved.
   the click back, values re-read and no widget made, while the container and the state its notes
   read are unchanged (`docs/performance.md`, Kept tabs).
 - **Rows that do not apply to the selected container are not drawn.** A row may carry `auraTypes`
-  (`settings/Schema.lua:420`): the buff categories and Hide enchants without a duration are not
+  (`settings/Schema.lua:440`): the buff categories and Hide enchants without a duration are not
   offered on a debuff container.
 - **Structural rows re-render the panel.** Changing a container's unit, aura type or style, or its
   attach mode, calls `NS.RequestPanelRefresh` (next frame, coalesced), because the set of rows other
   pages offer changes with it. Every `CONTAINERS_CHANGED` does the same.
+- **A tooltip says the row's default** (options-ui-§32, `docs/settings/2026-12-30/` D-4): what the row
+  changes, then "Default: <value>.", then a fixed ending such as "Needs Show spark." The library works
+  the value out at the hover from the row as it is, so no page file types it. A composed row comes
+  stamped (`defaultAfter`); `NS.RegisterSchemaRows` stamps every row this addon writes, and a row's
+  fixed ending is its `tail`, never part of `desc`. Color swatches and boxes that start empty say none.
 - **Text rows are save boxes** (options-ui-§36, LibKa0s v1.151.1). Name, Frame name and Custom template
   store on Enter or the **Save** button inside the box, never on leaving it, and always show whether the
   text is stored: an orange edge and a lit **Save** while it is not, a green edge for two seconds after a

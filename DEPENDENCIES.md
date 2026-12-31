@@ -31,7 +31,7 @@ marked as such rather than listed as a requirement.
   (`defaults/*.lua`, about 360 KB of source) parses at load; each client keeps only its own seed
   tables after the selectors run. The placeholder pools are built later, in steps, once the world
   is idle (`Preview.QueueWarm`, `modules/Preview.lua:557`), never in the login or world-entry
-  frame. `tests/run.lua` declares the kit's `test_foreverdb_loads` suite (`tests/run.lua:254`).
+  frame. `tests/run.lua` declares the kit's `test_foreverdb_loads` suite (`tests/run.lua:255`).
 - **No deprecated API fallback.** `NS.Meta` (`core/EnvSetup.lua:24`) reads the TOC through
   `LibKa0s-Env-1.0`, or through `C_AddOns.GetAddOnMetadata` when the library is absent. It never
   falls back to the deprecated global `GetAddOnMetadata`; both clients the TOC declares have

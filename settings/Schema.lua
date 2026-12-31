@@ -348,6 +348,25 @@ function NS.IconBorderSizeRow(row)
     end
 end
 
+--- Give a composed row this addon's own words, and restamp them, so the library's default sentence
+--- goes after them (`defaultAfter`, LibKa0s#168).
+function NS.RowWords(row, words)
+    row.tooltip, row.defaultAfter = words, words
+end
+
+--- Stamp a row this addon writes, so its tooltip says its default as a composed row's does
+--- (options-ui-§32): the library reads the row's default at the hover and puts "Default: <value>."
+--- after `defaultAfter`. A row's fixed ending ("Needs <label>.", "Multiplied by ...") is its `tail`,
+--- never typed into `desc`, because the sentence comes before it. A composed row is stamped already.
+local function stampWords(row)
+    if row.defaultAfter ~= nil then return end
+    local key = row.tooltip ~= nil and "tooltip" or "desc"
+    local words = row[key]
+    if type(words) ~= "string" then return end
+    row.defaultAfter = words
+    if row.tail then row[key] = words .. " " .. row.tail end
+end
+
 function NS.RegisterSchemaRows(rows, beforePath)
     if type(rows) ~= "table" then return end
     local at = indexOf(beforePath)
@@ -361,6 +380,7 @@ function NS.RegisterSchemaRows(rows, beforePath)
         -- back to the stock Dropdown while the type is unregistered (the headless kit, or before
         -- NS.RegisterDropdownWidget ran). A row that names its own control (EditBox, Ka0sMedia_*) keeps it.
         if row.values ~= nil and row.dialogControl == nil then row.dialogControl = C.DROPDOWN_WIDGET end
+        stampWords(row)
     end
     if S then
         S.AddRows(rows, at)   -- `at` nil appends; AddRows re-indexes

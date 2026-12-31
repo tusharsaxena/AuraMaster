@@ -60,7 +60,7 @@ local border = H.BorderGroup({
 -- (modules/Style_Border.lua's ApplyBorder, B2-3): the tooltip says when it shows.
 for _, row in ipairs(border) do
     if row.path == P .. "borderSize" then NS.IconBorderSizeRow(row) end
-    if row.path == P .. "borderStyle" then row.tooltip = L["The border texture. Solid redraws at once; any other texture, and a new thickness for one, reaches the aura buttons already on screen after a /reload."] end
+    if row.path == P .. "borderStyle" then NS.RowWords(row, L["The border texture. Solid redraws at once; any other texture, and a new thickness for one, reaches the aura buttons already on screen after a /reload."]) end
 end
 NS.RegisterSchemaRows(border)
 
@@ -77,7 +77,8 @@ NS.RegisterSchemaRows({
       label = L["Blizzard countdown numbers"],
       -- The numbers are drawn by the swipe's own Cooldown frame, which Show cooldown swipe hides
       -- (modules/Style_Icons.lua), so the row says what it needs (AUR-L16). Wording only: no disabledIf.
-      desc = L["Also show the game's own countdown on the icon, as well as the time text. Needs Show cooldown swipe."] },
+      desc = L["Also show the game's own countdown on the icon, as well as the time text."],
+      tail = L["Needs Show cooldown swipe."] },
 })
 
 local function textRows(leaf, group, extras)

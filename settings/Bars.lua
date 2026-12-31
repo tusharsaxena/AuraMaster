@@ -86,11 +86,9 @@ local BG_TOOLTIPS = {
     [P .. "useClassColorBg"] = L["Draw the background in the class color instead of the swatch beside it."],
     [P .. "bgColorMode"] = L["One color, or each debuff's dispel type (colors on the General page > Dispel colors). Buffs and many debuffs have no dispel type, class debuffs such as Judgment or Consecration included: those keep the background color."],
 }
--- The library's default sentence (LibKa0s#168) goes after the words in defaultAfter, so a row given
--- words of its own restamps them.
 for _, row in ipairs(bg) do
     local words = BG_TOOLTIPS[row.path]
-    if words then row.tooltip, row.defaultAfter = words, words end
+    if words then NS.RowWords(row, words) end
 end
 NS.RegisterSchemaRows(bg)
 local border = H.BorderGroup({
@@ -98,7 +96,7 @@ local border = H.BorderGroup({
     extra = { NS.FollowRow(P .. "borderColorFromSkin", L["Border color"]) },
 })
 for _, row in ipairs(border) do
-    if row.path == P .. "borderStyle" then row.tooltip = L["The border texture. Solid redraws at once; any other texture, and a new thickness for one, reaches the aura buttons already on screen after a /reload."] end
+    if row.path == P .. "borderStyle" then NS.RowWords(row, L["The border texture. Solid redraws at once; any other texture, and a new thickness for one, reaches the aura buttons already on screen after a /reload."]) end
 end
 NS.RegisterSchemaRows(border)
 
@@ -115,7 +113,8 @@ NS.RegisterSchemaRows({
       label = L["Show spark"], desc = L["A bright line at the bar's moving edge."] },
     { path = P .. "sparkWidth", page = PAGE, group = G_BAR, subgroup = L["Spark"], type = "number", min = 1, max = 32, step = 1,
       disabledIf = sparkOff,
-      label = L["Spark width (px)"], desc = L["How wide the spark is. Needs Show spark."] },
+      label = L["Spark width (px)"], desc = L["How wide the spark is."],
+      tail = L["Needs Show spark."] },
 })
 -- `colorFromSkin = false`: no "Use the skin's color" companion (OptionsCompose minor 20 emits one by
 -- default). The spark is a desaturated additive highlight on game art, under the A6 Leave, and no skin
@@ -213,10 +212,9 @@ for _, row in ipairs(iconBorder) do
     row.shownWhen = ICON_SHOWN
     if row.path == P .. "iconBorderSize" then NS.IconBorderSizeRow(row) end
     if row.path == P .. "iconBorderShow" then
-        row.tooltip = L["Draw a border around the icon; its art sits inside it."]
-        row.defaultAfter = row.tooltip -- the library's default sentence goes after these words (LibKa0s#168)
+        NS.RowWords(row, L["Draw a border around the icon; its art sits inside it."])
     end
-    if row.path == P .. "iconBorderStyle" then row.tooltip = L["The border texture. Solid redraws at once; any other texture, and a new thickness for one, reaches the aura buttons already on screen after a /reload."] end
+    if row.path == P .. "iconBorderStyle" then NS.RowWords(row, L["The border texture. Solid redraws at once; any other texture, and a new thickness for one, reaches the aura buttons already on screen after a /reload."]) end
 end
 NS.RegisterSchemaRows(iconBorder)
 

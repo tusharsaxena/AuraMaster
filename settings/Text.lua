@@ -405,16 +405,20 @@ NS.RegisterSchemaRows(H.ColorPair({
 NS.RegisterSchemaRows({
     { path = P .. "glowIntensity", page = PAGE, group = G_TEXT, subgroup = S_GLOW, type = "number",
       min = 0.05, max = 1, step = 0.05, isPercent = true, disabledIf = unlessOn("glow"), startsLine = true,
-      label = L["Intensity"], desc = L["How strongly the glow shows. It scales the glow color's own opacity. Needs Glow behind the text."] },
+      label = L["Intensity"], desc = L["How strongly the glow shows. It scales the glow color's own opacity."],
+      tail = L["Needs Glow behind the text."] },
     { path = P .. "glowThickness", page = PAGE, group = G_TEXT, subgroup = S_GLOW, type = "number",
       min = 1, max = 6, step = 1, disabledIf = unlessOn("glow"),
-      label = L["Thickness (px)"], desc = L["How far the glow reaches out from each letter. Needs Glow behind the text."] },
+      label = L["Thickness (px)"], desc = L["How far the glow reaches out from each letter."],
+      tail = L["Needs Glow behind the text."] },
     { path = P .. "glowX", page = PAGE, group = G_TEXT, subgroup = S_GLOW, type = "number",
       min = -20, max = 20, step = 1, disabledIf = unlessOn("glow"), startsLine = true,
-      label = L["X offset"], desc = L["Nudge the glow off the text, sideways, in pixels. Needs Glow behind the text."] },
+      label = L["X offset"], desc = L["Nudge the glow off the text, sideways, in pixels."],
+      tail = L["Needs Glow behind the text."] },
     { path = P .. "glowY", page = PAGE, group = G_TEXT, subgroup = S_GLOW, type = "number",
       min = -20, max = 20, step = 1, disabledIf = unlessOn("glow"),
-      label = L["Y offset"], desc = L["Nudge the glow off the text, up or down, in pixels. Needs Glow behind the text."] },
+      label = L["Y offset"], desc = L["Nudge the glow off the text, up or down, in pixels."],
+      tail = L["Needs Glow behind the text."] },
 })
 NS.RegisterSchemaRows({
     -- Time format shapes the template's duration tokens, so it is General's, under Text template, drawn
@@ -430,7 +434,8 @@ NS.RegisterSchemaRows({
     { path = P .. "dispelTypeColor", page = PAGE, group = G_TEXT, subgroup = S_DISPEL, type = "bool",
       startsLine = true, disabledIf = noDispel,
       label = L["Color the dispel type"],
-      desc = L["Write $dispeltype$ in its type's color from the General page > Dispel colors. The rest of the line keeps the font color. Needs $dispeltype$ in the template."] },
+      desc = L["Write $dispeltype$ in its type's color from the General page > Dispel colors. The rest of the line keeps the font color."],
+      tail = L["Needs $dispeltype$ in the template."] },
     { path = P .. "dispelBackdrop", page = PAGE, group = G_TEXT, subgroup = S_DISPEL, type = "bool",
       startsLine = true, label = L["Backdrop in the dispel color"],
       desc = L["Fill the line's box, behind the text, with the aura's dispel type color from the General page > Dispel colors. An aura with no dispel type gets none."] },
@@ -472,12 +477,11 @@ for _, row in ipairs(iconBorder) do
     row.shownWhen = ICON_SHOWN
     if row.path == P .. "iconBorderSize" then NS.IconBorderSizeRow(row) end
     if row.path == P .. "iconBorderShow" then
-        row.tooltip = L["Draw a border around the icon; its art sits inside it."]
-        row.defaultAfter = row.tooltip -- the library's default sentence goes after these words (LibKa0s#168)
+        NS.RowWords(row, L["Draw a border around the icon; its art sits inside it."])
     end
     -- A style other than Solid is a backdrop, which a live button's secret size keeps from redrawing
     -- (modules/Style_Border.lua's ApplyBorder, B2-3): the tooltip says when it shows.
-    if row.path == P .. "iconBorderStyle" then row.tooltip = L["The border texture. Solid redraws at once; any other texture, and a new thickness for one, reaches the aura buttons already on screen after a /reload."] end
+    if row.path == P .. "iconBorderStyle" then NS.RowWords(row, L["The border texture. Solid redraws at once; any other texture, and a new thickness for one, reaches the aura buttons already on screen after a /reload."]) end
 end
 NS.RegisterSchemaRows(iconBorder)
 

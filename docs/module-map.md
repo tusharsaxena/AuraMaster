@@ -204,6 +204,7 @@ The suites, in the order `tests/run.lua` runs them (it is the authority on the l
 | `test_schema.lua` | `settings/Schema.lua`: every row resolves, class-color companions, the container-relative path model, the carve-outs, and the library's and the host's arms answering alike (#21) |
 | `test_schema_paths.lua` | `settings/Schema.lua` in depth: the write seam's order, the relative and absolute path models, registration and validation, carve-outs, whole sections, `CheckWrite`, `ApplyDefault`, the session rows |
 | `test_settings_pin.lua` | The settings-layout guard (item 020): every stored path, default, range and choice set, and every shipped default leaf, equals `tests/settings_pin.lua` |
+| `test_settings_words.lua` | What the panel's rows say (the settings review of 2026-12-30): the default sentence on every row, the fixed endings after it, and the names, words and graying its decisions fixed |
 | `test_filtercompiler.lua` | `modules/FilterCompiler.lua`: settings in, aura groups and warnings out |
 | `test_filtercompiler_uncategorized.lua` | `modules/FilterCompiler.lua`: the Uncategorized rows on buffs and debuffs and `FC.ExplainSpell` on them, peeled out of `test_filtercompiler.lua` |
 | `test_filtercompiler_categories.lua` | `modules/FilterCompiler.lua` against the player's own categories, peeled out of `test_filtercompiler.lua` (issue #18): a user category in the categorized union, `ClaimingCategories` (the overlap guardrail's one question), and a user category as the only shown category |
