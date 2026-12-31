@@ -74,7 +74,7 @@ Every line is `HH:MM:SS | [Tag] message`. The tags:
 | `Unit` | One header per unit and filter with the aura count, or `none` / `unreadable` / `read failed` |
 | `Aura` | One aura: `player+` is a buff, `player-` a debuff; `inst`, `id`, name, `dispel`, `src`, `mine`, `dur`, `left`, `stacks`, `boss`, `steal` |
 | `Cont` | One container: id, name, unit, aura type, style, enabled, attach, then its live flags (engine, shows, parked, staleData, classStale, retired engines, enchant frames, twin engines, dormant, retiring) |
-| `Filt` | The container's filters in full: cast by, duration, sort, max, the hidden categories, and the whitelist and blacklist by id and name |
+| `Filt` | The container's filters in full: cast by, duration, sort, max, the container's own combat rule, the hidden categories, and the whitelist and blacklist by id and name |
 | `Plan` | The plan verdict, then one line per applied engine group (filter, candidate filters, sort, max, `frames=` and `shown=`), then the plan's warnings |
 | `Shown` | The shown buttons one by one, then a `predicted:` line per readable aura on the container's unit |
 | `TIMING` | The library's `timing` section (`D.TimingSection`, LibKa0s DebugLogTiming 1), last: one line per timed label this session (`Preset picker`, `Preset pick`, `Preset apply`, `Test mode on`, `Test mode full`, `Test mode off`) with how many, the first, the last and the largest ms, kept with logging off too; `no timed opens this session` before any |

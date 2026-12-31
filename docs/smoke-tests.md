@@ -22,7 +22,7 @@ check's number is not reused. Checks with no recorded pass, and checks new or co
 | COMBAT-1 to COMBAT-8 | Combat and restrictions | Deferred changes, the settings lock, resets in combat, Mythic+ keys, the settings confirmations refused in combat |
 | DIAG-1 to DIAG-23 | Debug, diagnostics, perf | The debug console, its minimize mark, bulk `[Set]` lines, `/am diagnostics`, `/am perf`, the event trace, resizing the console, its copy window and the perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own lines (a slash refusal, a stand-down edge, the launcher's at-enable line) |
 | CONT-1 to CONT-39 | Containers | Create, duplicate, delete, rename, copy; handles, strips, the close mark and the settings mark, their order and tints, the strip's right-click; test mode (no TEST marker on a locked container, the strip's TEST tag, the docked test-mode strip); unit swaps; empty placeholders; the library's unlock anchor (PS-AM: where the strip sits on every move, the test strip docked on it, the flip off the screen's top, secret geometry); a full container in test mode (`/am test full`) |
-| FILT-1 to FILT-70 | Filters and spell categories | Cast by, the category grids, Overrides, the add-a-spell box, aura ids, your own categories, weapon enchants and their names, the help marks' art, where spell lists apply, the Situations tab, its zones and its Unit type gate, the category name save boxes |
+| FILT-1 to FILT-71 | Filters and spell categories | Cast by, the category grids, Overrides, the add-a-spell box, aura ids, your own categories, weapon enchants and their names, the help marks' art, where spell lists apply, the Situations tab, its zones, its Unit type gate and Container visibility, the category name save boxes |
 | LAYOUT-1 to LAYOUT-40 | Layout | Anchor modes, attaching, chains, growth, anchor points, seams, the name label, mouse and tooltips, the tooltip position with no cursor choice, the library's frame picker |
 | DRAG-1 to DRAG-21 | Layout | Drag to attach (issue #22): dropping a container on another, the highlight on the target's strip, the side a drop picks, Shift, loops, detaching and its leeway (green hold, snap back, red past it), the growth-conflict popup, combat, a parent holding auras, frame-attached containers, the strip's tooltip, a drop between pulls in a key, a dropped side surviving a growth change, a drag cut short, a before-side drop with the line between the two join dots, the strip edge following the mark, the strip's tooltip through the library's placer, then above the strip, then above the nearest readable container for a secret strip |
 | STYLE-1 to STYLE-33 | Bars and Icons style, fonts | Bars and Icons tabs, the spark, borders, dispel colors, pandemic, the font primer, the pandemic wash in test mode, the Needs tooltip tails |
@@ -1545,6 +1545,14 @@ although the page is drawn again. Rename it back with the **Save** button. Empty
 reason on the page and in chat, and the box stays empty and orange. Fail: a rename by clicking away, the
 text on another category, the stored name put back over a refused one, or a Lua error.
 Result:
+
+**FILT-71. Container visibility (settings review D-2). Client: Retail, then WoW Forever.** Locked, out of
+combat, General visibility *Always*: Containers → Filters → Situations ends with **Combat** and one dropdown,
+**Container visibility**, reading *Always*. Set it to **Only in combat** on one container → it disappears at
+once and the others stay. Attack a training dummy → it appears as combat starts and leaves when it ends. Set
+**Only out of combat** → the opposite. Unlock, then lock and turn on test mode → it shows both times. Set
+General visibility to *Only out of combat* and this container to *Only in combat* → it never shows. **Defaults**
+on the page → *Always*. No Lua error, and nothing blocked in combat. Result:
 
 ## Layout
 
@@ -4428,7 +4436,8 @@ that refuse while the addon is disabled (AM-53), and INSTALL-13, the load of the
 (AM-42). Their `Result:` lines are empty until the owner runs them.
 
 Open from the settings review of 2026-12-30 (`docs/settings/2026-12-30/`), as ruled on 2026-12-31:
-SETLAYOUT-11, the default in every tooltip. Its `Result:` line is empty until the owner runs it.
+SETLAYOUT-11, the default in every tooltip, and FILT-71, Container visibility. Their `Result:` lines are
+empty until the owner runs them.
 
 ## Help glyph (2026-11-27)
 

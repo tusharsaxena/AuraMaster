@@ -439,8 +439,8 @@ local function filtLines(out, x)
     local c = x.c
     local f = c.filter
     out:add("Filt", "#%s castBy=%s duration=%s maxDuration=%s sort=%s/%s maxAuras=%s "
-        .. "hidePermanentEnchants=%s", c.id, f.castBy, f.durationMode, f.maxDuration, f.sortMethod,
-        f.sortDirection, f.maxAuras, f.hidePermanentEnchants)
+        .. "hidePermanentEnchants=%s visibility=%s", c.id, f.castBy, f.durationMode, f.maxDuration, f.sortMethod,
+        f.sortDirection, f.maxAuras, f.hidePermanentEnchants, f.visibility)
     categoryLine(out, c, f)
     listLine(out, c.id, "whitelist", f.whitelist)
     listLine(out, c.id, "blacklist", f.blacklist)

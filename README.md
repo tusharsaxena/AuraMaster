@@ -6,7 +6,7 @@
 <br>
 [![License](https://img.shields.io/badge/License-MIT-orange)](LICENSE)
 [![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)](https://github.com/tusharsaxena/WowAddonStandards)
-[![Tests](https://img.shields.io/badge/Tests-2779%2F2779_passing-green)](docs/automated-tests/RESULTS.md)
+[![Tests](https://img.shields.io/badge/Tests-2785%2F2785_passing-green)](docs/automated-tests/RESULTS.md)
 
 ![Aura Master: Your buffs and debuffs, your way](https://media.forgecdn.net/attachments/2505/218/auramaster-showcase-webp.webp)
 
@@ -143,6 +143,7 @@ instead: **Every aura, once** (the default) or **Only my Blizzard categories set
 Situations tab, last on Filters, narrows a container further: **Show in** picks the places it shows
 (open world, dungeons, scenarios and delves, raids, battlegrounds, arenas), and **Which units**
 limits a target or focus container to NPCs or players and to friendly, neutral or hostile ones.
+**Container visibility** shows it always, only in combat or only out of combat.
 Unlocked or in test mode a container always shows, so you can find it.
 
 ### Layout and style
@@ -216,6 +217,7 @@ affected.
 | Why does my spell list do nothing on my debuffs? | Blizzard only allows spell-by-spell filtering for buffs on units you can help and debuffs on units you can't, so spell categories and Overrides never work on your own or your pet's debuffs. The Blizzard categories, dispel types and the other filters work on any unit. Filters → Categories → Where spell lists don't apply → **Your own and your pet's debuffs** picks what shows instead. |
 | Why don't my target's buffs show on enemies? | The game won't filter an enemy's (or a neutral mob's) buffs by spell, so on those targets your spell categories and Overrides are switched off. Filters → Categories → Where spell lists don't apply decides what shows instead, with one choice for NPCs and one for players. **Every aura, once** (the default) shows every buff that gets past Cast by, Duration, Maximum duration and the Blizzard rows you set to Hide. **Only my Blizzard categories set to Show** is stricter: a container built only from spell categories then shows nothing on an enemy. A target debuff container on a friendly target works the same way. **Castable/Dispellable by you** also covers enemy buffs you can dispel or remove (a hunter's Tranquilizing Shot on an Enrage, for example), so set it to Show if you want those. |
 | Can I have a target container that only shows on enemy NPCs? | Yes. Filters → Situations → **Which units**: set **Unit type** to NPCs and **Reaction** to Hostile. On any other target the container stays empty and hidden, switching as you change targets, in combat too. Containers on yourself or your pet don't have this setting. |
+| Can I show one container only in combat? | Yes. Filters → Situations → **Container visibility**: pick *Only in combat* or *Only out of combat*. **General visibility** on the General page applies to every container as well, so leave it at *Always*. |
 | Can I hide a container in raids, or only show it in dungeons? | Yes. Filters → Situations → **Show in** has a checkbox for open world, dungeons, scenarios and delves, raids, battlegrounds and arenas; all start ticked. Untick the places you don't want it. |
 | A timed buff showed up in my "without a duration" container. Why? | That filter learns which buffs have a timer while you're out of combat. A buff you've never seen out of combat can slip through the first time; after that it's known. `/am forgettimed` clears everything it learned. |
 | How do I cancel a buff? | Right-click it in a container that shows your own buffs or weapon enchants. Untick **Right-click to cancel** on Layout → Mouse if you'd rather it didn't. |
@@ -228,7 +230,7 @@ affected.
 
 | Symptom | Fix |
 |---------|-----|
-| Nothing shows at all | On General → Master controls, check that **Enable Aura Master** is ticked (`/am enable` ticks it) and that **General visibility** isn't set to *Never*, or to a combat state you're not in. Then check the container's own **Enable this container** box on Containers. |
+| Nothing shows at all | On General → Master controls, check that **Enable Aura Master** is ticked (`/am enable` ticks it) and that **General visibility** isn't set to *Never*, or to a combat state you're not in. Then check the container's own **Enable this container** box on Containers, and its **Container visibility** under Filters → Situations. |
 | I only see the sample auras | Test mode is on. Type `/am test off`, or untick **Test mode** under General → Master controls. |
 | A container stays empty and its Filters section says "These filters can never match anything." | Two of your choices rule each other out, such as a spell category set to Show with every spell unticked. Loosen one of them, for example by setting the category to Hide. |
 | An orange line says spell categories or Overrides are not applied on some units | That's the game's rule, not a fault. Blizzard won't filter by spell there, so on the units the line names your spell categories and Overrides lists do nothing. What draws there instead is your choice under Where spell lists don't apply, at the top of the container's Filters → Categories tab. |

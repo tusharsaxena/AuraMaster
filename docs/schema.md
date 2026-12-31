@@ -78,6 +78,7 @@ path, never to a number restated in `modules/`.
 | `maxAuras` | `0` | per group; `0` is no limit |
 | `situations.npcs` / `.players` | `"every"` / `"every"` | `every`, `blizzard`: where Blizzard won't apply spell lists (filter situations S2), what NPCs and players draw — every aura once, or only the Blizzard categories set to Show. Validated; their rows take the `view` effect. No schema step: the load backfill stamps them into every stored container |
 | `zones.none` / `.party` / `.scenario` / `.raid` / `.pvp` / `.arena` | `true` (all six) | bool: the `IsInInstance()` instance types the container shows in (Open world, Dungeons, Scenarios and delves, Raids, Battlegrounds, Arenas; filter situations S3). Validated; their rows take the `visibility` effect |
+| `visibility` | `"always"` | `always`, `inCombat`, `outOfCombat`: the container's own combat rule (settings review 2026-12-30, D-2), beside the profile's `visibility`; both must allow. Validated; its row takes the `visibility` effect. No schema step: the load backfill stamps it into every stored container |
 | `unitFilter.kind` / `.reaction` | `"all"` / `"all"` | `all`, `npc`, `player` / `all`, `friendly`, `neutral`, `hostile`: the Unit type gate (filter situations S6), which units a target or focus container shows for, by `UnitIsPlayer` and by `UnitReaction(unit, "player")` in three bands; ignored on player and pet containers. Validated; their rows take the `visibility` effect |
 
 ### `position` and `attach`
@@ -154,7 +155,7 @@ backfills it onto every stored container, so it needs no schema step.
 | `expiringThreshold` | `5` | `expiringColor` | `{ 1, 0.25, 0.25, 1 }` |
 | `pandemic` | `false` | `pandemicColor` | `{ 1, 0.85, 0.10, 1 }` |
 
-The profile's `dispelColors` defaults (`C.DEFAULT_DISPEL_COLORS`, `core/Constants.lua:318`): Magic `{0.20, 0.60, 1.00}`, Curse `{0.60, 0.00, 1.00}`, Disease
+The profile's `dispelColors` defaults (`C.DEFAULT_DISPEL_COLORS`, `core/Constants.lua:325`): Magic `{0.20, 0.60, 1.00}`, Curse `{0.60, 0.00, 1.00}`, Disease
 `{0.60, 0.40, 0.00}`, Poison `{0.00, 0.60, 0.00}`,
 Bleed `{0.80, 0.10, 0.10}`, all alpha 1. An aura
 with no dispel type takes the surface's own color instead (feedback #7); schema v5 clears a stored
@@ -270,10 +271,10 @@ and its one writer (the library's `P.Save`, behind `/am perf finish`) are named 
 
 ## Settings schema, registries and named non-setting state
 
-`NS.Schema` holds **324** rows (as measured on 2026-12-28) across seven pages: General 32 (its Window tab's three `general.*` fade rows and `general.toolScale`, its Dispel colors tab's five, its
+`NS.Schema` holds **325** rows (as measured on 2026-12-31) across seven pages: General 32 (its Window tab's three `general.*` fade rows and `general.toolScale`, its Dispel colors tab's five, its
 Spell categories tab's three `enchantSlots` rows, its Skin tab's eight `skin.*` rows and the preset picker's two skipRender
 latches, `presets.pickerSeen` and `global.presets.pickerSeen`, among them), Containers 5 (`N-1`, batch 7 — split
-out of General's own tab), Filters 57, Layout 41 (the Label tab's eleven among them, batch 8 and B9 LJ-1; batch 9's Side row replaced by batch 11's two anchor-point rows),
+out of General's own tab), Filters 58, Layout 41 (the Label tab's eleven among them, batch 8 and B9 LJ-1; batch 9's Side row replaced by batch 11's two anchor-point rows),
 Bars 89, Icons 50 and Text 50 (its `autoSize` among them; the nine "Use the skin's ..." companions,
 `barTextureFromSkin`, `bgTextureFromSkin` and every font block's `fontFromSkin`, are spread across
 Layout, Bars, Icons and Text). The
@@ -481,7 +482,7 @@ live reference to it.
 
 A row may also declare `effect`, which tells `modules/ContainerManager.lua` what a write needs beyond
 the stored value. `"visibility"` (the master `enabled`, `visibility`, `locked` and `alpha`,
-`container.enabled`, the six `container.filter.zones.*` rows and the two
+`container.enabled`, `container.filter.visibility`, the six `container.filter.zones.*` rows and the two
 `container.filter.unitFilter.*` rows) runs the combat-legal visibility
 pass and queues no apply. Only the show ladder reads a container's `enabled`; `Container:Apply`
 never does. `"none"` (`hideBlizzardBuffs`,

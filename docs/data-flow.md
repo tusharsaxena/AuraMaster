@@ -199,8 +199,9 @@ new one: flow layout first, then the anchor, then every `AddAuraGroup`, then the
 ## Visibility, separate from applying
 
 Whether a container shows is a cheaper question, and one that is legal in combat:
-`Container:ShouldShow` (`modules/Container.lua:751`) answers, in order — perf suspend, profile and
-container `enabled`, then General visibility against `UnitAffectingCombat("player")` together with the
+`Container:ShouldShow` (`modules/Container.lua:755`) answers, in order — perf suspend, profile and
+container `enabled`, then General visibility and the container's own Container visibility against
+`UnitAffectingCombat("player")` (both must allow) together with the
 container's Filters → Situations → Show in boxes against `NS.Compat.InstanceType()` (filter situations, S3; a
 type with no box, or unreadable, is allowed) and, on a target or focus container, its Unit type and
 Reaction against `NS.Compat.IsPlayerUnit` and `NS.Compat.UnitReactionKind` (S6; no unit, or an
@@ -213,7 +214,7 @@ clears the preview, and shows the drag handle while unlocked, with a faint outli
 size unless test mode's placeholders are there. `ApplyVisibility` runs after every
 apply, on every `VISIBILITY_CHANGED` (world entry, combat start and end, a test mode switch) and whenever a row whose
 `effect` is `"visibility"` is written (the master enable, visibility, lock and alpha, a
-container's own enable, its six `filter.zones` rows and its two `filter.unitFilter` rows). A target
+container's own enable, its `filter.visibility` row, its six `filter.zones` rows and its two `filter.unitFilter` rows). A target
 or focus swap, and `UNIT_FACTION` / `UNIT_FLAGS` for target, focus or the player, re-run it for each
 container whose Unit type answer moved (`CM.ApplyUnitGate`). The handle
 (`Anchors.UpdateHandle`) is a strip outside the anchor, on the side the auras do not grow into (the

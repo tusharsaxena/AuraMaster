@@ -24,6 +24,7 @@ local _, NS = ...
 --     Situations    Which units     Unit type [▾] Reaction [▾] (target, focus), or a note (player, pet)
 --                   Show in         Open world, Dungeons, Scenarios and delves, Raids, Battlegrounds,
 --                                   Arenas
+--                   Combat          Container visibility [▾]
 --
 -- Every row here compiles, through modules/FilterCompiler.lua, into the aura groups Blizzard's aura
 -- engine evaluates in its own code — we never read an aura while it is secret, so every filter is a
@@ -72,6 +73,7 @@ local S_SHOW, S_ORDER = L["What to show"], L["Order and cap"]
 -- row declares its own, and the flow draws the heading. Spell categories is the Categories grid's
 -- heading, which the Hide enchants row sits under.
 local S_SPELL_LISTS, S_UNITS, S_ZONES = L["Where spell lists don't apply"], L["Which units"], L["Show in"]
+local S_COMBAT = L["Combat"]
 local S_SPELL_CATS = L["Spell categories"]
 
 NS.RegisterSchemaRows({
@@ -225,7 +227,9 @@ NS.RegisterSchemaRows({
 --
 -- The data behind Where spell lists don't apply (Categories) and the Situations tab: where Blizzard won't apply spell lists, what NPCs and players
 -- draw (`filter.situations`), the instance types the container shows in (`filter.zones`), and the
--- units a target or focus container shows for (`filter.unitFilter`, S6). All three live under `filter` in the container template, so Copy settings from -> Filters, Duplicate, this
+-- units a target or focus container shows for (`filter.unitFilter`, S6) and the container's own combat
+-- rule (`filter.visibility`, settings review 2026-12-30, D-2). All four live under `filter` in the
+-- container template, so Copy settings from -> Filters, Duplicate, this
 -- page's Defaults and a profile reset carry them, and the load backfill stamps them into every
 -- stored container. Every row validates, so a whole-section write (a copy) refuses a bad leaf.
 --
@@ -241,7 +245,7 @@ NS.RegisterSchemaRows({
 -- (renderCategories draws it) rather than sitting two tabs to the right. Same section, same page key,
 -- so Defaults, Copy settings from > Filters and the resets carry them exactly as before.
 --
--- The zone and Unit type rows take the combat-legal visibility pass. The situation rows take the `view` effect:
+-- The zone, Unit type and combat rows take the combat-legal visibility pass. The situation rows take the `view` effect:
 -- modules/ContainerManager.lua runs CM.ApplyViews for that container at once, in combat too, never
 -- held behind the apply hold (no plan reads them, so nothing needs a re-apply; SI-03).
 
@@ -250,6 +254,10 @@ for _, mode in ipairs(C.SITUATION_MODES) do SITUATION_OK[mode] = true end
 
 local function validSituation(v) return SITUATION_OK[v] == true end
 local function validZone(v) return type(v) == "boolean" end
+
+local VISIBILITY_PATH = "container.filter.visibility"
+local VISIBILITY_OK = {}
+for _, rule in ipairs(C.CONTAINER_VISIBILITY) do VISIBILITY_OK[rule] = true end
 
 -- The Unit type gate (S6, the addendum): two choices, each validated against its list.
 local UNIT_ROWS = {
@@ -295,6 +303,13 @@ local function situationRows()
             validate = function(v) return ok[v] == true end, effect = "visibility",
         }
     end
+    rows[#rows + 1] = {
+        path = VISIBILITY_PATH, page = PAGE, group = G_SIT, subgroup = S_COMBAT, auraTypes = BUFFS_DEBUFFS,
+        type = "string", values = NS.Choices(C.CONTAINER_VISIBILITY, C.CONTAINER_VISIBILITY_LABELS),
+        label = L["Container visibility"],
+        desc = L["When this container is shown. General visibility on the General page > Master controls applies as well. An unlocked container, or one in test mode, still shows so you can find it."],
+        validate = function(v) return VISIBILITY_OK[v] == true end, effect = "visibility",
+    }
     return rows
 end
 
@@ -1016,7 +1031,7 @@ end
 --- The Situations tab, last on the strip: Which units first, Unit type and Reaction (target and
 --- focus) or the own-character note (the owner moved the section to the top, 2026-10-02; headed
 --- "Unit type" until item 020's AUR-L04, which stopped it repeating its first row's label), then the
---- six zone checkboxes. Keyed by its group, so `rows` is the group's, already filtered to the
+--- six zone checkboxes, then the container's own combat rule. Keyed by its group, so `rows` is the group's, already filtered to the
 --- container's aura type.
 local function renderSituations(ctx, cfg, rows)
     openSubgroup(ctx, rowAt(rows, "container.filter.unitFilter.kind"), S_UNITS)
@@ -1026,7 +1041,9 @@ local function renderSituations(ctx, cfg, rows)
     else
         H.TextRow(ctx, L["Always your own character or pet."])
     end
-    H.RenderRows(ctx, zoneRows(rows), nil, nil, { noHeadings = true })
+    local tail = zoneRows(rows)
+    tail[#tail + 1] = rowAt(rows, VISIBILITY_PATH)
+    H.RenderRows(ctx, tail, nil, nil, { noHeadings = true })
 end
 
 --- What the bespoke tabs draw from beyond their rows and their values (settings/OptionsSetup.lua's

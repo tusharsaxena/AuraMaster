@@ -667,7 +667,8 @@ end
 -- Visibility
 -- ---------------------------------------------------------------------------
 
---- Whether General visibility lets containers show right now (options-ui-§15's four values).
+--- Whether a combat rule lets a container show right now: General visibility (options-ui-§15's four
+--- values), or a container's own (C.CONTAINER_VISIBILITY's three; a missing or unknown one allows).
 local function visibilityAllows(vis)
     if vis == "never" then return false end
     if vis == "inCombat" or vis == "outOfCombat" then
@@ -745,6 +746,9 @@ end
 --- a locked container hides where its Show in box is unticked, and an unlocked or test-mode one
 --- still shows so it can be found. Like visibility it reaches the engine only through ApplyLive's
 --- SetEnabled, which is combat-legal, never through the anchor.
+--- THE CONTAINER'S OWN COMBAT RULE (`filter.visibility`, Container visibility) sits beside General
+--- visibility under the same rule: both must allow. The pass that runs when combat starts and ends
+--- re-reads both.
 --- THE UNIT TYPE GATE (filter situations, S6) sits beside the zone gate under the same rule, for a
 --- target or focus container: a unit that does not match both its choices hides it while locked.
 --- @return boolean show, boolean previewing
@@ -755,7 +759,8 @@ function ContainerClass:ShouldShow()
     if not (p and cfg and cfg.enabled) then return false, false end
     local previewing = NS.State.testMode and true or false
     return (not p.locked) or previewing
-        or (visibilityAllows(p.visibility) and zoneAllows(cfg) and unitAllows(cfg)), previewing
+        or (visibilityAllows(p.visibility) and visibilityAllows(cfg.filter and cfg.filter.visibility)
+            and zoneAllows(cfg) and unitAllows(cfg)), previewing
 end
 
 --- Whether the Unit type gate's answer for this container on `unit` differs from the one its last

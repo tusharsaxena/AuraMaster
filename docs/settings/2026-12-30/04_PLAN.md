@@ -46,9 +46,9 @@ As `03_PROPOSAL.md` shows it: no answer changed a condition. Pages, rail, tabs a
 | Decision | Findings | Ruling | Files | Test | Smoke row | Status | Commit |
 |---|---|---|---|---|---|---|---|
 | D-4 | SR-1 | fix | `settings/Schema.lua`, `settings/Bars.lua`, `settings/Icons.lua`, `settings/Text.lua`, `settings/Layout.lua` | `tests/test_settings_words.lua` | SETLAYOUT-11 | done | `D-4:` |
-| D-2 | SC-2 | build | `settings/Filters.lua`, `modules/Container.lua`, `defaults/Profile.lua`, `core/Constants.lua`, `modules/Diagnostics.lua` | `tests/test_container_visibility.lua` | FILT-71 | open | `D-2:` |
-| D-1 | SC-1 | fixed | `docs/settings-panel.md` | none: documentation | none | open | `D-1 + D-3:` |
-| D-3 | SL-1 | keep | `docs/settings-panel.md` | none: documentation | none | open | `D-1 + D-3:` |
+| D-2 | SC-2 | build | `settings/Filters.lua`, `modules/Container.lua`, `defaults/Profile.lua`, `core/Constants.lua`, `modules/Diagnostics.lua` | `tests/test_container_visibility.lua` | FILT-71 | done | `D-1 + D-2 + D-3:` |
+| D-1 | SC-1 | fixed | `docs/settings-panel.md` | none: documentation | none | done | `D-1 + D-2 + D-3:` |
+| D-3 | SL-1 | keep | `docs/settings-panel.md` | none: documentation | none | done | `D-1 + D-2 + D-3:` |
 | D-5 | SR-2 | fix | `settings/Schema.lua` | `tests/test_settings_words.lua` | SETLAYOUT-12 | open | `D-5 + D-6:` |
 | D-6 | SR-3 | fix | `settings/Schema.lua`, `settings/Bars.lua`, `settings/Icons.lua` | `tests/test_settings_words.lua` | SETLAYOUT-13 | open | `D-5 + D-6:` |
 | D-7 | SR-4, SR-5, SR-6 | fix | `settings/Layout.lua` | `tests/test_settings_words.lua` | SETLAYOUT-14 | open | `D-7:` |

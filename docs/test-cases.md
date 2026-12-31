@@ -599,6 +599,15 @@ Total.
 - unit type: the unit events stay on the view frames, nothing new is registered
 - unit type: a Unit type write takes effect at once, in combat too
 
+### test_container_visibility.lua (6)
+
+- container visibility: the template holds Always, and one row offers the three choices
+- container visibility: it and General visibility must both allow, in and out of combat
+- container visibility: combat starting and ending hides and shows it, under lockdown
+- container visibility: unlocked or in test mode, a container it hides still shows
+- container visibility: an older profile loads as Always, and Copy, Duplicate and Defaults carry it
+- container visibility: the diagnostic report names it
+
 ### test_container_twins.lua (32)
 
 - twins: a text container with the glow on builds C.TEXT_GLOW_TWINS twins beside its main, none while off
@@ -2564,9 +2573,9 @@ Total.
 - situations tab: the timeless note keys on the effective mode, timeless buffs only
 - situations tab: Show in draws the six zone checkboxes in order, all ticked, each writing its zone
 - situations tab: On NPCs writes the npcs setting
-- situations tab: Which units is the first section, with Unit type and Reaction on a target or focus, then Show in
+- situations tab: Which units is the first section, with Unit type and Reaction on a target or focus, then Show in and Combat
 - situations tab: a player or pet container says it is always your own character or pet, with no Unit type dropdowns
-- situations: the three subsection headings come from their rows' subgroup, each drawn once (LibKa0s#135 AuraMaster S-3)
+- situations: the subsection headings come from their rows' subgroup, each drawn once (LibKa0s#135 AuraMaster S-3)
 
 ### test_pages_layout.lua (53)
 
@@ -3104,7 +3113,7 @@ Total.
 
 - prose: no authored file carries a British spelling from localization-§5's published list
 - prose: the gate carries localization-§5's two lists whole, and nothing of its own
-- prose: the exclusions this repository declared suppressed 27 of 328 tracked authored file(s), by: docs/spell-research/ [skipDirs in tests/prose_waivers.lua] (27): docs/spell-research/2026-09-20/ANALYSIS.md, docs/spell-research/2026-09-20/DIFF.md, docs/spell-research/2026-09-20/SOURCES.md, and 24 more (list bounded)
+- prose: the exclusions this repository declared suppressed 27 of 329 tracked authored file(s), by: docs/spell-research/ [skipDirs in tests/prose_waivers.lua] (27): docs/spell-research/2026-09-20/ANALYSIS.md, docs/spell-research/2026-09-20/DIFF.md, docs/spell-research/2026-09-20/SOURCES.md, and 24 more (list bounded)
 - prose: no path this repository narrows the gate by is loaded by a TOC
 - prose: every path this repository narrows the gate by is one .pkgmeta keeps out of the zip
 - prose self-test: the carve-out suppresses the named generated folder, and only it
@@ -3296,6 +3305,7 @@ Total.
 | test_container_situations.lua | 16 |
 | test_container_zones.lua | 8 |
 | test_container_unitfilter.lua | 14 |
+| test_container_visibility.lua | 6 |
 | test_container_twins.lua | 32 |
 | test_containermanager.lua | 42 |
 | test_containermanager_queue.lua | 13 |
@@ -3433,4 +3443,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2779** |
+| **Total** | **2785** |

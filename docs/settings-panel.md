@@ -1,7 +1,7 @@
 # Settings panel
 
 How the options are organized, what each control does, and which schema key it writes. The rows
-below are derived from the live schema (`NS.Schema`, 324 rows as measured on 2026-12-28, as is every per-page row count below, on a profile with no categories of the
+below are derived from the live schema (`NS.Schema`, 325 rows as measured on 2026-12-31, as is every per-page row count below, on a profile with no categories of the
 player's own — each of those adds one more `container.filter.categories.<key>` row at runtime) by
 loading the addon headlessly and
 walking it page → group → subgroup; a page, tab or row listed here that the schema does not produce
@@ -552,7 +552,7 @@ Aura type and Style; its name is kept." (AUR-L-new6). The fixed sentence opens i
 sentence follows it, which options-ui-§13 allows: a sentence after the opening may name a row reset
 here that is drawn elsewhere, or a value kept.
 
-### Filters (57 rows, `settings/Filters.lua`) — a section of Containers (#6)
+### Filters (58 rows, `settings/Filters.lua`) — a section of Containers (#6)
 
 Every tab opens with the container's warnings in orange — what the engine will silently not honor
 here (`Helpers.RenderWarnings`, from `FilterCompiler.Compile`'s `warnings`), the last one followed by
@@ -683,8 +683,9 @@ nothing else Shown, whose whitelist entry really was the only thing keeping an a
 can no longer be "hidden" at all once the toggle is gone, so every note stays non-definite now.
 
 **Situations** (buff and debuff containers, the last tab; filter situations S4, 2026-10-02) — the
-group's eight rows (the zones and the unit gate), declared last so the strip ends with it, drawn by a
-bespoke tab keyed by the group (`renderSituations`). Two sections, then the one Categories draws:
+group's nine rows (the zones, the unit gate and the combat rule), declared last so the strip ends with it, drawn by a
+bespoke tab keyed by the group (`renderSituations`). Three sections, listed here with the one Categories
+draws:
 
 - **Which units** (S6, the addendum; the first section, moved to the top on 2026-10-02; headed *Unit
   type* until item 020's AUR-L04, which stopped it repeating its first row's label). On a target or focus container two dropdowns:
@@ -716,6 +717,15 @@ bespoke tab keyed by the group (`renderSituations`). Two sections, then the one 
   Raids, Battlegrounds, Arenas (`container.filter.zones.none` / `.party` / `.scenario` / `.raid` /
   `.pvp` / `.arena`). An unticked kind of place hides the locked container there, through the
   combat-legal visibility pass; an unlocked container or one in test mode still shows anywhere.
+- **Combat** (Situations, last; settings review 2026-12-30, D-2). One dropdown, **Container visibility**
+  (`container.filter.visibility`): **Always** (the default), **Only in combat** or **Only out of combat**.
+  It sits beside General visibility on the General page, and both must allow. Never is not offered:
+  **Enable this container** is that switch (options-ui-§21). It takes the `visibility` effect, so it works
+  in combat; an unlocked container or one in test mode still shows.
+
+**Spell categories stays one section.** On a buff container its grid holds 13 rows and one line per category
+of the player's own, over options-ui-§34's 12. The owner kept it whole (2026-12-31, `docs/settings/2026-12-30/`
+D-3): the lines are alike, they are one block, and **Show all** and **Hide all** above them act on all of it.
 
 **Filter priority.** The five ranks, highest first, are stated in ONE place — the foot of the
 **General** tab (`P-1`, `P-4`), after the engine-group note, under the heading *Filter priority logic*: a lead-in in
@@ -1138,3 +1148,23 @@ library. `tests/degraded_env.lua` builds that environment for the suite,
 `tests/test_surface_parity.lua` compares its member set against the live instance, and
 `tests/test_optionssetup.lua` pins the full row count, the library-absent count and the delta, derived
 from what the live composers emit, the `MasterControls` extras counted as composed.
+
+## Fixed by design
+
+What a player can see or notice that has no setting, on purpose (options-ui-§27): the owner ruled each row, in
+the review the last column names. A row whose re-open trigger happens goes back into the next settings review.
+
+| Element | Where | Fixed value | Why | Re-open when | Ruled |
+|---|---|---|---|---|---|
+| Height of the bar's spark | `modules/Style_Bars.lua`, `Bars.Apply` | twice the bar's height | The art fades out toward its ends, so this height puts its bright part on the bar at any size. *Spark width (px)* sets the rest. | A player wants a spark that stays inside the bar. | 2026-12-31, settings/2026-12-30 |
+| Form of the pandemic highlight | `modules/Style_Bars.lua` and `modules/Style_Icons.lua`, `am.pandemic` in `build` | a flat wash over the whole bar or icon | The game turns one region on and off for the addon; a wash is the form that works on both at any size. | Issue #14 is taken up. | 2026-12-31, settings/2026-12-30 |
+| Colors and thickness of an icon's dispel border | `modules/Style_Icons.lua`, `dispelSizeOf` | the game's colors; as thick as your border, 1 px without one | The owner ruled on 2026-09-13 that *Dispel colors* does not drive icons, so they match the game's own frames. | A player asks for their own dispel colors on icons. | 2026-12-31, settings/2026-12-30 |
+| Stack count of a single stack | `modules/Style_Text.lua`, `stackOptionsFor` | not written below 2 | The game writes the count on bars and icons and leaves out a 1. Text containers do the same, so the three styles agree. | The game lets an addon pick the lowest count it writes. | 2026-12-31, settings/2026-12-30 |
+| Space between a bar's name and its time | `modules/Style_Bars.lua`, `applyTexts` | 4 px | It only stops a long name from touching the time. The offsets place both texts. | The two texts touch at a font size the panel offers. | 2026-12-31, settings/2026-12-30 |
+| Inset and height of the name label | `modules/Anchors.lua`, `LABEL_INSET` and `STRIP_H` | 4 px; as tall as the drag strip | The label takes the drag strip's place, so nothing moves when a container is locked. *X offset* and *Y offset* move it. | The label's font no longer fits that height. | 2026-12-31, settings/2026-12-30 |
+| Space between stacked rows of a text, and around a fitted box | `core/Constants.lua`, `C.TEXT_ROW_GAP` and `C.TEXT_AUTOSIZE_PAD` | 2 px and 2 px | They keep outlines from touching or being cut off. *Size to fit* off gives the box any size. | An outline is cut off at a font size the panel offers. | 2026-12-31, settings/2026-12-30 |
+| Speed and low point of the pandemic blink | `core/Compat.lua`, `BLINK_STEP` and `BLINK_LOW` | a step each 0.25 seconds, down to 10% | The game draws it from a list of points, more for a longer window. This is the pace measured to run smoothly on both clients. | A player finds the blink too fast or too faint. | 2026-12-31, settings/2026-12-30 |
+| Distances that attach and detach a dragged container, and the size of the marks | `core/Constants.lua`, `C.SNAP_RADIUS` and `C.DETACH_RADIUS`; `modules/Anchors_Snap.lua`, `MARKER` and `LINE` | 24 and 128; dots 10 px, line 2 px | The owner set the second distance after two in-game rounds. Holding Shift turns attaching off for one drag. | A container attaches or lets go by accident. | 2026-12-31, settings/2026-12-30 |
+| Outline of an unlocked, empty container | `modules/Container.lua`, `paintOutline` | 1 px | It shows only while unlocked, to mark where the first aura will be. Its color follows the skin. | The outline cannot be seen under one of the skins. | 2026-12-31, settings/2026-12-30 |
+| The full test set of 16 auras | `modules/Preview.lua`, `Preview.FULL_COUNT` | `/am test full` only | It is a check for long lists, not a way to play, and it ends with the session. The *Test mode* box shows the normal set. | A player needs more or fewer sample auras than 16. | 2026-12-31, settings/2026-12-30 |
+| When the preset picker opens, and its width | `settings/PresetPicker.lua`, `WIDTH` and `show` | once, 300 px wide | It is a first-run window. *Presets* on the General page and `/am preset` reach the same choices later. | Issue #28 (a first-run tour) replaces it. | 2026-12-31, settings/2026-12-30 |

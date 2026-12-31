@@ -120,6 +120,13 @@ C.ZONE_LABELS = {
     raid = "Raids", pvp = "Battlegrounds", arena = "Arenas",
 }
 
+-- A container's own combat rule (settings review 2026-12-30, D-2), in General visibility's words. No
+-- "never": Enable this container is that switch (options-ui-§21, Per-instance visibility).
+C.CONTAINER_VISIBILITY = { "always", "inCombat", "outOfCombat" }
+C.CONTAINER_VISIBILITY_LABELS = {
+    always = "Always", inCombat = "Only in combat", outOfCombat = "Only out of combat",
+}
+
 -- The Unit type gate (S6, the addendum): which units a target or focus container shows for. `kind`
 -- reads UnitIsPlayer, `reaction` UnitReaction(unit, "player") in three bands (NS.Compat.
 -- UnitReactionKind). "all" is no gate. Only the units in UNIT_FILTER_UNITS are gated: a player or

@@ -17,7 +17,7 @@ local _, NS = ...
 -- a learned timed spell, the startup build) waits the same way, silently.
 --
 -- NOT EVERY WRITE NEEDS AN APPLY. A row may declare `effect`: "visibility" rows (the master enable,
--- visibility, lock and alpha; a container's enable, its filter.zones and filter.unitFilter) run the combat-legal visibility
+-- visibility, lock and alpha; a container's enable, its filter.zones, filter.unitFilter and filter.visibility) run the combat-legal visibility
 -- pass at once; "none" rows (the Blizzard-frame toggles, a container's name) did it all in onChange, a
 -- held toggle saying so via CM.NoteDeferred (same rule); "view" rows (filter.situations) switch the view at once.
 

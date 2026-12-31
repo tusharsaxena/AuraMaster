@@ -91,7 +91,7 @@ order, the presets and the per-client feature table (clients-§4): `docs/module-
 
 ## Settings Schema
 
-`NS.Schema` holds **324** rows (as measured on 2026-12-28) across seven pages (General 32, Containers 5, Filters 57, Layout 41,
+`NS.Schema` holds **325** rows (as measured on 2026-12-31) across seven pages (General 32, Containers 5, Filters 58, Layout 41,
 Bars 89, Icons 50, Text 50), plus one runtime row per user category. It drives the panel,
 `/am list|get|set|reset` and the resets through one write seam, `NS.SetByPath`.
 
@@ -136,8 +136,9 @@ reaction change or a Situations write, in combat too. The Filters section says s
 warning and in a NOTE on Categories and Overrides that points to its last tab, **Situations**, which
 holds, first, on a target or focus container the Unit type gate (`filter.unitFilter`: NPCs or players
 by `NS.Compat.IsPlayerUnit`, friendly, neutral or hostile by `NS.Compat.UnitReactionKind`; filter
-situations S6), then the setting (the dropdowns its `FC.IdsMode` calls for) and the six zone
-checkboxes (`filter.zones`, the gate in `ContainerClass:ShouldShow`). Blizzard's predicate and the switch:
+situations S6), then the setting (the dropdowns its `FC.IdsMode` calls for), the six zone
+checkboxes (`filter.zones`, the gate in `ContainerClass:ShouldShow`) and the container's own combat rule
+(`filter.visibility`, the same gate). Blizzard's predicate and the switch:
 `docs/midnight-quirks.md` → *Spell-id filters apply only where Blizzard's predicate allows them*.
 
 ## Message Bus
