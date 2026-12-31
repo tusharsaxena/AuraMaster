@@ -857,7 +857,8 @@ skin's color* and *Use the skin's shadow* companions `fontColorFromSkin` and `fo
 (default on, schema v16); then a *Placement* subgroup: Justify `container.label.justifyH` (Left,
 Center, Right; batch 9 LJ-1, E7), X offset `container.label.x` and Y offset `container.label.y` (-200
 to 200). Until the rework the three Placement rows sat unheaded under Show name label, ahead of the
-font block. Thirteen rows. Justify is stored `"AUTO"` until the player
+font block. Thirteen rows; the twelve under the switch end "Needs Show name label." and dim while it is
+off, all but the swatch (settings review 2026-12-31, D-1). Justify is stored `"AUTO"` until the player
 picks one, and the dropdown shows the justify in effect (the row's `panelGet`,
 `Anchors.LabelJustify`): Bars and Text center the name, Icons line it up with the first icon (Left,
 Right when the icons grow left, mirrored above a Left-attached follower, whose label lines up with
@@ -1026,8 +1027,10 @@ the glow follows every field, and an empty field draws none. Glow color is a swa
 class-color companion (`glowColor`, `useClassColorGlow`). `glowIntensity` (Intensity, 5 to 100%)
 scales the color's alpha on each copy, `glowThickness` (Thickness (px), 1 to 6) is the ring's radius,
 how far the glow reaches out from each letter, and `glowX` and `glowY` (X offset and Y offset, -20 to
-20 px; *Offset X* / *Offset Y* until AUR-L20) shift the whole ring off the text. Every row but the color pair dims while `glow` is off; the
-composer never lets the swatch dim (options-ui-§17). Turning the glow on or off rebuilds the
+20 px; *Offset X* / *Offset Y* until AUR-L20) shift the whole ring off the text. Every row under the switch ends "Needs Glow behind the
+text.". The four sliders and *Use the skin's color* (`glowColorFromSkin`) dim while `glow` is off (settings
+review 2026-12-31, D-1); the composed swatch and class-color box stay live, and the composer never lets the
+swatch dim (options-ui-§17). Turning the glow on or off rebuilds the
 container; Thickness and the offsets move the ring and build nothing, and the color and Intensity
 restyle in place. The glow draws under the icon and under the dispel backdrop. The preview and the
 unlocked placeholders draw it too, with copy strings of their own.

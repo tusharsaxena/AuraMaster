@@ -571,12 +571,13 @@ NS.RegisterSchemaRows({
         desc = L["Show this container's name where its drag handle sits, locked or unlocked: outside the container, on the side its auras do not grow into, or beside its first aura when it is attached to another container. While unlocked, the drag handle moves out past it."],
     },
 })
--- The composer carries no disabledIf for a switch of ours, so the font rows take it here, all but the
--- color swatch, and a picker already gray under its "Use the skin's font" companion stays so.
+-- The composer says what the rows need (`needs`; our two extra rows carry the same tail) but carries no
+-- disabledIf for a switch of ours, so the font rows take it here, all but the color swatch, and a
+-- picker already gray under its "Use the skin's font" companion stays so.
 local labelFont = H.FontGroup({
     prefix = "container.label.font.", page = PAGE, group = G_LABEL, subgroup = L["Font"],
     classColor = { source = "unit" }, fromSkin = true, flagsFromSkin = true,
-    extra = NS.FontFollowRows("container.label.font.", NEEDS_LABEL),
+    extra = NS.FontFollowRows("container.label.font.", NEEDS_LABEL), needs = L["Show name label"],
 })
 NS.GrayRows(labelFont, labelOff)
 NS.RegisterSchemaRows(labelFont)

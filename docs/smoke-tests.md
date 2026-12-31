@@ -28,7 +28,7 @@ check's number is not reused. Checks with no recorded pass, and checks new or co
 | STYLE-1 to STYLE-33 | Bars and Icons style, fonts | Bars and Icons tabs, the spark, borders, dispel colors, pandemic, the font primer, the pandemic wash in test mode, the Needs tooltip tails |
 | TEXT-1 to TEXT-39 | Text style | Templates and tokens, justify, the icon, dispel type word, backdrop and edge, animation, Size to fit, the glow behind the text |
 | LAYER-1 to LAYER-6 | Frame layering | Bar borders over the fill, the outline and the name label over the auras, the snap highlight over a Dialog container, the strip at low opacity, the Strata tooltip |
-| SETLAYOUT-1 to SETLAYOUT-17 | Settings layout (item 020, settings rework 2026-12-09, settings review 2026-12-30) | Every settings page item 020 moved, regrouped or relabeled, read as `docs/settings-panel.md` describes, with no setting lost, moved or reset; the confirm buttons' ellipsis; the default in every tooltip; the rows a switch grays |
+| SETLAYOUT-1 to SETLAYOUT-18 | Settings layout (item 020, settings rework 2026-12-09, settings reviews 2026-12-30 and 2026-12-31) | Every settings page item 020 moved, regrouped or relabeled, read as `docs/settings-panel.md` describes, with no setting lost, moved or reset; the confirm buttons' ellipsis; the default in every tooltip; the rows a switch grays |
 | SKIN-1 to SKIN-59 | Skins | The skinning rollout: the one-time HUD reset under Ka0s Default, Ka0s Default otherwise unchanged, the Skin tab, each skin on the HUD, the unlock furniture, the settings pages and the tool windows, other addons stock, the font and texture companions and overrides, combat, EllesmereUI on, off and back, the copy, profiles, tooltips and popups, the first-run skin picker; the library follow-ups (each skin's HUD face, Ignore fonts on the HUD, the picker's title, the strings newly in the skin's face); the skin fonts run (the Font outline, From skin flags, `/am skin`, width parity, the HUD size scale, the own faces and glow back, the strips' re-fit); the LibKa0s v1.108.0 re-vendor (the strip edge on a switch, the spark's row); the six colors kept off the skin and v21's move undone (owner 2026-11-22); High Contrast's 1 px HUD shadow (LibKa0s v1.112.0) |
 | DEGRADED-1 to DEGRADED-2 | Library-absent install | The launcher libraries missing; test mode without LibKa0s |
 | LOC-1 to LOC-2 | Non-English client | Spell names from the client, adding a spell by its localized name |
@@ -2776,6 +2776,13 @@ Blizzard countdown numbers gray. Tick it → Swipe opacity at 100% shades darkes
 Effect Pulse → **Cycle duration (seconds)** and **Faded opacity**, reading in full. Text style → Text: Backdrop
 opacity and Edge thickness (px) gray with their own switch and say so. Result:
 
+**SETLAYOUT-18. The name label's font rows and the glow's skin color (settings review of 2026-12-31, D-1). Client:
+Retail, then WoW Forever.** Layout → Label: untick **Show name label** → every row under it grays but the **Font
+color** swatch; hover Font size and **Use the skin's font** → each ends "Needs Show name label." Tick it → they come
+back, and **Font** stays gray while **Use the skin's font** is on. Text style → Text: untick **Glow behind the text**
+→ **Use the skin's color** under Glow grays with Intensity, Thickness and the two offsets; hover it → it ends "Needs
+Glow behind the text." Tick the glow → it comes back, unticked as before. Result:
+
 ## Skins
 
 The skinning rollout's checks (Ka0sAddonsCommonTasks `docs/2026-10-29-SKINNING_ROLLOUT/`, items AM-01
@@ -4474,6 +4481,10 @@ Open from the settings review of 2026-12-30 (`docs/settings/2026-12-30/`), as ru
 SETLAYOUT-11 to SETLAYOUT-17, the default in every tooltip and the rows its decisions reworded, renamed or
 gray, and FILT-71, Container visibility. Their `Result:` lines are
 empty until the owner runs them.
+
+Open from the settings review of 2026-12-31 (`docs/settings/2026-12-31/`), as ruled on 2026-12-31:
+SETLAYOUT-18, the name label's font rows and the glow's skin color. Its `Result:` line is empty until
+the owner runs it.
 
 Open from the debug coverage check of 2026-12-30 (`docs/debug-coverage/2026-12-30/`), as ruled on
 2026-12-31: DIAG-24 to DIAG-28, what the log says about placement, visibility, presets, typed words and a

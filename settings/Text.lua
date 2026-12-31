@@ -401,10 +401,14 @@ NS.RegisterSchemaRows({
       label = L["Glow behind the text"],
       desc = L["Draw a soft glow behind the text, in addition to its outline and shadow. The icon and the box get none."] },
 })
+-- The skin's color beside the glow's swatch grays with the four rows below while no glow draws (settings
+-- review 2026-12-31, D-1).
+local glowFollow = NS.FollowRow(P .. "glowColorFromSkin", L["Draw this glow in the skin's glow color. The Glow color swatch is not read while this is on, and Use class color comes first."])
+glowFollow.disabledIf, glowFollow.tail = unlessOn("glow"), L["Needs Glow behind the text."]
 NS.RegisterSchemaRows(H.ColorPair({
     prefix = P, page = PAGE, group = G_TEXT, subgroup = S_GLOW, key = "glowColor",
     companionKey = "useClassColorGlow", label = L["Glow color"], classColor = UNIT,
-    extra = { NS.FollowRow(P .. "glowColorFromSkin", L["Draw this glow in the skin's glow color. The Glow color swatch is not read while this is on, and Use class color comes first."]) },
+    extra = { glowFollow },
     -- options-ui-§21's tail on the composed pair (LibKa0s#135 AuraMaster S-4); the four rows below
     -- carry it in their own words.
     needs = L["Glow behind the text"],

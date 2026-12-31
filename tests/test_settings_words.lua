@@ -88,7 +88,7 @@ test("settings words: each Use the skin's color names its surface, its swatch an
         ["container.bars.bgColorFromSkin"] = "Draw this bar's background in the skin's background color. The Background color" .. AFTER,
         ["container.bars.borderColorFromSkin"] = "Draw this border in the skin's border color. The Border color" .. AFTER,
         ["container.icons.borderColorFromSkin"] = "Draw this border in the skin's border color. The Border color" .. AFTER,
-        ["container.text.glowColorFromSkin"] = "Draw this glow in the skin's glow color. The Glow color" .. AFTER,
+        ["container.text.glowColorFromSkin"] = "Draw this glow in the skin's glow color. The Glow color" .. AFTER .. " Needs Glow behind the text.",
         ["container.text.font.fontColorFromSkin"] = "Draw this text in the skin's HUD text color. The Font color" .. AFTER,
         ["container.text.font.fontShadowFromSkin"] =
             "Draw this text with the skin's shadow. Font shadow is not read while this is on. Default: on.",
@@ -167,10 +167,42 @@ test("settings words: Click-through and Show tooltips gray the rows they switch 
     assertEqual(state(true, true), "live gray gray gray gray")
 end)
 
-test("settings words: the name label's rows say they need it", function()
+test("settings words: every row under Show name label says it needs it, and grays but for the swatch", function()
     local NS, mocks = fresh()
-    for _, leaf in ipairs({ "justifyH", "x", "y", "font.fontColorFromSkin", "font.fontShadowFromSkin" }) do
-        assertEqual(tip(NS, mocks, "container.label." .. leaf):sub(-22), "Needs Show name label.", leaf)
+    NS.State.SetActiveContainer(1)
+    local SHOW, n = "container.label.show", 0
+    assertTrue(NS.SetByPath(SHOW, false, 1))
+    for _, row in ipairs(NS.Schema) do
+        if row.path ~= SHOW and tostring(row.path):sub(1, 16) == "container.label." then
+            n = n + 1
+            -- red under: the composed font block without `needs` (the settings review of 2026-12-31, D-1)
+            assertEqual(tip(NS, mocks, row.path):sub(-23), " Needs Show name label.", row.path)
+            assertEqual(grays(NS, row.path), row.type ~= "color", row.path)
+        end
+    end
+    assertEqual(n, 12, "nine font rows and three placement rows")
+end)
+
+test("settings words: every row under Glow behind the text says it needs it, and the skin's color grays", function()
+    local NS, mocks = fresh()
+    selected(NS, "text")
+    local P, NEEDS, n = "container.text.", " Needs Glow behind the text.", 0
+    local glow = NS.FindSchemaRow(P .. "glow")
+    for _, row in ipairs(NS.Schema) do
+        if row.page == glow.page and row.group == glow.group and row.subgroup == glow.subgroup and row ~= glow then
+            n = n + 1
+            -- red under: the companion row without its tail (the settings review of 2026-12-31, D-1)
+            assertEqual(tip(NS, mocks, row.path):sub(-#NEEDS), NEEDS, row.path)
+        end
+    end
+    assertEqual(n, 7, "the color, its two companions and the four sliders")
+    for _, on in ipairs({ true, false }) do
+        assertTrue(NS.SetByPath(P .. "glow", on, 1))
+        for _, leaf in ipairs({ "glowColorFromSkin", "glowIntensity", "glowThickness", "glowX", "glowY" }) do
+            -- red under: the companion row left live while no glow draws
+            assertEqual(grays(NS, P .. leaf), not on, leaf .. ", glow " .. tostring(on))
+        end
+        assertFalse(grays(NS, P .. "glowColor"), "a swatch is never grayed")
     end
 end)
 

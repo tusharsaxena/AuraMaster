@@ -308,7 +308,7 @@ Total.
 
 - settings pin: every stored path, default, range and choice set is the snapshot's
 
-### test_settings_words.lua (10)
+### test_settings_words.lua (11)
 
 - settings words: every row but a color swatch and an empty box says its default, once
 - settings words: the default comes after a row's words and before its fixed tail
@@ -316,7 +316,8 @@ Total.
 - settings words: every row under a text's Show grays while it is off, but for the swatch
 - settings words: Mouse says in plain words what each row does
 - settings words: Click-through and Show tooltips gray the rows they switch off
-- settings words: the name label's rows say they need it
+- settings words: every row under Show name label says it needs it, and grays but for the swatch
+- settings words: every row under Glow behind the text says it needs it, and the skin's color grays
 - settings words: the renamed rows read as the review ruled
 - settings words: the spark and swipe rows gray with their switch
 - settings words: the Pandemic tabs say what each row needs, and gray the window nothing uses
@@ -3294,7 +3295,7 @@ Total.
 | test_schema.lua | 38 |
 | test_schema_paths.lua | 38 |
 | test_settings_pin.lua | 1 |
-| test_settings_words.lua | 10 |
+| test_settings_words.lua | 11 |
 | test_filtercompiler.lua | 62 |
 | test_filtercompiler_uncategorized.lua | 23 |
 | test_filtercompiler_categories.lua | 9 |
@@ -3445,4 +3446,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2787** |
+| **Total** | **2788** |
