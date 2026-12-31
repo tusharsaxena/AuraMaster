@@ -572,7 +572,8 @@ end
 function Text.Compiled(s)
     local compiled, fellBack = TT.ForDraw(s.template)
     local Dl = fellBack and NS.DebugLog
-    if Dl and Dl.DebugOnce then
+    -- The gate is asked before the key is joined: this runs for every button dressed (debug-logging-§4).
+    if Dl and Dl.DebugOnce and NS.State.debug then
         Dl.DebugOnce("Text.template." .. tostring(s.template), "Style",
             "text template refused, drawing the default: %s", s.template)
     end

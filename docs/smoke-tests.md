@@ -20,7 +20,7 @@ check's number is not reused. Checks with no recorded pass, and checks new or co
 | PROFILE-1 to PROFILE-13 | Profiles | The Profiles page, the `/am profile` verb, and what a profile holds |
 | STATE-1 to STATE-6 | Master switch | Enable and disable, visibility, the inert disabled addon |
 | COMBAT-1 to COMBAT-8 | Combat and restrictions | Deferred changes, the settings lock, resets in combat, Mythic+ keys, the settings confirmations refused in combat |
-| DIAG-1 to DIAG-23 | Debug, diagnostics, perf | The debug console, its minimize mark, bulk `[Set]` lines, `/am diagnostics`, `/am perf`, the event trace, resizing the console, its copy window and the perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own lines (a slash refusal, a stand-down edge, the launcher's at-enable line) |
+| DIAG-1 to DIAG-28 | Debug, diagnostics, perf | The debug console, its minimize mark, bulk `[Set]` lines, `/am diagnostics`, `/am perf`, the event trace, resizing the console, its copy window and the perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own lines (a slash refusal, a stand-down edge, the launcher's at-enable line), and what the log says about placement, visibility, presets, typed words and a settings upgrade |
 | CONT-1 to CONT-39 | Containers | Create, duplicate, delete, rename, copy; handles, strips, the close mark and the settings mark, their order and tints, the strip's right-click; test mode (no TEST marker on a locked container, the strip's TEST tag, the docked test-mode strip); unit swaps; empty placeholders; the library's unlock anchor (PS-AM: where the strip sits on every move, the test strip docked on it, the flip off the screen's top, secret geometry); a full container in test mode (`/am test full`) |
 | FILT-1 to FILT-71 | Filters and spell categories | Cast by, the category grids, Overrides, the add-a-spell box, aura ids, your own categories, weapon enchants and their names, the help marks' art, where spell lists apply, the Situations tab, its zones, its Unit type gate and Container visibility, the category name save boxes |
 | LAYOUT-1 to LAYOUT-40 | Layout | Anchor modes, attaching, chains, growth, anchor points, seams, the name label, mouse and tooltips, the tooltip position with no cursor choice, the library's frame picker |
@@ -718,7 +718,7 @@ line, then `[State] stand-down: hiding held until combat ends (holds: disabled)`
 `[Launcher] registered` line, written at login while logging was off and held until now (this addon
 bundles LibDataBroker-1.1 and LibDBIcon-1.0, so neither `absent` line is expected).
 `/am debug off`, `/am debug on` → no second `[Launcher]` line. Attach a container to a
-frame that does not exist (Layout → Anchor, a made-up name) → one `[Anchor] … screen fallback` line;
+frame that does not exist (Layout → Anchor, a made-up name) → one `[Anchor] … not found, on the screen for now` line;
 change a setting on it → no second one. Press the console's **Clear**, then change the setting again
 → the fallback line is written once more. Result: pass (owner-marked 2026-10-10)
 
@@ -737,6 +737,45 @@ title bar where it stands (the bar does not move), the log, scrollbar, footer an
 draws the `expand` icon with the tip "Expand window". Close and reopen with `/am debug` → still folded.
 Click the mark again → the log comes back at the height the grip set. `/reload` → the console opens
 expanded. Result: pass (owner-marked 2026-12-16)
+
+**DIAG-24. A container that cannot attach says what it waits for (DC-1, DC-8). Client: Retail, then WoW
+Forever.** `/am debug on`, then Layout → Anchor of #2: attach it to a frame, with the made-up name
+`SomeFrame` → one line, `[Anchor] container 2: SomeFrame not found, on the screen for now`. Change its
+scale twice → no second `[Anchor]` line. Now give it the name of a frame that exists, for
+example `PlayerFrame` → `[Anchor] container 2: placed on PlayerFrame after all`, or a line saying the
+client refused it, with the error. Put it back on the screen. Result:
+
+**DIAG-25. What shows, and why not (DC-3, DC-9). Client: Retail, then WoW Forever.** `/am debug on`,
+frames locked, test mode off. Switch #1 off → `[Visible] … shown; hidden: #1 '<name>' (switched off)`; on
+again → one line with every container back. General → visibility Only in combat → `0 of N shown, every one
+hidden (General visibility: only in combat)`, and entering and leaving a fight each write one `[Visible]`
+line. Back to Always. Untick the kind of place you are in on #1's Situations tab → `(this kind of place: …)`.
+Set #3 to hostile targets only and target a friendly unit → `(unit type: hostile only)`; a second friendly
+target writes no `[Visible]` line. `/am diagnostics` → #1's `[Cont]` line reads `shows=no (…)` with the same
+reason, and `[Filt] #1 situations: …` names the place; a container at the defaults has no `situations:`
+line. Put the settings back. Result:
+
+**DIAG-26. A preset is one line, and combat says what waits (DC-6, DC-10, DC-13, DC-15). Client: Retail,
+then WoW Forever.** `/am debug on`, `/am preset advanced` on a spare profile, and confirm → one
+`[Presets] applied advanced (bars, replace): N deleted, 20 created (#…-#…)` line and one
+`[Apply] applied 20 container(s) in N steps` line, with no `[Containers] created` line. Open the picker,
+preview another preset and start a fight → `[Presets] restore held until combat ends`; after it,
+`[Presets] preview ended (restored): 20 containers`. In combat `/am preset simple` →
+`[Presets] apply simple (bars, replace) refused: in combat`. Result:
+
+**DIAG-27. A setting and a refused word name what they mean (DC-7, DC-11). Client: Retail.** `/am debug on`.
+Change #1's scale and then #2's → `[Set] container.layout.scale #1 = …` and `… #2 = …`. Pick a bar color →
+`[Set] container.bars.<color> #… = {a=…, b=…, g=…, r=…}`, never `<secret>`. Add a spell to a list →
+`= N entries`. `/am new banana` → `[Cmd] refused new banana: unknown word`; `/am delete nobody` →
+`[Cmd] refused delete nobody: no such container`. `/am pick`, then right-click → `[Anchor] frame pick
+canceled`. Result:
+
+**DIAG-28. The settings upgrade is in the login's log (DC-4, DC-12, DC-14). Client: Retail, then WoW
+Forever.** Log in with the settings of the last release, then `/am debug on` → right after `[Init]` one
+`[Migrate] vX -> vY: N step(s), …` line, followed only by the steps that changed something, and no line
+that says lines were dropped. `/reload`, `/am debug on` → no such `[Migrate]` line. With a new account (or
+the add-on's SavedVariables moved away) → `[Migrate] v0 -> vY: N step(s), nothing to change` and the seeded
+starter set, and nothing else. Result:
 
 ## Containers
 
@@ -4473,6 +4512,11 @@ Open from the settings review of 2026-12-30 (`docs/settings/2026-12-30/`), as ru
 SETLAYOUT-11 to SETLAYOUT-17, the default in every tooltip and the rows its decisions reworded, renamed or
 gray, and FILT-71, Container visibility. Their `Result:` lines are
 empty until the owner runs them.
+
+Open from the debug coverage check of 2026-12-30 (`docs/debug-coverage/2026-12-30/`), as ruled on
+2026-12-31: DIAG-24 to DIAG-28, what the log says about placement, visibility, presets, typed words and a
+settings upgrade. Their `Result:` lines are empty until the owner runs them. DIAG-20's expected text is
+amended for the new wording, and DIAG-24 checks it.
 
 ## Help glyph (2026-11-27)
 

@@ -556,11 +556,10 @@ test("database v2: RunMigrations logs one [Migrate] line per profile, and a seco
     for _, l in ipairs(lines) do
         if l:find("profile '", 1, true) then perProfile = perProfile + 1 end
     end
-    -- red under: logging once for the whole step, or not at all per profile. 2 profiles x the 14
-    -- steps a v1 profile now climbs (v2 to v16), less v16's on the active one, which the load already
-    -- put on the skin: that step logs a profile only when it ran. Plus v19's on the active one, the
-    -- only seeded profile of the two (v17, v18 and v19 log a profile only when they changed it).
-    assertEqual(perProfile, 30, table.concat(lines, " | "))
+    -- red under: a step's line for a profile it left as it was (30 of them), or none for one it
+    -- changed. Of the 2 profiles x the steps a v1 profile climbs, these six wrote something: v2 on
+    -- both, v6 on Other, v9, v11 and v19 on Default.
+    assertEqual(perProfile, 6, table.concat(lines, " | "))
     assertEqual(NS.db.sv.profiles.Other.containers[1].layout.strata, "HIGH")
     local before = #lines
     NS.db.sv.profiles.Other.containers[1].layout.strata = "MEDIUM"

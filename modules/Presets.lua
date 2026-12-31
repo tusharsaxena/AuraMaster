@@ -49,18 +49,27 @@ local function known(name, look)
 end
 
 --- Why `name`, `look`, `mode` cannot be applied now, or nil when they can. The message is a
---- player-facing line; `gray` marks a refusal the caller prints gray (ContainerManager.Create's shape).
---- @return string|nil message, boolean|nil gray
+--- player-facing line; `gray` marks a refusal the caller prints gray (ContainerManager.Create's shape);
+--- `why` is the log's word for it.
+--- @return string|nil message, boolean|nil gray, string|nil why
 local function refusal(name, look, mode)
     if InCombatLockdown() then
-        debug("apply %s refused (in combat)", tostring(name))
-        return L["cannot apply a preset during combat — its containers would not be drawn or placed until combat ends"], true
+        return L["cannot apply a preset during combat — its containers would not be drawn or placed until combat ends"],
+            true, "in combat"
     end
-    if not (NS.db and NS.db.profile) then return L["No profile is loaded."] end
-    if not known(name, look) then return L["No such preset."] end
-    if not MODES[mode] then return L["A preset either replaces your containers or adds to them."] end
-    if name == "empty" and mode == "add" then return L["The Empty preset has no containers to add."] end
+    if not (NS.db and NS.db.profile) then return L["No profile is loaded."], nil, "no profile is loaded" end
+    if not known(name, look) then return L["No such preset."], nil, "no such preset or style" end
+    if not MODES[mode] then return L["A preset either replaces your containers or adds to them."], nil, "no such mode" end
+    if name == "empty" and mode == "add" then
+        return L["The Empty preset has no containers to add."], nil, "Empty has nothing to add"
+    end
     return nil
+end
+
+--- The log's line for an act on preset `name` that did not happen: `what` is "apply" or "preview".
+--- The picker writes its own combat refusals through it too (settings/PresetPicker.lua).
+function Presets.NoteRefused(what, name, look, mode, why)
+    debug("%s %s (%s, %s) refused: %s", what, name, look, mode, why)
 end
 
 --- The key of the custom category placeholder `customKey` (NS.PresetData.CUSTOM) stands for: a custom
@@ -68,36 +77,33 @@ end
 --- spell list, or else one created through the custom-category writer. Nil for a key that is not a
 --- placeholder, or when the writer refuses (then with its reason).
 --- @param customKey string
---- @return string|nil key, string|nil reason
+--- @return string|nil key, string|nil reason, boolean|nil made  whether it was created now
 function Presets.ResolveCustom(customKey)
     local Data = NS.PresetData
     local spec = Data.CUSTOM[customKey]
     if not spec then return nil end
     for _, def in ipairs(NS.Categories.For(spec.auraType)) do
-        if def.userCategory and Data.CustomKeyOf(def) == customKey then
-            debug("%s reuses custom category '%s'", customKey, def.key)
-            return def.key
-        end
+        if def.userCategory and Data.CustomKeyOf(def) == customKey then return def.key end
     end
     local key, reason = NS.Categories.CreateUserCategory(L[spec.nameKey], spec.auraType)
-    if key then debug("%s created custom category '%s'", customKey, key) end
-    return key, reason
+    return key, reason, key ~= nil or nil
 end
 
---- Every placeholder preset `name` names, resolved: [placeholder] = key. Nil and a reason when one
---- cannot be.
+--- Every placeholder preset `name` names, resolved: [placeholder] = key, and how many had to be made.
+--- Nil and a reason when one cannot be.
 local function resolveAll(name)
-    local keys = {}
-    if not NS.PresetData.CreatesCustom(name) then return keys end
+    local keys, made = {}, 0
+    if not NS.PresetData.CreatesCustom(name) then return keys, made end
     local order = {}
     for customKey in pairs(NS.PresetData.CUSTOM) do order[#order + 1] = customKey end
     table.sort(order)   -- SPECIAL_PLAYER, then SPECIAL_TARGET: created in a stable order
     for _, customKey in ipairs(order) do
-        local key, reason = Presets.ResolveCustom(customKey)
+        local key, reason, new = Presets.ResolveCustom(customKey)
         if not key then return nil, reason or L["No profile is loaded."] end
         keys[customKey] = key
+        if new then made = made + 1 end
     end
-    return keys
+    return keys, made
 end
 
 --- Delete every container through the registry writer, the last created first, so a stack's members
@@ -124,17 +130,28 @@ local function createAll(specs, keys)
     return NS.PresetData.Realize(specs, keys, NS.ContainerManager.Create)
 end
 
+--- The one line a written preset leaves (debug-logging-§9): the registry writer writes none per
+--- container inside a batch, so this names the ids. They run together: the profile's counter hands
+--- them out in order.
+local function traceWritten(name, look, mode, deleted, created, made)
+    if not NS.State.debug then return end
+    local order = NS.db.profile.containerOrder
+    local ids = created > 0 and (" (#%s-#%s)"):format(order[#order - created + 1], order[#order]) or ""
+    local cats = made > 0 and (", %s custom category(ies) made"):format(made) or ""
+    debug("applied %s (%s, %s): %s deleted, %s created%s%s", name, look, mode, deleted, created, ids, cats)
+end
+
 --- Write preset `name` over the registry as it stands, a preview's containers included: Apply's
 --- body, and what BeginPreview writes once its snapshot is taken. Refusals are the caller's.
 local function writeBody(name, look, mode)
-    local keys, reason = resolveAll(name)
-    if not keys then return nil, reason end
+    local keys, made = resolveAll(name)
+    if not keys then return nil, made end   -- `made` carries the reason here
     local deleted = (mode == "replace") and deleteAll() or 0
     local w, h = Presets.ParentSize()
     local specs = NS.PresetData.Build(name, look, w, h, keys)
     local created, msg = createAll(specs, keys)
     if not created then return nil, msg end
-    debug("applied %s (%s, %s): %d deleted, %d created", name, look, mode, deleted, created)
+    traceWritten(name, look, mode, deleted, created, made)
     return true
 end
 
@@ -157,17 +174,21 @@ end
 --- @param mode string  "replace" | "add"
 --- @return boolean|nil ok, string|nil message, boolean|nil gray
 function Presets.Apply(name, look, mode)
-    local why, gray = refusal(name, look, mode)
-    if why then return nil, why, gray end
+    local msg0, gray0, why = refusal(name, look, mode)
+    if msg0 then
+        Presets.NoteRefused("apply", name, look, mode, why)
+        return nil, msg0, gray0
+    end
     if Presets.IsPreviewing() then
         local ok, msg, mgray = Presets.EndPreview(false)
         if not ok then return nil, msg, mgray end
-        debug("apply %s ended the preview up first", tostring(name))
+        debug("apply %s ended the preview up first", name)
     end
     -- Timed for the debug console (performance-§13): the write's own frame; the applies land after.
     local timer = NS.OpenTimer and NS.OpenTimer("Preset apply", "transition")
     local ok, msg, wgray = write(name, look, mode)
     if timer then timer:Done(name) end
+    if not ok then debug("apply %s (%s, %s) failed part-way: %s", name, look, mode, msg) end
     return ok, msg, wgray
 end
 
@@ -241,8 +262,11 @@ end
 --- nothing changed, on the same grounds as Apply; a preset that fails part-way is undone by restoring.
 --- @return boolean|nil ok, string|nil message, boolean|nil gray
 function Presets.BeginPreview(name, look)
-    local why, gray = refusal(name, look, "replace")
-    if why then return nil, why, gray end
+    local msg0, gray0, why = refusal(name, look, "replace")
+    if msg0 then
+        Presets.NoteRefused("preview", name, look, "replace", why)
+        return nil, msg0, gray0
+    end
     local store = profilePresets()
     if store.previewSnapshot == nil then
         store.previewSnapshot = NS.ContainerManager.Snapshot()
@@ -255,6 +279,7 @@ function Presets.BeginPreview(name, look)
     if not ok then
         restoreInto(NS.db.profile, store)
         onScreen = nil
+        debug("preview %s (%s) failed, containers put back: %s", name, look, msg)
         stopTestMode("preset preview failed")
         return nil, msg, mgray
     end
@@ -280,8 +305,9 @@ function Presets.EndPreview(keep, mode)
     if keep and mode == "add" and not shown then return nil, L["No preset is being previewed."] end
     if keep and mode == "replace" then store.previewSnapshot = nil else restoreInto(NS.db.profile, store) end
     onScreen, heldForCombat = nil, false
-    stopTestMode("preset preview ended")
-    debug("preview ended (%s)", keep and mode or "restored")
+    -- Test mode goes with it, on the preview's own line: no `why`, so no [Preview] line beside it.
+    stopTestMode()
+    debug("preview ended (%s): %s containers", keep and mode or "restored", #NS.db.profile.containerOrder)
     local ok, msg, gray = true, nil, nil
     if keep and mode == "add" then ok, msg, gray = Presets.Apply(shown.name, shown.look, "add") end
     -- The first-run picker repaints from the screen: a preview combat or another surface ended is
@@ -299,7 +325,10 @@ function Presets.RestoreStaleSnapshots()
     NS.Database.EachProfile(NS.db, function(p, profileName)
         if type(p.presets) == "table" and p.presets.previewSnapshot ~= nil then
             restoreInto(p, p.presets, true)
-            debug("restored the preview snapshot left in profile '%s'", tostring(profileName))
+            -- Held until logging starts (debug-logging-§8): this runs at login, before it can be on.
+            if NS.DebugLog then
+                NS.DebugLog.DebugAtEnable("Presets", "restored the preview snapshot left in profile '%s'", profileName)
+            end
         end
     end)
 end
@@ -324,7 +353,7 @@ function Presets.RestoreStaleSnapshot()
     end
     if not Presets.IsPreviewing() then return end
     restoreInto(NS.db.profile, NS.db.profile.presets, true)
-    debug("restored the preview snapshot left in profile '%s'", tostring(NS.db:GetCurrentProfile()))
+    debug("restored the preview snapshot left in profile '%s'", NS.db:GetCurrentProfile())
 end
 
 --- Combat started (PLAYER_REGEN_DISABLED) with a preview up: restore now, or, when an apply would
@@ -343,6 +372,7 @@ function Presets.OnCombatStart()
         return
     end
     heldForCombat = true
+    debug("restore held until combat ends")
     stopTestMode("combat started")
     NS.Printf("%s", L["Preset preview ended: combat started, and your containers come back when it ends."])
 end

@@ -525,7 +525,7 @@ end)
 -- An anchor attached to an engine container, or to a frame anchored to one, inherits its secret
 -- geometry, and so does everything anchored under it: the strip, its label. The client then answers
 -- a width or a frame level as a secret number, and arithmetic on one raises ("attempt to perform
--- arithmetic on a secret number value", modules/Anchors.lua:452 before the fix). The harness cannot
+-- arithmetic on a secret number value", modules/Anchors.lua:489 before the fix). The harness cannot
 -- make a number raise, so a case plants the client's issecretvalue on a sentinel number, and makes
 -- the label's own GetStringWidth raise the client's error outright.
 

@@ -48,6 +48,43 @@ function CM.Count()
     return #NS.Database.GetContainers()
 end
 
+--- The containers that are hidden, as `#id 'name' (why)`, for traceVisible: the list, how many live
+--- containers there are, and the reason when every hidden one has the same. Nil while one waits for a
+--- pass that is already on its way, which ends in traceVisible too.
+local function hiddenList()
+    local held = CM.MustDefer()
+    local total, hidden, reason = 0, {}, nil
+    for _, c in ipairs(NS.Database.GetContainers()) do
+        local inst = CM.instances[c.id]
+        local why = inst and inst:HiddenText()
+        if inst then total = total + 1 end
+        if why then
+            if inst.parked and not held then return nil end
+            hidden[#hidden + 1] = ("#%s '%s' (%s)"):format(c.id, NS.SafeToString(c.name), why)
+            if #hidden == 1 then reason = why elseif reason ~= why then reason = nil end
+        end
+    end
+    return hidden, total, reason
+end
+
+--- One [Visible] line when what shows has changed: how many containers do, and why each other one
+--- does not (debug-logging-§8, "nothing happened" with its reason). Called at the end of every path
+--- that can move the answer; the console's change gate keeps the rest quiet (§9), and with logging
+--- off nothing is asked or built. Silent while stood down, whose own line says it.
+local function traceVisible()
+    local Dl = NS.DebugLog
+    if not (NS.State.debug and Dl and Dl.DebugChanged) or NS.IsStoodDown() then return end
+    local hidden, total, reason = hiddenList()
+    if not hidden then return end
+    local rest = ""
+    if reason and total > 1 and #hidden == total then
+        rest = ", every one hidden (" .. reason .. ")"   -- one rule hides them all: said once
+    elseif hidden[1] then
+        rest = "; hidden: " .. table.concat(hidden, ", ")
+    end
+    Dl.DebugChanged("Manager.visible", "Visible", "%s of %s shown%s", total - #hidden, total, rest)
+end
+
 -- ---------------------------------------------------------------------------
 -- Instances follow the registry
 -- ---------------------------------------------------------------------------
@@ -115,7 +152,7 @@ function CM.Sync(profileChanged)
     profileMovedWhileDown = false
     local defer = CM.MustDefer()
     local hold = defer and profileChanged or false
-    local wanted = {}
+    local wanted, aside = {}, 0
     for _, c in ipairs(NS.Database.GetContainers()) do
         wanted[c.id] = true
         follow(c.id, hold)
@@ -127,21 +164,30 @@ function CM.Sync(profileChanged)
                 inst:Park()
                 if profileChanged then inst.staleData = true end
                 retiring[id] = inst
+                aside = aside + 1
             else
                 inst:Destroy()
                 dormant[id] = inst
             end
         end
     end
+    if aside > 0 and NS.Debug then
+        NS.Debug("Containers", "%s set aside until %s", aside,
+            InCombatLockdown() and "combat ends" or "auras can be read again")
+    end
+    traceVisible()
 end
 
 --- Destroy every parked instance and keep it dormant. Only called when frames may be touched.
 local function destroyParked()
+    local n = 0
     for id, inst in pairs(retiring) do
         inst:Destroy()
         retiring[id] = nil
         dormant[id] = inst
+        n = n + 1
     end
+    if n > 0 and NS.Debug then NS.Debug("Containers", "%s set aside now removed", n) end
 end
 
 --- The parked instances, by id (a test seam; Diagnostics reads it too).
@@ -425,13 +471,39 @@ local function scheduleRemainder(user)
     end)
 end
 
+-- The sliced pass running now, for its one [Apply] line: how many it has applied, in how many steps.
+local sliceDone, sliceSteps = 0, 0
+
+--- The [Apply] line for one step of a pass, or for the whole of it: a sliced pass says what it did once,
+--- when its last step is done (`slicing` false) or when the rest has to wait (`cut`, why), never a
+--- line per step (debug-logging-§9).
+local function traceApplied(applied, cut)
+    if not cut then
+        sliceDone, sliceSteps = sliceDone + applied, sliceSteps + 1
+        if slicing then return end
+    elseif sliceSteps == 0 then
+        return
+    end
+    local done, steps = sliceDone, sliceSteps
+    sliceDone, sliceSteps = 0, 0
+    if not NS.Debug then return end
+    if cut then
+        NS.Debug("Apply", "applied %s container(s) in %s step(s), the rest %s", done, steps, cut)
+    elseif steps > 1 then
+        NS.Debug("Apply", "applied %s container(s) in %s steps", done, steps)
+    else
+        NS.Debug("Apply", "applied %s container(s)", done)
+    end
+end
+
 --- After a pass: a unit or filter write can change which units are watched, and a new plan's engine
 --- has not gathered yet, so a pass re-predicts once it has (modules/EmptyWatch.lua); then the timing
---- and the debug line.
+--- and the debug lines.
 local function notePassDone(t0, applied)
     if NS.EmptyWatch then NS.EmptyWatch.Sync() end
     if t0 then Perf.Note("applyPass", debugprofilestop() - t0) end
-    if NS.Debug then NS.Debug("Apply", "applied %s container(s)", applied) end
+    traceApplied(applied)
+    traceVisible()
 end
 
 function CM.FlushPending(edge)
@@ -441,7 +513,10 @@ function CM.FlushPending(edge)
     if NS.IsStoodDown() then return 0 end
     local idle = not pendingAll and next(pending) == nil and next(retiring) == nil
     if mustHold(edge) then
-        if not idle then noteDeferred(edge, not userPending) end
+        if not idle then
+            traceApplied(0, "waits")
+            noteDeferred(edge, not userPending)
+        end
         return 0
     end
     -- Nothing is held any longer, even when the queue is empty: a stretch CM.NoteDeferred announced
@@ -499,6 +574,7 @@ function CM.ApplyVisibility()
     if res == false then done = false end
     -- Listen for aura changes, or stop, from the lock, test mode and combat state this pass saw.
     if NS.EmptyWatch then NS.EmptyWatch.Sync() end
+    traceVisible()
     if t0 then Perf.Note("visibilityPass", debugprofilestop() - t0) end
     return done
 end
@@ -568,6 +644,7 @@ function CM.ApplyUnitGate(unit)
             n = n + 1
         end
     end
+    if n > 0 then traceVisible() end
     return n
 end
 
@@ -609,7 +686,7 @@ function CM.ResetEnchants(reason)
         if inst:ResetEnchants() then n = n + 1 end
     end
     if NS.Debug then
-        NS.Debug("Apply", "enchants reset on %d container(s) %s", n, ENCHANT_REASON[reason] or tostring(reason))
+        NS.Debug("Apply", "enchants reset on %d container(s) %s", n, ENCHANT_REASON[reason] or reason)
     end
     return n
 end
@@ -684,7 +761,10 @@ end
 --- then says so through CM.NoteDeferred). A stood-down addon (a perf capture's hold) does nothing
 --- and answers nil, so the caller never reports work that did not run (slash-commands-§7).
 function CM.RedrawFull()
-    if NS.IsStoodDown() then return nil end
+    if NS.IsStoodDown() then
+        if NS.Debug then NS.Debug("Cmd", "full redraw skipped: stood down") end
+        return nil
+    end
     if NS.FontPrimer then NS.FontPrimer.PrimeAll() end
     local n = flipAll()
     CM.RequestApply(nil, true)
@@ -744,11 +824,16 @@ function CM.Create(overrides)
         return nil, L["cannot create a container during combat — it would not be drawn or placed until combat ends"], true
     end
     local p = profile()
-    if not p then return nil, L["No profile is loaded."] end
+    if not p then
+        if NS.Debug then NS.Debug("Containers", "create refused (no profile is loaded)") end
+        return nil, L["No profile is loaded."]
+    end
     local c, id = newContainerData(overrides)
     p.containers[id] = c
     p.containerOrder[#p.containerOrder + 1] = id
-    NS.Debug("Containers", "created %s '%s'", id, c.name)
+    -- In a batch the caller's own line sums the act up (modules/Presets.lua), so one per container
+    -- would only bury it (debug-logging-§9).
+    if batchDepth == 0 then NS.Debug("Containers", "created %s '%s'", id, c.name) end
     CM.Announce()
     return id
 end
@@ -756,7 +841,10 @@ end
 --- Delete container `id`. Any container attached to it falls back to the screen.
 function CM.Delete(id)
     local p = profile()
-    if not (p and p.containers[id]) then return false, L["No such container."] end
+    if not (p and p.containers[id]) then
+        if NS.Debug then NS.Debug("Containers", "delete %s refused (no such container)", id) end
+        return false, L["No such container."]
+    end
     p.containers[id] = nil
     local last = #p.containerOrder
     for i = last, 1, -1 do
@@ -768,7 +856,7 @@ function CM.Delete(id)
         end
     end
     if NS.State and NS.State.activeContainerId == id then NS.State.SetActiveContainer(nil) end
-    NS.Debug("Containers", "deleted %s", id)
+    if batchDepth == 0 then NS.Debug("Containers", "deleted %s", id) end
     CM.Announce()
     return true
 end
@@ -798,7 +886,8 @@ end
 --- re-materializes its custom categories and rebuilds every container, as a profile change does,
 --- unless `quiet`: the login path (nothing is built yet, and NS.RunMigrations syncs and prepares
 --- after it) and a profile event (core/AuraMaster.lua's prepareProfile syncs, prepares and rebuilds
---- after it). A profile not in use (the one a switch just left) is written and nothing more.
+--- after it). A profile not in use (the one a switch just left) is written and nothing more. It
+--- writes no line of its own: its caller, modules/Presets.lua, says what the restore was for.
 --- @return boolean  whether anything was restored
 function CM.RestoreSnapshot(snap, p, quiet)
     local active = profile()
@@ -807,7 +896,6 @@ function CM.RestoreSnapshot(snap, p, quiet)
     for _, field in ipairs(SNAPSHOT_FIELDS) do p[field] = NS.Database.DeepCopy(snap[field]) end
     if type(p.containers) ~= "table" then p.containers = {} end
     if type(p.containerOrder) ~= "table" then p.containerOrder = {} end
-    NS.Debug("Containers", "restored a snapshot: %d container(s)", #p.containerOrder)
     local still = p ~= active or quiet
     NS.Categories.RestoreUserCategories(snap, p, still)
     if still then return true end
@@ -892,6 +980,12 @@ local function copyThrough(src, dstId, keys, scope)
     return true
 end
 
+--- A copy refused before any write was checked: the log's line, and the caller's `false, msg`.
+local function copyRefused(srcId, dstId, why, msg)
+    if NS.Debug then NS.Debug("Set", "copy container %s->%s refused (%s)", srcId, dstId, why) end
+    return false, msg
+end
+
 --- Copy `section` (or every copyable section, and what the container is, when nil) from container
 --- `srcId` onto `dstId`. Settings writes, not a registry change: each lands through the write seam,
 --- which validates it and announces it, so nothing here sends CONTAINERS_CHANGED. All or nothing:
@@ -899,9 +993,10 @@ end
 --- (a source is stored data, so that means corrupt data).
 function CM.CopyFrom(srcId, dstId, section)
     local src, dst = NS.Database.FindContainer(srcId), NS.Database.FindContainer(dstId)
-    if not (src and dst) then return false, L["No such container."] end
-    if srcId == dstId then return false, L["A container cannot copy itself."] end
-    local scope = ("container %s->%s (%s)"):format(srcId, dstId, section or "all")
+    if not (src and dst) then return copyRefused(srcId, dstId, "no such container", L["No such container."]) end
+    if srcId == dstId then return copyRefused(srcId, dstId, "onto itself", L["A container cannot copy itself."]) end
+    -- The log's words, put together only while it is on: nothing else reads them.
+    local scope = NS.State.debug and ("container %s->%s (%s)"):format(srcId, dstId, section or "all") or "container"
     local ok, err = copyThrough(src, dstId, section and { section } or COPY_ALL, scope)
     if not ok then return false, err end
     return true
@@ -1068,6 +1163,7 @@ function CM.StopListening()
     end
     scheduled = false
     pending, pendingAll, userPending = {}, false, false
+    traceApplied(0, "dropped by the stand-down")
     heldSecret, heldLockdown, heldQueued = nil, nil, nil
     cancelEnchantReset()
     if NS.FontPrimer then NS.FontPrimer.Stop() end

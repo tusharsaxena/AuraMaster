@@ -98,7 +98,7 @@ test("anchors: a screen fallback and a skipped resolve are traced", function()
     assertEqual(NS.Anchors.Place(CM.instances[1]), "screen")
     -- red under: dropping the Place trace
     assertEqual(#lines, 1, "one fallback line")
-    assertTrue(lines[1]:find("screen fallback", 1, true) ~= nil, lines[1])
+    assertTrue(lines[1]:find("on the screen for now", 1, true) ~= nil, lines[1])
     mocks.__lockdown = true
     NS.Anchors.ResolvePending()
     mocks.__lockdown = false
@@ -137,12 +137,13 @@ test("anchors: a fallback and a lockdown skip are traced once while they last, n
     plant(mocks, "MissingBar")
     NS.Anchors.ResolvePending()
     -- red under: a resolve that attached a waiting container writing nothing (the hold's flush)
-    assertEqual(#lines, 3, table.concat(lines, " | "))
-    assertEqual(lines[3], "resolved 1 pending frame target(s), 0 still pending")
+    assertEqual(#lines, 4, table.concat(lines, " | "))
+    assertEqual(lines[3], "container 1: placed on MissingBar after all")
+    assertEqual(lines[4], "resolved 1 pending frame target(s), 0 still pending")
     c.attach.frame = "GoneAgain"
     NS.Anchors.Place(CM.instances[1])
     -- red under: a landed placement leaving the gate shut (a later fallback would go unsaid)
-    assertEqual(#lines, 4, table.concat(lines, " | "))
+    assertEqual(#lines, 5, table.concat(lines, " | "))
 end)
 
 test("anchors: a forbidden frame, or something that is not a frame, is never a target", function()
@@ -169,7 +170,7 @@ test("anchors: a forbidden frame falls back to the screen without waiting, so an
     local CM = NS.ContainerManager
     assertEqual(NS.Anchors.Place(CM.instances[1]), "screen", "the screen fallback")
     assertEqual(#lines, 1, "the fallback is traced as any other")
-    assertTrue(lines[1]:find("screen fallback", 1, true) ~= nil, lines[1])
+    assertTrue(lines[1]:find("on the screen for now", 1, true) ~= nil, lines[1])
     -- red under: targetFor queuing every frame name that does not resolve, the forbidden one included
     assertEqual(#NS.Anchors.Pending(), 0, "a forbidden frame never becomes a target, so nothing waits")
     local placed = {}

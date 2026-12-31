@@ -572,6 +572,7 @@ NS.Bulk = S and { Begin = S.BulkBegin, End = S.BulkEnd, Run = S.BulkRun } or Hos
 local inBulk = S and S.InBulk or Host.InBulk
 local tally = S and S.BulkAdd or Host.Tally
 local SameValue = SchemaLib and SchemaLib.SameValue or Host.SameValue
+local logWrite = Host.LogWrite
 
 --- Whether storing `new` over `old` changes the stored value. This is the bracket's tally test.
 --- CM.ResetPositions' stagger writes -0 for the first container, and SameValue's `==` calls that
@@ -597,7 +598,7 @@ end
 local function announceWrite(section, containerId, path, value, sessionOnly, logged)
     -- Logged ONCE, here, with the format deferred into the sink (debug-logging-§10). Inside a bulk
     -- bracket it is muted: the write was tallied where it stored, and the act logs one line.
-    if NS.Debug and not (logged or inBulk()) then NS.Debug("Set", "%s = %s", path, value) end
+    if not (logged or inBulk()) then logWrite(path, value, containerId, CARVE_OUTS[path] ~= nil) end
     -- The ONE sender of CONFIG_CHANGED (architecture-§4). `containerId` is nil for a global row;
     -- `path` lets modules/ContainerManager.lua read the row's `effect` and skip an apply it needs not.
     if NS.bus and not sessionOnly then
@@ -716,20 +717,6 @@ local function fireSectionChanges(section, old, v, depth, id)
     end
 end
 
---- `{k=v, sub={...}}` with sorted keys: what a section write's [Set] line shows.
-local function renderSection(v)
-    local keys = {}
-    for k in pairs(v) do
-        keys[#keys + 1] = k
-    end
-    table.sort(keys, function(a, b) return tostring(a) < tostring(b) end)
-    for i, k in ipairs(keys) do
-        local x = v[k]
-        keys[i] = tostring(k) .. "=" .. (type(x) == "table" and "{...}" or tostring(x))
-    end
-    return "{" .. table.concat(keys, ", ") .. "}"
-end
-
 --- Whether the leaf at `p` differs between two copies of a section, `depth` deep.
 local function leafChanged(p, old, v, depth)
     local parts = splitPath(p)
@@ -748,15 +735,6 @@ local function countSectionChanges(section, old, v, depth)
         if isUnder(cpath, section) and leafChanged(cpath, old, v, depth) then n = n + 1 end
     end
     return n
-end
-
---- The section's one [Set] line, built only when the debug flag is on (debug-logging-§4, §9).
---- Inside a bulk bracket it logs nothing: writeSection tallied the write where it stored.
-local function logSection(path, v)
-    if inBulk() then return end
-    if NS.State and NS.State.debug and NS.Debug then
-        NS.Debug("Set", "%s = %s", path, renderSection(v))
-    end
 end
 
 --- The checks a whole-section write runs before it stores anything: a deep copy of `value`,
@@ -786,7 +764,8 @@ local function writeSection(path, value, containerId, sec)
     writeInto(root, parts, first, v)
     if inBulk() then tally(countSectionChanges(path, old, v, depth)) end
     fireSectionChanges(path, old, v, depth, id)
-    logSection(path, v)
+    -- Inside a bulk bracket nothing is logged: the write was tallied where it stored, above.
+    if not inBulk() then logWrite(path, v, id) end
     announceWrite(sec, id, path, nil, false, true)
     return true
 end
@@ -887,7 +866,7 @@ end
 --- answer). A stored write logs its own `[Set] <path> = <value>` in announceWrite.
 function NS.SetByPath(path, value, containerId)
     local ok, err, why = write(path, value, containerId)
-    if not ok and NS.Debug then NS.Debug("Set", "%s refused: %s", path, err) end
+    if not ok then Host.LogRefused(path, err, containerId) end
     return ok, err, why
 end
 

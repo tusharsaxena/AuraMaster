@@ -2057,6 +2057,34 @@ Total.
 - coverage: a stand-down combat holds says so, and its finish after combat is traced
 - coverage: the [Init] line names a missing optional library and a stand-down, once per enable
 
+### test_debug_coverage_flows.lua (25)
+
+- coverage: a container that cannot attach says what it waits for and why, once, and where it lands
+- coverage: a loop, a frame closed to add-ons and an ordinary placement read as what they are
+- coverage: placing containers with logging off builds no text for the log
+- coverage: with logging off no debug line's arguments are turned into text on the way
+- coverage: a container that hides or shows says so once, with the rule that did it
+- coverage: one rule that hides every container is said once, not once per container
+- coverage: the unit type gate names the units it keeps, and speaks again when the target answers
+- coverage: nothing is asked for the log's sake while logging is off, and nothing said while stood down
+- coverage: the report says why a container is hidden and where it is when that is not where it belongs
+- coverage: the report lists the Situations settings that differ, and none for a container at defaults
+- coverage: a settings stamp that is not the code's shows both, in the report and in [Init]
+- coverage: a new account's ladder is one line, however many steps it climbs
+- coverage: an old account's ladder says which steps changed something, and drops none
+- coverage: a step that failed at login names its error after [Init]
+- coverage: what login settles before logging can be on is held for it
+- coverage: a preview's snapshot put back at login is in the log of that login
+- coverage: a weapon-enchant slot the engine refuses is one line per slot and reason
+- coverage: a preset that is refused or fails says which one and why
+- coverage: a preset is one line with the ids it made, never a line per container
+- coverage: a preview's end is one line, whatever it puts back
+- coverage: work combat holds is said when it is held and when it is let go
+- coverage: a typed command the addon turns away names the word and the reason
+- coverage: a frame pick that is canceled says so
+- coverage: a container's setting names the container, a color its fields and a spell list its size
+- coverage: a pass drawn in steps is one [Apply] line, and says how far it got when combat cuts it
+
 ### test_debug_library_lines.lua (11)
 
 - library lines: an unknown verb is one [Cmd] refusal line in this addon's log
@@ -3121,7 +3149,7 @@ Total.
 
 - prose: no authored file carries a British spelling from localization-§5's published list
 - prose: the gate carries localization-§5's two lists whole, and nothing of its own
-- prose: the exclusions this repository declared suppressed 27 of 330 tracked authored file(s), by: docs/spell-research/ [skipDirs in tests/prose_waivers.lua] (27): docs/spell-research/2026-09-20/ANALYSIS.md, docs/spell-research/2026-09-20/DIFF.md, docs/spell-research/2026-09-20/SOURCES.md, and 24 more (list bounded)
+- prose: the exclusions this repository declared suppressed 27 of 335 tracked authored file(s), by: docs/spell-research/ [skipDirs in tests/prose_waivers.lua] (27): docs/spell-research/2026-09-20/ANALYSIS.md, docs/spell-research/2026-09-20/DIFF.md, docs/spell-research/2026-09-20/SOURCES.md, and 24 more (list bounded)
 - prose: no path this repository narrows the gate by is loaded by a TOC
 - prose: every path this repository narrows the gate by is one .pkgmeta keeps out of the zip
 - prose self-test: the carve-out suppresses the named generated folder, and only it
@@ -3377,6 +3405,7 @@ Total.
 | test_diagnostics_situations.lua | 4 |
 | test_bulklog.lua | 20 |
 | test_debug_coverage.lua | 11 |
+| test_debug_coverage_flows.lua | 25 |
 | test_debug_library_lines.lua | 11 |
 | test_optionssetup.lua | 22 |
 | test_options_descriptor.lua | 20 |
@@ -3451,4 +3480,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2793** |
+| **Total** | **2818** |

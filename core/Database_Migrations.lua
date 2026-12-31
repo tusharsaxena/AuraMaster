@@ -411,7 +411,7 @@ function Database.MigrateV3(p)
                 liftEnchantFlag(c)
                 walked = walked + 1
             elseif NS.Debug then
-                NS.Debug("Migrate", "v3 container '%s' skipped: unrecognized auraType %s", tostring(key), tostring(c.auraType))
+                NS.Debug("Migrate", "v3 container '%s' skipped: unrecognized auraType %s", key, c.auraType)
             end
         end
     end
@@ -509,13 +509,13 @@ function Database.MigrateV5(p)
                 if whitelistCount > 0 then
                     c.filter.whitelist = nil
                     if NS.Debug then
-                        NS.Debug("Migrate", "v5 container '%s' (%s): cleared a %s-entry whitelist so it draws only Weapon enchants", tostring(key), tostring(c.name), whitelistCount)
+                        NS.Debug("Migrate", "v5 container '%s' (%s): cleared a %s-entry whitelist so it draws only Weapon enchants", key, c.name, whitelistCount)
                     end
                 end
             end
             converted = converted + 1
             if NS.Debug then
-                NS.Debug("Migrate", "v5 container '%s' (%s): now a player buff container showing only Weapon enchants", tostring(key), tostring(c.name))
+                NS.Debug("Migrate", "v5 container '%s' (%s): now a player buff container showing only Weapon enchants", key, c.name)
             end
         end
     end

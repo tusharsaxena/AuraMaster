@@ -548,7 +548,7 @@ test("schema: the bracket nests, survives a raise and ignores a stray End, the l
         -- A number row: captureSet formats without tostring, and Lua 5.1's %s refuses a boolean.
         NS2.SetByPath("container.bars.width", 251, 1)
         -- red under: the mute stuck open after the raise
-        assertEqual(lines[3], "container.bars.width = 251", build .. ": the seam logs again")
+        assertEqual(lines[3], "container.bars.width #1 = 251", build .. ": the seam logs again")
         -- JC-9: the act that reset the profile says so on `info`; a `return true` is no signal.
         NS2.Bulk.Run("reset", "whole", function(info)
             NS2.SetByPath(PATH, true)

@@ -588,7 +588,7 @@ All vendored under `libs/`, loaded by the `# Libraries` block of `AuraMaster.toc
 | AceAddon-3.0 | `NS` promoted to the addon object by `NewAddon` (`core/AuraMaster.lua:17`) |
 | AceEvent-3.0 | Lifecycle events and the message bus (`core/Bus.lua`) |
 | AceTimer-3.0 | The color picker's drag throttle, via the options descriptor's `scheduleTimer` |
-| AceConsole-3.0 | `/am` and `/auramaster` registration (`settings/Slash.lua:718-719`) |
+| AceConsole-3.0 | `/am` and `/auramaster` registration (`settings/Slash.lua:736-737`) |
 | AceDB-3.0 | `AuraMasterDB` and its profiles (`core/Database.lua:292`) |
 | AceGUI-3.0 | The settings panel body |
 | AceConfig-3.0, AceDBOptions-3.0 | The Profiles sub-page only (`settings/Profiles.lua`, options-ui-§3) |

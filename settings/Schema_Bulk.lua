@@ -1,6 +1,7 @@
 local _, NS = ...
 
--- settings/Schema_Bulk.lua — the bulk bracket's host arm and stored-value equality (debug-logging-§10).
+-- settings/Schema_Bulk.lua — the bulk bracket's host arm, stored-value equality and the words of the
+-- seam's [Set] lines (debug-logging-§10).
 -- Peeled out of settings/Schema.lua (AMS-14, AM-42), which loads next, binds NS.SchemaBulk at file load
 -- and publishes the bracket in use as NS.Bulk: the library's with LibKa0s present, this one without.
 --
@@ -10,7 +11,7 @@ local _, NS = ...
 -- collapses.
 --
 -- While a bracket is open, the seam's two log sites (settings/Schema.lua's announceWrite and
--- logSection) are muted, and each write tallies the rows it CHANGED at the moment it stores them. N is
+-- writeSection) are muted, and each write tallies the rows it CHANGED at the moment it stores them. N is
 -- the rows the act actually wrote, so a row already at its default is not counted, which is why N comes from here
 -- and not from the library's bulkEnd `count` (that counts every applyDefault that returned).
 -- Tallying at the store, before any onChange runs, keeps N equal to what was stored even when an
@@ -87,4 +88,59 @@ local function sameValue(a, b)
     return true
 end
 
-NS.SchemaBulk = { Bracket = Bulk, InBulk = inBulk, Tally = tally, SameValue = sameValue }
+-- ---------------------------------------------------------------------------
+-- The [Set] line's words
+-- ---------------------------------------------------------------------------
+
+--- A stored table as text: `{k=v, sub={...}}` with sorted keys.
+local function tableText(v)
+    local keys = {}
+    for k in pairs(v) do keys[#keys + 1] = k end
+    table.sort(keys, function(a, b) return tostring(a) < tostring(b) end)
+    for i, k in ipairs(keys) do
+        local x = v[k]
+        keys[i] = tostring(k) .. "=" .. (type(x) == "table" and "{...}" or NS.SafeToString(x))
+    end
+    return "{" .. table.concat(keys, ", ") .. "}"
+end
+
+--- A spell list, or the category edits (a list per category), as a count: the ids would run to a page.
+local function setText(v)
+    local n, lists = 0, 0
+    for _, x in pairs(v) do
+        if type(x) == "table" then
+            lists = lists + 1
+            for _ in pairs(x) do n = n + 1 end
+        else
+            n = n + 1
+        end
+    end
+    local text = n .. (n == 1 and " entry" or " entries")
+    return lists == 0 and text or text .. " in " .. lists .. " list(s)"
+end
+
+--- " #<id>" for a container's own setting, "" for one of the profile's: which container was written.
+--- A refusal can come before the seam has resolved the container, so none given means the selected one.
+local function whose(path, id)
+    if type(path) ~= "string" or path:sub(1, 10) ~= "container." then return "" end
+    if id == nil and NS.ActiveContainer then id = select(2, NS.ActiveContainer()) end
+    return id ~= nil and " #" .. tostring(id) or ""
+end
+
+--- The seam's one [Set] line for a stored write: `<path>[ #<id>] = <value>`. A color or a section reads
+--- as its fields and a spell set (`isSet`) as a count. Without this a table reached the console bare,
+--- which prints it as a secret value. Nothing is walked or built while logging is off (debug-logging-§4).
+local function logWrite(path, value, id, isSet)
+    if not (NS.State and NS.State.debug and NS.Debug) then return end
+    if type(value) == "table" then value = isSet and setText(value) or tableText(value) end
+    NS.Debug("Set", "%s%s = %s", path, whose(path, id), value)
+end
+
+--- The seam's one [Set] line for a write it refused, with the refusal.
+local function logRefused(path, err, id)
+    if not (NS.State and NS.State.debug and NS.Debug) then return end
+    NS.Debug("Set", "%s%s refused: %s", path, whose(path, id), err)
+end
+
+NS.SchemaBulk = { Bracket = Bulk, InBulk = inBulk, Tally = tally, SameValue = sameValue,
+    LogWrite = logWrite, LogRefused = logRefused }

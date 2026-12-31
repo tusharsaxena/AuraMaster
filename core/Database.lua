@@ -212,7 +212,7 @@ local function normalizeAttach(c)
     for _, key in ipairs(POINT_KEYS) do
         local v = at[key]
         if v ~= nil and not KNOWN_POINT[v] then
-            if NS.Debug then NS.Debug("Migrate", "container %s: unknown attach %s '%s' read as Automatic", c.id, key, tostring(v)) end
+            if NS.Debug then NS.Debug("Migrate", "container %s: unknown attach %s '%s' read as Automatic", c.id, key, v) end
             at[key] = nil
         end
     end
@@ -356,25 +356,32 @@ local eachProfile = Database.EachProfile
 -- THE LADDER LOGS THROUGH NS.DebugLog.DebugAtEnable, NOT THE GATED NS.Debug. The runner runs only
 -- from NS:InitDB at OnInitialize, while NS.State.debug is still false, so a gated line here never
 -- lands; the at-enable queue holds it and writes it after the [Init] summary when logging is turned
--- on (debug-logging-§8 Lifecycle coverage: a schema migration is a MUST line). Only the per-step,
--- per-profile summaries, the stamp line and the starter seed go there: the per-container lines in
--- the MigrateVn bodies stay on NS.Debug, because a large profile would overflow the queue's bound
--- (lib.AT_ENABLE_MAX) and each step's summary already counts them.
+-- on (debug-logging-§8 Lifecycle coverage: a schema migration is a MUST line). The climb's one summary
+-- goes there, a failed step's error, the starter seed, and a step's per-profile line when that step
+-- changed the profile. A step hands its line to `note`, and climbLadder writes what is worth writing
+-- (traceClimb): a new account climbs every step and changes nothing, and a line per step overflowed
+-- the queue's bound (lib.AT_ENABLE_MAX) with the newest steps, the ones worth reading, dropped. The
+-- per-container lines in the MigrateVn bodies stay on NS.Debug, because each step's line counts them.
+
+-- What the step running now has to say: { name = <profile>, <fmt>, ... }. Emptied per step.
+local stepNotes = {}
+
+--- A step's line for profile `name`, kept until the step is known to have changed that profile.
+local function note(name, ...)
+    stepNotes[#stepNotes + 1] = { name = name, n = select("#", ...), ... }
+end
+
 local SCHEMA_STEPS = {
     { to = 2, apply = function(db)
         eachProfile(db, function(p, name)
             local n = Database.MigrateV2(p)
-            if NS.DebugLog then
-                NS.DebugLog.DebugAtEnable("Migrate", "v2 profile '%s': spell lists, dispel colors, healing and strata over %s container(s)", name, n)
-            end
+            note(name, "v2 profile '%s': spell lists, dispel colors, healing and strata over %s container(s)", name, n)
         end)
     end },
     { to = 3, apply = function(db)
         eachProfile(db, function(p, name)
             local n = Database.MigrateV3(p)
-            if NS.DebugLog then
-                NS.DebugLog.DebugAtEnable("Migrate", "v3 profile '%s': category whitelist lift and weaponEnchants over %s container(s)", name, n)
-            end
+            note(name, "v3 profile '%s': category whitelist lift and weaponEnchants over %s container(s)", name, n)
         end)
     end },
     { to = 4, apply = function(db)
@@ -386,9 +393,7 @@ local SCHEMA_STEPS = {
         local allLost = {}
         eachProfile(db, function(p, name)
             local converted, lost, lostList = Database.MigrateV4(p)
-            if NS.DebugLog then
-                NS.DebugLog.DebugAtEnable("Migrate", "v4 profile '%s': 'Only these categories' retired -- %s container(s) moved to Uncategorized = Hide, %s lost the capability", name, converted, lost)
-            end
+            note(name, "v4 profile '%s': 'Only these categories' retired -- %s container(s) moved to Uncategorized = Hide, %s lost the capability", name, converted, lost)
             for _, entry in ipairs(lostList) do
                 allLost[#allLost + 1] = ("%s (%s, profile '%s')"):format(
                     tostring(entry.name or entry.id), tostring(entry.auraType), tostring(name))
@@ -402,65 +407,49 @@ local SCHEMA_STEPS = {
     { to = 5, apply = function(db)
         eachProfile(db, function(p, name)
             local n = Database.MigrateV5(p)
-            if NS.DebugLog then
-                NS.DebugLog.DebugAtEnable("Migrate", "v5 profile '%s': the Weapon enchants aura type retired -- %s container(s) now show only the Weapon enchants category", name, n)
-            end
+            note(name, "v5 profile '%s': the Weapon enchants aura type retired -- %s container(s) now show only the Weapon enchants category", name, n)
         end)
     end },
     { to = 6, apply = function(db)
         eachProfile(db, function(p, name)
             local n = Database.MigrateV6(p)
-            if NS.DebugLog then
-                NS.DebugLog.DebugAtEnable("Migrate", "v6 profile '%s': the user-category store stamped -- %s category(ies) already stored", name, n)
-            end
+            note(name, "v6 profile '%s': the user-category store stamped -- %s category(ies) already stored", name, n)
         end)
     end },
     { to = 7, apply = function(db)
         eachProfile(db, function(p, name)
             local n = Database.MigrateV7(p)
-            if NS.DebugLog then
-                NS.DebugLog.DebugAtEnable("Migrate", "v7 profile '%s': Consumables retired; Group buffs, Stances and Racials seeded over %s container(s)", name, n)
-            end
+            note(name, "v7 profile '%s': Consumables retired; Group buffs, Stances and Racials seeded over %s container(s)", name, n)
         end)
     end },
     { to = 8, apply = function(db)
         eachProfile(db, function(p, name)
             local n, fit = Database.MigrateV8(p)
-            if NS.DebugLog then
-                NS.DebugLog.DebugAtEnable("Migrate", "v8 profile '%s': the old 0/-4 attach offset reset on %s container(s) attached to another; Size to fit stamped off on %s Text container(s)", name, n, fit)
-            end
+            note(name, "v8 profile '%s': the old 0/-4 attach offset reset on %s container(s) attached to another; Size to fit stamped off on %s Text container(s)", name, n, fit)
         end)
     end },
     { to = 9, apply = function(db)
         eachProfile(db, function(p, name)
             local removed, stamped, reset = Database.MigrateV9(p)
-            if NS.DebugLog then
-                NS.DebugLog.DebugAtEnable("Migrate", "v9 profile '%s': Size to fit removed from %s bars or icons container(s); attach side stamped after-start on %s; the old 0/-4 offset reset on %s screen container(s)", name, removed, stamped, reset)
-            end
+            note(name, "v9 profile '%s': Size to fit removed from %s bars or icons container(s); attach side stamped after-start on %s; the old 0/-4 offset reset on %s screen container(s)", name, removed, stamped, reset)
         end)
     end },
     { to = 10, apply = function(db)
         eachProfile(db, function(p, name)
             local stamped, reset = Database.MigrateV10(p)
-            if NS.DebugLog then
-                NS.DebugLog.DebugAtEnable("Migrate", "v10 profile '%s': attach side stamped after-start on %s container(s); the old 0/-4 offset reset on %s screen container(s)", name, stamped, reset)
-            end
+            note(name, "v10 profile '%s': attach side stamped after-start on %s container(s); the old 0/-4 offset reset on %s screen container(s)", name, stamped, reset)
         end)
     end },
     { to = 11, apply = function(db)
         eachProfile(db, function(p, name)
             local dropped, converted = Database.MigrateV11(p)
-            if NS.DebugLog then
-                NS.DebugLog.DebugAtEnable("Migrate", "v11 profile '%s': attach side dropped to Automatic on %s container(s); converted to points on %s", name, dropped, converted)
-            end
+            note(name, "v11 profile '%s': attach side dropped to Automatic on %s container(s); converted to points on %s", name, dropped, converted)
         end)
     end },
     { to = 12, apply = function(db)
         eachProfile(db, function(p, name)
             local n = Database.MigrateV12(p)
-            if NS.DebugLog then
-                NS.DebugLog.DebugAtEnable("Migrate", "v12 profile '%s': Soft CC split into CC Root and CC Snare on %s container(s)", name, n)
-            end
+            note(name, "v12 profile '%s': Soft CC split into CC Root and CC Snare on %s container(s)", name, n)
         end)
     end },
     { to = 13, apply = function(db)
@@ -470,18 +459,14 @@ local SCHEMA_STEPS = {
         local resetToSkin = Skin and type(Skin.ResetToSkin) == "function" and Skin.ResetToSkin or nil
         eachProfile(db, function(p, name)
             local n = Database.MigrateV13(p, resetToSkin)
-            if NS.DebugLog then
-                NS.DebugLog.DebugAtEnable("Migrate", "v13 profile '%s': fonts and bar textures put back on the skin on %s container(s)", name, n)
-            end
+            note(name, "v13 profile '%s': fonts and bar textures put back on the skin on %s container(s)", name, n)
         end)
     end },
     { to = 14, apply = function(db)
         -- Font flags onto From skin (LibKa0s v1.82.0, ruling D-07): Database.MigrateV14.
         eachProfile(db, function(p, name)
             local n = Database.MigrateV14(p)
-            if NS.DebugLog then
-                NS.DebugLog.DebugAtEnable("Migrate", "v14 profile '%s': Font flags moved to From skin on %s text block(s)", name, n)
-            end
+            note(name, "v14 profile '%s': Font flags moved to From skin on %s text block(s)", name, n)
         end)
     end },
     { to = 15, apply = function(db)
@@ -498,17 +483,16 @@ local SCHEMA_STEPS = {
         end
         eachProfile(db, function(p, name)
             local n = Database.MigrateV15(p, hudFace(p))
-            if NS.DebugLog then
-                NS.DebugLog.DebugAtEnable("Migrate", "v15 profile '%s': Use the skin's font turned off on %s text block(s) with a face of their own", name, n)
-            end
+            note(name, "v15 profile '%s': Use the skin's font turned off on %s text block(s) with a face of their own", name, n)
         end)
     end },
     { to = 16, apply = function(db)
         -- Colors, borders and shadow onto the skin (the owner's rulings of 2026-11-01), recorded per
         -- profile: Database.FollowSkin.
         eachProfile(db, function(p, name)
-            if Database.FollowSkin(p) and NS.DebugLog then
-                NS.DebugLog.DebugAtEnable("Migrate", "v16 profile '%s': put on the skin", name)
+            -- A profile not seeded yet (a new account's) had nothing to move: it gets the record alone.
+            if Database.FollowSkin(p) and p.seeded then
+                note(name, "v16 profile '%s': put on the skin", name)
             end
         end)
     end },
@@ -516,8 +500,8 @@ local SCHEMA_STEPS = {
         -- Defaults moved off the skin (SF-AM-1..3): Database.MigrateV17 moves old defaults, not picks.
         eachProfile(db, function(p, name)
             local n = Database.MigrateV17(p)
-            if n > 0 and NS.DebugLog then
-                NS.DebugLog.DebugAtEnable("Migrate", "v17 profile '%s': %s value(s) moved to the new defaults", name, n)
+            if n > 0 then
+                note(name, "v17 profile '%s': %s value(s) moved to the new defaults", name, n)
             end
         end)
     end },
@@ -526,8 +510,8 @@ local SCHEMA_STEPS = {
         -- Ubuntu, WoW Default's face now (R3-FRIZ): Database.RetireFonts.
         eachProfile(db, function(p, name)
             local n = Database.RetireFonts(p)
-            if n > 0 and NS.DebugLog then
-                NS.DebugLog.DebugAtEnable("Migrate", "v18 profile '%s': %s font pick(s) moved to Ka0s Ubuntu", name, n)
+            if n > 0 then
+                note(name, "v18 profile '%s': %s font pick(s) moved to Ka0s Ubuntu", name, n)
             end
         end)
     end },
@@ -538,8 +522,8 @@ local SCHEMA_STEPS = {
         -- must still see the picker: Database.MigrateV19.
         eachProfile(db, function(p, name)
             local n = Database.MigrateV19(p)
-            if n > 0 and NS.DebugLog then
-                NS.DebugLog.DebugAtEnable("Migrate", "v19 profile '%s': marked as having seen the preset picker", name)
+            if n > 0 then
+                note(name, "v19 profile '%s': marked as having seen the preset picker", name)
             end
         end)
     end },
@@ -547,8 +531,8 @@ local SCHEMA_STEPS = {
         -- "At the cursor" left the aura tooltip position (AD-92-AM, option B): Database.MigrateV20.
         eachProfile(db, function(p, name)
             local n = Database.MigrateV20(p)
-            if n > 0 and NS.DebugLog then
-                NS.DebugLog.DebugAtEnable("Migrate", "v20 profile '%s': %s tooltip position(s) moved from At the cursor to Below, to the left", name, n)
+            if n > 0 then
+                note(name, "v20 profile '%s': %s tooltip position(s) moved from At the cursor to Below, to the left", name, n)
             end
         end)
     end },
@@ -559,8 +543,8 @@ local SCHEMA_STEPS = {
         -- The six colors v21 put on the skin go back to their own: Database.RestoreOwnColors.
         eachProfile(db, function(p, name)
             local n = Database.RestoreOwnColors(p)
-            if n > 0 and NS.DebugLog then
-                NS.DebugLog.DebugAtEnable("Migrate", "v22 profile '%s': %s color(s) back off the skin", name, n)
+            if n > 0 then
+                note(name, "v22 profile '%s': %s color(s) back off the skin", name, n)
             end
         end)
     end },
@@ -572,8 +556,8 @@ local SCHEMA_STEPS = {
         if NS.Presets and NS.Presets.ParentSize then W, H = NS.Presets.ParentSize() end
         eachProfile(db, function(p, name)
             local n, notes = Database.RestackPresets(p, W, H)
-            if (n > 0 or #notes > 0) and NS.DebugLog then
-                NS.DebugLog.DebugAtEnable("Migrate", "v23 profile '%s': %s preset field(s) restacked, recolored or resized, %s left as the player set them", name, n, #notes)
+            if n > 0 or #notes > 0 then
+                note(name, "v23 profile '%s': %s preset field(s) restacked, recolored or resized, %s left as the player set them", name, n, #notes)
             end
         end)
     end },
@@ -584,8 +568,8 @@ local SCHEMA_STEPS = {
         if NS.Presets and NS.Presets.ParentSize then W, H = NS.Presets.ParentSize() end
         eachProfile(db, function(p, name)
             local n, notes = Database.TurnFarPair(p, W, H)
-            if (n > 0 or #notes > 0) and NS.DebugLog then
-                NS.DebugLog.DebugAtEnable("Migrate", "v24 profile '%s': %s preset field(s) recolored or re-anchored, %s left as the player set them", name, n, #notes)
+            if n > 0 or #notes > 0 then
+                note(name, "v24 profile '%s': %s preset field(s) recolored or re-anchored, %s left as the player set them", name, n, #notes)
             end
         end)
     end },
@@ -594,8 +578,8 @@ local SCHEMA_STEPS = {
         -- older preset wrote where the player has not turned it off: Database.HidePresetIconTime.
         eachProfile(db, function(p, name)
             local n = Database.HidePresetIconTime(p)
-            if n > 0 and NS.DebugLog then
-                NS.DebugLog.DebugAtEnable("Migrate", "v25 profile '%s': time text hidden on %s preset icon container(s)", name, n)
+            if n > 0 then
+                note(name, "v25 profile '%s': time text hidden on %s preset icon container(s)", name, n)
             end
         end)
     end },
@@ -658,16 +642,63 @@ local function restoreStepSnapshot(db, s)
     end
 end
 
+--- Whether two stored values hold the same content.
+local function sameContent(a, b)
+    if type(a) ~= "table" or type(b) ~= "table" then return a == b end
+    for k, v in next, a do
+        if not sameContent(v, rawget(b, k)) then return false end
+    end
+    for k in next, b do
+        if rawget(a, k) == nil then return false end
+    end
+    return true
+end
+
+--- Move the finished step's notes into `kept`, those of the profiles it changed (snapshot `s` against
+--- what is stored now). Answers whether any was.
+local function keepNotes(db, s, kept)
+    local before, same = #kept, {}
+    for _, line in ipairs(stepNotes) do
+        local e = s.profiles and s.profiles[line.name]
+        local live, was = e and e.live or db.profile, e and e.copy or s.profile
+        if same[line.name] == nil then same[line.name] = sameContent(live, was) end
+        if not same[line.name] then kept[#kept + 1] = line end
+    end
+    stepNotes = {}
+    return #kept > before
+end
+
+-- The most step lines one climb writes; the at-enable queue is shared with every other login line.
+local STEP_LINES_MAX = 20
+
+--- The climb in the log: one summary, then the lines in `kept`, the newest when there are too many.
+local function traceClimb(from, to, steps, changed, kept)
+    local Dl = NS.DebugLog
+    if not Dl or steps == 0 then return end
+    if changed == 0 then
+        Dl.DebugAtEnable("Migrate", "v%s -> v%s: %s step(s), nothing to change", from, to, steps)
+        return
+    end
+    Dl.DebugAtEnable("Migrate", "v%s -> v%s: %s step(s), %s of them changed something", from, to, steps, changed)
+    local first = math.max(1, #kept - STEP_LINES_MAX + 1)
+    if first > 1 then Dl.DebugAtEnable("Migrate", "%s earlier step line(s) left out", first - 1) end
+    for i = first, #kept do
+        Dl.DebugAtEnable("Migrate", unpack(kept[i], 1, kept[i].n))
+    end
+end
+
 --- Climb the ladder from `g.schemaVersion`. The runner owns the stamp and advances it only past a
 --- step that returned without raising. A step is ALL OR NOTHING: every profile and the global are
 --- snapshotted before it and put back, in place, if it raises, so the failure line's "your settings
 --- were left as they were" is true and the retry at the next load starts from the same state. The
---- climb stops with the stamp where it was. Answers true when every step the stamp had not passed
---- ran clean.
+--- climb stops with the stamp where it was, and the log gets the error the chat line gave. Answers
+--- true when every step the stamp had not passed ran clean.
 local function climbLadder(g)
     -- 0, not the current version: AceDB backfills the declared default onto a legacy account with
     -- no stamp and strips a stored stamp equal to it at logout, and 0 is safe against both.
     g.schemaVersion = g.schemaVersion or 0
+    local from, steps, changed, kept = g.schemaVersion, 0, 0, {}
+    stepNotes = {}
     for _, step in ipairs(SCHEMA_STEPS) do
         if g.schemaVersion < step.to then
             local snap = takeStepSnapshot(NS.db)
@@ -676,12 +707,19 @@ local function climbLadder(g)
                 restoreStepSnapshot(NS.db, snap)
                 NS.Printf(NS.L["%s: migration to schema v%s failed; your settings were left as they were. %s"],
                     NS.name, step.to, err)
+                traceClimb(from, g.schemaVersion, steps, changed, kept)
+                if NS.DebugLog then
+                    NS.DebugLog.DebugAtEnable("Migrate", "v%s -> v%s failed, settings put back: %s", g.schemaVersion,
+                        step.to, err)
+                end
                 return false
             end
-            if NS.DebugLog then NS.DebugLog.DebugAtEnable("Migrate", "v%s -> v%s", g.schemaVersion, step.to) end
+            steps = steps + 1
+            if keepNotes(NS.db, snap, kept) then changed = changed + 1 end
             g.schemaVersion = step.to
         end
     end
+    traceClimb(from, g.schemaVersion, steps, changed, kept)
     return true
 end
 

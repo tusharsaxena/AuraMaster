@@ -255,9 +255,13 @@ end
 --- settings page asked (confirmThen's `panel`).
 function NS.ConfirmPreset(name, look, mode, fromPanel)
     if InCombatLockdown() then
+        NS.Presets.NoteRefused("apply", name, look, mode, "in combat")
         return sayGray(L["cannot apply a preset during combat — its containers would not be drawn or placed until combat ends"])
     end
-    if name == "empty" and mode == "add" then return NS.Print(L["The Empty preset has no containers to add."]) end
+    if name == "empty" and mode == "add" then
+        NS.Presets.NoteRefused("apply", name, look, mode, "Empty has nothing to add")
+        return NS.Print(L["The Empty preset has no containers to add."])
+    end
     local f = Picker.frame
     local closesWindow = f ~= nil and NS.FadeShown(f)
     NS.HidePresetPicker()
@@ -289,6 +293,7 @@ function NS.ConfirmPreview(name, look, mode, fromPanel)
     local P = NS.Presets
     if not P.IsPreviewing() then return NS.ConfirmPreset(name, look, mode, fromPanel) end
     if InCombatLockdown() then
+        P.NoteRefused("apply", name, look, mode, "in combat")
         return sayGray(L["cannot apply a preset during combat — its containers would not be drawn or placed until combat ends"])
     end
     local count = P.OwnContainerCount()
@@ -510,6 +515,7 @@ end
 
 local function apply()
     if InCombatLockdown() then
+        NS.Presets.NoteRefused("apply", state.sel, state.look, "replace", "in combat")
         return sayGray(L["cannot apply a preset during combat — its containers would not be drawn or placed until combat ends"])
     end
     if not state.picked then return finish(true) end
@@ -863,8 +869,10 @@ function NS.MaybeShowPresetPicker()
         if holdTarget then return nil end
         holdTarget = NS.NewBusTarget and NS.NewBusTarget()
         if not holdTarget then return nil end
+        if NS.Debug then NS.Debug("Presets", "picker held: in combat") end
         NS.SafeRegisterEvent(holdTarget, "PLAYER_REGEN_ENABLED", function()
             dropHold()
+            if NS.Debug then NS.Debug("Presets", "picker released: combat ended") end
             NS.MaybeShowPresetPicker()
         end, NS.RejectedEvents)
         return nil
@@ -874,6 +882,7 @@ end
 
 function NS.ShowPresetPicker()
     if InCombatLockdown() then
+        if NS.Debug then NS.Debug("Presets", "picker refused (in combat)") end
         return sayGray(L["cannot open the preset picker during combat — previewing a preset rebuilds your containers"])
     end
     return show(false)

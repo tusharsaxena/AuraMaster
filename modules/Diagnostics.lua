@@ -374,13 +374,17 @@ end
 local function instFlags(x)
     local inst, CM = x.inst, NS.ContainerManager
     if not inst then return "instance=none" end
-    local ok, show = pcall(inst.ShouldShow, inst)
+    local ok, why = pcall(inst.HiddenText, inst)
+    local shows = not ok and "?" or why and ("no (" .. str(why) .. ")") or "yes"
+    -- Where it is in fact, when that is not where its settings put it (Anchors.Place's fallback).
+    local want = type(x.c.attach) == "table" and x.c.attach.mode or "screen"
+    local placed = (inst.landedOn and inst.landedOn ~= want) and (" placed=" .. str(inst.landedOn)) or ""
     local retiredList, enchantList = inst.retired or {}, inst.enchantFrames or {}
     local retired = #retiredList
     local enchants = #enchantList
     -- twins= is the text glow's twin engines (modules/Container_Twins.lua), never a count of auras.
-    return ("engine=%s shows=%s parked=%s staleData=%s classStale=%s retired=%s enchantFrames=%s "
-        .. "twins=%s dormant=%s retiring=%s"):format(yesno(inst.engine), ok and yesno(show) or "?",
+    return ("engine=%s shows=%s%s parked=%s staleData=%s classStale=%s retired=%s enchantFrames=%s "
+        .. "twins=%s dormant=%s retiring=%s"):format(yesno(inst.engine), shows, placed,
         yesno(inst.parked), yesno(inst.staleData), yesno(inst.classStale), retired, enchants,
         NS.ContainerTwins.Count(inst), yesno(CM.__dormant()[x.id]), yesno(CM.__retiring()[x.id]))
 end
@@ -435,12 +439,33 @@ local function categoryLine(out, c, f)
     out:add("Filt", "#%s categories hide=[%s] show=%s other(s)", c.id, table.concat(hide, ", "), show)
 end
 
+--- The Situations settings that differ from the defaults, on one line, none when they all are: the
+--- kinds of place the container is hidden in, its Unit type choices, and what it draws where spell
+--- lists do not apply. The first settings to suspect when a container is not there.
+local function situationsLine(out, c, f)
+    local D, parts, off = NS.CONTAINER_TEMPLATE.filter, {}, {}
+    for _, kind in ipairs(NS.Constants.ZONE_KEYS) do
+        if type(f.zones) == "table" and f.zones[kind] == false then off[#off + 1] = kind end
+    end
+    if off[1] then parts[1] = "hidden in " .. table.concat(off, ", ") end
+    local u = type(f.unitFilter) == "table" and f.unitFilter or D.unitFilter
+    if u.kind ~= D.unitFilter.kind or u.reaction ~= D.unitFilter.reaction then
+        parts[#parts + 1] = "unit type " .. str(u.kind) .. "/" .. str(u.reaction)
+    end
+    local s = type(f.situations) == "table" and f.situations or D.situations
+    if s.npcs ~= D.situations.npcs or s.players ~= D.situations.players then
+        parts[#parts + 1] = "without spell lists npcs=" .. str(s.npcs) .. " players=" .. str(s.players)
+    end
+    if parts[1] then out:add("Filt", "#%s situations: %s", c.id, table.concat(parts, "; ")) end
+end
+
 local function filtLines(out, x)
     local c = x.c
     local f = c.filter
     out:add("Filt", "#%s castBy=%s duration=%s maxDuration=%s sort=%s/%s maxAuras=%s "
         .. "hidePermanentEnchants=%s visibility=%s", c.id, f.castBy, f.durationMode, f.maxDuration, f.sortMethod,
         f.sortDirection, f.maxAuras, f.hidePermanentEnchants, f.visibility)
+    situationsLine(out, c, f)
     categoryLine(out, c, f)
     listLine(out, c.id, "whitelist", f.whitelist)
     listLine(out, c.id, "blacklist", f.blacklist)

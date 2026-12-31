@@ -423,6 +423,15 @@ function ContainerClass:ApplyView()
     return true
 end
 
+--- A weapon-enchant slot the engine gave no frame for, said once per slot and reason: the glow twins
+--- and every rebuild ask again. `err` is what it raised, nil when it only answered nothing.
+local function noteEnchantRefused(slot, err)
+    local Dl = NS.DebugLog
+    if not (NS.State.debug and Dl and Dl.DebugOnce) then return end
+    local why = err ~= nil and NS.SafeToString(err):match("^[^\n]*") or "returned no frame"
+    Dl.DebugOnce("Engine.enchant." .. slot .. "." .. why, "Engine", "AddItemEnchantment (%s): %s", slot, why)
+end
+
 --- The weapon-enchant slots of a new engine, its frames appended to `frames`.
 local function addEnchants(engine, cfg, plan, init, frames)
     local Compat = NS.Compat
@@ -437,6 +446,8 @@ local function addEnchants(engine, cfg, plan, init, frames)
         })
         if ok and frame then
             frames[#frames + 1] = frame
+        else
+            noteEnchantRefused(slot, not ok and frame or nil)
         end
     end
 end
@@ -751,16 +762,54 @@ end
 --- re-reads both.
 --- THE UNIT TYPE GATE (filter situations, S6) sits beside the zone gate under the same rule, for a
 --- target or focus container: a unit that does not match both its choices hides it while locked.
---- @return boolean show, boolean previewing
-function ContainerClass:ShouldShow()
-    if NS.IsStoodDown() or self.parked then return false, false end
+--- @return string|nil  the step that hides it (a key of HIDDEN_TEXT), nil when it shows
+function ContainerClass:HiddenBy()
+    if NS.IsStoodDown() then return "down" end
+    if self.parked then return "parked" end
     local p = NS.db and NS.db.profile
     local cfg = self:Cfg()
-    if not (p and cfg and cfg.enabled) then return false, false end
-    local previewing = NS.State.testMode and true or false
-    return (not p.locked) or previewing
-        or (visibilityAllows(p.visibility) and visibilityAllows(cfg.filter and cfg.filter.visibility)
-            and zoneAllows(cfg) and unitAllows(cfg)), previewing
+    if not (p and cfg and cfg.enabled) then return "off" end
+    if NS.State.testMode or not p.locked then return nil end
+    if not visibilityAllows(p.visibility) then return "general" end
+    if not visibilityAllows(cfg.filter and cfg.filter.visibility) then return "own" end
+    if not zoneAllows(cfg) then return "place" end
+    if not unitAllows(cfg) then return "unit" end
+    return nil
+end
+
+--- The ladder's answer (HiddenBy, above).
+--- @return boolean show, boolean previewing
+function ContainerClass:ShouldShow()
+    if self:HiddenBy() then return false, false end
+    return true, NS.State.testMode and true or false
+end
+
+-- The log's and the report's words for a combat rule, and for each step of the ladder.
+local RULE_TEXT = { never = "never", inCombat = "only in combat", outOfCombat = "only out of combat" }
+local HIDDEN_TEXT = {
+    down   = function() return "Aura Master is stood down" end,
+    parked = function()
+        if InCombatLockdown() then return "set aside until combat ends" end
+        return NS.ContainerManager.MustDefer() and "set aside until auras can be read again" or "waiting to be applied"
+    end,
+    off    = function() return "switched off" end,
+    general = function() return "General visibility: " .. (RULE_TEXT[NS.db.profile.visibility] or "?") end,
+    own    = function(cfg) return "its own visibility: " .. (RULE_TEXT[cfg.filter.visibility] or "?") end,
+    place  = function() return "this kind of place: " .. NS.SafeToString(NS.Compat.InstanceType()) end,
+    unit   = function(cfg)
+        local f = cfg.filter.unitFilter
+        local kind = GATING_KINDS[f.kind] and f.kind or nil
+        local reaction = GATING_REACTIONS[f.reaction] and f.reaction or nil
+        return "unit type: " .. (reaction or "") .. ((reaction and kind) and " " or "") .. (kind or "") .. " only"
+    end,
+}
+
+--- Why the container is hidden, in words, or nil when it shows. For the debug log and the report
+--- alone (CM.TraceVisible, modules/Diagnostics.lua): it builds text, so ask only while one is written.
+--- @return string|nil
+function ContainerClass:HiddenText()
+    local why = self:HiddenBy()
+    return why and HIDDEN_TEXT[why](self:Cfg()) or nil
 end
 
 --- Whether the Unit type gate's answer for this container on `unit` differs from the one its last

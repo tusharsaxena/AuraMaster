@@ -183,6 +183,7 @@ Kit.run{
         "test_diagnostics_situations",
         "test_bulklog",
         "test_debug_coverage",
+        "test_debug_coverage_flows",
         "test_debug_library_lines",
         "test_optionssetup",
         "test_options_descriptor",
