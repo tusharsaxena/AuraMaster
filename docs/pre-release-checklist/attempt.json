@@ -845,8 +845,8 @@
       "recommendation": "Fix it. It is one small function called from the stand-down, with tests, and it is a MUST at Medium, so it blocks the release.",
       "changes_files": true,
       "blocks_release": true,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -861,8 +861,8 @@
       "recommendation": "Yes. The last review's answers did this for every other row and missed these eight.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
