@@ -912,6 +912,38 @@
       "answer": "yes",
       "date": "2026-12-31",
       "applied": true
+    },
+    {
+      "id": "AM-58",
+      "asked_by": "audit",
+      "apply_in": "fixes",
+      "kind": "code",
+      "question": "Look into the five frame-budget ceilings tests/perf.lua is over, fix what the addon wastes and re-pin the rest with the reason (AM-58, performance-§13, MUST, Low; plan steps 2.1 and 2.2 of docs/audits/2026-12-31-2)?",
+      "evidence": "tests/perf_budgets.lua:77",
+      "before": "The offline performance run fails: pickerHide 232 of 200 bytes, filtersTabSituations 25 of 20 widgets, and three Layout rows over by 11 to 426 bytes. Each was moved by a change you approved. No time budget is over.",
+      "after": "The run passes. pickerHide and filtersTabSituations have had a real look, and every ceiling that moved carries its new figure and its reason.",
+      "recommendation": "Yes. No player can feel it, so the audit does not block on it, but a failing performance run holds the release tag back on its own checklist row.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
+    },
+    {
+      "id": "AM-59",
+      "asked_by": "audit",
+      "apply_in": "fixes",
+      "kind": "code",
+      "question": "Give modules/ContainerManager.lua the second look its watch-list row promised at 1200 lines, now that it has 1215 (AM-59, automated-tests-§4, no rule failed, Info; plan step 3.1 of docs/audits/2026-12-31-2)?",
+      "evidence": "docs/automated-tests/RESULTS.md:227",
+      "before": "The row says 1119 lines and asks for another look at 1200. The debug lines approved on 2026-12-31 took the file to 1215.",
+      "after": "The row gives the current length and a new trigger of 1300 lines, with the reason: the growth is debug lines, not new behavior.",
+      "recommendation": "Yes, set the new trigger. The cut the row names would save only about 45 lines and leave two files writing the container list, which has one named writer today.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,
