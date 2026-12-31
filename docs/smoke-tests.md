@@ -4168,11 +4168,13 @@ Master controls **Test mode** checkbox, the launcher menu's **Test mode** entry,
 test button and a preset preview fade the placeholders in the same way. Result: pass (owner-marked 2026-12-17)
 
 **FADE-11. The stand-up fade on placeholders. Client: Retail, then WoW Forever.** A check of FADE-7's
-fade that needs no live auras. Give a container a Layout opacity of 50% and set Master opacity to 80%.
-Out of combat, `/am test`, then `/am disable` → every container and its placeholders go at once, no
-fade-out. `/am enable` → the containers fade in over about a fifth of a second, the chosen one ending at
-40% opacity and the others at 80%, each fading once. No placeholder comes back: since 2026-12-31 disabling
-ends test mode, which STATE-7 checks (when this passed, they came back too). Result: pass (owner-marked 2026-12-17)
+fade that needs no live auras. Give a container a Layout opacity of 50%, set Master opacity to 80% and
+Fade-in duration to 1. Make a macro of two lines, `/am enable` and `/am test`. Out of combat, `/am test`,
+then `/am disable` → every container and its placeholders go at once, no fade-out. Run the macro → the
+containers fade in with their placeholders over about a second, the chosen one ending at 40% opacity and
+the others at 80%, each fading once (not a slower, doubled ramp). `/am test off` ends it. Reworked on
+2026-12-31, because disabling now ends test mode (STATE-7); the pass of 2026-12-17 was for the older steps.
+Result:
 
 **FADE-12. Tool window scale (RV-AM, LibKa0s#167). Client: Retail, then WoW Forever.** Settings → General →
 Window → a fourth row, **Tool window scale**, 0.5 to 2, at 1. Set it to 1.5 with the debug console open (`/am
@@ -4485,6 +4487,9 @@ empty until the owner runs them.
 Open from the settings review of 2026-12-31 (`docs/settings/2026-12-31/`), as ruled on 2026-12-31:
 SETLAYOUT-18, the name label's font rows and the glow's skin color. Its `Result:` line is empty until
 the owner runs it.
+
+Open from the test and sim mode re-look of 2026-12-31 (`docs/test-sim/2026-12-31-2/`, TS3-1): FADE-11, whose
+steps changed after its pass of 2026-12-17. Its `Result:` line is empty until the owner runs it.
 
 Open from the debug coverage check of 2026-12-30 (`docs/debug-coverage/2026-12-30/`), as ruled on
 2026-12-31: DIAG-24 to DIAG-28, what the log says about placement, visibility, presets, typed words and a

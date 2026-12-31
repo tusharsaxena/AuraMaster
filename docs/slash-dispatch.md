@@ -99,10 +99,11 @@ one shows a small TEST on its placeholder block's top edge instead (`Anchors.Upd
 TS-2 of `docs/test-sim/2026-12-09/`), so the mode is still marked.
 
 The placeholders fade in as the mode starts, under a holder of their own beneath the anchor, and go at
-once when it ends (TS2-1 of `docs/test-sim/2026-12-16/`). Test mode survives a stand-down:
-`/am disable` hides every container and its placeholders at once and leaves the mode on, and
-`/am enable` brings the containers back fading in with their placeholders, at each container's
-opacity times Master opacity (TS2-2; smoke FADE-11).
+once when it ends (TS2-1 of `docs/test-sim/2026-12-16/`). A stand-down ends test mode
+(AM-57): `/am disable`, or a performance capture, hides every container and its placeholders at once and
+turns the mode off, and the stand-up brings the containers back fading in with live auras, at each
+container's opacity times Master opacity. Test mode started inside that fade shows its placeholders under
+it, with no second fade (TS2-3; smoke FADE-11, STATE-7).
 
 ## The verbs
 

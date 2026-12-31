@@ -43,7 +43,7 @@ client. The player-facing contract is the README; the engineering boundary is th
   any named frame, with a click-to-pick frame selector (`modules/FramePicker.lua`).
 - **Test mode:** placeholder auras drawn through the same `Style` code, switched by the Master
   controls *Test mode* checkbox, `/am test` or the minimap button's right-click menu; session-only and
-  ended when combat starts. Each client's placeholders name that client's own spells
+  ended when combat starts or the addon stands down. Each client's placeholders name that client's own spells
   (`core/Constants.lua`). `/am test full` holds a full state, each container drawing as many
   placeholders as it holds, up to 16. Unlocking only makes containers draggable, and live auras keep drawing.
 - **Presets:** five starting points for a whole profile's containers, Empty, Simple (3), Intermediate

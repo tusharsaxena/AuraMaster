@@ -176,9 +176,9 @@ Every `container.` path is relative to the selected container (`docs/schema.md`)
 `testModePath` (preview-mode, options-ui-§15). It shows every container's placeholder auras without
 unlocking, and each container's engine is disabled while it is on. It is bound to
 `NS.State.testMode` through `Preview.SetTestMode`, the one writer `/am test` and the launcher menu's
-*Test mode* entry also use: off after a reload, ended when combat starts (`PLAYER_REGEN_DISABLED`), and a
-start in combat is refused with one gray line, the checkbox reading false again. A start while the
-addon is stood down is refused too (`docs/slash-dispatch.md` → *While the addon is disabled*). Its default is
+*Test mode* entry also use: off after a reload, ended when combat starts (`PLAYER_REGEN_DISABLED`) or
+the addon stands down (`Presets.StandDown`), and a start in combat is refused with one gray line, the
+checkbox reading false again. A start while the addon is stood down is refused too (`docs/slash-dispatch.md` → *While the addon is disabled*). Its default is
 false, declared by the composer itself since OptionsComposeMaster minor 2 (LibKa0s v1.130.0), so
 *Reset all settings* ends it too.
 

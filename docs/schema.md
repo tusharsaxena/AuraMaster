@@ -255,7 +255,8 @@ hands that set to the first profile each test environment prepares, as a fixture
 
 `NS.State` (`core/State.lua`): `debug` (the console's logging flag), `activeContainerId` (which
 container every `container.` path resolves against) and `testMode` (every container shows its
-placeholder auras; switched only by `Preview.SetTestMode`, ended when combat starts). All three reset
+placeholder auras; switched only by `Preview.SetTestMode`, ended when combat starts or the addon stands
+down). All three reset
 at every `/reload`. Unlocking does not preview: it makes containers draggable while live auras keep
 drawing. The schema reaches the session state through two `sessionOnly` rows, `state.debugConsole`
 and `state.testMode`, which write nothing to the database.
