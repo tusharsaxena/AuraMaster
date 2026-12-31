@@ -805,7 +805,7 @@ local HIDDEN_TEXT = {
 }
 
 --- Why the container is hidden, in words, or nil when it shows. For the debug log and the report
---- alone (CM.TraceVisible, modules/Diagnostics.lua): it builds text, so ask only while one is written.
+--- alone (ContainerManager's traceVisible, modules/Diagnostics.lua): it builds text, so ask only while one is written.
 --- @return string|nil
 function ContainerClass:HiddenText()
     local why = self:HiddenBy()

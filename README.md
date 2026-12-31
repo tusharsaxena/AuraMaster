@@ -152,10 +152,12 @@ unit frame or an action bar; **Pick a frame…** closes the settings so you can 
 (`/am pick` does the same from chat).
 Growth direction, spacing, scale, opacity, strata, tooltips, click-through and the optional name
 label are on Layout too. The last entry in the list, Bar style, Icon style or Text style, holds the
-textures, fonts, colors and borders. A Text container draws each aura as one line from a template
-such as `$spellname$[ x$stacks$][ - $remainingduration$]`, and the page lists every token it
-understands; **Glow behind the text** on its Text tab adds a ring of color around each letter, on
-top of the outline and shadow. General → Dispel colors picks the color for each dispel type.
+textures, fonts, colors and borders. **Master scale** and **Master opacity** on General → Master
+controls apply on top of that, to every container at once. A Text container draws each aura as one
+line from a template such as `$spellname$[ x$stacks$][ - $remainingduration$]`, and the page lists
+every token it understands; **Glow behind the text** on its Text tab adds a ring of color around
+each letter, on top of the outline and shadow. The Animation tab can make the whole line pulse,
+blink or bounce. General → Dispel colors picks the color for each dispel type.
 
 ### Skins and fades
 
@@ -174,7 +176,8 @@ guide](https://github.com/tusharsaxena/AuraMaster/blob/master/docs/settings-pane
 General → Window sets the fades: the preset picker, the debug console and your containers fade in
 over 0.2 seconds by default, and the windows fade out as they close. A time of 0 skips that half,
 and unticking **Fade windows and displays** shows and hides everything at once. Containers fade in
-when you turn the addon back on, never in combat.
+when you turn the addon back on, never in combat. **Tool window scale**, on the same tab, resizes
+the debug console and the skin picker.
 
 Everything else is on the addon's page under Settings → AddOns, which `/am` on its own (or
 `/am config`) opens, and `/am help` (or `/auramaster help`) lists every command.

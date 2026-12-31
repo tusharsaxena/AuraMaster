@@ -877,9 +877,9 @@
       "recommendation": "Correct it. Only the comment changes, and nothing changes in game.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
-      "applied": false
+      "answer": "yes",
+      "date": "2026-12-31",
+      "applied": true
     },
     {
       "id": "README:Master scale, Master opacity and Tool window scale",
@@ -893,9 +893,9 @@
       "recommendation": "Add both sentences. Both sub-sections stay under their 300-word cap.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
-      "applied": false
+      "answer": "yes",
+      "date": "2026-12-31",
+      "applied": true
     },
     {
       "id": "README:Text style animation",
@@ -909,9 +909,9 @@
       "recommendation": "Add it. One sentence, within the word budget.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
-      "applied": false
+      "answer": "yes",
+      "date": "2026-12-31",
+      "applied": true
     }
   ],
   "version": null,
