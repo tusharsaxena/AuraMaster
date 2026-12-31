@@ -848,6 +848,22 @@
       "answer": null,
       "date": null,
       "applied": false
+    },
+    {
+      "id": "SETTINGS:words:Containers.Layout and Text style/Label font and glow",
+      "asked_by": "settings",
+      "apply_in": "settings",
+      "kind": "settings",
+      "question": "Should the last eight settings rows that do nothing while a switch is off say so, as every other such row now does?",
+      "evidence": "settings/Layout.lua:576",
+      "before": "On Layout > Label, the seven Font rows gray while Show name label is off and do not say why. On Text style > Text, Use the skin's color beside Glow color stays live and says nothing while Glow behind the text is off (settings/Text.lua:407).",
+      "after": "The font rows end \"Needs Show name label.\" The glow row ends \"Needs Glow behind the text.\" and grays with the other glow rows. No name, path or default changes.",
+      "recommendation": "Yes. The last review's answers did this for every other row and missed these eight.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,
