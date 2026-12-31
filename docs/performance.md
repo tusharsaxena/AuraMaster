@@ -163,16 +163,17 @@ same way it goes down when a player unticks *Enable Aura Master* (slash-commands
 anti-pattern #85's last clause — two mechanisms that must agree about what inert means and diverge
 on the first module added after the second was written.
 
-So `standDown` (`core/LifecycleSetup.lua:122`) calls `addon:UnregisterLifecycleEvents()` — the twelve
+So `standDown` (`core/LifecycleSetup.lua:124`) calls `addon:UnregisterLifecycleEvents()` — the twelve
 events `core/AuraMaster.lua` registers — then `NS.TimedSpells.StandDown()`, which drops TimedSpells'
 own `UNIT_AURA`, its three gate events and its two bus subscriptions, `NS.EmptyWatch.Stop()`,
 `CM.StopListening()` (which also stops the font primer, `FontPrimer.Stop`), `FramePicker.Stop()`,
-the skin and preset pickers hidden and the skin picker's one-shots canceled, `Preview.CancelFill()`,
+the skin and preset pickers hidden and the skin picker's one-shots canceled, `Presets.StandDown()` (a
+preview restored, test mode off), `Preview.CancelFill()`,
 then the combat-restricted half (Blizzard frames handed back and a visibility pass), held for
 `PLAYER_REGEN_ENABLED` when combat refuses it. `Container:ShouldShow` checks **the latch** as step 0, so
 every engine is disabled and nothing — a combat transition, a target swap, a settings change — can
 enable one behind it, and `CM.RequestApply` arms no timer. `standUp`
-(`core/LifecycleSetup.lua:169`) re-registers the events, subscribes again, builds any container
+(`core/LifecycleSetup.lua:173`) re-registers the events, subscribes again, builds any container
 the addon never built while down, moves target, focus, player and pet containers to the view their
 unit and Situations setting pick now (before any engine is re-enabled), and re-applies every container from the settings **as they are
 then**, never a snapshot. `NS.Perf.suspended` still reads true through the whole of arm B — the

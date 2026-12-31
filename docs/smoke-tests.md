@@ -18,7 +18,7 @@ check's number is not reused. Checks with no recorded pass, and checks new or co
 | SLASH-1 to SLASH-11 | Slash commands | `/am` and `/auramaster`, help, unknown verbs, the container verbs, the schema CLI and `/am redraw` |
 | PANEL-1 to PANEL-29 | Settings panel and launcher | The tree, landing page, General page, the Containers band and rail, the Blizzard-frame switches, the minimap button and broker |
 | PROFILE-1 to PROFILE-13 | Profiles | The Profiles page, the `/am profile` verb, and what a profile holds |
-| STATE-1 to STATE-6 | Master switch | Enable and disable, visibility, the inert disabled addon |
+| STATE-1 to STATE-8 | Master switch | Enable and disable, visibility, the inert disabled addon |
 | COMBAT-1 to COMBAT-8 | Combat and restrictions | Deferred changes, the settings lock, resets in combat, Mythic+ keys, the settings confirmations refused in combat |
 | DIAG-1 to DIAG-28 | Debug, diagnostics, perf | The debug console, its minimize mark, bulk `[Set]` lines, `/am diagnostics`, `/am perf`, the event trace, resizing the console, its copy window and the perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own lines (a slash refusal, a stand-down edge, the launcher's at-enable line), and what the log says about placement, visibility, presets, typed words and a settings upgrade |
 | CONT-1 to CONT-39 | Containers | Create, duplicate, delete, rename, copy; handles, strips, the close mark and the settings mark, their order and tints, the strip's right-click; test mode (no TEST marker on a locked container, the strip's TEST tag, the docked test-mode strip); unit swaps; empty placeholders; the library's unlock anchor (PS-AM: where the strip sits on every move, the test strip docked on it, the flip off the screen's top, secret geometry); a full container in test mode (`/am test full`) |
@@ -500,6 +500,20 @@ says "Previewing". Containers → Layout → Position and growth, Attach to *Nam
 frame…** → the same one line, the settings stay open and no outline follows the cursor. `/am enable` →
 your own containers are back, and both controls work again. Fail: a preview or an outline while
 disabled, a second line, or a preset's containers after enabling. Result:
+
+**STATE-7. Disabling ends test mode (AM-57). Client: Retail, then WoW Forever.** Out of combat,
+`/am test`, then `/am disable` → everything goes. `/am enable` → your live auras come back, with no
+sample aura and no test strip, and General → **Test mode** is unticked. Again with a fight between the
+two: `/am test`, `/am disable`, fight a target dummy, leave combat, `/am enable` → the same. Then
+`/am test`, `/am perf start` and run a capture through its suspended half → live auras when it ends.
+Fail: a sample aura after enabling, or after the capture. Result:
+
+**STATE-8. Disabling ends a Presets tab preview (AM-57). Client: Retail, then WoW Forever.** `/am`,
+General → **Presets**, pick a preset so the tab says it is previewing. `/am disable`, then `/am enable` →
+your own containers are back with live auras, and the tab no longer says it is previewing. Rename one
+container, `/reload` → the new name stays. Preview again, get a target dummy to attack you, `/am disable`
+in the fight, leave combat, `/am enable` → your own containers again. Fail: a preset's containers after
+enabling, or a change lost at the next fight or login. Result:
 
 ## Combat and restrictions
 
@@ -4149,9 +4163,9 @@ test button and a preset preview fade the placeholders in the same way. Result: 
 **FADE-11. The stand-up fade on placeholders. Client: Retail, then WoW Forever.** A check of FADE-7's
 fade that needs no live auras. Give a container a Layout opacity of 50% and set Master opacity to 80%.
 Out of combat, `/am test`, then `/am disable` → every container and its placeholders go at once, no
-fade-out. `/am enable` → the containers come back with their placeholders (test mode is still on),
-fading in over about a fifth of a second, the chosen one ending at 40% opacity and the others at 80%,
-each fading once (not a slower, doubled ramp). `/am test off` ends it. Result: pass (owner-marked 2026-12-17)
+fade-out. `/am enable` → the containers fade in over about a fifth of a second, the chosen one ending at
+40% opacity and the others at 80%, each fading once. No placeholder comes back: since 2026-12-31 disabling
+ends test mode, which STATE-7 checks (when this passed, they came back too). Result: pass (owner-marked 2026-12-17)
 
 **FADE-12. Tool window scale (RV-AM, LibKa0s#167). Client: Retail, then WoW Forever.** Settings → General →
 Window → a fourth row, **Tool window scale**, 0.5 to 2, at 1. Set it to 1.5 with the debug console open (`/am
@@ -4452,7 +4466,8 @@ PRESETS-7, PRESETS-8, PRESETS-16, PRESETS-23, PRESETS-25, PRESETS-30, PRESETS-35
 PRESETS-52, PLR-1 to PLR-11 and IRR-1 to IRR-10.
 
 Open from the standards audit of 2026-12-31 (`docs/audits/2026-12-31/`): STATE-6, the settings controls
-that refuse while the addon is disabled (AM-53), and INSTALL-13, the load of the split schema file
+that refuse while the addon is disabled (AM-53), STATE-7 and STATE-8, the stand-down ending test mode and a preset
+preview (AM-57, `docs/audits/2026-12-31-2/`), and INSTALL-13, the load of the split schema file
 (AM-42). Their `Result:` lines are empty until the owner runs them.
 
 Open from the settings review of 2026-12-30 (`docs/settings/2026-12-30/`), as ruled on 2026-12-31:

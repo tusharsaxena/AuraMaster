@@ -1829,7 +1829,7 @@ Total.
 - layers: the drag-time snap highlight is in the popup tier, under tooltips (AUR-Z05)
 - layers: the Strata row's tooltip is the library's O.StrataTooltip over the row's own values (AUR-Z07)
 
-### test_disabled.lua (23)
+### test_disabled.lua (26)
 
 - disabled: enabled, the addon registers a non-empty set
 - disabled: every registration the addon owns is UNREGISTERED, not gated
@@ -1848,6 +1848,9 @@ Total.
 - disabled: the panel's Test mode row refuses to start while disabled and prints one refusal line
 - disabled: the Presets tab's picks and Apply refuse on one line and preview nothing (AM-53)
 - disabled: Layout's Pick a frame... refuses on one line and starts no overlay (AM-53)
+- disabled: test mode ends with the stand-down, under either hold (AM-57)
+- disabled: a Presets tab preview ends with the stand-down, the containers put back (AM-57)
+- disabled: a restore combat holds runs when the fight ends, enabled again or not (AM-57)
 - disabled: re-enabling restores the registration set, from the settings as they are NOW
 - disabled: releasing one hold does not stand up an addon the other still holds down
 - disabled: a profile switch to an enabled profile stands the addon back up
@@ -3001,7 +3004,7 @@ Total.
 - fade: a container is not shown or faded under combat lockdown, and its stand-up waits for the end
 - fade: /am test fades each container's placeholders in through their holder, under the anchor (TS2-1)
 - fade: test mode off hides the placeholders at once, mid-fade, and a new start fades in from nothing (TS2-1)
-- fade: test mode held across a stand-down comes back with the stand-up's fade, once, at its opacity (TS2-3)
+- fade: test mode started inside the stand-up's fade adds no second one, at the container's opacity (TS2-3)
 
 ### test_presetpicker_titlebar.lua (12)
 
@@ -3361,7 +3364,7 @@ Total.
 | test_blizzardframes.lua | 8 |
 | test_framepicker.lua | 16 |
 | test_layers.lua | 8 |
-| test_disabled.lua | 23 |
+| test_disabled.lua | 26 |
 | test_slash.lua | 34 |
 | test_slash_verbs.lua | 64 |
 | test_diagnostics.lua | 50 |
@@ -3442,4 +3445,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2784** |
+| **Total** | **2787** |

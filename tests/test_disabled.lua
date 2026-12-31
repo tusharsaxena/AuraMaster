@@ -747,6 +747,68 @@ test("disabled: Layout's Pick a frame... refuses on one line and starts no overl
     end
 end)
 
+--- AM-57, under each hold in turn: `start(NS)`, the hold, `down(NS, hold, before)`, the release; then
+--- no container may show a sample where the player's live auras belong.
+local function acrossEachHold(start, down)
+    for _, hold in ipairs({ "disabled", "perf" }) do
+        local NS, mocks = baseline()
+        capture(mocks)
+        local before = containerNames(NS)
+        start(NS)
+        if hold == "disabled" then disable(NS) else NS.lifecycle:Hold(NS.HOLD_PERF) end
+        -- red under: standDown without Presets.StandDown
+        assertFalse(NS.State.testMode or NS.State.testFull, hold .. ": test mode is still on")
+        if down then down(NS, hold, before) end
+        if hold == "disabled" then enable(NS) else NS.lifecycle:Release(NS.HOLD_PERF) end
+        mocks.__fireTimers()
+        assertEqual(containerNames(NS), before, hold .. ": the stored containers after the stand-up")
+        for _, c in pairs(NS.ContainerManager.instances) do assertFalse(c.previewShown or false, hold .. ": samples") end
+    end
+end
+
+test("disabled: test mode ends with the stand-down, under either hold (AM-57)", function()
+    acrossEachHold(function(NS)
+        NS.Preview.SetTestMode(true, "case", true)
+        assertTrue(NS.State.testFull, "test mode never started, so the case proves nothing")
+    end)
+end)
+
+test("disabled: a Presets tab preview ends with the stand-down, the containers put back (AM-57)", function()
+    acrossEachHold(function(NS)
+        assertTrue(NS.Presets.BeginPreview("simple", "bars"))
+    end, function(NS, hold, before)
+        -- red under: a stand-down that turns test mode off and leaves the preset stored
+        assertFalse(NS.Presets.IsPreviewing(), hold .. ": the preview is still up")
+        assertEqual(containerNames(NS), before, hold)
+        for _, c in pairs(NS.ContainerManager.instances) do assertFalse(c.engine and c.engine.__enabled or false, hold) end
+    end)
+end)
+
+test("disabled: a restore combat holds runs when the fight ends, enabled again or not (AM-57)", function()
+    -- `easy`: combat refuses nothing else, so the wait rests on the restore alone.
+    for _, case in ipairs({ "down", "easy", "up" }) do
+        local NS, mocks = baseline()
+        capture(mocks)
+        local yes = function() return true end
+        if case == "easy" then NS.BlizzardFrames.Apply, NS.ContainerManager.ApplyVisibility = yes, yes end
+        local before = containerNames(NS)
+        assertTrue(NS.Presets.BeginPreview("simple", "bars"))
+        mocks.__fireTimers()
+        mocks.__lockdown = true
+        mocks.__fire("PLAYER_REGEN_DISABLED")
+        disable(NS)
+        assertTrue(NS.Presets.IsPreviewing(), case .. ": the restore was not held")
+        assertEqual(dump(regsOn(mocks, NS.addon)), "{event:PLAYER_REGEN_ENABLED}", case)
+        if case == "up" then enable(NS) end
+        -- red under: the pending handler finishing the hiding and forgetting the preview
+        mocks.__lockdown = false
+        mocks.__fire("PLAYER_REGEN_ENABLED")
+        assertFalse(NS.Presets.IsPreviewing(), case .. ": the preset is still stored after the fight")
+        assertEqual(containerNames(NS), before, case)
+        assertEqual(#regsOn(mocks, NS.addon), case == "up" and 12 or 0, case .. ": registrations after the fight")
+    end
+end)
+
 -- ---------------------------------------------------------------------------
 -- 9. Re-enabling, from CURRENT state
 -- ---------------------------------------------------------------------------

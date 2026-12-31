@@ -406,6 +406,7 @@ player switched off. There is no `StandUp()` to call; the only route out is rele
 | `modules/FramePicker.lua` | `FP.Stop()` — this addon's pick on the library's shared overlay ended, its `OnUpdate` cleared (another addon's pick is left alone) |
 | `core/SkinSetup.lua` | `NS.HideSkinPicker()`: the first-run skin picker hidden unmarked, a pending preview put back; `NS.CancelSkinOffers()`: its login start and combat retry, canceled |
 | `settings/PresetPicker.lua` | `NS.HidePresetPicker()`: the preset picker hidden, its preview restored, and its two bus subscriptions (the lock and test-mode buttons' repaint, held only while the window is up) dropped |
+| `modules/Presets.lua` | `Presets.StandDown()`: a preview started on General → Presets ended, the player's containers put back, and test mode turned off, so the addon comes back showing live auras (AM-57) |
 | `modules/Preview.lua` | `Preview.CancelFill()`: the stepped test-mode fill, canceled |
 | Every container | `ContainerClass:ShouldShow` answers no at **step 0**, so the engine is disabled, the preview and handle hidden and the anchor hidden |
 | Blizzard's buff and debuff frames | reparented back where they belong: an addon that is not running must not still be hiding them |
@@ -418,7 +419,8 @@ surface is unchanged — see `docs/slash-dispatch.md` → *While the addon is di
 **The combat carve-out.** Hiding a container's anchor is hiding an aura engine's ancestry, and
 reparenting a Blizzard frame is refused under lockdown, so neither is attempted in combat. The
 stand-down holds that half pending and finishes it on `PLAYER_REGEN_ENABLED` — the one registration a
-disabled addon keeps — releasing it the moment it fires.
+disabled addon keeps — releasing it the moment it fires. A preview whose restore combat already held
+is put back by the same event, because the restore rebuilds containers and is refused under lockdown.
 
 **Without LibKa0s the switch still works.** The master switch's row comes from the Master controls
 composer, which answers no rows in a library-absent build (options-ui-§1). `enabled` and `locked` are

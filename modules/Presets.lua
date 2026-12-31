@@ -212,7 +212,8 @@ end
 -- new profile; a profile arrived at with a snapshot in it was interrupted and is restored too. Combat ends a preview by restoring: the
 -- PLAYER_REGEN_DISABLED edge comes before lockdown, so the restore is applied in that handler; when
 -- an apply would have to wait anyway (lockdown already up, auras secret) it is held to
--- PLAYER_REGEN_ENABLED, with test mode off at once either way.
+-- PLAYER_REGEN_ENABLED, with test mode off at once either way. A stand-down (the switch, a performance
+-- capture) restores too, and waits for combat's end the same way.
 
 -- The preset on the screen in this session: { name, look, profile }, for an Add that keeps it and a
 -- profile event that must restore the profile it was taken in. Nil when no preview is up; a snapshot
@@ -383,6 +384,17 @@ function Presets.OnCombatEnd()
     if not heldForCombat then return end
     heldForCombat = false
     if Presets.IsPreviewing() then Presets.EndPreview(false) end
+end
+
+--- The addon stands down (core/LifecycleSetup.lua), so nothing is left to end what is up: a preview is
+--- restored and test mode goes off, and the addon comes back showing live auras. Under lockdown the
+--- restore waits, as it does for combat's start: OnCombatEnd runs it.
+--- @return boolean  false when a restore is owed to combat's end
+function Presets.StandDown()
+    local owed = Presets.IsPreviewing() and not Presets.EndPreview(false)
+    if owed then heldForCombat = true end
+    stopTestMode("stood down")
+    return not owed
 end
 
 -- ---------------------------------------------------------------------------
