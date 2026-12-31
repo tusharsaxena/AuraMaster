@@ -369,6 +369,12 @@ local function pointRow(path, half, label, desc, startsLine)
     }
 end
 
+-- What switches the Mouse tab's rows off: Click-through all of them, Show tooltips its own two.
+local THROUGH = "container.behavior.clickThrough"
+local function noTooltips()
+    return NS.GetSetting(THROUGH) == true or not NS.GetSetting("container.behavior.tooltips")
+end
+
 NS.RegisterSchemaRows({
     {
         path = "container.layout.scale", page = PAGE, group = G_FRAME, type = "number", min = 0.5, max = 3, step = 0.05,
@@ -507,35 +513,40 @@ NS.RegisterSchemaRows({
     },
     {
         path = "container.layout.spacing", page = PAGE, group = G_POSITION, subgroup = S_GROW, type = "number", min = 0, max = 40, step = 1,
-        label = L["Spacing (px)"], desc = L["The gap between two auras in a line."],
+        label = L["Spacing (px)"], desc = L["Gap between the auras in a line, in pixels."],
     },
     {
         path = "container.layout.lineSpacing", page = PAGE, group = G_POSITION, subgroup = S_GROW, type = "number", min = 0, max = 40, step = 1,
-        label = L["Line spacing (px)"], desc = L["The gap between two rows or columns."],
+        label = L["Line spacing (px)"],
+        desc = L["Gap between two rows or columns, in pixels. Also the gap to a container attached where a new row or column would start."],
     },
 
     -- Click-through first and unheaded (AUR-L11): it overrides every other row of the tab. Then the
     -- tooltip rows and the click row, each under its own subsection (options-ui-§7).
     {
-        path = "container.behavior.clickThrough", page = PAGE, group = G_MOUSE, type = "bool",
-        label = L["Click-through"], desc = L["Let the mouse pass through this container: no tooltips and no clicks. This is the escape hatch for tooltips' whole-rect mouse capture — turn it on if this container sits over a unit frame or open ground and mouseover targeting or a mouseover macro needs to reach through it."],
+        path = THROUGH, page = PAGE, group = G_MOUSE, type = "bool",
+        label = L["Click-through"], desc = L["Let the mouse pass through this container: no tooltips and no clicks. Use it where a container lies over a unit frame or open ground you point at."],
     },
     {
         path = "container.behavior.tooltips", page = PAGE, group = G_MOUSE, subgroup = S_TIPS, type = "bool",
-        label = L["Show tooltips"], desc = L["Show an aura's tooltip when hovering it. On, the whole container's rect — padding included, not just the aura buttons — captures the mouse to make that possible, which also blocks mouseover targeting and mouseover macros anywhere under it; if this container overlaps a unit frame or sits over open ground you mouseover-target through, turn Click-through on there, or turn this off so the hover reaches what is behind the container instead."],
+        label = L["Show tooltips"], disabledIf = THROUGH,
+        desc = L["Show an aura's tooltip when you point at it. While this is on, the container's whole area takes the mouse, so mouseover targeting and mouseover macros do not reach what is under it. Does nothing while Click-through is on."],
     },
     {
         path = "container.behavior.tooltipInCombat", page = PAGE, group = G_MOUSE, subgroup = S_TIPS, type = "bool",
         label = L["Tooltips in combat"], desc = L["Keep showing tooltips while you are in combat."],
+        disabledIf = noTooltips, tail = L["Needs Show tooltips."],
     },
     {
         path = "container.behavior.tooltipAnchor", page = PAGE, group = G_MOUSE, subgroup = S_TIPS, type = "string",
         values = NS.Choices(C.TOOLTIP_ANCHORS, C.TOOLTIP_ANCHOR_LABELS), label = L["Tooltip position"],
         desc = L["Where the tooltip appears."],
+        disabledIf = noTooltips, tail = L["Needs Show tooltips."],
     },
     {
         path = "container.behavior.cancelOnRightClick", page = PAGE, group = G_MOUSE, subgroup = S_CLICKS, type = "bool",
-        label = L["Right-click to cancel"], desc = L["Right-click one of your own buffs or weapon enchants to cancel it."],
+        label = L["Right-click to cancel"], disabledIf = THROUGH,
+        desc = L["Right-click one of your own buffs or weapon enchants to cancel it. Does nothing while Click-through is on."],
     },
 })
 
@@ -550,11 +561,8 @@ NS.RegisterSchemaRows({
 local JUSTIFY_OK = {}
 for _, k in ipairs(C.JUSTIFY) do JUSTIFY_OK[k] = true end
 
---- A `disabledIf` predicate: the selected container's label is off.
-local function labelOff()
-    local c = NS.ActiveContainer()
-    return not (c and c.label and c.label.show)
-end
+--- The label is off: every row under it grays and says so.
+local labelOff, NEEDS_LABEL = NS.UnlessOn("container.label.show"), L["Needs Show name label."]
 
 NS.RegisterSchemaRows({
     {
@@ -563,23 +571,14 @@ NS.RegisterSchemaRows({
         desc = L["Show this container's name where its drag handle sits, locked or unlocked: outside the container, on the side its auras do not grow into, or beside its first aura when it is attached to another container. While unlocked, the drag handle moves out past it."],
     },
 })
--- The composer carries no disabledIf, so the font rows take it here (settings/Bars.lua's tooltips
--- are set the same way). Not the color swatch: a swatch is never grayed (anti-pattern #74). The face
--- picker already dims under its "Use the skin's font" companion (`fromSkin`, the composer's
--- disabledIf naming the companion's path), so it dims for either: the label off or the skin's face.
+-- The composer carries no disabledIf for a switch of ours, so the font rows take it here, all but the
+-- color swatch, and a picker already gray under its "Use the skin's font" companion stays so.
 local labelFont = H.FontGroup({
     prefix = "container.label.font.", page = PAGE, group = G_LABEL, subgroup = L["Font"],
     classColor = { source = "unit" }, fromSkin = true, flagsFromSkin = true,
-    extra = NS.FontFollowRows("container.label.font."),
+    extra = NS.FontFollowRows("container.label.font.", NEEDS_LABEL),
 })
-for _, row in ipairs(labelFont) do
-    local governedBy = row.disabledIf
-    if type(governedBy) == "string" then
-        row.disabledIf = function() return labelOff() or NS.GetSetting(governedBy) == true end
-    elseif row.type ~= "color" then
-        row.disabledIf = labelOff
-    end
-end
+NS.GrayRows(labelFont, labelOff)
 NS.RegisterSchemaRows(labelFont)
 
 -- Placement after the font block, so the tab reads Show / Font / Placement like every text tab on
@@ -596,15 +595,15 @@ NS.RegisterSchemaRows({
         panelGet = function() return NS.Anchors.LabelJustify(NS.ActiveContainer()) end,
         -- What the stored AUTO means, for the default sentence: no entry of the list names it.
         defaultText = L["centered on bars and text, left on icons"],
-        disabledIf = labelOff,
+        disabledIf = labelOff, tail = NEEDS_LABEL,
     },
     {
         path = "container.label.x", page = PAGE, group = G_LABEL, subgroup = L["Placement"], type = "number", min = -200, max = 200, step = 1,
-        label = L["X offset"], desc = L["Move the name label left or right, in pixels."], disabledIf = labelOff,
+        label = L["X offset"], desc = L["Move the name label left or right, in pixels."], disabledIf = labelOff, tail = NEEDS_LABEL,
     },
     {
         path = "container.label.y", page = PAGE, group = G_LABEL, subgroup = L["Placement"], type = "number", min = -200, max = 200, step = 1,
-        label = L["Y offset"], desc = L["Move the name label up or down, in pixels."], disabledIf = labelOff,
+        label = L["Y offset"], desc = L["Move the name label up or down, in pixels."], disabledIf = labelOff, tail = NEEDS_LABEL,
     },
 })
 

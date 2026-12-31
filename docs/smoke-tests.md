@@ -28,7 +28,7 @@ check's number is not reused. Checks with no recorded pass, and checks new or co
 | STYLE-1 to STYLE-33 | Bars and Icons style, fonts | Bars and Icons tabs, the spark, borders, dispel colors, pandemic, the font primer, the pandemic wash in test mode, the Needs tooltip tails |
 | TEXT-1 to TEXT-39 | Text style | Templates and tokens, justify, the icon, dispel type word, backdrop and edge, animation, Size to fit, the glow behind the text |
 | LAYER-1 to LAYER-6 | Frame layering | Bar borders over the fill, the outline and the name label over the auras, the snap highlight over a Dialog container, the strip at low opacity, the Strata tooltip |
-| SETLAYOUT-1 to SETLAYOUT-11 | Settings layout (item 020, settings rework 2026-12-09, settings review 2026-12-30) | Every settings page item 020 moved, regrouped or relabeled, read as `docs/settings-panel.md` describes, with no setting lost, moved or reset; the confirm buttons' ellipsis; the default in every tooltip |
+| SETLAYOUT-1 to SETLAYOUT-17 | Settings layout (item 020, settings rework 2026-12-09, settings review 2026-12-30) | Every settings page item 020 moved, regrouped or relabeled, read as `docs/settings-panel.md` describes, with no setting lost, moved or reset; the confirm buttons' ellipsis; the default in every tooltip; the rows a switch grays |
 | SKIN-1 to SKIN-59 | Skins | The skinning rollout: the one-time HUD reset under Ka0s Default, Ka0s Default otherwise unchanged, the Skin tab, each skin on the HUD, the unlock furniture, the settings pages and the tool windows, other addons stock, the font and texture companions and overrides, combat, EllesmereUI on, off and back, the copy, profiles, tooltips and popups, the first-run skin picker; the library follow-ups (each skin's HUD face, Ignore fonts on the HUD, the picker's title, the strings newly in the skin's face); the skin fonts run (the Font outline, From skin flags, `/am skin`, width parity, the HUD size scale, the own faces and glow back, the strips' re-fit); the LibKa0s v1.108.0 re-vendor (the strip edge on a switch, the spark's row); the six colors kept off the skin and v21's move undone (owner 2026-11-22); High Contrast's 1 px HUD shadow (LibKa0s v1.112.0) |
 | DEGRADED-1 to DEGRADED-2 | Library-absent install | The launcher libraries missing; test mode without LibKa0s |
 | LOC-1 to LOC-2 | Non-English client | Spell names from the client, adding a spell by its localized name |
@@ -2123,14 +2123,14 @@ Name text ][ Time text ][ Stack text ][ Icon ][ Pandemic ]**. **General** opens 
 **STYLE-2. A bar's icon border.** Bars → Icon → tick **Show border**, thickness 3 → a border frames
 each bar's icon, and the art shrinks inside it rather than under it. Result: pass (owner-marked 2026-10-10)
 
-**STYLE-3. No spark on a timeless aura.** Bar style → Bar → Spark → untick **Show the spark on auras without a
-duration** → a permanent buff's full bar shows no spark (`/fstack`: its status-bar texture has no
+**STYLE-3. No spark on a timeless aura.** Bar style → Bar → Spark → untick **Show spark on permanent
+auras** → a permanent buff's full bar shows no spark (`/fstack`: its status-bar texture has no
 width), and a timed buff's spark still rides its moving edge, just inside it; a spark placed wholly on
 the elapsed side is clipped. In test mode the "Well Fed" placeholder loses its spark. If the permanent
 bar still shows a spark, or the timed one loses it, report it. Result: pass (owner-marked 2026-10-10)
 
 **STYLE-4. A timed bar's spark reads the same either way.** Two live timed auras of the same kind on
-one bar container. Tick, then untick **Show the spark on auras without a duration** → a timed bar's
+one bar container. Tick, then untick **Show spark on permanent auras** → a timed bar's
 spark looks the same both times (color and brightness), differing only in position (centered on the
 edge when ticked, just inside it when not). Repeat at a saturated **Spark color** (pure red or green)
 and at a low-alpha one (about 25%) → still the same on and off. Unticked, no dark or black rectangle
@@ -2352,7 +2352,7 @@ Show border on at thickness 2 in red → a red border frames the icon on every l
 Back to Hidden and to Left → the size, gap, zoom and border keep what was set. Result:
 
 **TEXT-37. The Loop rows follow the effect (XX-67).** Text → Animation, Effect: None → only Effect shows.
-Pulse or Blink → Seconds per cycle and Faded to. Bounce → Seconds per cycle and Bounce height. Each
+Pulse or Blink → Cycle duration (seconds) and Faded opacity. Bounce → Cycle duration (seconds) and Bounce height. Each
 change redraws the tab once, no flicker, and a value set before stays when its row comes back. `/am get
 container.text.animBounce` answers while the row is hidden. Fail: a dimmed row, or a Lua error. Result:
 
@@ -2457,8 +2457,8 @@ and the buff's name. Result: pass (owner-marked 2026-10-10)
 
 **TEXT-23. A stacked icon keeps one row's height.** On the Text container with Icon position Left,
 Text → General → Justify Center, template *Centered: name over time* → the rows stack and center and
-the container grows to hold them, but the icon keeps its configured size. Set **Icon size (0 = line
-height)** to 0 → the icon is one row's height (the font size), not the height of the whole stack.
+the container grows to hold them, but the icon keeps its configured size. Set **Icon size (px, 0 =
+line height)** to 0 → the icon is one row's height (the font size), not the height of the whole stack.
 Justify Left with size 0 → the icon is the box's height again. Result: pass (owner-marked 2026-10-10)
 
 **TEXT-24. The Text template section.** Text → General → the subsection is titled **Text template**.
@@ -2689,7 +2689,7 @@ with the same values. `/reload` → every value kept, every container where it w
 
 **SETLAYOUT-5. Bar style.** On #1 the strip reads **Bar** · Name text · Time text · Stack text · Icon ·
 Pandemic, six tabs. Bar reads *Size*, *Fill*, *Background*, *Border*, then *Spark*, the Spark rows last.
-Icon reads *Size and position* (Icon position | Icon size / Icon gap | Icon zoom), then *Border*. Each
+Icon reads *Size and position* (Icon position | Icon size / Icon spacing | Icon zoom), then *Border*. Each
 text tab opens with **Show** alone on its line and no heading over it, then *Font*, then *Placement*
 (Justify | **Anchor point** / X offset | Y offset). Change Width, Background opacity and Spark width,
 untick Show on Name text → the names go; `/reload` → all kept. (Rewritten by the settings rework
@@ -2697,7 +2697,7 @@ untick Show on Name text → the names go; `/reload` → all kept. (Rewritten by
 
 **SETLAYOUT-6. Icon style.** On #2 the strip reads **General** · Border · Time text · Stack text ·
 Pandemic. General holds *Size* (Width | Height / Icon zoom) then *Cooldown* (the five swipe rows);
-hover **Blizzard countdown numbers** → it ends "Needs Show cooldown swipe." and the row is not dimmed.
+hover **Blizzard countdown numbers** → it ends "Needs Show cooldown swipe." (since SETLAYOUT-17 it also dims while the swipe is off).
 Time text and Stack text open on Show, as on Bar style, with Placement's **Anchor point**. Change a
 Size and a Cooldown row, `/reload` → kept. Result: pass (owner-marked 2026-10-24)
 
@@ -2735,6 +2735,40 @@ each tooltip ends with its default, in the row's own words: Bar style → Bar �
 **Main hand** "Default: on.". Layout → **Container scale** reads "Default: 1." and then "Multiplied by
 Master scale…". Color swatches, **Name** and **Frame name** say none. Change a row → its tooltip still
 gives the default, not the value you set. Result:
+
+**SETLAYOUT-12. Use the skin's color says what wins (settings review D-5). Client: Retail, then WoW Forever.**
+Bar style → Bar: hover **Use the skin's color** under Fill, Background and Border → each names its own surface
+and swatch ("Draw this bar's fill…", "…background…", "Draw this border…") and says Use class color comes first.
+Tick it with **Use class color** also ticked → the class color draws. Text style → Text: **Use the skin's
+shadow** reads "Draw this text with the skin's shadow…". Result:
+
+**SETLAYOUT-13. A text's rows gray with its Show (settings review D-6). Client: Retail, then WoW Forever.** Bar
+style → Name text: untick **Show** → every row under it grays but the **Font color** swatch; hover X offset →
+it ends "Needs Show." Tick it again → they come back, and **Font** stays gray while **Use the skin's font** is
+on. The same on Time text (**Time format** too) and Stack text, and on Icon style's two text tabs. Result:
+
+**SETLAYOUT-14. Layout's Mouse and Label rows (settings review D-7). Client: Retail, then WoW Forever.** Layout
+→ Mouse: untick **Show tooltips** → Tooltips in combat and Tooltip position gray. Tick **Click-through** → all
+four rows under it gray and no tooltip shows on the container; untick both back → live again, and tooltips
+return. Hover each row → the words fit the tooltip and match what happens. Label with Show name label off →
+Justify and both offsets are gray and end "Needs Show name label." Result:
+
+**SETLAYOUT-15. Bar and icon names (settings review D-8, D-9). Client: Retail, then WoW Forever.** Bar style →
+Bar: **Show spark on permanent auras** is on one line, not cut off, and grays while **Show spark** is off. Icon
+position Left → **Icon size (px, 0 = bar height)**, **Icon spacing (px)** and **Icon zoom** read in full; size 0
+draws the icon as tall as the bar, and a higher zoom cuts more off its edges. Text style → Icon the same, with
+"0 = line height". Result:
+
+**SETLAYOUT-16. The Pandemic tabs (settings review D-10). Client: Retail, then WoW Forever.** Bar style and Icon
+style → Pandemic: untick **Recolor the time in the pandemic window** → **Pandemic window (seconds left)** grays
+and both swatches stay live. Text style → Pandemic: the window grays only with **Recolor…** and **Blink in the
+pandemic window** both off; with a template that has no duration the two switches gray too. Result:
+
+**SETLAYOUT-17. Swipe and effect names (settings review D-11). Client: Retail, then WoW Forever.** Icon style →
+General: untick **Show cooldown swipe** → Reverse the swipe, Draw the swipe's edge, **Swipe opacity** and
+Blizzard countdown numbers gray. Tick it → Swipe opacity at 100% shades darkest. Text style → Animation,
+Effect Pulse → **Cycle duration (seconds)** and **Faded opacity**, reading in full. Text style → Text: Backdrop
+opacity and Edge thickness (px) gray with their own switch and say so. Result:
 
 ## Skins
 
@@ -4436,7 +4470,8 @@ that refuse while the addon is disabled (AM-53), and INSTALL-13, the load of the
 (AM-42). Their `Result:` lines are empty until the owner runs them.
 
 Open from the settings review of 2026-12-30 (`docs/settings/2026-12-30/`), as ruled on 2026-12-31:
-SETLAYOUT-11, the default in every tooltip, and FILT-71, Container visibility. Their `Result:` lines are
+SETLAYOUT-11 to SETLAYOUT-17, the default in every tooltip and the rows its decisions reworded, renamed or
+gray, and FILT-71, Container visibility. Their `Result:` lines are
 empty until the owner runs them.
 
 ## Help glyph (2026-11-27)

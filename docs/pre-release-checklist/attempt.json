@@ -143,7 +143,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SETTINGS:words:Containers.Bar and Icon style/text tabs",
@@ -159,7 +159,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SETTINGS:words:Containers.Layout/Mouse, Label, Position and growth",
@@ -175,7 +175,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SETTINGS:words:Containers.Bar style/Bar",
@@ -191,7 +191,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SETTINGS:words:Containers.Bar and Text style/Icon",
@@ -207,7 +207,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SETTINGS:words:Containers.Styles/Pandemic",
@@ -223,7 +223,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SETTINGS:words:Containers.Icon and Text style/swipe and effects",
@@ -239,7 +239,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SETTINGS:words:LibKa0s/composed rows",

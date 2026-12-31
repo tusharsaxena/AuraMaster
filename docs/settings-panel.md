@@ -65,7 +65,7 @@ layout after it; the earlier names are noted where a row moved.
   the click back, values re-read and no widget made, while the container and the state its notes
   read are unchanged (`docs/performance.md`, Kept tabs).
 - **Rows that do not apply to the selected container are not drawn.** A row may carry `auraTypes`
-  (`settings/Schema.lua:440`): the buff categories and Hide enchants without a duration are not
+  (`settings/Schema.lua:462`): the buff categories and Hide enchants without a duration are not
   offered on a debuff container.
 - **Structural rows re-render the panel.** Changing a container's unit, aura type or style, or its
   attach mode, calls `NS.RequestPanelRefresh` (next frame, coalesced), because the set of rows other
@@ -864,7 +864,9 @@ the Mouse rows are read per element by the stylers. Neither reads the chain.
 unheaded, since it overrides every other row of the tab (AUR-L11); then *Tooltips*: Show tooltips
 `container.behavior.tooltips`, Tooltips in combat `container.behavior.tooltipInCombat`, Tooltip
 position `container.behavior.tooltipAnchor`; then *Clicks*: Right-click to cancel
-`container.behavior.cancelOnRightClick` (only on a player buff or enchant container).
+`container.behavior.cancelOnRightClick` (only on a player buff or enchant container). While Click-through
+is on, the four rows under it are dimmed; while Show tooltips is off, its two are (settings review
+2026-12-30, D-7).
 
 **Label** (batch 8 NL-1..NL-4, owner feedback #8) — Show / Font / Placement, like every text tab on
 Bar style and Icon style (settings rework 2026-12-09, D-3). Show name label `container.label.show`
@@ -903,7 +905,7 @@ status-bar surface's one tab *Bar*. The Icon tab's subsections, once *Icon* and 
 
 | Tab | Rows (all under `container.bars.`) |
 |---|---|
-| Bar (30) | *Size:* `width` 40–600, `height` 6–80; *Fill:* the composed bar block `barTexture` · `barAlpha` / `barColor` · `useClassColorBar` · `barTextureFromSkin` (Use the skin's texture) · `barColorFromSkin` (Use the skin's color, off by default, SF-AM-3), then `colorMode` (one color / by dispel type), `drain` (toward left / right), `smooth`; *Background:* the composed bar block on the background leaves `bgTexture` · `bgAlpha` / `bgColor` · `useClassColorBg` · `bgTextureFromSkin` (Use the skin's texture) · `bgColorFromSkin` (Use the skin's color, off by default, SF-AM-2), then `bgColorMode` (one color / by dispel type); *Border:* the composed border block `borderShow` (on by default, SF-AM-2), `borderStyle` · `borderSize` · `borderStyleFromSkin` (Use the skin's border) / `borderColor` · `useClassColorBorder` · `borderColorFromSkin` (Use the skin's color, off by default, SF-AM-2); *Spark:* `spark`, `sparkWidth` 1–32, `sparkColor` · `useClassColorSpark`, `sparkTimeless` (show the spark on auras without a duration) |
+| Bar (30) | *Size:* `width` 40–600, `height` 6–80; *Fill:* the composed bar block `barTexture` · `barAlpha` / `barColor` · `useClassColorBar` · `barTextureFromSkin` (Use the skin's texture) · `barColorFromSkin` (Use the skin's color, off by default, SF-AM-3), then `colorMode` (one color / by dispel type), `drain` (toward left / right), `smooth`; *Background:* the composed bar block on the background leaves `bgTexture` · `bgAlpha` / `bgColor` · `useClassColorBg` · `bgTextureFromSkin` (Use the skin's texture) · `bgColorFromSkin` (Use the skin's color, off by default, SF-AM-2), then `bgColorMode` (one color / by dispel type); *Border:* the composed border block `borderShow` (on by default, SF-AM-2), `borderStyle` · `borderSize` · `borderStyleFromSkin` (Use the skin's border) / `borderColor` · `useClassColorBorder` · `borderColorFromSkin` (Use the skin's color, off by default, SF-AM-2); *Spark:* `spark`, `sparkWidth` 1–32, `sparkColor` · `useClassColorSpark`, `sparkTimeless` (Show spark on permanent auras, dimmed with `sparkWidth` while `spark` is off) |
 | Name text (14) | `name.show` (Show) first, alone on its line and unheaded (AUR-L12); *Font:* the composed font block on `name.` (`font` · `fontSize` / `fontColor` · `useClassColorFont` / `fontFlags` · `fontShadow`, then the companions `fontFromSkin`, `fontColorFromSkin` and `fontShadowFromSkin`, Use the skin's font, color and shadow); *Placement:* `name.justify`, `name.point` (Anchor point, AUR-L13), `name.x`, `name.y` |
 | Time text (15) | The same on `time.`, plus *Countdown:* `timeFormat` (Blizzard / short / detailed) |
 | Stack text (14) | The same on `stacks.` |
@@ -970,7 +972,20 @@ None or 0, whatever the border style. They sit above your border and replace it 
 icon shows your border. In test mode the placeholders are tinted the same way
 (`Compat.SetAuraBorderColor`). `blizzardNumbers` shows the cooldown frame's own countdown beside the time text. The swipe's Cooldown
 frame draws it, and Show cooldown swipe hides that frame, so its tooltip ends "Needs Show cooldown
-swipe." (AUR-L16; wording only, no dim).
+swipe." (AUR-L16). The frame draws the three rows above it too, so all four say so and are dimmed while
+Show cooldown swipe is off (settings review 2026-12-30, D-11).
+
+**What a row says when another one switches it off** (settings review 2026-12-30, D-5, D-6, D-10), on the
+three style sections:
+
+- On every text tab of Bar style and Icon style, the rows under **Show** end "Needs Show." and are dimmed
+  while it is off, for that reason as well as any of their own (`NS.GrayRows`, `settings/Schema.lua`,
+  shared with Layout's Label tab).
+- **Use the skin's color** names what it draws and the swatch it sets aside, and says that Use class color
+  comes first (`NS.FollowRow`).
+- On the Pandemic tabs, **Pandemic window (seconds left)** is dimmed while nothing reads it: Recolor the
+  time in the pandemic window, or on Text style Blink in the pandemic window too.
+- A color swatch only says what it needs. It is never dimmed (anti-pattern #74).
 
 ### Text style (50 rows, `settings/Text.lua`) — a section of Containers (#6)
 

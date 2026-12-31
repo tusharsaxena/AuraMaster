@@ -87,6 +87,13 @@ local function noDuration()
     return not TT.ForDraw(textBlock().template).hasDuration
 end
 
+--- A `disabledIf` predicate: Pandemic window (seconds left) needs a duration token too, and one of the
+--- two switches that read it.
+local function noWindow()
+    local s = textBlock()
+    return noDuration() or not (s.expiringColorOn or s.expiringBlink)
+end
+
 --- A `disabledIf` predicate: Color the dispel type needs a $dispeltype$ token to color (feedback #7).
 local function noDispel()
     return not TT.ForDraw(textBlock().template).hasDispel
@@ -397,7 +404,7 @@ NS.RegisterSchemaRows({
 NS.RegisterSchemaRows(H.ColorPair({
     prefix = P, page = PAGE, group = G_TEXT, subgroup = S_GLOW, key = "glowColor",
     companionKey = "useClassColorGlow", label = L["Glow color"], classColor = UNIT,
-    extra = { NS.FollowRow(P .. "glowColorFromSkin", L["Glow color"]) },
+    extra = { NS.FollowRow(P .. "glowColorFromSkin", L["Draw this glow in the skin's glow color. The Glow color swatch is not read while this is on, and Use class color comes first."]) },
     -- options-ui-§21's tail on the composed pair (LibKa0s#135 AuraMaster S-4); the four rows below
     -- carry it in their own words.
     needs = L["Glow behind the text"],
@@ -441,13 +448,15 @@ NS.RegisterSchemaRows({
       desc = L["Fill the line's box, behind the text, with the aura's dispel type color from the General page > Dispel colors. An aura with no dispel type gets none."] },
     { path = P .. "dispelBackdropAlpha", page = PAGE, group = G_TEXT, subgroup = S_DISPEL, type = "number",
       min = 0.05, max = 1, step = 0.05, isPercent = true, disabledIf = unlessOn("dispelBackdrop"),
-      label = L["Backdrop opacity"], desc = L["How strongly the backdrop shows behind the text."] },
+      label = L["Backdrop opacity"], desc = L["Opacity of the backdrop behind the text."],
+      tail = L["Needs Backdrop in the dispel color."] },
     { path = P .. "dispelEdge", page = PAGE, group = G_TEXT, subgroup = S_DISPEL, type = "bool",
       startsLine = true, label = L["Edge in the dispel color"],
       desc = L["Outline the line's box in the aura's dispel type color from the General page > Dispel colors. An aura with no dispel type gets none."] },
     { path = P .. "dispelEdgeSize", page = PAGE, group = G_TEXT, subgroup = S_DISPEL, type = "number",
       min = 1, max = 4, step = 1, disabledIf = unlessOn("dispelEdge"),
-      label = L["Edge thickness (px)"], desc = L["How thick the edge is."] },
+      label = L["Edge thickness (px)"], desc = L["How thick the edge is, in pixels."],
+      tail = L["Needs Edge in the dispel color."] },
 })
 
 -- ── Icon ──────────────────────────────────────────────────────────────────────────────────────
@@ -458,17 +467,19 @@ NS.RegisterSchemaRows({
       desc = L["Where the aura's icon sits beside the text, or hide it."] },
     { path = P .. "iconSize", page = PAGE, group = G_ICON, subgroup = L["Size and position"], type = "number", min = 0, max = 80, step = 1,
       shownWhen = ICON_SHOWN,
-      label = L["Icon size (0 = line height)"], desc = L["A square icon this many pixels wide."] },
+      label = L["Icon size (px, 0 = line height)"],
+      desc = L["Width and height of the icon, in pixels. 0 makes it as tall as the line."] },
     { path = P .. "iconGap", page = PAGE, group = G_ICON, subgroup = L["Size and position"], type = "number", min = 0, max = 20, step = 1,
       shownWhen = ICON_SHOWN,
-      label = L["Icon gap (px)"], desc = L["Space between the icon and the text."] },
+      label = L["Icon spacing (px)"], desc = L["Gap between the icon and the text, in pixels."] },
     { path = P .. "iconZoom", page = PAGE, group = G_ICON, subgroup = L["Size and position"], type = "number", min = NS.ICON_CROP, max = 0.3, step = 0.01,
       shownWhen = ICON_SHOWN,
-      label = L["Icon zoom"], desc = L["Crop the icon's border art."] },
+      label = L["Icon zoom"],
+      desc = L["How much is cut off each edge of the icon: 0.10 is a tenth. The lowest value already hides the art's own border."] },
 })
 local iconBorder = H.BorderGroup({
     prefix = P, page = PAGE, group = G_ICON, subgroup = L["Border"], show = true, classColor = UNIT, fromSkin = "icon",
-    extra = { NS.FollowRow(P .. "iconBorderColorFromSkin", L["Border color"]) },
+    extra = { NS.FollowRow(P .. "iconBorderColorFromSkin", L["Draw this border in the skin's border color. The Border color swatch is not read while this is on, and Use class color comes first."]) },
     keys = { borderShow = "iconBorderShow", borderStyle = "iconBorderStyle", borderSize = "iconBorderSize",
              borderColor = "iconBorderColor", useClassColorBorder = "useClassColorIconBorder" },
 })
@@ -494,23 +505,27 @@ NS.RegisterSchemaRows({
     { path = P .. "expiringColorOn", page = PAGE, group = G_PANDEMIC, subgroup = S_TIME, type = "bool",
       startsLine = true, disabledIf = noDuration,
       label = L["Recolor the time in the pandemic window"],
-      desc = L["Turn the duration tokens another color in the pandemic window: the last seconds, set below. The rest of the line keeps the font color."] },
+      desc = L["Turn the duration tokens another color in the pandemic window: the last seconds, set below. The rest of the line keeps the font color."],
+      tail = L["Needs a duration field in the template."] },
     { path = P .. "expiringThreshold", page = PAGE, group = G_PANDEMIC, subgroup = S_TIME, type = "number",
-      min = 1, max = 60, step = 1, disabledIf = noDuration,
-      label = L["Pandemic window (seconds left)"], desc = L["The pandemic window starts this many seconds before the aura ends."] },
+      min = 1, max = 60, step = 1, disabledIf = noWindow,
+      label = L["Pandemic window (seconds left)"], desc = L["The pandemic window starts this many seconds before the aura ends."],
+      tail = L["Needs Recolor the time in the pandemic window or Blink in the pandemic window."] },
     -- Palette definition (options-ui-§17 exemption): identifies a state, not a player.
     -- Never dimmed, even without a duration token: a swatch is read for its alpha (anti-pattern #74,
     -- tests/test_schema.lua).
     { path = P .. "expiringColor", page = PAGE, group = G_PANDEMIC, subgroup = S_TIME, type = "color",
       startsLine = true,
-      label = L["Pandemic-window time color"], desc = L["The duration tokens' color in the pandemic window."] },
+      label = L["Pandemic-window time color"], desc = L["The duration tokens' color in the pandemic window."],
+      tail = L["Needs Recolor the time in the pandemic window."] },
     -- engine-only: the blink is a curve the engine steps on its own clock; a placeholder's time is a
     -- fixed number, so the preview shows the pandemic-window color and never the blink
     -- (tests/test_render_coverage.lua).
     { path = P .. "expiringBlink", page = PAGE, group = G_PANDEMIC, subgroup = S_TIME, type = "bool",
       disabledIf = noDuration, coverage = "engine-only",
       label = L["Blink in the pandemic window"],
-      desc = L["Blink the duration tokens in the pandemic window, in the pandemic-window time color when that is on. Only the duration tokens blink. The preview shows the color, not the blink."] },
+      desc = L["Blink the duration tokens in the pandemic window, in the pandemic-window time color when that is on. Only the duration tokens blink. The preview shows the color, not the blink."],
+      tail = L["Needs a duration field in the template."] },
 })
 
 -- ── Animation ─────────────────────────────────────────────────────────────────────────────────
@@ -521,10 +536,10 @@ NS.RegisterSchemaRows({
       desc = L["A looping effect on the whole line. Pulse fades it down and back, Blink switches it off and on, Bounce moves it up and down (give the box a few pixels of headroom). A change made in combat starts when combat ends."] },
     { path = P .. "animSpeed", page = PAGE, group = G_ANIM, subgroup = L["Loop"], type = "number",
       min = 0.2, max = 3, step = 0.1, shownWhen = LOOP_ROW,
-      label = L["Seconds per cycle"], desc = L["How long one pulse, blink or bounce takes."] },
+      label = L["Cycle duration (seconds)"], desc = L["How long one pulse, blink or bounce lasts."] },
     { path = P .. "animIntensity", page = PAGE, group = G_ANIM, subgroup = L["Loop"], type = "number",
       min = 0, max = 0.9, step = 0.05, isPercent = true, shownWhen = FADE_ROW,
-      label = L["Faded to"], desc = L["How visible the line stays at the low point of a pulse or blink."] },
+      label = L["Faded opacity"], desc = L["Opacity of the line at the low point of a pulse or blink."] },
     { path = P .. "animBounce", page = PAGE, group = G_ANIM, subgroup = L["Loop"], type = "number",
       min = 1, max = 10, step = 1, shownWhen = BOUNCE_ROW,
       label = L["Bounce height (px)"], desc = L["How far the line moves up. The box clips it, so leave headroom."] },

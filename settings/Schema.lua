@@ -323,19 +323,41 @@ end
 --- @param rows table
 --- @param beforePath string|nil
 --- A color's or the shadow's "Use the skin's ..." companion (LibKa0s Options doc, "Moving to this
---- version", step 3), a row for a composer's `extra`: `governs` is the label of the row it governs.
---- That row keeps no `disabledIf`: it stays live and keeps its stored value for when this goes off.
-function NS.FollowRow(path, governs, what)
-    return {
-        path = path, type = "bool", label = NS.L[what == "shadow" and "Use the skin's shadow" or "Use the skin's color"],
-        desc = NS.L["Draw this in the skin's look."] .. " " .. governs .. " " .. NS.L["is not read while this is on."],
-    }
+--- version", step 3), a row for a composer's `extra`: `desc` names the surface and the row it governs,
+--- in the library's own sentence (options-ui-§17). That row keeps no `disabledIf`: it stays live and
+--- keeps its stored value for when this goes off.
+function NS.FollowRow(path, desc, label)
+    return { path = path, type = "bool", label = label or NS.L["Use the skin's color"], desc = desc }
 end
 
---- The two companions every composed font block carries past its own.
-function NS.FontFollowRows(prefix)
-    return { NS.FollowRow(prefix .. "fontColorFromSkin", NS.L["Font color"]),
-             NS.FollowRow(prefix .. "fontShadowFromSkin", NS.L["Font shadow"], "shadow") }
+--- The two companions every composed font block carries past its own; `tail` is their fixed ending.
+function NS.FontFollowRows(prefix, tail)
+    local color = NS.FollowRow(prefix .. "fontColorFromSkin", L["Draw this text in the skin's HUD text color. The Font color swatch is not read while this is on, and Use class color comes first."])
+    local shadow = NS.FollowRow(prefix .. "fontShadowFromSkin", L["Draw this text with the skin's shadow. Font shadow is not read while this is on."], L["Use the skin's shadow"])
+    color.tail, shadow.tail = tail, tail
+    return { color, shadow }
+end
+
+--- A `disabledIf` predicate: the row is grayed while the switch at `path` is off.
+function NS.UnlessOn(path)
+    return function() return not NS.GetSetting(path) end
+end
+
+--- Gray every row of `rows` while `off()` answers true, as well as for the reason a row already has.
+--- Never a color swatch: it is read for its alpha (anti-pattern #74).
+function NS.GrayRows(rows, off)
+    for _, row in ipairs(rows) do
+        local also = row.disabledIf
+        if row.type ~= "color" and also == nil then
+            row.disabledIf = off
+        elseif row.type ~= "color" then
+            row.disabledIf = function(r)
+                if off() then return true end
+                if type(also) == "function" then return also(r) end
+                return NS.GetSetting(also) == true
+            end
+        end
+    end
 end
 
 --- Point a composed `fromSkin = "icon"` thickness row at this addon's own token, so its disabled row

@@ -59,7 +59,6 @@ test("icons: General holds Size, then Cooldown, each under its heading (AUR-L15,
     assertTrue(at[L["Cooldown"]] < at[L["Show cooldown swipe"]], "the swipe rows under Cooldown")
     -- red under: the countdown row not saying it needs the swipe it is drawn by
     assertTrue(NS.FindSchemaRow("container.icons.blizzardNumbers").desc:find("Needs Show cooldown swipe.", 1, true) ~= nil)
-    assertTrue(NS.FindSchemaRow("container.icons.blizzardNumbers").disabledIf == nil, "wording only: no new dim")
 end)
 
 test("icons: Width on the Icons page writes the icon width, never the bar width", function()

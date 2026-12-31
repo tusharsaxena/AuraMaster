@@ -308,10 +308,18 @@ Total.
 
 - settings pin: every stored path, default, range and choice set is the snapshot's
 
-### test_settings_words.lua (2)
+### test_settings_words.lua (10)
 
 - settings words: every row but a color swatch and an empty box says its default, once
 - settings words: the default comes after a row's words and before its fixed tail
+- settings words: each Use the skin's color names its surface, its swatch and the class color
+- settings words: every row under a text's Show grays while it is off, but for the swatch
+- settings words: Mouse says in plain words what each row does
+- settings words: Click-through and Show tooltips gray the rows they switch off
+- settings words: the name label's rows say they need it
+- settings words: the renamed rows read as the review ruled
+- settings words: the spark and swipe rows gray with their switch
+- settings words: the Pandemic tabs say what each row needs, and gray the window nothing uses
 
 ### test_filtercompiler.lua (62)
 
@@ -3113,7 +3121,7 @@ Total.
 
 - prose: no authored file carries a British spelling from localization-§5's published list
 - prose: the gate carries localization-§5's two lists whole, and nothing of its own
-- prose: the exclusions this repository declared suppressed 27 of 329 tracked authored file(s), by: docs/spell-research/ [skipDirs in tests/prose_waivers.lua] (27): docs/spell-research/2026-09-20/ANALYSIS.md, docs/spell-research/2026-09-20/DIFF.md, docs/spell-research/2026-09-20/SOURCES.md, and 24 more (list bounded)
+- prose: the exclusions this repository declared suppressed 27 of 330 tracked authored file(s), by: docs/spell-research/ [skipDirs in tests/prose_waivers.lua] (27): docs/spell-research/2026-09-20/ANALYSIS.md, docs/spell-research/2026-09-20/DIFF.md, docs/spell-research/2026-09-20/SOURCES.md, and 24 more (list bounded)
 - prose: no path this repository narrows the gate by is loaded by a TOC
 - prose: every path this repository narrows the gate by is one .pkgmeta keeps out of the zip
 - prose self-test: the carve-out suppresses the named generated folder, and only it
@@ -3292,7 +3300,7 @@ Total.
 | test_schema.lua | 38 |
 | test_schema_paths.lua | 38 |
 | test_settings_pin.lua | 1 |
-| test_settings_words.lua | 2 |
+| test_settings_words.lua | 10 |
 | test_filtercompiler.lua | 62 |
 | test_filtercompiler_uncategorized.lua | 23 |
 | test_filtercompiler_categories.lua | 9 |
@@ -3443,4 +3451,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2785** |
+| **Total** | **2793** |

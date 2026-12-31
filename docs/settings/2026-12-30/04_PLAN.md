@@ -1,4 +1,4 @@
-Status: building
+Status: closed
 Lenses: coverage, layout, words
 
 # Settings review 2026-12-30: plan
@@ -49,11 +49,11 @@ As `03_PROPOSAL.md` shows it: no answer changed a condition. Pages, rail, tabs a
 | D-2 | SC-2 | build | `settings/Filters.lua`, `modules/Container.lua`, `defaults/Profile.lua`, `core/Constants.lua`, `modules/Diagnostics.lua` | `tests/test_container_visibility.lua` | FILT-71 | done | `D-1 + D-2 + D-3:` |
 | D-1 | SC-1 | fixed | `docs/settings-panel.md` | none: documentation | none | done | `D-1 + D-2 + D-3:` |
 | D-3 | SL-1 | keep | `docs/settings-panel.md` | none: documentation | none | done | `D-1 + D-2 + D-3:` |
-| D-5 | SR-2 | fix | `settings/Schema.lua` | `tests/test_settings_words.lua` | SETLAYOUT-12 | open | `D-5 + D-6:` |
-| D-6 | SR-3 | fix | `settings/Schema.lua`, `settings/Bars.lua`, `settings/Icons.lua` | `tests/test_settings_words.lua` | SETLAYOUT-13 | open | `D-5 + D-6:` |
-| D-7 | SR-4, SR-5, SR-6 | fix | `settings/Layout.lua` | `tests/test_settings_words.lua` | SETLAYOUT-14 | open | `D-7:` |
-| D-8 | SR-7 | fix | `settings/Bars.lua` | `tests/test_settings_words.lua` | SETLAYOUT-15 | open | `D-8 to D-11:` |
-| D-9 | SR-8 | fix | `settings/Bars.lua`, `settings/Icons.lua`, `settings/Text.lua` | `tests/test_settings_words.lua` | SETLAYOUT-15 | open | `D-8 to D-11:` |
-| D-10 | SR-9 | fix | `settings/Bars.lua`, `settings/Icons.lua`, `settings/Text.lua` | `tests/test_settings_words.lua` | SETLAYOUT-16 | open | `D-8 to D-11:` |
-| D-11 | SR-10, SR-11, SR-12 | fix | `settings/Icons.lua`, `settings/Text.lua` | `tests/test_settings_words.lua` | SETLAYOUT-17 | open | `D-8 to D-11:` |
+| D-5 | SR-2 | fix | `settings/Schema.lua` | `tests/test_settings_words.lua` | SETLAYOUT-12 | done | `D-5 to D-11:` |
+| D-6 | SR-3 | fix | `settings/Schema.lua`, `settings/Bars.lua`, `settings/Icons.lua` | `tests/test_settings_words.lua` | SETLAYOUT-13 | done | `D-5 to D-11:` |
+| D-7 | SR-4, SR-5, SR-6 | fix | `settings/Layout.lua` | `tests/test_settings_words.lua` | SETLAYOUT-14 | done | `D-5 to D-11:` |
+| D-8 | SR-7 | fix | `settings/Bars.lua` | `tests/test_settings_words.lua` | SETLAYOUT-15 | done | `D-5 to D-11:` |
+| D-9 | SR-8 | fix | `settings/Bars.lua`, `settings/Icons.lua`, `settings/Text.lua` | `tests/test_settings_words.lua` | SETLAYOUT-15 | done | `D-5 to D-11:` |
+| D-10 | SR-9 | fix | `settings/Bars.lua`, `settings/Icons.lua`, `settings/Text.lua` | `tests/test_settings_words.lua` | SETLAYOUT-16 | done | `D-5 to D-11:` |
+| D-11 | SR-10, SR-11, SR-12 | fix | `settings/Icons.lua`, `settings/Text.lua` | `tests/test_settings_words.lua` | SETLAYOUT-17 | done | `D-5 to D-11:` |
 | D-12 | U-1, U-2 | report | none | none | none | done | the main session files it on `LibKa0s` |
