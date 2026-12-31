@@ -65,7 +65,7 @@ layout after it; the earlier names are noted where a row moved.
   the click back, values re-read and no widget made, while the container and the state its notes
   read are unchanged (`docs/performance.md`, Kept tabs).
 - **Rows that do not apply to the selected container are not drawn.** A row may carry `auraTypes`
-  (`settings/Schema.lua:419`): the buff categories and Hide enchants without a duration are not
+  (`settings/Schema.lua:420`): the buff categories and Hide enchants without a duration are not
   offered on a debuff container.
 - **Structural rows re-render the panel.** Changing a container's unit, aura type or style, or its
   attach mode, calls `NS.RequestPanelRefresh` (next frame, coalesced), because the set of rows other

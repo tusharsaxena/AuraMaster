@@ -14,7 +14,7 @@ check's number is not reused. Checks with no recorded pass, and checks new or co
 
 | ID range | Theme | What it covers |
 |---|---|---|
-| INSTALL-1 to INSTALL-12 | Install, load and upgrade | First login, the starter containers, `/reload`, SavedVariables from older builds, and the release build's clean load on each client |
+| INSTALL-1 to INSTALL-13 | Install, load and upgrade | First login, the starter containers, `/reload`, SavedVariables from older builds, and the release build's clean load on each client |
 | SLASH-1 to SLASH-11 | Slash commands | `/am` and `/auramaster`, help, unknown verbs, the container verbs, the schema CLI and `/am redraw` |
 | PANEL-1 to PANEL-30 | Settings panel and launcher | The tree, landing page, General page, the Containers band and rail, the Blizzard-frame switches, the minimap button and broker, the text rows' save boxes |
 | PROFILE-1 to PROFILE-13 | Profiles | The Profiles page, the `/am profile` verb, and what a profile holds |
@@ -154,6 +154,13 @@ no Lua error, every container is where it was and `/am help` answers in chat. Re
 its own part of the line, with the date it ran. Fail: any Lua error at login or after the reload, on
 either client.
 Result: Retail: owner reported pass (2026-12-25); Forever: owner reported pass (2026-12-25)
+
+**INSTALL-13. The schema split loads (AM-42). Client: Retail, then WoW Forever.** The bulk bracket moved
+to its own file, `settings/Schema_Bulk.lua`. Fully exit and restart the client: the file is new, and
+`/reload` does not see new files. Log in with Lua errors on → no Lua error. `/am debug`, then a page's
+**Defaults** on a container you changed two settings of → both go back, and the console carries one
+`[Set]` line for the act that counts 2 rows. Fail: a load error naming that file, or a `[Set]` line per
+row. Result:
 
 ## Slash commands
 
@@ -4409,7 +4416,8 @@ FILT-37 are amended for the new boxes, and their recorded results are for the bo
 FILT-70 check what changed.
 
 Open from the standards audit of 2026-12-31 (`docs/audits/2026-12-31/`): STATE-6, the settings controls
-that refuse while the addon is disabled (AM-53). Its `Result:` line is empty until the owner runs it.
+that refuse while the addon is disabled (AM-53), and INSTALL-13, the load of the split schema file
+(AM-42). Their `Result:` lines are empty until the owner runs them.
 
 ## Help glyph (2026-11-27)
 

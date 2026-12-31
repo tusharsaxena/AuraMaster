@@ -283,7 +283,7 @@ player's own; **the schema is a live table, not a frozen one**, and each user ca
 it in schema order, `NS.UnregisterSchemaRows(pred)` takes it down again on a profile switch, and
 `NS.Schema` is rebuilt in place so the live reference the options descriptor and the CLI hold stays
 the same table — the rest of this file). It drives the panel,
-`/am list|get|set|reset` and the resets; one write seam, `NS.SetByPath` (`settings/Schema.lua:921`),
+`/am list|get|set|reset` and the resets; one write seam, `NS.SetByPath` (`settings/Schema.lua:846`),
 is where the panel, the CLI, the Defaults buttons and a drag handle all land. It resolves the
 container, validates against it, runs the row's optional `normalize` hook, writes, reacts and
 announces, in that order.
@@ -448,7 +448,7 @@ A schema row's `path` is absolute into `profile` (`enabled`, `hideBlizzardBuffs`
 `global` — which **two** rows are, `global.minimap.shown` and `global.presets.pickerSeen` — or
 **container-relative**: `container.bars.width` means `profile.containers[activeId].bars.width`,
 where `activeId` is `NS.State.activeContainerId` or, when nothing is selected, the first container in
-`containerOrder` (`NS.ActiveContainer`, `settings/Schema.lua:202`). `NS.DefaultFor(path)` reads the
+`containerOrder` (`NS.ActiveContainer`, `settings/Schema.lua:203`). `NS.DefaultFor(path)` reads the
 same path out of the template (for `container.` paths), `NS.defaults.global` (for `global.` paths) or
 `NS.defaults.profile` (the rest), and `NS.ValidateSchema` fails any row whose path resolves against none of them. The panel tree and the row
 list per page are in `docs/settings-panel.md`.
@@ -574,7 +574,8 @@ row index behind `NS.FindSchemaRow` (`FindRow`, re-indexed by `AddRows` and `Rei
 check behind `NS.ValidateSchema` (`Validate`, its shape errors plus its unresolved paths). The
 library's registry keeps the FIRST row registered on a duplicate path, and its `Validate` reports the
 duplicate. The instance is published as `NS.SchemaRuntime` for the tests. The host bodies of all of
-it stay in `settings/Schema.lua` as the library-absent arm, which `tests/degraded_env.lua` exercises,
+it stay as the library-absent arm, the bracket's and `SameValue`'s in `settings/Schema_Bulk.lua` and
+the rest in `settings/Schema.lua`. `tests/degraded_env.lua` exercises them,
 and they answer as the library does: Read and Write treat a path with no segment past its root as
 nothing, the index keeps
 the first row on a duplicate path, the change test is a port of `SameValue`, and the validator
