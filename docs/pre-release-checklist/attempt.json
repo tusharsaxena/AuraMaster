@@ -832,6 +832,22 @@
       "answer": "yes, as recommended: Regenerate it with lua tests/run.lua --list, after the seed answers are carried out.",
       "date": "2026-12-31",
       "applied": false
+    },
+    {
+      "id": "AM-57",
+      "asked_by": "audit",
+      "apply_in": "fixes",
+      "kind": "code",
+      "question": "End test mode, and a preset preview started on General > Presets, when the addon is disabled or a performance capture suspends it (AM-57, preview-mode and slash-commands-§7, MUST, Medium; plan steps 1.1, 1.2, 1.7 and 2.2 of docs/audits/2026-12-31)?",
+      "evidence": "core/LifecycleSetup.lua:139",
+      "before": "Turn test mode on, disable the addon, fight, enable it again: test mode is still on, and sample auras stand where your real ones should be after the fight. A Presets tab preview caught the same way leaves the preset's containers in your profile until the next fight or login, and changes you make to them are lost then.",
+      "after": "Disabling puts your own containers back and turns test mode off, so the addon always comes back showing live auras.",
+      "recommendation": "Fix it. It is one small function called from the stand-down, with tests, and it is a MUST at Medium, so it blocks the release.",
+      "changes_files": true,
+      "blocks_release": true,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,
