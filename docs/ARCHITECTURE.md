@@ -189,90 +189,16 @@ optional. The full table and the reasons:
 
 ## Event Subscriptions
 
-| Event | Registered by | Handler → effect |
-|---|---|---|
-| `PLAYER_ENTERING_WORLD` | `core/AuraMaster.lua:64` (AceEvent, through `NS.SafeRegisterEvent`) | `OnEnterWorld` → `VISIBILITY_CHANGED`, `ContainerManager.FlushPending`, `FontPrimer.OnEnterWorld` (notes the time: the loading screen is still up; the primer's anchor only on a client that refused `LOADING_SCREEN_DISABLED`) |
-| `LOADING_SCREEN_DISABLED` | `core/AuraMaster.lua:66` | `OnLoadingScreenEnd` → `FontPrimer.OnLoadingScreenEnd` (the loading screen's real end: arms the primer's world hide and refresh), then `CM.RequestEnchantReset("world")`: the weapon-enchant reset, 1.75 s later, whatever the primer did (SP-AMX-01) |
-| `PLAYER_REGEN_DISABLED` | `core/AuraMaster.lua:67` | `OnCombatChanged` → `VISIBILITY_CHANGED` |
-| `PLAYER_REGEN_ENABLED` | `core/AuraMaster.lua:68` | `OnCombatChanged` → `VISIBILITY_CHANGED`, `FlushPending`, `ReapplyStaleClass`, `BlizzardFrames.Apply`, `Anchors.ResolvePending` (a frame that appeared during combat) |
-| `PLAYER_TARGET_CHANGED`, `PLAYER_FOCUS_CHANGED` | `core/AuraMaster.lua:69-70` | `OnUnitSwap` → `CM.ApplyViews` (each container on that unit switched to the view of its plan the new unit's reaction picks, spell-list views V2) → `RefreshUnit` → the engine's `UpdateAllAuras` → `CM.ApplyUnitGate` (the visibility pass of each container on that unit whose Unit type answer moved, filter situations S6) (bucket `unitSwap`); re-applies the class-colored containers of that unit when the new unit's class differs, or marks them stale, silently, while an apply must wait |
-| `UNIT_PET` | `core/AuraMaster.lua:71` | `OnUnitPet` (player only) → `RefreshUnit("pet")` (bucket `unitSwap`); re-applies the class-colored pet containers when the pet's class differs, or marks them stale while an apply must wait |
-| `ADDON_LOADED` | `core/AuraMaster.lua:72` | `OnAddonLoaded` → `Anchors.ResolvePending` (frame-attached containers) |
-| `ADDON_RESTRICTION_STATE_CHANGED` | `core/AuraMaster.lua:74` | `OnRestrictionChanged` → `FlushPending`, `ReapplyStaleClass` (a deferred apply runs when secrecy lifts) |
-| `ITEM_DATA_LOAD_RESULT`, `GET_ITEM_INFO_RECEIVED` | `core/AuraMaster.lua:77-78` | `OnItemDataLoaded` → `CM.OnWeaponItemData`: the item equipped in slot 16 or 17, loaded successfully, arms the weapon-enchant reset 0.5 s later. One debounced `C_Timer` serves both triggers and keeps the later deadline; when it fires, `CM.ResetEnchants` turns each live engine with enchant frames off and on again (`ContainerClass:ResetEnchants`), so the weapon names are drawn afresh (`docs/midnight-quirks.md` → *Weapon enchants*). `CM.StopListening` cancels it |
-| `ZONE_CHANGED_NEW_AREA` | `core/AuraMaster.lua:81` | `OnZoneChanged` → `VISIBILITY_CHANGED`: a border crossing into another kind of place with no loading screen re-runs the visibility pass, whose zone gate (`ContainerClass:ShouldShow`, filter situations S3) reads `NS.Compat.InstanceType()` on every pass. Untraced |
-| `UNIT_AURA` for `player` and `pet` | `modules/TimedSpells.lua` — the module's one private frame, `TS.unitFrame` (events-frames-taint-§1's carve-out: the vendored AceEvent has no `RegisterUnitEvent`), through `NS.SafeRegisterUnitEvent`; built once and reused, registered only while a container uses "without a duration", the addon is not suspended, and auras are readable (no combat lockdown, not secret), and unregistered by hand in `TS.Stop` | the frame's one `OnEvent` → `onUnitAura`: the client delivers only `player` and `pet`; the handler still proves the unit a safe key and compares it (defense in depth), then schedules a scan 0.5 s later (bucket `timedScan`). A scan that comes due after the gate closed is dropped too |
-| `UNIT_AURA` for `player` and `pet`, and for `target` and `focus` | `modules/EmptyWatch.lua` — its two private frames, `EW.unitFrames[1]` (player, pet) and `[2]` (target, focus), the same carve-out, each filtering `UNIT_AURA` and nothing else, through `NS.SafeRegisterUnitEvent`; built once and reused, each registered only while a shown container on its units is unlocked and out of test mode, the addon is not suspended, combat has not started and auras are readable, and unregistered by hand in `EW.Stop` | the frames' one `OnEvent` only marks a pass due: one pass 0.2 s later (bucket `emptyPass`) re-predicts every watched container and re-runs the visibility pass of any whose answer changed |
-| `PLAYER_TARGET_CHANGED`, `PLAYER_FOCUS_CHANGED` | `modules/EmptyWatch.lua` (AceEvent, on its own target) — while its target and focus frame is registered | `CM.ApplyViews(unit)` first (AceEvent runs this and `OnUnitSwap` in no set order, so the prediction never reads the old unit's view; a no-op when the view is already right), then the pass run at once, not 0.2 s later, folding in one already due: the engine redraws for the new unit in the same frame, so a follower hung from a parent that just emptied would otherwise sit on the engine's 1x1 rect for the delay |
-| `UNIT_PET`, `UNIT_INVENTORY_CHANGED` | `modules/EmptyWatch.lua` (AceEvent, on its own target) — while its player and pet frame is registered | the same pass marked due, for the `player` unit only |
-| `UNIT_FACTION`, `UNIT_FLAGS` for `target` and `focus` | `modules/ContainerManager.lua:981` — the module's one private frame, `CM.viewFrame` (the same carve-out), through `NS.SafeRegisterUnitEvent`; built once, hidden and reused, opened by `CM.StartListening` and unregistered by hand in `CM.StopListening` | `onViewEvent`: proves the unit a safe key, then `CM.ApplyViews(unit)`: a reaction change without a swap (a duel, mind control, an NPC turning hostile) switches the view; the two setters redraw, so no refresh follows; then `CM.ApplyUnitGate(unit)` re-runs the visibility pass of each container whose Unit type answer moved (filter situations S6). Combat-legal, never held. When a view moved, `EW.OnViewsMoved` re-predicts at once (gated on unlocked, out of combat and auras readable), so the empty prediction follows the engine |
-| `UNIT_FACTION`, `UNIT_FLAGS` for `player` | `modules/ContainerManager.lua` — a second private frame, `CM.viewPlayerFrame`, built, opened and closed with `CM.viewFrame` (`RegisterUnitEvent` takes two units, and a second call replaces the first) | `onPlayerViewEvent`: proves the unit a safe key, then `CM.ApplyViews` for `target` and for `focus`, quietly, and one `EW.OnViewsMoved` if either moved: the player's own side changing (mind control) moves whether a target or focus can be assisted with no event for that unit (SV-05); then `CM.ApplyUnitGate` for `target` and for `focus`, since the same change moves their reaction to you |
-| `PLAYER_REGEN_DISABLED`, `PLAYER_REGEN_ENABLED`, `ADDON_RESTRICTION_STATE_CHANGED` | `modules/TimedSpells.lua` (AceEvent, on its own target) — while a container uses "without a duration" and the addon is not suspended | `syncAuraListen`: `PLAYER_REGEN_DISABLED` closes the readable gate by itself (it fires before combat lockdown begins); the other two re-check it, dropping or restoring `UNIT_AURA`; reopening schedules one scan |
-| AceDB `OnProfileChanged` / `OnProfileCopied` / `OnProfileReset` | `core/Database.lua:295-298` | `NS.OnProfileChanged` / `NS.OnProfileCopied` / `NS.OnProfileReset` → re-prepare the registry, trace the event once in its own words (a switch `[Profile] changed -> X`; a copy or a reset one `[Set]` line, debug-logging-§10), rebuild, re-render |
-| AceDB `OnProfileShutdown` | `core/Database.lua:301` | `NS.OnProfileShutdown` → `NS.HidePresetPicker`, before a switch, while the profile being left is still the active one: the picker's lock goes back into that profile through the seam. No rebuild |
-| AceDB `OnDatabaseShutdown` (`PLAYER_LOGOUT`, a `/reload` too) | `core/Database.lua:303` | `NS.OnDatabaseShutdown` → `NS.HidePresetPicker`, before the defaults are stripped and SavedVariables written: the lock the picker found (held only in the session) is saved, the window unmarked. No rebuild |
+`core/AuraMaster.lua` registers the twelve lifecycle events from one list (`LIFECYCLE_EVENTS`): world
+entry and the end of the loading screen, both combat edges, target, focus and pet swaps, a loaded
+addon, a change of the client's restrictions, weapon item data and a new zone. `modules/TimedSpells.lua`,
+`modules/EmptyWatch.lua` and `modules/ContainerManager.lua` watch a few unit events on private frames
+of their own, the first two only while a container needs them. Every name goes through `NS.SafeRegisterEvent` or
+its unit twin, so one a client does not know costs only itself. A stand-down unregisters all of it.
+Each container's own `UNIT_AURA` belongs to Blizzard's engine, never to addon code.
 
-Each container's own `UNIT_AURA` belongs to its engine, and to each twin engine of a glowing Text
-container, which takes the same `SetUnit` (`modules/Container.lua:463`); none of it is addon code.
-The twelve `core/AuraMaster.lua` registrations are one module-level list, `LIFECYCLE_EVENTS`, which
-`RegisterLifecycleEvents` and `UnregisterLifecycleEvents` both walk, so the stand-down and the
-stand-up remove and restore the same list. With logging on, the world-entry, loading-screen, combat
-and restriction handlers each write one `[Event]` line before acting (`traceEvent`,
-`core/AuraMaster.lua:105`; `docs/debug.md` -> *The event trace*); the unit swaps, `ADDON_LOADED`,
-the two item events and `ZONE_CHANGED_NEW_AREA` (a border crossing, which fires on every zone
-border) do not. The weapon-enchant reset writes one `[Apply]` line when it fires.
-
-The font primer (`modules/FontPrimer.lua`) registers no event of its own. It runs from
-`CM.StartListening` (the login's `CM.Init` and every stand-up, before the first build), from the
-`CONFIG_CHANGED` handler before the apply is requested, and from `CM.Announce` before a profile
-switch or a registry change is built. A priming that drew a new font arms two `C_Timer` handles, the
-1 s hide and the 0.5 s follow-up refresh; `CM.StopListening` cancels both through `FontPrimer.Stop`.
-A priming before the first loading screen ends arms neither. The client fires
-`PLAYER_ENTERING_WORLD` while the loading screen is still up and `LOADING_SCREEN_DISABLED` when it
-ends, so `addon:OnLoadingScreenEnd` calls `FontPrimer.OnLoadingScreenEnd`, which first runs a
-priming pass (a font the client refused under the loading screen is tried again, FP-07) and then arms
-them at 2 s and 1.5 s when anything was primed since the last loading screen. `FontPrimer.OnEnterWorld` only notes
-the time for the report's gap line, and arms them itself only on a client that refused
-`LOADING_SCREEN_DISABLED`.
-
-**Frame-paced work** (performance-§13; the 2026-12-19 perf audit's fixes, `docs/performance.md`).
-Four things that used to land in one frame are spread over frames, and none of them runs in the
-login, world-entry or combat-end frame:
-
-- *Test mode's placeholders.* A visibility or apply pass opens `Preview.BeginPass` and closes
-  `Preview.EndPass`. Inside it `Preview.Show` dresses up to `Preview.SYNC_SLICE` placeholders and
-  `Preview.SYNC_CONTAINERS` containers inline and queues the rest (a queued container counts as
-  previewing for its strips, which measure its placed extent), which a `LibKa0s-Stepper-1.0` stepper dresses `Preview.STEP_SLICE` a frame
-  (a large FULL set split across frames). The stepper pauses in combat; a stand-down cancels it
-  (`Preview.CancelFill`).
-- *The placeholder pools.* `CM.Init` ends with `Preview.QueueWarm`, the Stepper library's
-  `WhenIdle`: about 5 s after the world entry, never in combat, the current style's pools are built
-  in steps and released, so the first `/am test` acquires rather than creates. The library's own
-  idle frame registers `PLAYER_ENTERING_WORLD` once and unregisters it on the first one; that frame
-  is the library's, not one of the rows above.
-- *A preset write.* `Presets` writes through `CM.Batch`, which holds every `CM.Announce` made inside
-  it and makes one at the end: one sync, one font priming, one `CONTAINERS_CHANGED`. The picker
-  shows LibKa0s-Widgets' loading line while `CM.Busy` or `Preview.Filling` holds, and folds a pick
-  less than 0.35 s after the last pick into one trailing preview of the latest (the first pick of a
-  burst previews at once).
-- *The apply pass.* `CM.FlushPending` applies `CM.APPLY_SLICE` containers a frame, in registry
-  order, once a pass starts owing more than `CM.APPLY_WHOLE`; the rest stay pending for the queue's
-  own next frame, under the same holds (combat, secrecy, the stand-down). The startup build stays
-  whole.
-
-**Every registration goes through one helper** (events-frames-taint-§1): `NS.SafeRegisterEvent`, which
-is `LibKa0s-Core-1.0`'s `SafeRegisterEvent`, published by `core/CoreSetup.lua`. That covers every row
-above and the stand-down's pending `PLAYER_REGEN_ENABLED`, except the unit frames' `UNIT_AURA` (TimedSpells' one, EmptyWatch's two) and ContainerManager's two `UNIT_FACTION` / `UNIT_FLAGS` frames, which
-go through its unit-event twin, `NS.SafeRegisterUnitEvent`. A name the client does not know costs only
-itself: the rest of the block still registers, and the name is appended once to `NS.RejectedEvents`.
-Where a player sees it: the `[Init]` line that `/am debug` writes adds `rejected events: A, B` when
-the list is not empty (`core/DebugLogSetup.lua`), and a name refused while logging is on is traced as
-`[Init] event <NAME> rejected by this client` when it happens. What a refused name costs is written
-up in `docs/midnight-quirks.md` ("An unknown event name raises").
-
-**Every row in this table is gone while the addon is stood down** — unregistered, not gated. The one
-exception is `PLAYER_REGEN_ENABLED`, which a stand-down that combat refused re-registers on its own
-handler until the combat-restricted half finishes; see below.
+Every registration with its handler and effect, the font primer's timers and the work spread over
+frames: `docs/data-flow.md` → *Event subscriptions*.
 
 ## The disabled state
 
@@ -360,7 +286,7 @@ the files added before 2026-12-08 that break it keep their names, as renaming th
 | `module-map.md` | Every non-vendored file, its one-line responsibility, and the TOC load order and why; the presets; the per-client feature table (clients-§4); the vendored libraries and what each is used for |
 | `schema.md` | The profile and global SavedVariables shape, the container template, every default, the migration path; the settings schema's rules, both structural registries and the named non-setting state |
 | `settings-panel.md` | The `Page \| Tabs \| Covers` table, the page → tab → row tree, per-option behavior and schema keys; the launcher |
-| `data-flow.md` | Settings → filter plan → aura groups → the engine renders; the filter priority; lifecycle, deferral and the disabled state |
+| `data-flow.md` | Settings → filter plan → aura groups → the engine renders; the filter priority; lifecycle, every event subscription, deferral and the disabled state |
 | `common-tasks.md` | Recipes for the changes made most often here, naming real files; the locale-routing rule and its one exemption |
 
 ### Conditional (documentation-§3, Tier 2)
