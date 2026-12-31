@@ -273,6 +273,46 @@ test("disabled: TimedSpells' private unit frame is in the census while enabled a
     assertEqual(dumpRegs(regs(mocks)), "{message:Ka0s_AuraMaster_ContainersChangedx1}")
 end)
 
+--- How many subscriptions each of the preset picker's two messages has.
+local function pickerRegs(NS, mocks)
+    local R = regs(mocks)
+    return ("%d config, %d visibility"):format(R["message:" .. NS.MSG.CONFIG_CHANGED] or 0,
+        R["message:" .. NS.MSG.VISIBILITY_CHANGED] or 0)
+end
+
+test("disabled: the preset picker, once opened, leaves nothing registered (AM-52, AM-55)", function()
+    local NS, mocks, R_on = baseline()
+    capture(mocks)
+    local never = pickerRegs(NS, mocks)
+    NS.ShowPresetPicker()
+    assertTrue(pickerRegs(NS, mocks) ~= never, "an open picker that subscribes to nothing proves nothing here")
+    disable(NS)
+    -- red under: the picker subscribing once, in build(), on a target nothing keeps
+    assertEqual(dumpRegs(regs(mocks)), "{message:Ka0s_AuraMaster_ContainersChangedx1}")
+    enable(NS)
+    mocks.__fireTimers()
+    assertTrue(sameRegs(regs(mocks), R_on),
+        "the set came back as " .. dumpRegs(regs(mocks)) .. ", not " .. dumpRegs(R_on))
+end)
+
+test("disabled: a preset picker still fading out leaves nothing registered (AM-52)", function()
+    local NS, mocks = baseline()
+    capture(mocks)
+    local W = mocks.LibStub("LibKa0s-Widgets-1.0")
+    NS.ShowPresetPicker()
+    W.FadeMode("live")
+    -- What the settings mark does first: the window hidden by itself, its close still to come.
+    NS.FadeHide(NS.PresetPicker.frame)
+    local fading = NS.PresetPicker.frame:IsShown() and not NS.FadeShown(NS.PresetPicker.frame)
+    disable(NS)
+    -- The picker's own two: the library's fade driver watches for combat while a fade runs.
+    local left = pickerRegs(NS, mocks)
+    W.FadeMode(nil)
+    assertTrue(fading, "the window was not mid-fade, so the case proves nothing")
+    -- red under: HidePresetPicker returning for a window already on its way out before it unregisters
+    assertEqual(left, "0 config, 0 visibility")
+end)
+
 test("disabled: what MUST survive does — the dispatcher, the panel, AceDB and the launcher", function()
     local NS, mocks = baseline()
     local lines = capture(mocks)

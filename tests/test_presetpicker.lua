@@ -939,6 +939,22 @@ test("picker: the test button flips test mode, and turning it off ends a preview
     assertTrue(f:IsShown(), "and stays up")
 end)
 
+test("picker: its two buttons follow a switch made elsewhere, on every showing (AM-52)", function()
+    local NS = fresh()
+    NS.ShowPresetPicker()
+    local f = NS.PresetPicker.frame
+    f.notNow:__fire("OnClick")
+    NS.ShowPresetPicker()
+    recordLabels(NS, f)
+    -- red under: the subscriptions dropped by the first close and not taken again by the next show
+    NS.Preview.SetTestMode(true)
+    assertEqual(label(f.testToggle), NS.L["Test mode: on"])
+    NS.SetByPath("locked", true)
+    assertEqual(label(f.lockToggle), NS.L["Containers: locked"])
+    NS.SetByPath("locked", false)
+    assertEqual(label(f.lockToggle), NS.L["Containers: unlocked"])
+end)
+
 test("picker: apply leaves containers locked and test mode off", function()
     local NS = fresh({ simple = true })
     NS.SetByPath("locked", false)

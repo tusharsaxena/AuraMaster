@@ -1808,11 +1808,13 @@ Total.
 - layers: the drag-time snap highlight is in the popup tier, under tooltips (AUR-Z05)
 - layers: the Strata row's tooltip is the library's O.StrataTooltip over the row's own values (AUR-Z07)
 
-### test_disabled.lua (21)
+### test_disabled.lua (23)
 
 - disabled: enabled, the addon registers a non-empty set
 - disabled: every registration the addon owns is UNREGISTERED, not gated
 - disabled: TimedSpells' private unit frame is in the census while enabled and gone when disabled
+- disabled: the preset picker, once opened, leaves nothing registered (AM-52, AM-55)
+- disabled: a preset picker still fading out leaves nothing registered (AM-52)
 - disabled: what MUST survive does — the dispatcher, the panel, AceDB and the launcher
 - disabled: nothing is left armed, and nothing arms itself afterwards
 - disabled: a queued apply and a queued scan are canceled, not left armed
@@ -2911,7 +2913,7 @@ Total.
 - seed: the v19 step is idempotent and keeps a stored false on an unseeded profile
 - seed: the account latch needs no migration step
 
-### test_presetpicker.lua (53)
+### test_presetpicker.lua (54)
 
 - picker: due on new profile only
 - picker: the latch is a settings row, written through the seam
@@ -2954,6 +2956,7 @@ Total.
 - picker: opening unlocks and remembers the lock
 - picker: the lock button flips the lock
 - picker: the test button flips test mode, and turning it off ends a preview
+- picker: its two buttons follow a switch made elsewhere, on every showing (AM-52)
 - picker: apply leaves containers locked and test mode off
 - picker: not now, close and escape put the lock back and test mode off
 - picker: /am preset opens unlocked too
@@ -3343,7 +3346,7 @@ Total.
 | test_blizzardframes.lua | 8 |
 | test_framepicker.lua | 16 |
 | test_layers.lua | 8 |
-| test_disabled.lua | 21 |
+| test_disabled.lua | 23 |
 | test_slash.lua | 34 |
 | test_slash_verbs.lua | 64 |
 | test_diagnostics.lua | 50 |
@@ -3398,7 +3401,7 @@ Total.
 | test_presets_batch.lua | 4 |
 | test_presets_preview.lua | 20 |
 | test_presets_seed.lua | 8 |
-| test_presetpicker.lua | 53 |
+| test_presetpicker.lua | 54 |
 | test_fade.lua | 17 |
 | test_presetpicker_titlebar.lua | 12 |
 | test_presetpicker_selected.lua | 3 |
@@ -3424,4 +3427,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2774** |
+| **Total** | **2777** |
