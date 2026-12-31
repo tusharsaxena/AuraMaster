@@ -668,10 +668,29 @@ end)
 Sl.__cli = cli
 
 --- The one refusal line, built by the library from `brandName` and `slash`. Published because the
---- panel's refused Test mode tick (settings/General.lua) prints THIS line rather than a second
---- spelling of it (slash-commands-§7).
+--- panel's refused controls (Sl.RefuseWhileDown below) print THIS line rather than a second spelling
+--- of it (slash-commands-§7).
 function Sl.DisabledLine()
     return cli.DisabledLine and cli:DisabledLine() or ""
+end
+
+--- The refusal a settings control that STARTS a feature runs first: the Test mode row
+--- (settings/General.lua), the Presets tab (settings/GeneralPresets.lua) and Layout's Pick a frame...
+--- While the addon is stood down it writes one debug line under `tag` naming `what`, prints one chat
+--- line, asks for a panel redraw so the control reads its old value again, and answers true; the
+--- caller then does nothing. WHICH line is the hold's (slash-commands-§7, *Which refusal, by hold*):
+--- the disabled line while the player's switch is off, the library's perf line under a capture's
+--- hold alone, where `/am enable` would be false advice. Without LibKa0s there is no perf hold.
+--- @return boolean refused
+function Sl.RefuseWhileDown(tag, what)
+    if not NS.IsStoodDown() then return false end
+    local disabled = NS.IsDisabled()
+    if NS.Debug then
+        NS.Debug(tag, "%s refused (%s)", what, disabled and "addon disabled" or "performance capture")
+    end
+    print(disabled and Sl.DisabledLine() or cli:PerfHeldLine())
+    if NS.RequestPanelRefresh then NS.RequestPanelRefresh() end
+    return true
 end
 
 --- The command list the landing page renders — the same rows `/am help` prints, without the chat

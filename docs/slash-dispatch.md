@@ -6,7 +6,7 @@ eight-or-more trigger (documentation-§3).
 ## Registration and dispatch
 
 - **Registration** is AceConsole's `RegisterChatCommand`, twice, in `Slash.Register`
-  (`settings/Slash.lua:698`), called from `OnInitialize`. There is no `SLASH_*` global. It is
+  (`settings/Slash.lua:717`), called from `OnInitialize`. There is no `SLASH_*` global. It is
   **never torn down**, which is what makes `enable` and `disable` a pair rather than a one-way
   door: every verb still answers while the addon is disabled (slash-commands-§2). The chat command,
   the dispatcher and `NS.COMMANDS` are **setup, not features**, so the stand-down does not reach
@@ -166,8 +166,13 @@ when something is misbehaving. `profile` is the fourth: the library does not res
 names it, and a switch to a profile where the addon is on is how a disabled player brings it back
 (`NS.OnProfileChanged` re-reads the latch).
 
-The Master controls **Test mode** checkbox refuses a start the same way, on the same line, and the
-launcher menu's *Test mode* entry is grayed; turning test mode off stays allowed.
+The settings controls that start a feature refuse the same way, on the same line, through one helper
+(`NS.Slash.RefuseWhileDown`, `settings/Slash.lua`): the Master controls **Test mode** checkbox, the
+General page's **Presets** tab (a pick of a preset or a style, and Apply preset…) and Layout's **Pick
+a frame…**. Turning test mode off and Stop preview stay allowed, and the launcher menu's *Test mode*
+entry is grayed. While a performance capture's `perf` hold alone has the addon down, those controls
+answer `Not available during a performance capture.` instead, because `/am enable` would change
+nothing then (*Which refusal, by hold*).
 
 **The gate is the library's**, closed by the descriptor's `isEnabled` (`NS.EnabledStored`, the one enabled predicate `core/LifecycleSetup.lua` publishes) at the bottom of
 `settings/Slash.lua`, with `liveVerbs` naming the live set as data. There is no wrapper around the

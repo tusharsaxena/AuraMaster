@@ -620,6 +620,93 @@ test("disabled: the panel's Test mode row refuses to start while disabled and pr
     assertFalse(said(plain(lines), REFUSAL), "turning it off printed the refusal: " .. dump(plain(lines)))
 end)
 
+-- The perf hold's own refusal (slash-commands-§7, *Which refusal, by hold*), spelled out as REFUSAL is.
+local PERF_REFUSAL = "Not available during a performance capture."
+
+--- Draw the General page's Presets tab, enabled, and answer its helpers and widgets.
+local function presetsTab(NS, mocks)
+    local P = dofile("tests/page_helpers.lua")(NS, mocks)
+    P.show("General")
+    return P, P.tab("general", "Presets")
+end
+
+--- The stored containers, ids and names in order, as one line.
+local function containerNames(NS)
+    local out = {}
+    for i, c in ipairs(NS.Database.GetContainers()) do out[i] = c.id .. "=" .. tostring(c.name) end
+    return table.concat(out, ",")
+end
+
+test("disabled: the Presets tab's picks and Apply refuse on one line and preview nothing (AM-53)", function()
+    local NS, mocks = baseline()
+    local P, ws = presetsTab(NS, mocks)
+    local lines = capture(mocks)
+    local shown = 0
+    mocks.StaticPopup_Show = function() shown = shown + 1; return {} end
+    local before = containerNames(NS)
+    local acts = {
+        Preset = function() P.find(ws, "Dropdown", NS.L["Preset"]):__fire("OnValueChanged", "advanced") end,
+        Style = function() P.find(ws, "Dropdown", NS.L["Style"]):__fire("OnValueChanged", "icons") end,
+        Apply = function() P.find(ws, "Button", NS.L["Apply preset…"]):__fire("OnClick") end,
+    }
+    local function refusedWith(line, hold)
+        for _, name in ipairs({ "Preset", "Style", "Apply" }) do
+            clear(lines)
+            acts[name]()
+            -- red under: pickPreset, pickLook or apply without the shared refusal
+            local p = plain(lines)
+            assertEqual(#p, 1, hold .. ", " .. name .. " answered " .. dump(p))
+            assertEqual(p[1], line)
+            assertFalse(NS.Presets.IsPreviewing(), hold .. ", " .. name .. " started a preview")
+            assertFalse(NS.State.testMode, hold .. ", " .. name .. " turned test mode on")
+            assertEqual(containerNames(NS), before, hold .. ", " .. name .. " wrote the containers")
+        end
+        assertEqual(shown, 0, hold .. ": Apply opened its confirm")
+    end
+
+    disable(NS)
+    refusedWith(REFUSAL, "disabled")
+    -- The refused pick is not kept: the redrawn tab still offers the selection it had.
+    -- red under: the selection written before the refusal
+    mocks.__fireTimers()
+    local again = P.show("General")
+    assertEqual(P.find(again, "Dropdown", NS.L["Preset"]).value, "simple")
+    assertEqual(P.find(again, "Dropdown", NS.L["Style"]).value, "bars")
+    ws = again
+
+    -- Under a capture's hold alone the switch is on, so `/am enable` would be false advice.
+    -- red under: the refusal reading the disabled hold only, or printing its line for either hold
+    enable(NS)
+    mocks.__fireTimers()
+    ws = P.show("General")
+    NS.lifecycle:Hold(NS.HOLD_PERF)
+    refusedWith(PERF_REFUSAL, "perf")
+end)
+
+test("disabled: Layout's Pick a frame... refuses on one line and starts no overlay (AM-53)", function()
+    local NS, mocks = baseline()
+    local P = dofile("tests/page_helpers.lua")(NS, mocks)
+    NS.SetByPath("container.attach.mode", "frame", 1)
+    mocks.__fireTimers()
+    P.show("Layout")
+    local btn = P.find(P.tab("layout", NS.L["Position and growth"]), "Button", NS.L["Pick a frame..."])
+    assertTrue(btn ~= nil, "the button is drawn")
+    local lines = capture(mocks)
+    local closed = mocks.__settingsClosed
+
+    for _, case in ipairs({ { "disabled", REFUSAL }, { "perf", PERF_REFUSAL } }) do
+        if case[1] == "disabled" then disable(NS) else enable(NS); NS.lifecycle:Hold(NS.HOLD_PERF) end
+        clear(lines)
+        btn:__fire("OnClick")
+        -- red under: pickFrame reaching FramePicker.PickFor while the addon is stood down
+        assertFalse(NS.FramePicker.IsActive(), case[1] .. ": the overlay is up")
+        assertEqual(mocks.__settingsClosed, closed, case[1] .. ": the settings closed")
+        local p = plain(lines)
+        assertEqual(#p, 1, case[1] .. ": the click answered " .. dump(p))
+        assertEqual(p[1], case[2])
+    end
+end)
+
 -- ---------------------------------------------------------------------------
 -- 9. Re-enabling, from CURRENT state
 -- ---------------------------------------------------------------------------

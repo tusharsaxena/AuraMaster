@@ -188,7 +188,8 @@ Every `container.` path is relative to the selected container (`docs/schema.md`)
 unlocking, and each container's engine is disabled while it is on. It is bound to
 `NS.State.testMode` through `Preview.SetTestMode`, the one writer `/am test` and the launcher menu's
 *Test mode* entry also use: off after a reload, ended when combat starts (`PLAYER_REGEN_DISABLED`), and a
-start in combat is refused with one gray line, the checkbox reading false again. Its default is
+start in combat is refused with one gray line, the checkbox reading false again. A start while the
+addon is stood down is refused too (`docs/slash-dispatch.md` → *While the addon is disabled*). Its default is
 false, declared by the composer itself since OptionsComposeMaster minor 2 (LibKa0s v1.130.0), so
 *Reset all settings* ends it too.
 
@@ -508,7 +509,9 @@ the library draws itself through the page's chrome) and the panel's `OnHide` all
 `modules/Presets.lua`'s own profile-event path. The tab ends only a preview it started
 (`NS.Presets.Previewed`'s token), so a preview the first-run picker has up is the picker's. In combat
 a pick is refused on a gray combat line and Apply preset… by the library's refusal (above); combat's
-start has already ended the preview by then (`docs/module-map.md` → *Presets*).
+start has already ended the preview by then (`docs/module-map.md` → *Presets*). While the addon is
+disabled, or a performance capture holds it, a pick and Apply preset… are refused on one chat line
+(`NS.Slash.RefuseWhileDown`): nothing is previewed and the dropdown goes back to the selection it had.
 
 ### Containers (5 rows, `settings/Containers.lua`)
 

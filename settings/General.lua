@@ -150,20 +150,15 @@ for _, row in ipairs(masterRows) do
         -- Bound to the one switch, which refuses a start in combat, sends the visibility pass
         -- itself and re-syncs this checkbox (a refused start reads false again).
         --
-        -- AND A START IS REFUSED WHILE THE ADDON IS DISABLED (slash-commands-§7, launcher-§2), the
-        -- same refusal `/am test` and the launcher menu's Test mode entry answer: the dispatcher's one line,
-        -- then a panel refresh so the checkbox reads off again. Turning it OFF stays allowed, since
-        -- stopping a preview is not a feature.
+        -- AND A START IS REFUSED WHILE THE ADDON IS STOOD DOWN (slash-commands-§7, launcher-§2), the
+        -- refusal every panel control that starts a feature shares (NS.Slash.RefuseWhileDown): the
+        -- dispatcher's one line, then a panel refresh so the checkbox reads off again. Turning it OFF
+        -- stays allowed, since stopping a preview is not a feature.
         row.get = function() return NS.State.testMode end
         row.set = function(v)
-            if v and NS.IsDisabled() then
-                -- The guard named in the log (debug-logging-§8): the seam's [Set] line that follows
-                -- records the request, and this line says it was refused.
-                if NS.Debug then NS.Debug("Preview", "test mode refused (addon disabled)") end
-                if NS.Slash and NS.Slash.DisabledLine then NS.Print(NS.Slash.DisabledLine()) end
-                if NS.RefreshOptionsPanel then NS.RefreshOptionsPanel() end
-                return
-            end
+            -- The refusal names its guard in the log (debug-logging-§8): the seam's [Set] line that
+            -- follows records the request, and that line says it was refused.
+            if v and NS.Slash.RefuseWhileDown("Preview", "test mode") then return end
             NS.Preview.SetTestMode(v)
         end
         row.onChange = function() end

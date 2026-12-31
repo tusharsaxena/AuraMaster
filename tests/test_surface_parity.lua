@@ -106,8 +106,8 @@ test("parity: the Slash stub carries every dispatcher member the addon calls", f
         -- Live-only, with no call site here: `grep -n "cli[:.]" settings/Slash.lua` names what is
         -- called, and a stub member with no caller is a copy waiting to go stale.
         "HelpHeader", "HelpRows", "BuildListLines", "CliVersion", "CliResetAll", "Text",
-        -- LibKa0s v1.129.0 (Slash minor 24): the perf-hold refusal line. This descriptor passes no
-        -- isPerfHeld, so nothing here reads it.
+        -- LibKa0s v1.129.0 (Slash minor 24): the perf-hold refusal line. Sl.RefuseWhileDown reads it
+        -- under the perf hold alone, and a build without LibKa0s has no perf hold.
         "PerfHeldLine",
     })
 end)

@@ -18,7 +18,7 @@ check's number is not reused. Checks with no recorded pass, and checks new or co
 | SLASH-1 to SLASH-11 | Slash commands | `/am` and `/auramaster`, help, unknown verbs, the container verbs, the schema CLI and `/am redraw` |
 | PANEL-1 to PANEL-30 | Settings panel and launcher | The tree, landing page, General page, the Containers band and rail, the Blizzard-frame switches, the minimap button and broker, the text rows' save boxes |
 | PROFILE-1 to PROFILE-13 | Profiles | The Profiles page, the `/am profile` verb, and what a profile holds |
-| STATE-1 to STATE-5 | Master switch | Enable and disable, visibility, the inert disabled addon |
+| STATE-1 to STATE-6 | Master switch | Enable and disable, visibility, the inert disabled addon |
 | COMBAT-1 to COMBAT-8 | Combat and restrictions | Deferred changes, the settings lock, resets in combat, Mythic+ keys, the settings confirmations refused in combat |
 | DIAG-1 to DIAG-23 | Debug, diagnostics, perf | The debug console, its minimize mark, bulk `[Set]` lines, `/am diagnostics`, `/am perf`, the event trace, resizing the console, its copy window and the perf panel, the console's Diagnostics link, diagnostics turning logging on, the library's own lines (a slash refusal, a stand-down edge, the launcher's at-enable line) |
 | CONT-1 to CONT-39 | Containers | Create, duplicate, delete, rename, copy; handles, strips, the close mark and the settings mark, their order and tints, the strip's right-click; test mode (no TEST marker on a locked container, the strip's TEST tag, the docked test-mode strip); unit swaps; empty placeholders; the library's unlock anchor (PS-AM: where the strip sits on every move, the test strip docked on it, the flip off the screen's top, secret geometry); a full container in test mode (`/am test full`) |
@@ -504,6 +504,15 @@ unticked. Result: pass (owner-marked 2026-10-10)
 same `enabled = false` line, no gray refusal and no "will apply when combat ends" notice; the
 containers' engines go quiet at once and the anchors finish hiding when combat ends. `/am enable` in
 combat → the containers return at once. No taint warning either side. Result: pass (owner-marked 2026-10-10)
+
+**STATE-6. The settings that start something, while disabled (AM-53). Client: Retail, then WoW
+Forever.** `/am disable`, `/am`. General → **Presets**: pick another **Preset**, then another
+**Style**, then click **Apply preset…** → each answers `Ka0s Aura Master is disabled — enable it with
+/am enable` on one line, the dropdown goes back to what it showed, no confirm opens, and the tab never
+says "Previewing". Containers → Layout → Position and growth, Attach to *Named frame*, **Pick a
+frame…** → the same one line, the settings stay open and no outline follows the cursor. `/am enable` →
+your own containers are back, and both controls work again. Fail: a preview or an outline while
+disabled, a second line, or a preset's containers after enabling. Result:
 
 ## Combat and restrictions
 
@@ -4398,6 +4407,9 @@ Open from the save boxes (SB-AM of Ka0sAddonsCommonTasks `docs/2026-12-31-SAVE_B
 two category name boxes. Their `Result:` lines are empty until the owner runs them. FILT-31 and
 FILT-37 are amended for the new boxes, and their recorded results are for the boxes before: FILT-69 and
 FILT-70 check what changed.
+
+Open from the standards audit of 2026-12-31 (`docs/audits/2026-12-31/`): STATE-6, the settings controls
+that refuse while the addon is disabled (AM-53). Its `Result:` line is empty until the owner runs it.
 
 ## Help glyph (2026-11-27)
 

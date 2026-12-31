@@ -1808,7 +1808,7 @@ Total.
 - layers: the drag-time snap highlight is in the popup tier, under tooltips (AUR-Z05)
 - layers: the Strata row's tooltip is the library's O.StrataTooltip over the row's own values (AUR-Z07)
 
-### test_disabled.lua (19)
+### test_disabled.lua (21)
 
 - disabled: enabled, the addon registers a non-empty set
 - disabled: every registration the addon owns is UNREGISTERED, not gated
@@ -1823,6 +1823,8 @@ Total.
 - disabled: this addon's own feature verbs refuse on one line and reach no write seam
 - disabled: the launcher's left-click opens the panel and its menu grays every feature toggle
 - disabled: the panel's Test mode row refuses to start while disabled and prints one refusal line
+- disabled: the Presets tab's picks and Apply refuse on one line and preview nothing (AM-53)
+- disabled: Layout's Pick a frame... refuses on one line and starts no overlay (AM-53)
 - disabled: re-enabling restores the registration set, from the settings as they are NOW
 - disabled: releasing one hold does not stand up an addon the other still holds down
 - disabled: a profile switch to an enabled profile stands the addon back up
@@ -3341,7 +3343,7 @@ Total.
 | test_blizzardframes.lua | 8 |
 | test_framepicker.lua | 16 |
 | test_layers.lua | 8 |
-| test_disabled.lua | 19 |
+| test_disabled.lua | 21 |
 | test_slash.lua | 34 |
 | test_slash_verbs.lua | 64 |
 | test_diagnostics.lua | 50 |
@@ -3422,4 +3424,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2772** |
+| **Total** | **2774** |

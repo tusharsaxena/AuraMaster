@@ -609,6 +609,7 @@ NS.RegisterSchemaRows({
 -- ---------------------------------------------------------------------------
 
 local function pickFrame()
+    if NS.Slash.RefuseWhileDown("Anchor", "frame pick") then return end
     local function reopen() NS.OpenOptionsPage(PAGE) end
     if NS.FramePicker.PickFor(reopen, reopen) then
         -- Get the settings window out of the way so the frames behind it can be clicked.
