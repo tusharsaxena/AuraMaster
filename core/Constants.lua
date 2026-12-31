@@ -20,7 +20,6 @@ C.WHITE_TEXTURE    = "Interface\\Buttons\\WHITE8X8"
 -- publishes NS.MediaFont). The last rung is a literal client font, never nil: SetFont accepts a path
 -- to a missing file and then simply draws nothing.
 C.FONT_MONO = NS.MediaFont and NS.MediaFont("JetBrains Mono") or C.FALLBACK_FONT
-C.FONT_MONO_NAME = "JetBrains Mono"
 
 -- The landing page logo (options-ui-§5): a .tga, because the client cannot load .png or .jpg.
 C.LOGO_PATH = "Interface\\AddOns\\" .. addonName .. "\\media\\logos\\auramaster.logo.tga"

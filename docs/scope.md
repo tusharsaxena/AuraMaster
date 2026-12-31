@@ -8,7 +8,7 @@ client. The player-facing contract is the README; the engineering boundary is th
 
 - **Player-built aura containers.** Any number per profile, each with its own name, enable switch,
   filters, placement and look (`defaults/Profile.lua:194`, `NS.CONTAINER_TEMPLATE`).
-- **Four units:** `player`, `target`, `focus`, `pet` (`core/Constants.lua:39`).
+- **Four units:** `player`, `target`, `focus`, `pet` (`core/Constants.lua:38`).
 - **Two aura types:** buffs (`HELPFUL`) and debuffs (`HARMFUL`). The player's temporary weapon
   enchants are a buff category, not an aura type (schema v5, feedback #6): a player-buff container
   appends them after its buffs (drawn through the engine's `AddItemEnchantment`) unless its

@@ -6,7 +6,7 @@ in the topic docs registered under [Documentation map](#documentation-map) (docu
 ## Overview
 
 Ka0s Aura Master draws player-built aura **containers**. A container is one unit (`player`,
-`target`, `focus`, `pet` — `core/Constants.lua:39`), one aura type (`HELPFUL` or `HARMFUL` — `:45`;
+`target`, `focus`, `pet` — `core/Constants.lua:38`), one aura type (`HELPFUL` or `HARMFUL` — `:45`;
 the player's temporary weapon enchants are the buff category `weaponEnchants`, schema v5) and one style (`bars`, `icons` or
 `text` — `:49`), plus its filters, placement and look. A profile holds any number of them; a fresh
 profile is seeded with the Simple preset's three (`NS.PresetData`, `defaults/Presets.lua`; schema v19).

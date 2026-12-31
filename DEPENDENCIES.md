@@ -161,9 +161,9 @@ python3 -c 'import PIL; print(PIL.__version__)'    # prints a version
 ```
 
 - **The logo is committed in every form, and TWO of them are loaded.** `auramaster.logo.tga` is
-  the settings panel's landing-page art (`C.LOGO_PATH`, `core/Constants.lua:26`) and
+  the settings panel's landing-page art (`C.LOGO_PATH`, `core/Constants.lua:25`) and
   `auramaster.logo.128.tga` is the icon the AddOns list, the minimap button and a broker display
-  all draw (`C.LOGO_ICON_PATH`, `core/Constants.lua:32`, `AuraMaster.toc:6`). The `.png` and
+  all draw (`C.LOGO_ICON_PATH`, `core/Constants.lua:31`, `AuraMaster.toc:6`). The `.png` and
   `.jpg` beside them are the 2000×2000 source art and the project-page image, and `.pkgmeta`
   keeps both out of the package.
 - **Pillow regenerates the 128 icon, and is NOT required to build, run or test the addon.** The

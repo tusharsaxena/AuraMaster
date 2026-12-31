@@ -815,7 +815,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended: Remove it.",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DOCS:generated:docs/test-cases.md",
