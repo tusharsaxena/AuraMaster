@@ -927,7 +927,7 @@
       "blocks_release": false,
       "answer": "yes, set the new trigger",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     }
   ],
   "version": null,
