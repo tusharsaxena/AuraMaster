@@ -292,7 +292,8 @@ step, in the same change:
 
 Put the wrapper in `core/Compat.lua` as `function Compat.Name(…)`, degrading to a plain answer when
 the client lacks the API, and call `NS.Compat.Name` from the feature module — never the global. Add a
-row to `docs/compat-layer.md` and update the shim count in `docs/ARCHITECTURE.md`'s Documentation map.
+row to `docs/compat-layer.md` and update the shim count there, in `docs/ARCHITECTURE.md`'s
+Documentation map and in `docs/module-map.md`'s `core/Compat.lua` row.
 
 ## Add a perf bucket
 

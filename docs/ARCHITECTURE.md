@@ -52,7 +52,7 @@ Five source folders in the TOC's load order — `locales/` → `core/` → `defa
 `settings/` (layout-§1) — 72 authored Lua files under them as measured on 2026-12-31: one locale, 19 core, 8 defaults, 25
 modules and 19 settings. The load-bearing positions are annotated at their TOC lines:
 `core/MediaSetup.lua` before `core/Constants.lua` (the monospace face), `core/Compat.lua` before
-`defaults/` (Categories and CastToAura_Forever ask `ClientKey` and `ForClient` at file load), `core/CoreSetup.lua` before
+`core/Constants.lua` and `defaults/` (Constants, Categories and CastToAura_Forever ask `ClientKey` or `ForClient` at file load), `core/CoreSetup.lua` before
 anything that prints, `core/SkinSetup.lua` after it and before every frame builder (the skin owner registers at file load, skinning-§1), `core/PerfSetup.lua` before every module that takes `NS.Perf` as an upvalue,
 `defaults/Categories_Forever.lua` and `defaults/Categories_Retail.lua` before `defaults/Categories.lua` (the two clients' seeds),
 `defaults/CastToAura.lua` before `defaults/CastToAura_Forever.lua` (its selector replaces `NS.CastToAura`),

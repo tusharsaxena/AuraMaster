@@ -1037,5 +1037,5 @@ The stamp follows savedvariables-§1 as ruled at WowAddonStandards v2.65.0:
   container already stored before this backfill runs, so only containers made later take the template's
   Show (the backfill fills a missing key and leaves the seeded one alone).
 - **A rename, removal or type change needs a step** in the same change that makes it: append the
-  next rung (`to = 7`, the ladder ending at 6), transform the stored value, and remember that containers live in every
+  next rung (`to` one above the last step's), transform the stored value, and remember that containers live in every
   profile, not only the active one (`docs/common-tasks.md` has the recipe).

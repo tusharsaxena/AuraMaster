@@ -576,14 +576,14 @@ chose one control over two. A stored `onlyShown = true` is migrated to `categori
 the key cleared; only a container of some other, unrecognized shape has no category to migrate onto,
 and loses the narrowing — named and printed to the player directly (`NS.Print`), not left to the
 debug console. Then one generated row per category at
-`container.filter.categories.<key>` — the 36 `defaults/Categories.lua` ships, and one more for every
+`container.filter.categories.<key>` — the 40 `defaults/Categories.lua` ships, and one more for every
 category the player has made (issue #10), built by the same `NS.CategoryRow` and registered in front
 of the aura type's Weapon enchants or Uncategorized row so schema order still tracks declaration
 order — stored `"show"` / `"hide"` (schema v3) and labeled **Show** /
 **Hide** (`/am get` and `/am list` print the label, then the stored value in gray). Show is a
 positive claim: an aura in at least one Show category is drawn even if another of its categories says
 Hide; only an aura whose every category says Hide is removed by them (rank 3 of the priority order).
-Buff containers see the 17 shipped buff rows, debuff containers the 19 shipped debuff ones, each plus
+Buff containers see the 19 shipped buff rows, debuff containers the 21 shipped debuff ones, each plus
 the player's own categories of that aura type — each list's last row is still its
 own `Uncategorized`, asymmetric between the two, and since issue #11 (2026-09-20) that asymmetry is
 about the UNIT rather than the aura type: the rescuing group's only constraint is an
