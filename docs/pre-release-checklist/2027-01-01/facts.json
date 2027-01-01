@@ -1,7 +1,7 @@
 {
   "repo": "/mnt/d/Profile/Users/Tushar/Documents/GIT/AuraMaster",
   "addon": "AuraMaster",
-  "head": "e9813281787e19bd3970519207730fc9e8dab3c7",
+  "head": "d2c9a8de1b8da44d4aab931d17514df0f3d29f99",
   "roster": {
     "roster": "/mnt/d/Profile/Users/Tushar/Documents/GIT/WowAddonStandards/standards/ADDONS.md",
     "clients": "retail+forever",
@@ -24,7 +24,7 @@
     "date": "2026-12-26",
     "ancestor_of_head": true
   },
-  "commits_since_tag": 63,
+  "commits_since_tag": 64,
   "smoke": {
     "file": "docs/smoke-tests.md",
     "checks": 545,
@@ -529,6 +529,12 @@
       }
     ],
     "commits": [
+      {
+        "sha": "d2c9a8de1b",
+        "subject": "Record release checklist 2027-01-01",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
       {
         "sha": "e981328178",
         "subject": "Smoke tests: the open release checks passed, the owner's word 2027-01-01",

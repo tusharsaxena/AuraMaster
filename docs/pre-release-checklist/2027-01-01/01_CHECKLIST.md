@@ -1,13 +1,13 @@
 # AuraMaster: release checklist, 2027-01-01 (check, standard v2.154.0)
 
-Last release: 2.2.0-release (2026-12-26), 63 commits since. HEAD e981328 on feat/2026-12-30-pre-release.
+Last release: 2.2.0-release (2026-12-26), 64 commits since. HEAD d2c9a8d on feat/2026-12-30-pre-release.
 
 | Id | Check | State | Evidence |
 |---|---|---|---|
 | releasing-§2.B1 | Clean, current branch | pass | `branch.dirty` empty; after `git fetch` (exit 0), `git rev-list --count HEAD..origin/master` printed 0. The branch has no upstream |
 | releasing-§2.B2 | Vendored LibKa0s is the newest tag | pass | CLAUDE.md:36 v1.152.0; newest tag at the remote v1.152.0. The gate (B4) covers byte identity |
 | releasing-§2.B3 | Standard reference current | pass | All three places present; both quirks stamps 2.154.0, the current version |
-| releasing-§2.B4 | Four-suite battery | not evaluated | Battery: docs/automated-tests/20270101-035054, release 2.3.0, sha bf0df85, all four suites passed, and `holds --step tests --version 2.3.0` prints holds. Commit gate: not run at e981328, because this run was told to run no suite. Its last recorded run was at 6ee950a, all green; only files under docs/ changed since (below) |
+| releasing-§2.B4 | Four-suite battery | pass | Commit gate at d2c9a8d, all green: 2788 passed and 0 failed on Retail, 2787 passed and 0 failed on Forever, each run twice; luacheck 0 warnings / 0 errors in 256 files; 458 pytest tests passed (below). Battery: docs/automated-tests/20270101-035054, release 2.3.0, sha bf0df85, all four suites passed, and `holds --step tests --version 2.3.0` prints holds, exit 0 |
 | releasing-§2.B5 | Interface numbers current | pass | AuraMaster.toc `120107, 16001`, the shape for retail+forever. Retail equals `retail=120107` and Forever `forever=16001`, both passed by the chain and not confirmed by the owner; 16001 is also in the table of clients-§1. README badges 12.1.7 and 1.60.1 match |
 | releasing-§2.B6 | Quirks catalogs current | pass | docs/midnight-quirks.md and docs/forever-quirks.md present, both stamped 2.154.0 |
 | releasing-§2.B7 | Loaded on every client | pass | INSTALL-12 (docs/smoke-tests.md:150, result at :156): Retail and Forever each `owner reported pass (2027-01-01)`, after the tag of 2026-12-26 |
@@ -32,9 +32,19 @@ Last release: 2.2.0-release (2026-12-26), 63 commits since. HEAD e981328 on feat
 
 ## The commit gate (B4)
 
-Not run at e981328. The standard asks for it at HEAD on every checklist run, and the suites read the docs, so a docs-only change
-does not carry the old result over. The last recorded run, at 6ee950a on 2027-01-01, was green: 2788 passed on Retail and 2787 on Forever,
-luacheck 0/0 in 256 files, 458 pytest tests. Since then only docs/ changed (`git diff --stat 6ee950a e981328`).
+Run at d2c9a8d on 2027-01-01 with a clean tree before and after. Every command exited 0.
+
+| Command | Result |
+|---|---|
+| `lua tests/run.lua` | 2788 passed, 0 failed, 1 skipped |
+| `KA0S_KIT_CLIENT=forever lua tests/run.lua` | 2787 passed, 0 failed, 2 skipped |
+| `lua tests/run.lua --jobs 4` | 2788 passed, 0 failed, 1 skipped |
+| `KA0S_KIT_CLIENT=forever lua tests/run.lua --jobs 4` | 2787 passed, 0 failed, 2 skipped |
+| `ka0s-bounded luacheck .` | 0 warnings / 0 errors in 256 files |
+| `python3 -m pytest -q tools/spell-research` | 458 passed |
+
+CLAUDE.md writes the third and fourth with `--jobs auto`; four jobs were used because other repos were being tested at the same time.
+The battery was not run again.
 
 ## Smoke checks since the tag (B8)
 
@@ -80,8 +90,8 @@ This is a reading of the code, not a measurement.
 
 ## Doc drift (B13)
 
-The earlier run of this day read every document and had one finding, the shim count in docs/module-map.md:70. It now says 29, as
-core/Compat.lua does. Read again in this run, for the documents changed since:
+An earlier run of this day read every document and had one finding, the shim count in docs/module-map.md:70. It now says 29, as
+core/Compat.lua does. Read again at e981328, for the documents changed since (only this record changed after that):
 
 - The callers docs/compat-layer.md now names for eight shims match a search of the code.
 - docs/settings-panel.md and docs/scope.md agree on 40 shipped categories, 19 buff and 21 debuff.

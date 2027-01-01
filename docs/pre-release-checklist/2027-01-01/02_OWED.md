@@ -18,12 +18,11 @@ No question is open in `docs/pre-release-checklist/attempt.json`.
 
 ## A command
 
-- The commit gate at HEAD, as CLAUDE.md writes it, then `/dev-copilot:wow-release-checklist commit` (B4).
 - `/dev-copilot:wow-screenshot-showcase` (W3), only if the owner wants new screenshots.
 
 ## The bump
 
-- B12: `/dev-copilot:bump-version 2.3.0`, once the checklist reads ready.
+- B12: `/dev-copilot:bump-version 2.3.0`. The checklist reads ready. `/dev-copilot:wow-release` runs the bump and the steps after it.
 
 ## After the bump is merged and pushed
 

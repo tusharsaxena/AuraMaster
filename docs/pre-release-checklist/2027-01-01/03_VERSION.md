@@ -9,6 +9,7 @@
 
 ## Every commit since 2.2.0-release
 
+- d2c9a8d Record release checklist 2027-01-01: none (touches only paths .pkgmeta ignores)
 - e981328 Smoke tests: the open release checks passed, the owner's word 2027-01-01: none (touches only paths .pkgmeta ignores)
 - 74bc536 Docs: regenerate test-cases.md for the current file count: none (touches only paths .pkgmeta ignores)
 - 5a98602 Docs: correct the shim, category and filter-group counts: none (touches only paths .pkgmeta ignores)
@@ -77,7 +78,7 @@
 
 > - Added Container visibility under Filters → Situations: show a container always, only in combat or only out of combat. General visibility still applies to every container as well<br>- Added Tool window scale on General → Window, which resizes the debug console, the copy and performance windows and the skin picker. Your containers keep their size<br>- Settings tooltips now give the default value, and settings that do nothing until another one is on are grayed out and name the one they need. A few have clearer names: Swipe darkness is now Swipe opacity<br>- Fixed test mode and preset previews staying active after you disabled the addon. Disabling it now ends both and puts your own containers back, after the fight if you're in combat<br>- Updated the list that turns a spell you type into the aura it applies, for patch 12.1.7 and the current WoW Forever build
 
-The version step ran the wording check of documentation-§1; the text is copied here unchanged. Range: 2.2.0-release..HEAD, 63 commits
+The version step ran the wording check of documentation-§1; the text is copied here unchanged. Range: 2.2.0-release..HEAD, 64 commits
 without merges.
 
 - Container visibility: 0e28227
