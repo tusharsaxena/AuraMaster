@@ -87,6 +87,8 @@ test("loadorder: the load-bearing pairs are in order, and the TOC says why", fun
         -- Anchors_SnapRect binds NS.AnchorsAttach, and Anchors_Snap binds it, at file load (DD-16).
         { "modules/Anchors_Attach.lua", "modules/Anchors_SnapRect.lua" },
         { "modules/Anchors_SnapRect.lua", "modules/Anchors_Snap.lua" },
+        -- Schema binds NS.SchemaBulk at file load (AM-42).
+        { "settings/Schema_Bulk.lua", "settings/Schema.lua" },
         { "settings/Schema.lua", "settings/Schema_Validate.lua" },
         { "settings/Schema.lua", "settings/OptionsSetup.lua" },
         { "settings/OptionsSetup.lua", "settings/General.lua" },

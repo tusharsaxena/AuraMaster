@@ -2,7 +2,7 @@
 ## Title: Ka0s Aura Master
 ## Notes: Build your own buff, debuff and weapon enchant displays for player, target, focus and pet, as bars, icons or lines of text.
 ## Author: add1kted2ka0s
-## Version: 2.2.0
+## Version: 2.3.0
 ## IconTexture: Interface\AddOns\AuraMaster\media\logos\auramaster.logo.128.tga
 ## SavedVariables: AuraMasterDB, AuraMasterPerfDB
 ## OptionalDeps: Ace3, LibStub, CallbackHandler-1.0, LibSharedMedia-3.0, LibDataBroker-1.1, LibDBIcon-1.0, EllesmereUI
@@ -162,6 +162,8 @@ modules\FontPrimer.lua
 modules\Diagnostics.lua
 
 # Settings (last — depend on everything else being initialized)
+# LOAD-BEARING: before Schema, which binds NS.SchemaBulk (the bulk bracket's host arm) at file load.
+settings\Schema_Bulk.lua
 # LOAD-BEARING: the schema machinery every page registers rows into, then Schema_Validate, which
 # binds the runtime Schema publishes at file load.
 settings\Schema.lua

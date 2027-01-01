@@ -36,32 +36,72 @@ local EDGE_PARTS, ownScale, attachSpec = AA.EDGE_PARTS, AA.ownScale, AA.Spec
 
 -- Frame-mode containers whose frame did not exist yet, by container id.
 local pending = {}
--- The two lines below are behind the console's change gates (DebugLog 18, DebugLogGates 1), which
--- a Clear and turning logging on re-arm; these are their keys. The fallback's is per container.
+-- The lines below are behind the console's change gates (DebugLog 18, DebugLogGates 1), which a
+-- Clear and turning logging on re-arm; these are their keys. The fallback's is per container.
 local SKIP_KEY = "Anchors.skip"
 local function fallbackKey(container) return "Anchors.fallback." .. tostring(container.id) end
+-- [id] = true while a container's fallback has been said and it has not landed since.
+local fellBack = {}
 
---- The console's gates, or nothing when the library is absent (the stub answers them as no-ops).
+--- The console's gates while logging is on, else nil: with it off no key and no line is built
+--- (debug-logging-§4), and turning it on re-arms every gate, so nothing is missed by it.
 local function gates()
     local Dl = NS.DebugLog
-    return Dl and Dl.DebugChanged and Dl
+    return Dl and Dl.DebugChanged and Dl.IsEnabled and Dl:IsEnabled() and Dl or nil
+end
+
+--- Whether `name` names a frame that EXISTS but is forbidden to add-ons: never a target, now or after
+--- any add-on loads.
+local function isForbidden(name)
+    local f = _G[name]
+    return type(f) == "table" and type(f.IsForbidden) == "function" and f:IsForbidden() and true or false
+end
+
+--- What attach settings `at` name, for the log: "container #3", or the frame's name.
+local function targetText(at)
+    if at.mode == "container" then return "container #" .. NS.SafeToString(at.container) end
+    if at.frame == nil or at.frame == "" then return "a frame with no name" end
+    return NS.SafeToString(at.frame)
+end
+
+--- Why the container could not attach: the client's own refusal (`err`), a target only its settings
+--- rule out (a loop, itself, a frame add-ons may not touch), or one that is not there.
+local function fallbackText(container, at, err)
+    local name = targetText(at)
+    if err ~= nil then
+        return ("the client refused %s (%s)"):format(name, NS.SafeToString(err):match("^[^\n]*"))
+    end
+    if at.mode == "container" then
+        local id = tonumber(at.container)
+        if id and Anchors.WouldCycle(container.id, id) then return name .. " would close a loop" end
+    elseif type(at.frame) == "string" and isForbidden(at.frame) then
+        return name .. " is closed to add-ons"
+    end
+    return name .. " not found"
 end
 
 --- Trace a container's screen fallback ONCE per fallback, not once per placement (debug-logging-§9,
 --- quiet steady state): every apply pass, every visibility pass that re-places a follower and every
 --- ADDON_LOADED at login re-places it, and each would repeat the line. The console's `DebugChanged`
---- holds the line last traced per container (the mode is in it); a placement that lands forgets it.
-local function noteFallback(container, mode)
+--- holds the line last traced per container (the target and the reason are in it); a placement that
+--- lands forgets it. `err` is what SetPoint raised, when the target was there and it did.
+local function noteFallback(container, at, err)
     local Dl = gates()
     if not Dl then return end
-    Dl.DebugChanged(fallbackKey(container), "Anchor", "container %s: %s target unavailable, screen fallback",
-        container.id, mode)
+    fellBack[container.id] = true
+    Dl.DebugChanged(fallbackKey(container), "Anchor", "container %s: %s, on the screen for now",
+        container.id, fallbackText(container, at, err))
 end
 
---- A placement landed (or is on the screen by choice): the next fallback is a new one.
-local function forgetFallback(container)
+--- A placement landed, on the target `at` names (or, with no `at`, on the screen by choice): the next
+--- fallback is a new one. One that ends a fallback the log named says so.
+local function forgetFallback(container, at)
     local Dl = gates()
-    if Dl then Dl.DebugForget(fallbackKey(container)) end
+    if not Dl then return end
+    Dl.DebugForget(fallbackKey(container))
+    if not fellBack[container.id] then return end
+    fellBack[container.id] = nil
+    if at then NS.Debug("Anchor", "container %s: placed on %s after all", container.id, targetText(at)) end
 end
 
 -- The room a container's own strip and label take on its before side, and the room its parent's
@@ -98,13 +138,6 @@ local function toScreen(anchor, cfg)
     anchor:SetPoint(pos.point or D.position.point, UIParent,
         pos.relativePoint or pos.point or D.position.relativePoint,
         tonumber(pos.x) or 0, tonumber(pos.y) or 0)
-end
-
---- Whether `name` names a frame that EXISTS but is forbidden to add-ons: never a target, now or after
---- any add-on loads.
-local function isForbidden(name)
-    local f = _G[name]
-    return type(f) == "table" and type(f.IsForbidden) == "function" and f:IsForbidden() and true or false
 end
 
 --- The frame container `container` attaches to and the mode that names it, or nil when its setting
@@ -321,22 +354,26 @@ function Anchors.Place(container)
 
     local at = cfg.attach or {}
     local target, mode, owner = targetFor(container, at)
+    local refused = nil
     if target then
         local onEngine = owner ~= nil and target == owner.engine
         local point, relativePoint, x, y = attachSpec(container, cfg, at, mode, owner, onEngine)
-        local ok = pcall(anchor.SetPoint, anchor, point, target, relativePoint, x, y)
+        local ok, err = pcall(anchor.SetPoint, anchor, point, target, relativePoint, x, y)
         if ok then
-            forgetFallback(container)
+            forgetFallback(container, at)
+            container.landedOn = mode
             return mode
         end
+        refused = err == nil and "no reason given" or err
         anchor:ClearAllPoints()
     end
     if at.mode and at.mode ~= "screen" then
-        noteFallback(container, at.mode)
+        noteFallback(container, at, refused)
     else
         forgetFallback(container)
     end
     toScreen(anchor, cfg)
+    container.landedOn = "screen"   -- the report's `placed=` (modules/Diagnostics.lua)
     return "screen"
 end
 

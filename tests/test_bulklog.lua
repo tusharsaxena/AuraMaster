@@ -263,7 +263,7 @@ test("bulklog: a bulk act that raises still logs its one line, marked, and the s
     assertEqual(lines[2], "[Set] alpha = 0.75", "the mute is released")
 end)
 
--- ── the bracket's own mechanics (settings/Schema.lua's NS.Bulk) ───────────────────────────────
+-- ── the bracket's own mechanics (NS.Bulk; settings/Schema_Bulk.lua's host arm) ───────────────────────────────
 
 test("bulklog: a stray bulkEnd with no bracket open logs nothing, and the next bracket still counts itself", function()
     local NS2 = fresh()

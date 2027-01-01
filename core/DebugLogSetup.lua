@@ -153,6 +153,15 @@ if not lib then
     return
 end
 
+--- The stored settings' schema stamp for the [Init] line, with the code's own beside it when the two
+--- differ: a migration step failed, or a newer version wrote the settings.
+local function schemaText()
+    local stamp, code = NS.db and NS.db.global and NS.db.global.schemaVersion, NS.SCHEMA_VERSION
+    local text = NS.SafeToString(stamp or "?")
+    if code and stamp ~= code then text = text .. " (code v" .. NS.SafeToString(code) .. ")" end
+    return text
+end
+
 --- What the [Init] line adds when something is not as a healthy session has it, each once per
 --- enable (debug-logging-§8, "Dependencies" and the stand-down state): a missing optional library,
 --- no aura container API, a stood-down addon. Nothing on a healthy session, so its line is unchanged.
@@ -211,12 +220,11 @@ NS.DebugLog = lib:New({
     end,
 
     initSummary = function()
-        local schemaVer = NS.db and NS.db.global and NS.db.global.schemaVersion
         local profile = NS.db and NS.db.GetCurrentProfile and NS.db:GetCurrentProfile()
         local containers = NS.ContainerManager and NS.ContainerManager.Count and NS.ContainerManager.Count()
         local line = ("%s v%s, schema v%s, profile '%s', %s container(s)"):format(
             NS.SafeToString(NS.name), NS.SafeToString(NS.Version and NS.Version() or NS.version),
-            NS.SafeToString(schemaVer or "?"), NS.SafeToString(profile or "?"),
+            schemaText(), NS.SafeToString(profile or "?"),
             NS.SafeToString(containers or "?"))
         -- Where a player sees the event names this client refused (events-frames-taint-§1). Read at
         -- call time: the library calls this each time logging turns on.

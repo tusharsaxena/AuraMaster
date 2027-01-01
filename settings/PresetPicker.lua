@@ -129,6 +129,7 @@ local state = { sel = "simple", look = "bars", picked = false, firstRun = false,
 local closing = false
 local toSettings = false -- true while the settings mark closes the window: no skin picker over the panel
 local holdTarget        -- the one-shot PLAYER_REGEN_ENABLED target, while a start is held
+local toggleTarget      -- the bus target the two toggle buttons repaint from, subscribed while the window is up
 local pending           -- the open confirm's data ({ run, after }), nil while none is up
 
 -- WHILE A PREVIEW LANDS (PL-R-AuraMaster, the perf audit's ranks 3 and 6, fix item 3). A pick writes
@@ -254,9 +255,13 @@ end
 --- settings page asked (confirmThen's `panel`).
 function NS.ConfirmPreset(name, look, mode, fromPanel)
     if InCombatLockdown() then
+        NS.Presets.NoteRefused("apply", name, look, mode, "in combat")
         return sayGray(L["cannot apply a preset during combat — its containers would not be drawn or placed until combat ends"])
     end
-    if name == "empty" and mode == "add" then return NS.Print(L["The Empty preset has no containers to add."]) end
+    if name == "empty" and mode == "add" then
+        NS.Presets.NoteRefused("apply", name, look, mode, "Empty has nothing to add")
+        return NS.Print(L["The Empty preset has no containers to add."])
+    end
     local f = Picker.frame
     local closesWindow = f ~= nil and NS.FadeShown(f)
     NS.HidePresetPicker()
@@ -288,6 +293,7 @@ function NS.ConfirmPreview(name, look, mode, fromPanel)
     local P = NS.Presets
     if not P.IsPreviewing() then return NS.ConfirmPreset(name, look, mode, fromPanel) end
     if InCombatLockdown() then
+        P.NoteRefused("apply", name, look, mode, "in combat")
         return sayGray(L["cannot apply a preset during combat — its containers would not be drawn or placed until combat ends"])
     end
     local count = P.OwnContainerCount()
@@ -438,9 +444,26 @@ local function pickPreset(name)
     previewSoon()
 end
 
+--- A lock or test mode switched elsewhere (`/am lock`, `/am test`, the launcher, combat) repaints the
+--- window's two buttons. The subscriptions live only while the window is up: show() takes them and
+--- every hide drops them, so a stand-down leaves none behind (slash-commands-§7).
+local function listenToggles(f)
+    toggleTarget = toggleTarget or (NS.NewBusTarget and NS.NewBusTarget())
+    if not toggleTarget then return end
+    toggleTarget:RegisterMessage(NS.MSG.CONFIG_CHANGED, function(_, payload)
+        if type(payload) == "table" and payload.path == "locked" then paintToggles(f) end
+    end)
+    toggleTarget:RegisterMessage(NS.MSG.VISIBILITY_CHANGED, function() paintToggles(f) end)
+end
+
+local function dropToggles()
+    if toggleTarget then toggleTarget:UnregisterAllMessages() end
+end
+
 --- Hide the window as this file's own hide (not the player's close), fading it out. `closing` stays
 --- set until the real Hide's OnHide clears it; a hide that is already done (no fade) clears it here.
 local function hideWindow(f)
+    dropToggles()
     closing = true
     NS.FadeHide(f)
     if not f:IsShown() then closing = false end
@@ -492,6 +515,7 @@ end
 
 local function apply()
     if InCombatLockdown() then
+        NS.Presets.NoteRefused("apply", state.sel, state.look, "replace", "in combat")
         return sayGray(L["cannot apply a preset during combat — its containers would not be drawn or placed until combat ends"])
     end
     if not state.picked then return finish(true) end
@@ -705,16 +729,6 @@ local function build()
     buildBody(f)
     local specials = _G.UISpecialFrames
     if type(specials) == "table" then table.insert(specials, WINDOW) end
-    -- A lock or test mode switched elsewhere (`/am lock`, `/am test`, the launcher, combat) repaints
-    -- the two buttons while the window is up.
-    local ev = NS.NewBusTarget and NS.NewBusTarget()
-    if ev then
-        local function repaint() if f:IsShown() then paintToggles(f) end end
-        ev:RegisterMessage(NS.MSG.CONFIG_CHANGED, function(_, payload)
-            if type(payload) == "table" and payload.path == "locked" then repaint() end
-        end)
-        ev:RegisterMessage(NS.MSG.VISIBILITY_CHANGED, repaint)
-    end
     return f
 end
 
@@ -828,6 +842,7 @@ local function show(firstRun)
     end
     if NS.HideSkinPicker then NS.HideSkinPicker() end
     closing = false
+    listenToggles(f)
     NS.FadeShow(f)
     refresh()
     if f.Raise then f:Raise() end
@@ -854,8 +869,10 @@ function NS.MaybeShowPresetPicker()
         if holdTarget then return nil end
         holdTarget = NS.NewBusTarget and NS.NewBusTarget()
         if not holdTarget then return nil end
+        if NS.Debug then NS.Debug("Presets", "picker held: in combat") end
         NS.SafeRegisterEvent(holdTarget, "PLAYER_REGEN_ENABLED", function()
             dropHold()
+            if NS.Debug then NS.Debug("Presets", "picker released: combat ended") end
             NS.MaybeShowPresetPicker()
         end, NS.RejectedEvents)
         return nil
@@ -865,6 +882,7 @@ end
 
 function NS.ShowPresetPicker()
     if InCombatLockdown() then
+        if NS.Debug then NS.Debug("Presets", "picker refused (in combat)") end
         return sayGray(L["cannot open the preset picker during combat — previewing a preset rebuilds your containers"])
     end
     return show(false)
@@ -874,7 +892,8 @@ function NS.HidePresetPicker(replaced)
     dropHold()
     dropConfirm()
     local f = Picker.frame
-    if not (f and NS.FadeShown(f)) then return end
+    -- A window already fading out by itself (the settings mark's hide) has its subscriptions still.
+    if not (f and NS.FadeShown(f)) then return dropToggles() end
     cancelPick()
     if landing then landing:Cancel() end
     if state.owns and NS.Presets.IsPreviewing() then NS.Presets.EndPreview(false) end

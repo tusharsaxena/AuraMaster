@@ -471,9 +471,9 @@ local function materializeRecords(recs, order, template)
         local rec = recs[key]
         local name, why = usableName(key, rec)
         if not name then
-            if NS.Debug then
-                NS.Debug("Migrate", "user category '%s' skipped and left on disk: %s",
-                    tostring(key), tostring(why))
+            -- Held until logging starts: the first sync runs at login, before it can be on.
+            if NS.DebugLog then
+                NS.DebugLog.DebugAtEnable("Migrate", "user category '%s' skipped and left on disk: %s", key, why)
             end
         else
             if rec.name ~= name then
@@ -482,8 +482,8 @@ local function materializeRecords(recs, order, template)
                 -- not coercion of the kind the aura-type rule forbids: a name is a label and nothing
                 -- reads it, while an aura type decides which grid and which engine group the
                 -- category belongs to.
-                if NS.Debug then
-                    NS.Debug("Set", "user category '%s': name canonicalized to '%s'", tostring(key), name)
+                if NS.DebugLog then
+                    NS.DebugLog.DebugAtEnable("Set", "user category '%s': name canonicalized to '%s'", key, name)
                 end
                 rec.name = name
             end
@@ -600,6 +600,11 @@ local function seedExistingHidden(profile, key)
     return n
 end
 
+--- One [Set] line for an act this registry refused, naming the guard (debug-logging-§8).
+local function noteRefused(act, why)
+    if NS.Debug then NS.Debug("Set", "user category %s refused: %s", act, why) end
+end
+
 --- Create a user category and return its key, or nil plus a player-facing reason.
 ---
 --- The category is LIVE the instant this returns: the sync materializes the definition, stamps the
@@ -626,10 +631,14 @@ function Cat.CreateUserCategory(name, auraType, profile, db)
     -- NS.InitDB. It answers nil with no reason rather than inventing a sentence to show.
     if type(profile) ~= "table" then return nil, nil end
     if auraType ~= "HELPFUL" and auraType ~= "HARMFUL" then
+        noteRefused("create", "neither buffs nor debuffs")
         return nil, L["A category holds buffs or debuffs, and the choice cannot be changed later."]
     end
     local clean = Cat.SanitizeUserName(name)
-    if not clean then return nil, L["A category needs a name."] end
+    if not clean then
+        noteRefused("create", "no name")
+        return nil, L["A category needs a name."]
+    end
     if type(profile.userCategories) ~= "table" then profile.userCategories = {} end
     if type(profile.userCategoryOrder) ~= "table" then profile.userCategoryOrder = {} end
     local key = Cat.NewUserKey(Cat.UserKeysInUse(db or NS.db))
@@ -666,15 +675,19 @@ function Cat.RenameUserCategory(key, name, profile)
     local recs = type(profile.userCategories) == "table" and profile.userCategories or {}
     local rec = type(key) == "string" and Cat.IsUserKey(key) and recs[key]
     if type(rec) ~= "table" then
+        noteRefused("rename", "not a category the player made")
         return nil, L["Only a category you made can be renamed."]
     end
     local clean = Cat.SanitizeUserName(name)
-    if not clean then return nil, L["A category needs a name."] end
+    if not clean then
+        noteRefused("rename", "no name")
+        return nil, L["A category needs a name."]
+    end
     local was = rec.name
     rec.name = clean
     Cat.SyncUserCategories(profile)
     if NS.Debug then
-        NS.Debug("Set", "user category '%s' renamed: %s -> %s", key, tostring(was), clean)
+        NS.Debug("Set", "user category '%s' renamed: %s -> %s", key, was, clean)
     end
     return true, nil
 end
@@ -807,6 +820,7 @@ function Cat.DeleteUserCategory(key, profile, db)
     local rec
     if type(key) == "string" and Cat.IsUserKey(key) then rec = recs[key] end
     if rec == nil then
+        noteRefused("delete", "not a category the player made")
         return nil, L["Only a category you made can be deleted."]
     end
     -- A record that is not a TABLE is a corrupt one, and it is deleted rather than refused. Refusing
@@ -824,7 +838,7 @@ function Cat.DeleteUserCategory(key, profile, db)
     if NS.Debug then
         NS.Debug("Set",
             "user category '%s' (%s) deleted: %s stored leaf(s) cleared across the account, %s profile(s) refused the sweep",
-            key, tostring(name), cleared, failed)
+            key, name, cleared, failed)
     end
     return true, nil, failed
 end
@@ -902,7 +916,6 @@ function Cat.RestoreUserCategories(snap, profile, quiet)
     if type(spells) ~= "table" then spells = {} end
     profile.userCategories = NS.Database.DeepCopy(snap.userCategories)
     profile.userCategoryOrder = NS.Database.DeepCopy(snap.userCategoryOrder)
-    if NS.Debug then NS.Debug("Set", "restored a snapshot's custom categories") end
     if quiet then
         -- Login, a profile event or a profile not in use: the direct write the header explains.
         profile.categorySpells = spells

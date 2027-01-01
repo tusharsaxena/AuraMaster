@@ -308,6 +308,20 @@ Total.
 
 - settings pin: every stored path, default, range and choice set is the snapshot's
 
+### test_settings_words.lua (11)
+
+- settings words: every row but a color swatch and an empty box says its default, once
+- settings words: the default comes after a row's words and before its fixed tail
+- settings words: each Use the skin's color names its surface, its swatch and the class color
+- settings words: every row under a text's Show grays while it is off, but for the swatch
+- settings words: Mouse says in plain words what each row does
+- settings words: Click-through and Show tooltips gray the rows they switch off
+- settings words: every row under Show name label says it needs it, and grays but for the swatch
+- settings words: every row under Glow behind the text says it needs it, and the skin's color grays
+- settings words: the renamed rows read as the review ruled
+- settings words: the spark and swipe rows gray with their switch
+- settings words: the Pandemic tabs say what each row needs, and gray the window nothing uses
+
 ### test_filtercompiler.lua (62)
 
 - filter: an unfiltered buff container is one HELPFUL group with no candidate filters
@@ -593,6 +607,15 @@ Total.
 - unit type: a full visibility pass between events keeps the moved-answer check true
 - unit type: the unit events stay on the view frames, nothing new is registered
 - unit type: a Unit type write takes effect at once, in combat too
+
+### test_container_visibility.lua (6)
+
+- container visibility: the template holds Always, and one row offers the three choices
+- container visibility: it and General visibility must both allow, in and out of combat
+- container visibility: combat starting and ending hides and shows it, under lockdown
+- container visibility: unlocked or in test mode, a container it hides still shows
+- container visibility: an older profile loads as Always, and Copy, Duplicate and Defaults carry it
+- container visibility: the diagnostic report names it
 
 ### test_container_twins.lua (32)
 
@@ -1807,11 +1830,13 @@ Total.
 - layers: the drag-time snap highlight is in the popup tier, under tooltips (AUR-Z05)
 - layers: the Strata row's tooltip is the library's O.StrataTooltip over the row's own values (AUR-Z07)
 
-### test_disabled.lua (19)
+### test_disabled.lua (26)
 
 - disabled: enabled, the addon registers a non-empty set
 - disabled: every registration the addon owns is UNREGISTERED, not gated
 - disabled: TimedSpells' private unit frame is in the census while enabled and gone when disabled
+- disabled: the preset picker, once opened, leaves nothing registered (AM-52, AM-55)
+- disabled: a preset picker still fading out leaves nothing registered (AM-52)
 - disabled: what MUST survive does — the dispatcher, the panel, AceDB and the launcher
 - disabled: nothing is left armed, and nothing arms itself afterwards
 - disabled: a queued apply and a queued scan are canceled, not left armed
@@ -1822,6 +1847,11 @@ Total.
 - disabled: this addon's own feature verbs refuse on one line and reach no write seam
 - disabled: the launcher's left-click opens the panel and its menu grays every feature toggle
 - disabled: the panel's Test mode row refuses to start while disabled and prints one refusal line
+- disabled: the Presets tab's picks and Apply refuse on one line and preview nothing (AM-53)
+- disabled: Layout's Pick a frame... refuses on one line and starts no overlay (AM-53)
+- disabled: test mode ends with the stand-down, under either hold (AM-57)
+- disabled: a Presets tab preview ends with the stand-down, the containers put back (AM-57)
+- disabled: a restore combat holds runs when the fight ends, enabled again or not (AM-57)
 - disabled: re-enabling restores the registration set, from the settings as they are NOW
 - disabled: releasing one hold does not stand up an addon the other still holds down
 - disabled: a profile switch to an enabled profile stands the addon back up
@@ -2029,6 +2059,34 @@ Total.
 - coverage: the stand-down and the stand-up are one [Lifecycle] line each, the library's, naming the holds
 - coverage: a stand-down combat holds says so, and its finish after combat is traced
 - coverage: the [Init] line names a missing optional library and a stand-down, once per enable
+
+### test_debug_coverage_flows.lua (25)
+
+- coverage: a container that cannot attach says what it waits for and why, once, and where it lands
+- coverage: a loop, a frame closed to add-ons and an ordinary placement read as what they are
+- coverage: placing containers with logging off builds no text for the log
+- coverage: with logging off no debug line's arguments are turned into text on the way
+- coverage: a container that hides or shows says so once, with the rule that did it
+- coverage: one rule that hides every container is said once, not once per container
+- coverage: the unit type gate names the units it keeps, and speaks again when the target answers
+- coverage: nothing is asked for the log's sake while logging is off, and nothing said while stood down
+- coverage: the report says why a container is hidden and where it is when that is not where it belongs
+- coverage: the report lists the Situations settings that differ, and none for a container at defaults
+- coverage: a settings stamp that is not the code's shows both, in the report and in [Init]
+- coverage: a new account's ladder is one line, however many steps it climbs
+- coverage: an old account's ladder says which steps changed something, and drops none
+- coverage: a step that failed at login names its error after [Init]
+- coverage: what login settles before logging can be on is held for it
+- coverage: a preview's snapshot put back at login is in the log of that login
+- coverage: a weapon-enchant slot the engine refuses is one line per slot and reason
+- coverage: a preset that is refused or fails says which one and why
+- coverage: a preset is one line with the ids it made, never a line per container
+- coverage: a preview's end is one line, whatever it puts back
+- coverage: work combat holds is said when it is held and when it is let go
+- coverage: a typed command the addon turns away names the word and the reason
+- coverage: a frame pick that is canceled says so
+- coverage: a container's setting names the container, a color its fields and a spell list its size
+- coverage: a pass drawn in steps is one [Apply] line, and says how far it got when combat cuts it
 
 ### test_debug_library_lines.lua (11)
 
@@ -2518,9 +2576,9 @@ Total.
 - situations tab: the timeless note keys on the effective mode, timeless buffs only
 - situations tab: Show in draws the six zone checkboxes in order, all ticked, each writing its zone
 - situations tab: On NPCs writes the npcs setting
-- situations tab: Which units is the first section, with Unit type and Reaction on a target or focus, then Show in
+- situations tab: Which units is the first section, with Unit type and Reaction on a target or focus, then Show in and Combat
 - situations tab: a player or pet container says it is always your own character or pet, with no Unit type dropdowns
-- situations: the three subsection headings come from their rows' subgroup, each drawn once (LibKa0s#135 AuraMaster S-3)
+- situations: the subsection headings come from their rows' subgroup, each drawn once (LibKa0s#135 AuraMaster S-3)
 
 ### test_pages_layout.lua (53)
 
@@ -2872,7 +2930,7 @@ Total.
 - seed: the v19 step is idempotent and keeps a stored false on an unseeded profile
 - seed: the account latch needs no migration step
 
-### test_presetpicker.lua (53)
+### test_presetpicker.lua (54)
 
 - picker: due on new profile only
 - picker: the latch is a settings row, written through the seam
@@ -2915,6 +2973,7 @@ Total.
 - picker: opening unlocks and remembers the lock
 - picker: the lock button flips the lock
 - picker: the test button flips test mode, and turning it off ends a preview
+- picker: its two buttons follow a switch made elsewhere, on every showing (AM-52)
 - picker: apply leaves containers locked and test mode off
 - picker: not now, close and escape put the lock back and test mode off
 - picker: /am preset opens unlocked too
@@ -2946,7 +3005,7 @@ Total.
 - fade: a container is not shown or faded under combat lockdown, and its stand-up waits for the end
 - fade: /am test fades each container's placeholders in through their holder, under the anchor (TS2-1)
 - fade: test mode off hides the placeholders at once, mid-fade, and a new start fades in from nothing (TS2-1)
-- fade: test mode held across a stand-down comes back with the stand-up's fade, once, at its opacity (TS2-3)
+- fade: test mode started inside the stand-up's fade adds no second one, at the container's opacity (TS2-3)
 
 ### test_presetpicker_titlebar.lua (12)
 
@@ -3057,7 +3116,7 @@ Total.
 
 - prose: no authored file carries a British spelling from localization-§5's published list
 - prose: the gate carries localization-§5's two lists whole, and nothing of its own
-- prose: the exclusions this repository declared suppressed 19 of 305 tracked authored file(s), by: docs/spell-research/ [skipDirs in tests/prose_waivers.lua] (19): docs/spell-research/2026-09-20/ANALYSIS.md, docs/spell-research/2026-09-20/DIFF.md, docs/spell-research/2026-09-20/SOURCES.md, and 16 more (list bounded)
+- prose: the exclusions this repository declared suppressed 27 of 349 tracked authored file(s), by: docs/spell-research/ [skipDirs in tests/prose_waivers.lua] (27): docs/spell-research/2026-09-20/ANALYSIS.md, docs/spell-research/2026-09-20/DIFF.md, docs/spell-research/2026-09-20/SOURCES.md, and 24 more (list bounded)
 - prose: no path this repository narrows the gate by is loaded by a TOC
 - prose: every path this repository narrows the gate by is one .pkgmeta keeps out of the zip
 - prose self-test: the carve-out suppresses the named generated folder, and only it
@@ -3236,6 +3295,7 @@ Total.
 | test_schema.lua | 38 |
 | test_schema_paths.lua | 38 |
 | test_settings_pin.lua | 1 |
+| test_settings_words.lua | 11 |
 | test_filtercompiler.lua | 62 |
 | test_filtercompiler_uncategorized.lua | 23 |
 | test_filtercompiler_categories.lua | 9 |
@@ -3248,6 +3308,7 @@ Total.
 | test_container_situations.lua | 16 |
 | test_container_zones.lua | 8 |
 | test_container_unitfilter.lua | 14 |
+| test_container_visibility.lua | 6 |
 | test_container_twins.lua | 32 |
 | test_containermanager.lua | 42 |
 | test_containermanager_queue.lua | 13 |
@@ -3304,13 +3365,14 @@ Total.
 | test_blizzardframes.lua | 8 |
 | test_framepicker.lua | 16 |
 | test_layers.lua | 8 |
-| test_disabled.lua | 19 |
+| test_disabled.lua | 26 |
 | test_slash.lua | 34 |
 | test_slash_verbs.lua | 64 |
 | test_diagnostics.lua | 50 |
 | test_diagnostics_situations.lua | 4 |
 | test_bulklog.lua | 20 |
 | test_debug_coverage.lua | 11 |
+| test_debug_coverage_flows.lua | 25 |
 | test_debug_library_lines.lua | 11 |
 | test_optionssetup.lua | 22 |
 | test_options_descriptor.lua | 20 |
@@ -3358,7 +3420,7 @@ Total.
 | test_presets_batch.lua | 4 |
 | test_presets_preview.lua | 20 |
 | test_presets_seed.lua | 8 |
-| test_presetpicker.lua | 53 |
+| test_presetpicker.lua | 54 |
 | test_fade.lua | 17 |
 | test_presetpicker_titlebar.lua | 12 |
 | test_presetpicker_selected.lua | 3 |
@@ -3384,4 +3446,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2738** |
+| **Total** | **2788** |

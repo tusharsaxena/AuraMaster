@@ -67,10 +67,8 @@ test("schema paths: the seam writes, then reacts, then logs, then announces — 
         order[#order + 1] = ("react %s %s read=%s"):format(v, id, NS2.GetSetting("container.bars.width", id))
     end
     NS2.State.debug = true
-    NS2.Debug = function(tag, _, path, v)
-        if tag == "Set" then
-            order[#order + 1] = ("log %s=%s"):format(path, tostring(v))
-        end
+    NS2.Debug = function(tag, fmt, ...)
+        if tag == "Set" then order[#order + 1] = "log " .. fmt:format(...) end
     end
     NS2.NewBusTarget():RegisterMessage(NS2.MSG.CONFIG_CHANGED, function(_, p)
         order[#order + 1] = "announce " .. p.path
@@ -78,7 +76,7 @@ test("schema paths: the seam writes, then reacts, then logs, then announces — 
     assertTrue(NS2.SetByPath("container.bars.width", 300, 2))
     -- red under: onChange called before writeInto (it reads the old 220), or the log/announce order swapped
     assertEqual(table.concat(order, " | "),
-        "react 300 2 read=300 | log container.bars.width=300 | announce container.bars.width")
+        "react 300 2 read=300 | log container.bars.width #2 = 300 | announce container.bars.width")
 end)
 
 test("schema paths: onChange, the [Set] line and CONFIG_CHANGED all see the normalized value", function()
@@ -90,7 +88,7 @@ test("schema paths: onChange, the [Set] line and CONFIG_CHANGED all see the norm
     assertTrue(NS2.SetByPath("container.name", "  Player debuffs  ", 1))
     -- red under: SetByPath handing onChange / announceWrite the raw value instead of writeRow's stored one
     assertEqual(seen, "Player debuffs (2)")
-    assertEqual(lines[1], "container.name = Player debuffs (2)")
+    assertEqual(lines[1], "container.name #1 = Player debuffs (2)")
     assertEqual(#got, 1)
     assertEqual(got[1].containerId, 1)
 end)
@@ -112,8 +110,8 @@ test("schema paths: a refused write reacts to nothing, announces nothing and log
     -- report is "the setting did not change", and the guard's words are the answer), or the
     -- refusal reaching announceWrite's `path = value` line
     assertEqual(#lines, 2, table.concat(lines, " | "))
-    assertEqual(lines[1], "container.name refused: Invalid value for container.name")
-    assertEqual(lines[2], "container.bars.noSuchLeaf refused: Setting not found: container.bars.noSuchLeaf")
+    assertEqual(lines[1], "container.name #1 refused: Invalid value for container.name")
+    assertEqual(lines[2], "container.bars.noSuchLeaf #1 refused: Setting not found: container.bars.noSuchLeaf")
 end)
 
 test("schema paths: a path that is not a string is refused by every seam, naming what was passed", function()
@@ -430,7 +428,7 @@ test("schema paths: a spell set goes to the container it names, announced as fil
     assertEqual(got[1].containerId, 3)
     assertEqual(got[1].path, "container.filter.whitelist")
     assertEqual(#lines, 1)
-    assertTrue(lines[1]:find("^container%.filter%.whitelist = ") ~= nil, lines[1])
+    assertEqual(lines[1], "container.filter.whitelist #3 = 1 entry")
 end)
 
 test("schema paths: a spell set or a section with no container to land in is refused, naming why", function()
@@ -542,8 +540,8 @@ test("schema paths: a section's [Set] line renders the stored table with sorted 
     local NS2 = fresh()
     local lines = setLines(NS2)
     assertTrue(NS2.SetByPath("container.position", { point = "TOP", x = 5 }, 1))
-    -- red under: renderSection unsorted, or rendering the caller's table instead of the backfilled copy
-    assertEqual(lines[1], "container.position = {point=TOP, relativePoint=CENTER, x=5, y=0}")
+    -- red under: the table text (settings/Schema_Bulk.lua) unsorted, or rendering the caller's table instead of the backfilled copy
+    assertEqual(lines[1], "container.position #1 = {point=TOP, relativePoint=CENTER, x=5, y=0}")
     assertTrue(NS2.SetByPath("container.bars", {}, 1))
     assertTrue(lines[2]:find("name={...}", 1, true) ~= nil, lines[2])
     assertEqual(#lines, 2, "one line per section write")
@@ -557,10 +555,10 @@ test("schema paths: a section's [Set] line is not even built while debug is off"
         calls[#calls + 1] = tag .. " " .. tostring(path)
     end
     assertTrue(NS2.SetByPath("container.position", { x = 9 }, 1))
-    -- red under: logSection without its NS.State.debug gate (the render runs on every drag)
+    -- red under: the seam's line without its NS.State.debug gate (the render runs on every drag)
     assertEqual(#calls, 0, table.concat(calls, ","))
     assertTrue(NS2.SetByPath("container.bars.width", 250, 1))
-    assertEqual(#calls, 1, "a row write leaves the gate to the sink")
+    assertEqual(#calls, 0, "a row's line names its container, so it is put together behind the same gate")
 end)
 
 -- ── CheckWrite, ApplyDefault, the session rows ────────────────────────────────────────────────

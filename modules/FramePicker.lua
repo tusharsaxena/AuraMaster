@@ -72,6 +72,7 @@ function FP.PickFor(onDone, onCanceled)
     local L = NS.L
     local c, id = NS.ActiveContainer()
     if not c then
+        if NS.Debug then NS.Debug("Anchor", "frame pick refused (no container)") end
         NS.Print(L["No containers yet — /am new creates one"])
         return false
     end
@@ -84,8 +85,14 @@ function FP.PickFor(onDone, onCanceled)
         NS.SetByPath("container.attach.frame", name, id)
         NS.SetByPath("container.attach.mode", "frame", id)
         if onDone then onDone(c, name) end
-    end, onCanceled)
-    if not started then return false end
+    end, function()
+        if NS.Debug then NS.Debug("Anchor", "frame pick canceled") end
+        if onCanceled then onCanceled() end
+    end)
+    if not started then
+        if NS.Debug then NS.Debug("Anchor", "frame pick refused (the picker did not start)") end
+        return false
+    end
     return true, c
 end
 
@@ -95,6 +102,7 @@ end
 function FP.Stop()
     if not FP.IsActive() then return end
     mine = nil
+    if NS.Debug then NS.Debug("Anchor", "frame pick stopped with the addon") end
     W.FramePickStop()
 end
 

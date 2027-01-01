@@ -15,7 +15,7 @@ are unlocked out of combat: the empty-container prediction, bracketed `emptyPass
 configuration work, and one path that runs on ordinary play (a target, focus or pet change).
 
 Other timers and frames of the addon's own: a next-frame `C_Timer.NewTimer(0)` that coalesces applies
-(`modules/ContainerManager.lua:219`), the half-second timed-spell scan timer, armed by a player or pet
+(`modules/ContainerManager.lua:265`), the half-second timed-spell scan timer, armed by a player or pet
 `UNIT_AURA` only while a container uses "only auras without a duration" and auras are readable, and
 the frame picker's `OnUpdate`, which runs only while a pick is in progress. While containers are
 unlocked out of combat and test mode, `modules/EmptyWatch.lua` adds a 0.2 s pass timer, armed by a
@@ -106,10 +106,10 @@ Declared in report order in `buckets` (`core/PerfSetup.lua:48`), each bracketed 
 
 | Bucket | Declared parent | Bracket | Why it is bracketed |
 |---|---|---|---|
-| `unitSwap` | — | `core/AuraMaster.lua:221`, `:226` | The one path driven by play: target, focus or pet changed, so every container on that unit calls the engine's `UpdateAllAuras`. On a target or focus swap the bracket first spans `CM.ApplyViews` (`modules/ContainerManager.lua:548`): each container whose view moved calls the engine's `SetAuraGroupFilterString` and `SetAuraGroupCandidateFilters` per group, each ending in its own `UpdateAllAuras`. After the refresh it spans `CM.ApplyUnitGate` (filter situations S6): the visibility pass of each container whose Unit type answer moved, none for a container with no gate. It switches quietly: no `emptyPass` runs inside the bracket, because EmptyWatch re-predicts from its own swap handler (see that row). Whatever the engine does synchronously inside these calls lands here |
-| `applyPass` | — | `modules/ContainerManager.lua:433` | The coalesced pass applying pending configuration to every dirty container, plus re-placing container-attached ones |
-| `applyContainer` | `applyPass` | `modules/Container.lua:616-663` | One container: compile, place, build or update the engine, restyle, visibility. The call site passes `"applyPass"`, so the record carries observed containment |
-| `visibilityPass` | — | `modules/ContainerManager.lua:502` | The show ladder over every container, on combat transitions, world entry and the master rows |
+| `unitSwap` | — | `core/AuraMaster.lua:221`, `:226` | The one path driven by play: target, focus or pet changed, so every container on that unit calls the engine's `UpdateAllAuras`. On a target or focus swap the bracket first spans `CM.ApplyViews` (`modules/ContainerManager.lua:624`): each container whose view moved calls the engine's `SetAuraGroupFilterString` and `SetAuraGroupCandidateFilters` per group, each ending in its own `UpdateAllAuras`. After the refresh it spans `CM.ApplyUnitGate` (filter situations S6): the visibility pass of each container whose Unit type answer moved, none for a container with no gate. It switches quietly: no `emptyPass` runs inside the bracket, because EmptyWatch re-predicts from its own swap handler (see that row). Whatever the engine does synchronously inside these calls lands here |
+| `applyPass` | — | `modules/ContainerManager.lua:504` | The coalesced pass applying pending configuration to every dirty container, plus re-placing container-attached ones |
+| `applyContainer` | `applyPass` | `modules/Container.lua:627-674` | One container: compile, place, build or update the engine, restyle, visibility. The call site passes `"applyPass"`, so the record carries observed containment |
+| `visibilityPass` | — | `modules/ContainerManager.lua:578` | The show ladder over every container, on combat transitions, world entry and the master rows |
 | `styleElement` | — | `modules/Style.lua:738-749` | Dressing one bar, icon or line of text: called by the engine's `initializeFrame` as it creates buttons, by a restyle, and by the preview |
 | `timedScan` | — | `modules/TimedSpells.lua` `scanTick` | One readable-state scan of the player's and pet's buffs, 0.5 s after their auras changed or the readable gate reopened. The addon's only aura-driven Lua path while locked; absent from a capture with no "without a duration" container |
 | `emptyPass` | — | `modules/EmptyWatch.lua` `runPass` | One re-prediction of every unlocked container, and the visibility pass of any whose answer changed: 0.2 s after its units' auras changed, or at once on a target or focus swap or when a container's view moved (`EW.OnViewsMoved`). Declared at the root because its callers differ (the timer, EmptyWatch's swap handler, a reaction-change view switch). It never runs inside `unitSwap`: `OnUnitSwap` moves the view quietly, and EmptyWatch's own swap handler runs the one pass for the swap, whichever handler AceEvent calls first. Only while unlocked, out of test mode and out of combat; absent from a capture taken locked |
@@ -119,7 +119,7 @@ Declared in report order in `buckets` (`core/PerfSetup.lua:48`), each bracketed 
 `emptyPass`, outside the `unitSwap` bracket, whichever of the two swap handlers AceEvent calls first
 (it walks them in no set order). When EmptyWatch's runs first it moves the view itself, and
 `unitSwap` then finds the view already right. A view switch on a reaction change (`UNIT_FACTION` or `UNIT_FLAGS` for `target` or
-`focus`, `modules/ContainerManager.lua:952`, or for the player, on `CM.viewPlayerFrame`) runs **unbracketed**: its setter calls land in no bucket, and so does the Unit type gate's visibility pass the same events re-run (`CM.ApplyUnitGate`, filter situations S6),
+`focus`, `modules/ContainerManager.lua:1047`, or for the player, on `CM.viewPlayerFrame`) runs **unbracketed**: its setter calls land in no bucket, and so does the Unit type gate's visibility pass the same events re-run (`CM.ApplyUnitGate`, filter situations S6),
 and only the `emptyPass` it triggers is recorded, at the root. **`styleElement` is declared at the root because its callers differ**, and it
 overlaps two other buckets without saying so: a restyle runs it inside `applyContainer`, and the
 preview runs it inside `visibilityPass` or `applyContainer`. Only the calls the engine makes from its
@@ -163,15 +163,17 @@ same way it goes down when a player unticks *Enable Aura Master* (slash-commands
 anti-pattern #85's last clause — two mechanisms that must agree about what inert means and diverge
 on the first module added after the second was written.
 
-So `standDown` (`core/LifecycleSetup.lua:122`) calls `addon:UnregisterLifecycleEvents()` — the twelve
+So `standDown` (`core/LifecycleSetup.lua:124`) calls `addon:UnregisterLifecycleEvents()` — the twelve
 events `core/AuraMaster.lua` registers — then `NS.TimedSpells.StandDown()`, which drops TimedSpells'
 own `UNIT_AURA`, its three gate events and its two bus subscriptions, `NS.EmptyWatch.Stop()`,
 `CM.StopListening()` (which also stops the font primer, `FontPrimer.Stop`), `FramePicker.Stop()`,
+the skin and preset pickers hidden and the skin picker's one-shots canceled, `Presets.StandDown()` (a
+preview restored, test mode off), `Preview.CancelFill()`,
 then the combat-restricted half (Blizzard frames handed back and a visibility pass), held for
 `PLAYER_REGEN_ENABLED` when combat refuses it. `Container:ShouldShow` checks **the latch** as step 0, so
 every engine is disabled and nothing — a combat transition, a target swap, a settings change — can
 enable one behind it, and `CM.RequestApply` arms no timer. `standUp`
-(`core/LifecycleSetup.lua:169`) re-registers the events, subscribes again, builds any container
+(`core/LifecycleSetup.lua:173`) re-registers the events, subscribes again, builds any container
 the addon never built while down, moves target, focus, player and pet containers to the view their
 unit and Situations setting pick now (before any engine is re-enabled), and re-applies every container from the settings **as they are
 then**, never a snapshot. `NS.Perf.suspended` still reads true through the whole of arm B — the
@@ -281,7 +283,8 @@ any breach fails the run as an assertion does.
 
 Bytes are gross allocation, so a mock registry's rehash lands in whichever check crosses its size: a
 change that creates fewer frames early can move it into a later, unrelated tab. Such a row is
-re-pinned in the commit that moved it, and `tests/perf_budgets.lua`'s header lists them.
+re-pinned in the commit that moved it, and `tests/perf_budgets.lua`'s header lists them. A row that
+moved on the WoW Forever profile alone goes in that file's `FOREVER_BYTES`, so Retail's stays tight.
 
 ## The 2026-12-19 perf audit's fixes (PL-R-AuraMaster)
 

@@ -219,18 +219,21 @@ local function lastWithText(ws)
     return nil
 end
 
-test("situations tab: Which units is the first section, with Unit type and Reaction on a target or focus, then Show in", function()
+test("situations tab: Which units is the first section, with Unit type and Reaction on a target or focus, then Show in and Combat", function()
     for _, unit in ipairs({ "target", "focus" }) do
         local NS, P, ws = situations(1, unit)
         local L = NS.L
         -- red under: the heading still repeating its first row's label (AUR-L04), or the spell-list
         -- section still on this tab (AUR-L03)
-        assertEqual(headings(ws), L["Which units"] .. "|" .. L["Show in"], unit)
+        assertEqual(headings(ws), L["Which units"] .. "|" .. L["Show in"] .. "|" .. L["Combat"], unit)
         local kind = P.find(ws, "Dropdown", L["Unit type"])
         local reaction = P.find(ws, "Dropdown", L["Reaction"])
         assertTrue(kind ~= nil and reaction ~= nil, unit .. ": both dropdowns")
         assertTrue(at(ws, L["Reaction"]) < at(ws, L["Show in"]), unit .. ": Reaction above the zones")
-        assertEqual(lastWithText(ws), P.find(ws, "CheckBox", L["Arenas"]), unit .. ": the zone checkboxes close the tab")
+        local rule = P.find(ws, "Dropdown", L["Container visibility"])
+        -- red under: renderSituations drawing the zone rows alone
+        assertEqual(lastWithText(ws), rule, unit .. ": the combat rule closes the tab")
+        assertTrue(at(ws, L["Arenas"]) < at(ws, L["Container visibility"]), unit .. ": under the zones")
         assertFalse(P.hasText(ws, L[OWN]), unit .. ": no own-character note")
         kind:__fire("OnValueChanged", "npc")
         reaction:__fire("OnValueChanged", "hostile")
@@ -238,6 +241,8 @@ test("situations tab: Which units is the first section, with Unit type and React
         -- red under: the dropdowns drawn from copies that write nowhere
         assertEqual(f.kind, "npc", unit)
         assertEqual(f.reaction, "hostile", unit)
+        rule:__fire("OnValueChanged", "inCombat")
+        assertEqual(NS.Database.FindContainer(1).filter.visibility, "inCombat", unit)
     end
 end)
 
@@ -257,7 +262,7 @@ test("situations tab: a player or pet container says it is always your own chara
     end
 end)
 
-test("situations: the three subsection headings come from their rows' subgroup, each drawn once (LibKa0s#135 AuraMaster S-3)", function()
+test("situations: the subsection headings come from their rows' subgroup, each drawn once (LibKa0s#135 AuraMaster S-3)", function()
     local NS = fresh()
     local L = NS.L
     local want = {
@@ -266,6 +271,7 @@ test("situations: the three subsection headings come from their rows' subgroup, 
         ["container.filter.unitFilter.kind"] = L["Which units"],
         ["container.filter.unitFilter.reaction"] = L["Which units"],
         ["container.filter.hidePermanentEnchants"] = L["Spell categories"],
+        ["container.filter.visibility"] = L["Combat"],
     }
     for _, zone in ipairs(NS.Constants.ZONE_KEYS) do want["container.filter.zones." .. zone] = L["Show in"] end
     for path, subgroup in pairs(want) do
@@ -280,6 +286,6 @@ test("situations: the three subsection headings come from their rows' subgroup, 
         local n = select(2, h:gsub(L["Spell categories"]:gsub("%p", "%%%0"), ""))
         assertEqual(n, 1, unit .. ": one Spell categories heading: " .. h)
         local _, _, sit = situations(1, unit)
-        assertEqual(headings(sit), L["Which units"] .. "|" .. L["Show in"], unit)
+        assertEqual(headings(sit), L["Which units"] .. "|" .. L["Show in"] .. "|" .. L["Combat"], unit)
     end
 end)

@@ -1,7 +1,7 @@
 # Settings panel
 
 How the options are organized, what each control does, and which schema key it writes. The rows
-below are derived from the live schema (`NS.Schema`, 324 rows as measured on 2026-12-28, as is every per-page row count below, on a profile with no categories of the
+below are derived from the live schema (`NS.Schema`, 325 rows as measured on 2026-12-31, as is every per-page row count below, on a profile with no categories of the
 player's own — each of those adds one more `container.filter.categories.<key>` row at runtime) by
 loading the addon headlessly and
 walking it page → group → subgroup; a page, tab or row listed here that the schema does not produce
@@ -12,10 +12,10 @@ is a defect in this doc (documentation-§3).
 | Page | Tabs | Covers |
 |---|---|---|
 | Ka0s Aura Master (landing) | — untabbed (options-ui-§13) | Logo, the TOC's one-line Notes, and the slash command list generated from `NS.COMMANDS`. `/am` and `/am config` open the panel here |
-| General | Master controls · Presets · Spell categories · Dispel colors · Window · Skin | Turn the addon off, when containers show at all, master scale and opacity, lock (unlocked shows the drag handles), debug console, test mode (placeholder auras), the two resets; a ready-made set of containers for the whole profile, previewed on the screen first; hiding Blizzard's buff and debuff frames; whether windows and containers fade in and out; which spells each spell category matches, and one color per dispel type, both shared by every container |
+| General | Master controls · Presets · Spell categories · Dispel colors · Window · Skin | Turn the addon off, when containers show at all, master scale and opacity, lock (unlocked shows the drag handles), debug console, test mode (placeholder auras), the two resets; a ready-made set of containers for the whole profile, previewed on the screen first; hiding Blizzard's buff and debuff frames; whether windows and containers fade in and out, and the size of the library's tool windows; which spells each spell category matches, and one color per dispel type, both shared by every container |
 | Containers | a nav rail (options-ui-§13): General · Filters · Layout · the container's own style | One page per container (#6): the band's picker chooses the container, the rail chooses which part of it the tabs below show, and only the scroll moves |
 | Containers → General (rail) | General | A top-level page (`N-1`, batch 7): create, select, rename, enable, unit, aura type and style of a container, and duplicate, delete, copy settings between containers |
-| Containers → Filters (rail) | General · Categories · Overrides · Situations | Who cast it, timed or permanent, maximum duration, sort order and cap (per group), then the engine-group note and the five-rank priority block at the foot of the tab; what draws where spell lists don't apply, per NPC and per player, then the Show/Hide category grids (weapon enchants among them); the whitelist and blacklist spell lists, each entry's verdict in its "?" mark; the kinds of zone the container shows in, and the kinds of unit (NPC or player, friendly, neutral or hostile) a target or focus container shows for. Tabs vary with the aura type |
+| Containers → Filters (rail) | General · Categories · Overrides · Situations | Who cast it, timed or permanent, maximum duration, sort order and cap (per group), then the engine-group note and the five-rank priority block at the foot of the tab; what draws where spell lists don't apply, per NPC and per player, then the Show/Hide category grids (weapon enchants among them); the whitelist and blacklist spell lists, each entry's verdict in its "?" mark; the kinds of zone the container shows in, and the kinds of unit (NPC or player, friendly, neutral or hostile) a target or focus container shows for, and the container's own combat rule. Tabs vary with the aura type |
 | Containers → Layout (rail) | Scale and strata · Position and growth · Mouse · Label | Container scale, container opacity, frame strata and frame level; where the container sits (the screen, another container or a named frame, with only what the mode reads drawn) and the frame picker, then growth direction and spacing, the flow inherited from the parent while attached to a container; click-through, tooltips, cancel; the optional name label |
 | Containers → Bar style (rail, a container drawn as bars) | Bar · Name text · Time text · Stack text · Icon · Pandemic | The look of a container drawn as bars |
 | Containers → Icon style (rail, a container drawn as icons) | General · Border · Time text · Stack text · Pandemic | The look of a container drawn as icons |
@@ -65,11 +65,16 @@ layout after it; the earlier names are noted where a row moved.
   the click back, values re-read and no widget made, while the container and the state its notes
   read are unchanged (`docs/performance.md`, Kept tabs).
 - **Rows that do not apply to the selected container are not drawn.** A row may carry `auraTypes`
-  (`settings/Schema.lua:419`): the buff categories and Hide enchants without a duration are not
+  (`settings/Schema.lua:462`): the buff categories and Hide enchants without a duration are not
   offered on a debuff container.
 - **Structural rows re-render the panel.** Changing a container's unit, aura type or style, or its
   attach mode, calls `NS.RequestPanelRefresh` (next frame, coalesced), because the set of rows other
   pages offer changes with it. Every `CONTAINERS_CHANGED` does the same.
+- **A tooltip says the row's default** (options-ui-§32, `docs/settings/2026-12-30/` D-4): what the row
+  changes, then "Default: <value>.", then a fixed ending such as "Needs Show spark." The library works
+  the value out at the hover from the row as it is, so no page file types it. A composed row comes
+  stamped (`defaultAfter`); `NS.RegisterSchemaRows` stamps every row this addon writes, and a row's
+  fixed ending is its `tail`, never part of `desc`. Color swatches and boxes that start empty say none.
 - **In combat a page is locked, by the library alone** (LibKa0s v1.46.1, options-ui-§2, §13). A page
   shown in combat, or open when combat starts, is covered whole, its bands and tab strip included,
   by a gray "Settings are locked during combat." cover and is not rendered; writes, Defaults,
@@ -125,9 +130,10 @@ band holds **the picker itself** (options-ui-§14):
   tooltip says so in those words since item 020, AUR-L-new6); on the rail's General entry that is
   Enable this container, Unit, Aura type and Style; a container's name is
   never reset (its row carries `noReset`), and `/am reset container.name` says so and changes nothing.
-  General's press also skips the **Minimap button** row — the only row any press skips because of
-  what kind of setting it is rather than because it has no default (launcher-§3, the row below) — and
-  the button's tooltip says so, since the row is on the page the player is looking at.
+  General's press also skips the **Minimap button** row, because of what kind of setting it is rather
+  than because it has no default (launcher-§3, the row below), and the button's tooltip says so, since
+  the row is on the page the player is looking at. It skips the hidden account latch
+  `global.presets.pickerSeen` the same way (`vetoedFromPanelReset`, `settings/OptionsSetup.lua`).
   Either press logs one `[Set] reset <page>: N rows` line, N the rows it changed (debug-logging-§10).
 - **`noReset` does not reach Reset all settings, on purpose.** Reset all is a whole-profile reset
   (options-ui-§12, `db:ResetProfile`), not a row walk: it removes your own containers rather than
@@ -149,7 +155,7 @@ with its closed box justified LEFT, in a widget pool of its own, so its justific
 or arrives from, another panel's stock Dropdown. A row that names a control (`EditBox`, `Ka0sMedia_*`) keeps it.
 Every `container.` path is relative to the selected container (`docs/schema.md`).
 
-### General (31 rows, `settings/General.lua`, `settings/GeneralSpells.lua`, `settings/GeneralUserCategories.lua`, `settings/GeneralDispel.lua`)
+### General (32 rows, `settings/General.lua`, `settings/GeneralSpells.lua`, `settings/GeneralUserCategories.lua`, `settings/GeneralDispel.lua`)
 
 **Master controls** — composed by the library's `MasterControls` from one declaration
 (options-ui-§15), in canonical order, two per line, then the host's two extras:
@@ -162,7 +168,7 @@ Every `container.` path is relative to the selected container (`docs/schema.md`)
 | Master opacity | `alpha` | number | Multiplies each container's own Container opacity (Layout → Scale and strata); applied as a visibility pass, legal in combat. The composer labels it Master opacity since LibKa0s compose minor 9 (CALL-02); the path is unchanged |
 | Lock frame | `locked` | bool | Unlocked shows every container's drag handle and a faint outline one element in size, and live auras keep drawing; an unlocked container shows whatever its visibility rule, so one set to *In combat* can still be found and moved. Locking hides them |
 | Debug console | `state.debugConsole` | bool, session | Shows or hides the console window; never written to the profile |
-| Minimap button | `global.minimap.shown` | bool | Shows or hides the minimap button. **The one row stored outside the profile** — the path is verbatim and absolute, and the table is LibDBIcon's own, in the GLOBAL store (launcher-§3). The label and the path say SHOWN (`global.minimap.shown` is true while the button shows) and the stored key, LibDBIcon's `global.minimap.hide`, says HIDDEN, so `settings/Schema.lua`'s read and write seams invert; the write also calls `NS.Launcher:SetShown`, so the button follows the checkbox at once. **No reset on this page moves it**: whether the button is shown is a per-installation display preference, so this page's **Defaults** button skips the row (`vetoedFromPanelReset`, `settings/OptionsSetup.lua`) and *Reset all settings* never reaches it. `/am reset global.minimap.shown` still restores it |
+| Minimap button | `global.minimap.shown` | bool | Shows or hides the minimap button. **Stored outside the profile**, as only the hidden `global.presets.pickerSeen` latch is besides — the path is verbatim and absolute, and the table is LibDBIcon's own, in the GLOBAL store (launcher-§3). The label and the path say SHOWN (`global.minimap.shown` is true while the button shows) and the stored key, LibDBIcon's `global.minimap.hide`, says HIDDEN, so `settings/Schema.lua`'s read and write seams invert; the write also calls `NS.Launcher:SetShown`, so the button follows the checkbox at once. **No reset on this page moves it**: whether the button is shown is a per-installation display preference, so this page's **Defaults** button skips the row (`vetoedFromPanelReset`, `settings/OptionsSetup.lua`) and *Reset all settings* never reaches it. `/am reset global.minimap.shown` still restores it |
 | Test mode | `state.testMode` | bool, session | Every container shows its placeholder auras, without unlocking; never written to the profile (below) |
 | Hide Blizzard buffs | `hideBlizzardBuffs` | bool | An extra (`MasterControls{ extra }`), opening its own line. Reparents `BuffFrame` (and the weapon enchants in it); out of combat |
 | Hide Blizzard debuffs | `hideBlizzardDebuffs` | bool | An extra, beside it. Reparents `DebuffFrame`; out of combat |
@@ -171,8 +177,9 @@ Every `container.` path is relative to the selected container (`docs/schema.md`)
 `testModePath` (preview-mode, options-ui-§15). It shows every container's placeholder auras without
 unlocking, and each container's engine is disabled while it is on. It is bound to
 `NS.State.testMode` through `Preview.SetTestMode`, the one writer `/am test` and the launcher menu's
-*Test mode* entry also use: off after a reload, ended when combat starts (`PLAYER_REGEN_DISABLED`), and a
-start in combat is refused with one gray line, the checkbox reading false again. Its default is
+*Test mode* entry also use: off after a reload, ended when combat starts (`PLAYER_REGEN_DISABLED`) or
+the addon stands down (`Presets.StandDown`), and a start in combat is refused with one gray line, the
+checkbox reading false again. A start while the addon is stood down is refused too (`docs/slash-dispatch.md` → *While the addon is disabled*). Its default is
 false, declared by the composer itself since OptionsComposeMaster minor 2 (LibKa0s v1.130.0), so
 *Reset all settings* ends it too.
 
@@ -212,9 +219,9 @@ Blizzard's own DB2 exports, and read by `modules/CastAura.lua`. Both add boxes �
 here and the Filters section's Overrides lists — go through it, and it does one of three things:
 
 * **Rewrites**, when the data found a real `EffectTriggerSpell` edge from the cast to an aura. The
-  aura's id is stored and the swap is announced in chat. 58 ids.
+  aura's id is stored and the swap is announced in chat. 62 ids.
 * **Offers**, when the only candidates are aura-applying spells of the same *name*. The id is stored
-  exactly as typed and the candidates are listed for you to pick from. 590 ids. **Never resolved
+  exactly as typed and the candidates are listed for you to pick from. 607 ids. **Never resolved
   automatically** — a name is shared across the whole game, and picking one for you is how an entry
   ends up holding an unrelated spell that happens to reuse the word.
 * **Says nothing**, for every ordinary spell.
@@ -288,7 +295,7 @@ them off. What it draws:
   list is still the player's; the owner asked for it gone, and nothing is lost, because the lead-in
   above the picker already describes the list in the words its own controls use, and the Weapon
   enchants branch says in its own lead-in that there is no spell list to add to. Disabled controls
-  were declined for the same block long before: on ten of the twelve shipped entries they would be
+  were declined for the same block long before: on most of the sixteen shipped entries they would be
   mostly things that do not work, and they would not say why. The lock itself was never drawn from
   here — `Cat.RenameUserCategory` and `Cat.DeleteUserCategory` enforce it.
 - **Only while the profile holds a record the sync cannot read:** a line saying how many there are,
@@ -308,8 +315,8 @@ them off. What it draws:
   It deliberately survives a hop to another tab of this page and back: the panel never left the
   screen, and the sentence is still about the category on it.
 
-**Make a new category** — its own heading, and three controls in reading order: **New category's
-name**, **Aura type** and **Create category**. The heading, labels that name acts rather than the noun
+**Make a new category** — its own heading, and three controls: **New category's name** with **Create
+category** beside it, and **Aura type** on the line under them (owner, 2026-09-22). The heading, labels that name acts rather than the noun
 the two boxes share, and only the rename box ever being pre-filled are the three things that tell the
 two Enter-committing name boxes apart. The aura type is set here and nowhere else, because it is fixed
 at creation — the compiler groups by aura type and every container's stored Show/Hide is keyed by
@@ -317,7 +324,7 @@ category key, so a type that could move would carry a category between two grids
 state. A name is capped at `Cat.USER_NAME_MAX` characters in the box and at the store, is stripped of
 `|` and control characters, and a DUPLICATE is kept and reported rather than refused: the key is
 identity, so two categories called the same thing are two categories. Creating selects the new
-category, so it is not left to be found in a dropdown of twelve and counting. A new category starts
+category, so it is not left to be found in a dropdown of sixteen and counting. A new category starts
 **hidden in every container that already exists** and shown in any container made after it (the
 owner, 2026-09-30): the act seeds Hide into each stored container (`defaults/UserCategories.lua`'s
 `seedExistingHidden`), while the container template, and so the row's default and a page's Defaults,
@@ -487,7 +494,10 @@ the library draws itself through the page's chrome) and the panel's `OnHide` all
 `modules/Presets.lua`'s own profile-event path. The tab ends only a preview it started
 (`NS.Presets.Previewed`'s token), so a preview the first-run picker has up is the picker's. In combat
 a pick is refused on a gray combat line and Apply preset… by the library's refusal (above); combat's
-start has already ended the preview by then (`docs/module-map.md` → *Presets*).
+start has already ended the preview by then (`docs/module-map.md` → *Presets*). A stand-down ends it
+with a restore too (`Presets.StandDown`). While the addon is
+disabled, or a performance capture holds it, a pick and Apply preset… are refused on one chat line
+(`NS.Slash.RefuseWhileDown`): nothing is previewed and the dropdown goes back to the selection it had.
 
 ### Containers (5 rows, `settings/Containers.lua`)
 
@@ -523,7 +533,7 @@ Aura type and Style; its name is kept." (AUR-L-new6). The fixed sentence opens i
 sentence follows it, which options-ui-§13 allows: a sentence after the opening may name a row reset
 here that is drawn elsewhere, or a value kept.
 
-### Filters (57 rows, `settings/Filters.lua`) — a section of Containers (#6)
+### Filters (58 rows, `settings/Filters.lua`) — a section of Containers (#6)
 
 Every tab opens with the container's warnings in orange — what the engine will silently not honor
 here (`Helpers.RenderWarnings`, from `FilterCompiler.Compile`'s `warnings`), the last one followed by
@@ -567,14 +577,14 @@ chose one control over two. A stored `onlyShown = true` is migrated to `categori
 the key cleared; only a container of some other, unrecognized shape has no category to migrate onto,
 and loses the narrowing — named and printed to the player directly (`NS.Print`), not left to the
 debug console. Then one generated row per category at
-`container.filter.categories.<key>` — the 36 `defaults/Categories.lua` ships, and one more for every
+`container.filter.categories.<key>` — the 40 `defaults/Categories.lua` ships, and one more for every
 category the player has made (issue #10), built by the same `NS.CategoryRow` and registered in front
 of the aura type's Weapon enchants or Uncategorized row so schema order still tracks declaration
 order — stored `"show"` / `"hide"` (schema v3) and labeled **Show** /
 **Hide** (`/am get` and `/am list` print the label, then the stored value in gray). Show is a
 positive claim: an aura in at least one Show category is drawn even if another of its categories says
 Hide; only an aura whose every category says Hide is removed by them (rank 3 of the priority order).
-Buff containers see the 17 shipped buff rows, debuff containers the 19 shipped debuff ones, each plus
+Buff containers see the 19 shipped buff rows, debuff containers the 21 shipped debuff ones, each plus
 the player's own categories of that aura type — each list's last row is still its
 own `Uncategorized`, asymmetric between the two, and since issue #11 (2026-09-20) that asymmetry is
 about the UNIT rather than the aura type: the rescuing group's only constraint is an
@@ -654,8 +664,9 @@ nothing else Shown, whose whitelist entry really was the only thing keeping an a
 can no longer be "hidden" at all once the toggle is gone, so every note stays non-definite now.
 
 **Situations** (buff and debuff containers, the last tab; filter situations S4, 2026-10-02) — the
-group's eight rows (the zones and the unit gate), declared last so the strip ends with it, drawn by a
-bespoke tab keyed by the group (`renderSituations`). Two sections, then the one Categories draws:
+group's nine rows (the zones, the unit gate and the combat rule), declared last so the strip ends with it, drawn by a
+bespoke tab keyed by the group (`renderSituations`). Three sections, listed here with the one Categories
+draws:
 
 - **Which units** (S6, the addendum; the first section, moved to the top on 2026-10-02; headed *Unit
   type* until item 020's AUR-L04, which stopped it repeating its first row's label). On a target or focus container two dropdowns:
@@ -687,6 +698,15 @@ bespoke tab keyed by the group (`renderSituations`). Two sections, then the one 
   Raids, Battlegrounds, Arenas (`container.filter.zones.none` / `.party` / `.scenario` / `.raid` /
   `.pvp` / `.arena`). An unticked kind of place hides the locked container there, through the
   combat-legal visibility pass; an unlocked container or one in test mode still shows anywhere.
+- **Combat** (Situations, last; settings review 2026-12-30, D-2). One dropdown, **Container visibility**
+  (`container.filter.visibility`): **Always** (the default), **Only in combat** or **Only out of combat**.
+  It sits beside General visibility on the General page, and both must allow. Never is not offered:
+  **Enable this container** is that switch (options-ui-§21). It takes the `visibility` effect, so it works
+  in combat; an unlocked container or one in test mode still shows.
+
+**Spell categories stays one section.** On a buff container its grid holds 13 rows and one line per category
+of the player's own, over options-ui-§34's 12. The owner kept it whole (2026-12-31, `docs/settings/2026-12-30/`
+D-3): the lines are alike, they are one block, and **Show all** and **Hide all** above them act on all of it.
 
 **Filter priority.** The five ranks, highest first, are stated in ONE place — the foot of the
 **General** tab (`P-1`, `P-4`), after the engine-group note, under the heading *Filter priority logic*: a lead-in in
@@ -825,7 +845,9 @@ the Mouse rows are read per element by the stylers. Neither reads the chain.
 unheaded, since it overrides every other row of the tab (AUR-L11); then *Tooltips*: Show tooltips
 `container.behavior.tooltips`, Tooltips in combat `container.behavior.tooltipInCombat`, Tooltip
 position `container.behavior.tooltipAnchor`; then *Clicks*: Right-click to cancel
-`container.behavior.cancelOnRightClick` (only on a player buff or enchant container).
+`container.behavior.cancelOnRightClick` (only on a player buff or enchant container). While Click-through
+is on, the four rows under it are dimmed; while Show tooltips is off, its two are (settings review
+2026-12-30, D-7).
 
 **Label** (batch 8 NL-1..NL-4, owner feedback #8) — Show / Font / Placement, like every text tab on
 Bar style and Icon style (settings rework 2026-12-09, D-3). Show name label `container.label.show`
@@ -837,7 +859,8 @@ skin's color* and *Use the skin's shadow* companions `fontColorFromSkin` and `fo
 (default on, schema v16); then a *Placement* subgroup: Justify `container.label.justifyH` (Left,
 Center, Right; batch 9 LJ-1, E7), X offset `container.label.x` and Y offset `container.label.y` (-200
 to 200). Until the rework the three Placement rows sat unheaded under Show name label, ahead of the
-font block. Thirteen rows. Justify is stored `"AUTO"` until the player
+font block. Thirteen rows; the twelve under the switch end "Needs Show name label." and dim while it is
+off, all but the swatch (settings review 2026-12-31, D-1). Justify is stored `"AUTO"` until the player
 picks one, and the dropdown shows the justify in effect (the row's `panelGet`,
 `Anchors.LabelJustify`): Bars and Text center the name, Icons line it up with the first icon (Left,
 Right when the icons grow left, mirrored above a Left-attached follower, whose label lines up with
@@ -864,7 +887,7 @@ status-bar surface's one tab *Bar*. The Icon tab's subsections, once *Icon* and 
 
 | Tab | Rows (all under `container.bars.`) |
 |---|---|
-| Bar (30) | *Size:* `width` 40–600, `height` 6–80; *Fill:* the composed bar block `barTexture` · `barAlpha` / `barColor` · `useClassColorBar` · `barTextureFromSkin` (Use the skin's texture) · `barColorFromSkin` (Use the skin's color, off by default, SF-AM-3), then `colorMode` (one color / by dispel type), `drain` (toward left / right), `smooth`; *Background:* the composed bar block on the background leaves `bgTexture` · `bgAlpha` / `bgColor` · `useClassColorBg` · `bgTextureFromSkin` (Use the skin's texture) · `bgColorFromSkin` (Use the skin's color, off by default, SF-AM-2), then `bgColorMode` (one color / by dispel type); *Border:* the composed border block `borderShow` (on by default, SF-AM-2), `borderStyle` · `borderSize` · `borderStyleFromSkin` (Use the skin's border) / `borderColor` · `useClassColorBorder` · `borderColorFromSkin` (Use the skin's color, off by default, SF-AM-2); *Spark:* `spark`, `sparkWidth` 1–32, `sparkColor` · `useClassColorSpark`, `sparkTimeless` (show the spark on auras without a duration) |
+| Bar (30) | *Size:* `width` 40–600, `height` 6–80; *Fill:* the composed bar block `barTexture` · `barAlpha` / `barColor` · `useClassColorBar` · `barTextureFromSkin` (Use the skin's texture) · `barColorFromSkin` (Use the skin's color, off by default, SF-AM-3), then `colorMode` (one color / by dispel type), `drain` (toward left / right), `smooth`; *Background:* the composed bar block on the background leaves `bgTexture` · `bgAlpha` / `bgColor` · `useClassColorBg` · `bgTextureFromSkin` (Use the skin's texture) · `bgColorFromSkin` (Use the skin's color, off by default, SF-AM-2), then `bgColorMode` (one color / by dispel type); *Border:* the composed border block `borderShow` (on by default, SF-AM-2), `borderStyle` · `borderSize` · `borderStyleFromSkin` (Use the skin's border) / `borderColor` · `useClassColorBorder` · `borderColorFromSkin` (Use the skin's color, off by default, SF-AM-2); *Spark:* `spark`, `sparkWidth` 1–32, `sparkColor` · `useClassColorSpark`, `sparkTimeless` (Show spark on permanent auras, dimmed with `sparkWidth` while `spark` is off) |
 | Name text (14) | `name.show` (Show) first, alone on its line and unheaded (AUR-L12); *Font:* the composed font block on `name.` (`font` · `fontSize` / `fontColor` · `useClassColorFont` / `fontFlags` · `fontShadow`, then the companions `fontFromSkin`, `fontColorFromSkin` and `fontShadowFromSkin`, Use the skin's font, color and shadow); *Placement:* `name.justify`, `name.point` (Anchor point, AUR-L13), `name.x`, `name.y` |
 | Time text (15) | The same on `time.`, plus *Countdown:* `timeFormat` (Blizzard / short / detailed) |
 | Stack text (14) | The same on `stacks.` |
@@ -931,7 +954,20 @@ None or 0, whatever the border style. They sit above your border and replace it 
 icon shows your border. In test mode the placeholders are tinted the same way
 (`Compat.SetAuraBorderColor`). `blizzardNumbers` shows the cooldown frame's own countdown beside the time text. The swipe's Cooldown
 frame draws it, and Show cooldown swipe hides that frame, so its tooltip ends "Needs Show cooldown
-swipe." (AUR-L16; wording only, no dim).
+swipe." (AUR-L16). The frame draws the three rows above it too, so all four say so and are dimmed while
+Show cooldown swipe is off (settings review 2026-12-30, D-11).
+
+**What a row says when another one switches it off** (settings review 2026-12-30, D-5, D-6, D-10), on the
+three style sections:
+
+- On every text tab of Bar style and Icon style, the rows under **Show** end "Needs Show." and are dimmed
+  while it is off, for that reason as well as any of their own (`NS.GrayRows`, `settings/Schema.lua`,
+  shared with Layout's Label tab).
+- **Use the skin's color** names what it draws and the swatch it sets aside, and says that Use class color
+  comes first (`NS.FollowRow`).
+- On the Pandemic tabs, **Pandemic window (seconds left)** is dimmed while nothing reads it: Recolor the
+  time in the pandemic window, or on Text style Blink in the pandemic window too.
+- A color swatch only says what it needs. It is never dimmed (anti-pattern #74).
 
 ### Text style (50 rows, `settings/Text.lua`) — a section of Containers (#6)
 
@@ -993,8 +1029,10 @@ the glow follows every field, and an empty field draws none. Glow color is a swa
 class-color companion (`glowColor`, `useClassColorGlow`). `glowIntensity` (Intensity, 5 to 100%)
 scales the color's alpha on each copy, `glowThickness` (Thickness (px), 1 to 6) is the ring's radius,
 how far the glow reaches out from each letter, and `glowX` and `glowY` (X offset and Y offset, -20 to
-20 px; *Offset X* / *Offset Y* until AUR-L20) shift the whole ring off the text. Every row but the color pair dims while `glow` is off; the
-composer never lets the swatch dim (options-ui-§17). Turning the glow on or off rebuilds the
+20 px; *Offset X* / *Offset Y* until AUR-L20) shift the whole ring off the text. Every row under the switch ends "Needs Glow behind the
+text.". The four sliders and *Use the skin's color* (`glowColorFromSkin`) dim while `glow` is off (settings
+review 2026-12-31, D-1); the composed swatch and class-color box stay live, and the composer never lets the
+swatch dim (options-ui-§17). Turning the glow on or off rebuilds the
 container; Thickness and the offsets move the ring and build nothing, and the color and Intensity
 restyle in place. The glow draws under the icon and under the dispel backdrop. The preview and the
 unlocked placeholders draw it too, with copy strings of their own.
@@ -1043,12 +1081,14 @@ class is that of the unit the container tracks, read once per apply: a player co
 player's, a target container the target's, and a unit with no class (an NPC) falls through to what
 the surface draws with the box clear: the skin's color, or the swatch with "Use the skin's color"
 off. The swatch is never disabled; its alpha applies under both modes.
-With companions: Bars `barColor`, `sparkColor`, `bgColor`, `borderColor`, and `fontColor` on
-`name`/`time`/`stacks`; Icons `borderColor`, and `fontColor` on `time`/`stacks`.
+With companions: Bars `barColor`, `sparkColor`, `bgColor`, `borderColor`, `iconBorderColor`, and
+`fontColor` on `name`/`time`/`stacks`; Icons `borderColor`, and `fontColor` on `time`/`stacks`; Text
+`glowColor`, `iconBorderColor` and `font.fontColor`; Layout's name label, `label.font.fontColor`.
 
 **Palette-definition swatches carry no companion** — they identify a state or a dispel type, not a
-player, which is the one exemption options-ui-§17 makes: `expiringColor` and `pandemicColor` on both
-pages, and the five `dispelColors.*` on General → Dispel colors.
+player, which is the one exemption options-ui-§17 makes: `expiringColor` on the Bars,
+Icons and Text pages, `pandemicColor` on Bars and Icons, and the five `dispelColors.*` on
+General → Dispel colors.
 
 ## Launcher
 
@@ -1063,7 +1103,7 @@ from `OnInitialize` after `InitDB`, and is idempotent.
 | Owner | `core/LauncherSetup.lua` → `NS.Launcher` |
 | Registered as | `AuraMaster` — the **folder name**, on both registrations, because LibDBIcon keys the button's saved position by it |
 | Icon | `C.LOGO_ICON_PATH`, the same file `## IconTexture` names (launcher-§4) |
-| Label | `Ka0s Aura Master` — the **brand name in plain text** (launcher-§1). What a broker display prints in its row, beside the other ten Ka0s addons, so it is spelled the way they are. Deliberately not the TOC `## Title` (a Title may carry color escapes) and not the folder name |
+| Label | `Ka0s Aura Master` — the **brand name in plain text** (launcher-§1). What a broker display prints in its row, beside the other Ka0s addons, so it is spelled the way they are. Deliberately not the TOC `## Title` (a Title may carry color escapes) and not the folder name |
 | Left click | **Opens the settings panel** (`openSettings` → `NS.OpenOptionsPanel`), in either state (launcher-§2, `LibKa0s-Launcher-1.0` minor 4): the panel is where a disabled addon is switched back on |
 | Right click | **Opens the options menu** — the client's context menu, drawn by the library, titled `Ka0s Aura Master`, with one checkbox per pair the descriptor passes: **Enabled** (`isEnabled` + `setEnabled` → `NS.Slash.SetEnabled`, what `/am enable`/`disable` run), **Locked** (`isLocked` + `toggleLock` → `NS.Slash.ToggleLock`, what `/am lock`/`unlock` run) and **Test mode** (`isTestMode` + `toggleTestMode` → `NS.Slash.ToggleTestMode`, what a bare `/am test` runs), then two buttons: **Open settings** and **Open skin selector** (`openSkinPicker` → `NS.RunSkinVerb`, what `/am skin` runs; LibKa0s-Launcher minor 6, SF-F2, offered while the addon is a registered skin owner). No *Show window*: the addon has no primary window. Each state is read when the menu opens; each click runs the verb's own handler, so the refusals and chat lines are the verb's. **While the addon is disabled** *Locked*, *Test mode* and *Open skin selector* are grayed (`(enable the addon first)`) and *Enabled* and *Open settings* stay live. On a client without `MenuUtil` the right click opens the panel instead |
 | Tooltip | **Drawn by `LibKa0s-Launcher-1.0`** (minor 3, launcher-§1) on every hover, **including while the addon is disabled**: `Ka0s Aura Master  v<version>` (the TOC's `## Version`, through `NS.Version`), `Enabled: Yes\|No`, `Locked: Yes\|No` (the Lock frame row's `locked`), `Test mode: On\|Off` (the Test mode row's `state.testMode`), `Left-click: Open settings`, `Right-click: Options menu` (fixed since minor 4, the same in either state). The descriptor only answers the questions (`version`, `isEnabled`, `isLocked`, `isTestMode`), each asked on the show and never cached. No `onTooltipShow`: the addon has no lines of its own, and a hook drawing a title or a click hint would draw a second copy (anti-pattern #89) |
@@ -1109,3 +1149,23 @@ library. `tests/degraded_env.lua` builds that environment for the suite,
 `tests/test_surface_parity.lua` compares its member set against the live instance, and
 `tests/test_optionssetup.lua` pins the full row count, the library-absent count and the delta, derived
 from what the live composers emit, the `MasterControls` extras counted as composed.
+
+## Fixed by design
+
+What a player can see or notice that has no setting, on purpose (options-ui-§27): the owner ruled each row, in
+the review the last column names. A row whose re-open trigger happens goes back into the next settings review.
+
+| Element | Where | Fixed value | Why | Re-open when | Ruled |
+|---|---|---|---|---|---|
+| Height of the bar's spark | `modules/Style_Bars.lua`, `Bars.Apply` | twice the bar's height | The art fades out toward its ends, so this height puts its bright part on the bar at any size. *Spark width (px)* sets the rest. | A player wants a spark that stays inside the bar. | 2026-12-31, settings/2026-12-30 |
+| Form of the pandemic highlight | `modules/Style_Bars.lua` and `modules/Style_Icons.lua`, `am.pandemic` in `build` | a flat wash over the whole bar or icon | The game turns one region on and off for the addon; a wash is the form that works on both at any size. | Issue #14 is taken up. | 2026-12-31, settings/2026-12-30 |
+| Colors and thickness of an icon's dispel border | `modules/Style_Icons.lua`, `dispelSizeOf` | the game's colors; as thick as your border, 1 px without one | The owner ruled on 2026-09-13 that *Dispel colors* does not drive icons, so they match the game's own frames. | A player asks for their own dispel colors on icons. | 2026-12-31, settings/2026-12-30 |
+| Stack count of a single stack | `modules/Style_Text.lua`, `stackOptionsFor` | not written below 2 | The game writes the count on bars and icons and leaves out a 1. Text containers do the same, so the three styles agree. | The game lets an addon pick the lowest count it writes. | 2026-12-31, settings/2026-12-30 |
+| Space between a bar's name and its time | `modules/Style_Bars.lua`, `applyTexts` | 4 px | It only stops a long name from touching the time. The offsets place both texts. | The two texts touch at a font size the panel offers. | 2026-12-31, settings/2026-12-30 |
+| Inset and height of the name label | `modules/Anchors.lua`, `LABEL_INSET` and `STRIP_H` | 4 px; as tall as the drag strip | The label takes the drag strip's place, so nothing moves when a container is locked. *X offset* and *Y offset* move it. | The label's font no longer fits that height. | 2026-12-31, settings/2026-12-30 |
+| Space between stacked rows of a text, and around a fitted box | `core/Constants.lua`, `C.TEXT_ROW_GAP` and `C.TEXT_AUTOSIZE_PAD` | 2 px and 2 px | They keep outlines from touching or being cut off. *Size to fit* off gives the box any size. | An outline is cut off at a font size the panel offers. | 2026-12-31, settings/2026-12-30 |
+| Speed and low point of the pandemic blink | `core/Compat.lua`, `BLINK_STEP` and `BLINK_LOW` | a step each 0.25 seconds, down to 10% | The game draws it from a list of points, more for a longer window. This is the pace measured to run smoothly on both clients. | A player finds the blink too fast or too faint. | 2026-12-31, settings/2026-12-30 |
+| Distances that attach and detach a dragged container, and the size of the marks | `core/Constants.lua`, `C.SNAP_RADIUS` and `C.DETACH_RADIUS`; `modules/Anchors_Snap.lua`, `MARKER` and `LINE` | 24 and 128; dots 10 px, line 2 px | The owner set the second distance after two in-game rounds. Holding Shift turns attaching off for one drag. | A container attaches or lets go by accident. | 2026-12-31, settings/2026-12-30 |
+| Outline of an unlocked, empty container | `modules/Container.lua`, `paintOutline` | 1 px | It shows only while unlocked, to mark where the first aura will be. Its color follows the skin. | The outline cannot be seen under one of the skins. | 2026-12-31, settings/2026-12-30 |
+| The full test set of 16 auras | `modules/Preview.lua`, `Preview.FULL_COUNT` | `/am test full` only | It is a check for long lists, not a way to play, and it ends with the session. The *Test mode* box shows the normal set. | A player needs more or fewer sample auras than 16. | 2026-12-31, settings/2026-12-30 |
+| When the preset picker opens, and its width | `settings/PresetPicker.lua`, `WIDTH` and `show` | once, 300 px wide | It is a first-run window. *Presets* on the General page and `/am preset` reach the same choices later. | Issue #28 (a first-run tour) replaces it. | 2026-12-31, settings/2026-12-30 |

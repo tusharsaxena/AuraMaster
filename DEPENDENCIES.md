@@ -22,16 +22,16 @@ marked as such rather than listed as a requirement.
   container engine: `CM.Init` asks
   `Compat.EnsureAuraContainer` (`core/Compat.lua:92`), which loads Blizzard's on-demand aura
   container and then checks for it (`Compat.HasAuraContainer`, `core/Compat.lua:83`). On a client
-  without it, `CM.Init` prints a one-line notice (`modules/ContainerManager.lua:1091`) and draws
+  without it, `CM.Init` prints a one-line notice (`modules/ContainerManager.lua:1187`) and draws
   nothing.
 - **Large data: none** (performance-§14). Aura Master reads neither ForeverDB nor QuestieDB and
   schedules no large load. Its one on-demand load is Blizzard's own `Blizzard_AuraContainer`, which
-  `CM.Init` (`modules/ContainerManager.lua:1090`) asks for through `Compat.EnsureAuraContainer` at
+  `CM.Init` (`modules/ContainerManager.lua:1186`) asks for through `Compat.EnsureAuraContainer` at
   `addon:OnEnable` (`core/AuraMaster.lua:57`), under the login loading screen. Its embedded data
   (`defaults/*.lua`, about 360 KB of source) parses at load; each client keeps only its own seed
   tables after the selectors run. The placeholder pools are built later, in steps, once the world
   is idle (`Preview.QueueWarm`, `modules/Preview.lua:557`), never in the login or world-entry
-  frame. `tests/run.lua` declares the kit's `test_foreverdb_loads` suite (`tests/run.lua:254`).
+  frame. `tests/run.lua` declares the kit's `test_foreverdb_loads` suite (`tests/run.lua:258`).
 - **No deprecated API fallback.** `NS.Meta` (`core/EnvSetup.lua:24`) reads the TOC through
   `LibKa0s-Env-1.0`, or through `C_AddOns.GetAddOnMetadata` when the library is absent. It never
   falls back to the deprecated global `GetAddOnMetadata`; both clients the TOC declares have
@@ -112,7 +112,8 @@ or want that case to actually compare:
 
 ```sh
 git clone https://github.com/tusharsaxena/LibKa0s.git ../LibKa0s
-git -C ../LibKa0s rev-parse --short v1.145.0   # verify: prints a commit (the tag on CLAUDE.md's Bundles line)
+# verify: prints a commit for the tag on CLAUDE.md's Bundles line
+git -C ../LibKa0s rev-parse --short "$(sed -n 's/^Bundles.*) \(v[0-9.]*\) (MIT).*/\1/p' CLAUDE.md)"
 ```
 
 ### Not dependencies of this repo
@@ -160,9 +161,9 @@ python3 -c 'import PIL; print(PIL.__version__)'    # prints a version
 ```
 
 - **The logo is committed in every form, and TWO of them are loaded.** `auramaster.logo.tga` is
-  the settings panel's landing-page art (`C.LOGO_PATH`, `core/Constants.lua:26`) and
+  the settings panel's landing-page art (`C.LOGO_PATH`, `core/Constants.lua:25`) and
   `auramaster.logo.128.tga` is the icon the AddOns list, the minimap button and a broker display
-  all draw (`C.LOGO_ICON_PATH`, `core/Constants.lua:32`, `AuraMaster.toc:6`). The `.png` and
+  all draw (`C.LOGO_ICON_PATH`, `core/Constants.lua:31`, `AuraMaster.toc:6`). The `.png` and
   `.jpg` beside them are the 2000×2000 source art and the project-page image, and `.pkgmeta`
   keeps both out of the package.
 - **Pillow regenerates the 128 icon, and is NOT required to build, run or test the addon.** The

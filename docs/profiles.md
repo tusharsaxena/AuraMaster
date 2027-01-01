@@ -11,8 +11,9 @@ switches and the whole container registry (`containers`, `containerOrder`, `next
 and look. Shape and defaults: `docs/schema.md`.
 
 **Not in a profile:** `global.timedSpells` (which buffs are timed is a fact about the game, learned
-once for the account), `global.schemaVersion`, the `AuraMasterPerfDB` capture ring (outside AceDB
-entirely, performance-§5) and the session state (`debug`, the selected container, preview).
+once for the account), `global.minimap` (the minimap button's shown state and place),
+`global.presets` (the preset picker's account latch), `global.schemaVersion`, the
+`AuraMasterPerfDB` capture ring (outside AceDB entirely, performance-§5) and the session state (`debug`, the selected container, preview).
 
 ## AceDB setup
 

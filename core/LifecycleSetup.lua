@@ -97,6 +97,8 @@ local function holdPending()
         -- unregistered itself after re-arming would keep a registration nothing is waiting on.
         releasePending()
         if not NS.IsStoodDown() then return end
+        -- First, so the pass below hides the player's own containers (modules/Presets.lua).
+        if NS.Presets then NS.Presets.OnCombatEnd() end
         if applySecure() then
             traceEdge("stand-down finished after combat: Blizzard frames and anchors restored")
         else
@@ -137,12 +139,14 @@ local function standDown()
     callIf(NS, "CancelSkinOffers")
     -- The first-run preset picker likewise, its preview restored (settings/PresetPicker.lua).
     callIf(NS, "HidePresetPicker")
+    -- Test mode and a preview started on General > Presets: combat, which ends both, is no longer
+    -- heard (modules/Presets.lua). False when combat holds the restore, which is then owed below.
+    local restored = not NS.Presets or NS.Presets.StandDown()
     -- The preview's stepped fill, so a stood-down addon has no step left to wake (modules/Preview.lua).
     callIf(NS.Preview, "CancelFill")
-    if not applySecure() then
-        holdPending()
-        traceEdge("stand-down: hiding held until combat ends")
-    end
+    local hidden = applySecure()
+    if not (restored and hidden) then holdPending() end
+    if not hidden then traceEdge("stand-down: hiding held until combat ends") end
 end
 
 --- The container half of the stand-up, in order: build, move the views, show, then apply.

@@ -6,23 +6,22 @@
 <br>
 [![License](https://img.shields.io/badge/License-MIT-orange)](LICENSE)
 [![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)](https://github.com/tusharsaxena/WowAddonStandards)
-[![Tests](https://img.shields.io/badge/Tests-2738%2F2738_passing-green)](docs/automated-tests/RESULTS.md)
+[![Tests](https://img.shields.io/badge/Tests-2788%2F2788_passing-green)](docs/automated-tests/RESULTS.md)
 
 ![Aura Master: Your buffs and debuffs, your way](https://media.forgecdn.net/attachments/2505/218/auramaster-showcase-webp.webp)
 
 Aura Master lets you build your own buff and debuff displays. Each one is a container. You pick
 whose auras it shows (yours, your target's, your focus's or your pet's), whether it shows buffs,
 debuffs or your weapon enchants, and whether they draw as timer bars, as icons or as lines of text.
-
-Make as many as you like, and trim each one down to the auras you actually care about. Each
-container picks from the built-in spell categories (offensive cooldowns, defensive cooldowns,
-movement abilities, utility spells and so on) or ones you make yourself, and has its own whitelist
-and blacklist for anything the categories don't cover.
+Make as many as you like, put them anywhere on screen or attach them to each other or to any in-game
+frame, and trim each one down to the auras you actually care about. Each container picks from the
+built-in spell categories (offensive cooldowns, defensive cooldowns, movement abilities, utility
+spells and so on) or ones you make yourself, and has its own whitelist and blacklist for anything
+the categories don't cover.
 
 Aura Master is built on the Aura Container API that arrived in 12.1. The game hides aura details
 from addons during combat, so Aura Master never reads your auras at all. It tells the game's own
 aura display what to show and how to style it, and the game does the rest, in combat and out of it.
-A container can sit anywhere on screen, or attach to another container or to any in-game frame.
 
 Supports Retail and WoW Forever.
 
@@ -143,6 +142,7 @@ instead: **Every aura, once** (the default) or **Only my Blizzard categories set
 Situations tab, last on Filters, narrows a container further: **Show in** picks the places it shows
 (open world, dungeons, scenarios and delves, raids, battlegrounds, arenas), and **Which units**
 limits a target or focus container to NPCs or players and to friendly, neutral or hostile ones.
+**Container visibility** shows it always, only in combat or only out of combat.
 Unlocked or in test mode a container always shows, so you can find it.
 
 ### Layout and style
@@ -152,10 +152,12 @@ unit frame or an action bar; **Pick a frame…** closes the settings so you can 
 (`/am pick` does the same from chat).
 Growth direction, spacing, scale, opacity, strata, tooltips, click-through and the optional name
 label are on Layout too. The last entry in the list, Bar style, Icon style or Text style, holds the
-textures, fonts, colors and borders. A Text container draws each aura as one line from a template
-such as `$spellname$[ x$stacks$][ - $remainingduration$]`, and the page lists every token it
-understands; **Glow behind the text** on its Text tab adds a ring of color around each letter, on
-top of the outline and shadow. General → Dispel colors picks the color for each dispel type.
+textures, fonts, colors and borders. **Master scale** and **Master opacity** on General → Master
+controls apply on top of that, to every container at once. A Text container draws each aura as one
+line from a template such as `$spellname$[ x$stacks$][ - $remainingduration$]`, and the page lists
+every token it understands; **Glow behind the text** on its Text tab adds a ring of color around
+each letter, on top of the outline and shadow. The Animation tab can make the whole line pulse,
+blink or bounce. General → Dispel colors picks the color for each dispel type.
 
 ### Skins and fades
 
@@ -174,7 +176,8 @@ guide](https://github.com/tusharsaxena/AuraMaster/blob/master/docs/settings-pane
 General → Window sets the fades: the preset picker, the debug console and your containers fade in
 over 0.2 seconds by default, and the windows fade out as they close. A time of 0 skips that half,
 and unticking **Fade windows and displays** shows and hides everything at once. Containers fade in
-when you turn the addon back on, never in combat.
+when you turn the addon back on, never in combat. **Tool window scale**, on the same tab, resizes
+the debug console and the skin picker.
 
 Everything else is on the addon's page under Settings → AddOns, which `/am` on its own (or
 `/am config`) opens, and `/am help` (or `/auramaster help`) lists every command.
@@ -216,6 +219,7 @@ affected.
 | Why does my spell list do nothing on my debuffs? | Blizzard only allows spell-by-spell filtering for buffs on units you can help and debuffs on units you can't, so spell categories and Overrides never work on your own or your pet's debuffs. The Blizzard categories, dispel types and the other filters work on any unit. Filters → Categories → Where spell lists don't apply → **Your own and your pet's debuffs** picks what shows instead. |
 | Why don't my target's buffs show on enemies? | The game won't filter an enemy's (or a neutral mob's) buffs by spell, so on those targets your spell categories and Overrides are switched off. Filters → Categories → Where spell lists don't apply decides what shows instead, with one choice for NPCs and one for players. **Every aura, once** (the default) shows every buff that gets past Cast by, Duration, Maximum duration and the Blizzard rows you set to Hide. **Only my Blizzard categories set to Show** is stricter: a container built only from spell categories then shows nothing on an enemy. A target debuff container on a friendly target works the same way. **Castable/Dispellable by you** also covers enemy buffs you can dispel or remove (a hunter's Tranquilizing Shot on an Enrage, for example), so set it to Show if you want those. |
 | Can I have a target container that only shows on enemy NPCs? | Yes. Filters → Situations → **Which units**: set **Unit type** to NPCs and **Reaction** to Hostile. On any other target the container stays empty and hidden, switching as you change targets, in combat too. Containers on yourself or your pet don't have this setting. |
+| Can I show one container only in combat? | Yes. Filters → Situations → **Container visibility**: pick *Only in combat* or *Only out of combat*. **General visibility** on the General page applies to every container as well, so leave it at *Always*. |
 | Can I hide a container in raids, or only show it in dungeons? | Yes. Filters → Situations → **Show in** has a checkbox for open world, dungeons, scenarios and delves, raids, battlegrounds and arenas; all start ticked. Untick the places you don't want it. |
 | A timed buff showed up in my "without a duration" container. Why? | That filter learns which buffs have a timer while you're out of combat. A buff you've never seen out of combat can slip through the first time; after that it's known. `/am forgettimed` clears everything it learned. |
 | How do I cancel a buff? | Right-click it in a container that shows your own buffs or weapon enchants. Untick **Right-click to cancel** on Layout → Mouse if you'd rather it didn't. |
@@ -228,7 +232,7 @@ affected.
 
 | Symptom | Fix |
 |---------|-----|
-| Nothing shows at all | On General → Master controls, check that **Enable Aura Master** is ticked (`/am enable` ticks it) and that **General visibility** isn't set to *Never*, or to a combat state you're not in. Then check the container's own **Enable this container** box on Containers. |
+| Nothing shows at all | On General → Master controls, check that **Enable Aura Master** is ticked (`/am enable` ticks it) and that **General visibility** isn't set to *Never*, or to a combat state you're not in. Then check the container's own **Enable this container** box on Containers, and its **Container visibility** under Filters → Situations. |
 | I only see the sample auras | Test mode is on. Type `/am test off`, or untick **Test mode** under General → Master controls. |
 | A container stays empty and its Filters section says "These filters can never match anything." | Two of your choices rule each other out, such as a spell category set to Show with every spell unticked. Loosen one of them, for example by setting the category to Hide. |
 | An orange line says spell categories or Overrides are not applied on some units | That's the game's rule, not a fault. Blizzard won't filter by spell there, so on the units the line names your spell categories and Overrides lists do nothing. What draws there instead is your choice under Where spell lists don't apply, at the top of the container's Filters → Categories tab. |
@@ -260,6 +264,7 @@ Please file reports there rather than in comments, so nothing gets lost.
 
 | Version | Date | Highlights |
 |---------|------|------------|
+| 2.3.0 | 2027-01-02 | - Added Container visibility under Filters → Situations: show a container always, only in combat or only out of combat. General visibility still applies to every container as well<br>- Added Tool window scale on General → Window, which resizes the debug console, the copy and performance windows and the skin picker. Your containers keep their size<br>- Settings tooltips now give the default value, and settings that do nothing until another one is on are grayed out and name the one they need. A few have clearer names: Swipe darkness is now Swipe opacity<br>- Fixed test mode and preset previews staying active after you disabled the addon. Disabling it now ends both and puts your own containers back, after the fight if you're in combat<br>- Updated the list that turns a spell you type into the aura it applies, for patch 12.1.7 and the current WoW Forever build |
 | 2.2.0 | 2026-12-26 | - Test mode, the preset picker, applying a preset and changing the skin now spread their work over several frames, so a big layout such as the Advanced preset's 20 containers no longer stalls the game<br>- The Spell categories page lists a category's spells a page at a time, with a button to show more<br>- Going back to a tab on the Filters page shows it straight away instead of building it again<br>- Aura icon art is cropped the same way as in the other Ka0s addons: an icon zoom below 0.08 now draws at 0.08 |
 | 2.1.0 | 2026-12-17 | - Added a Window tab under General that sets how long windows and displays take to fade in and out, or turns fading off. Containers and test mode's sample auras fade in as they appear, and the preset picker and the debug console fade in and out<br>- Added headings to the three subsections of the Filters page. The tooltips on the spark, font and glow settings now name the setting they need, and Spark width dims while Show spark is off<br>- Added a minimize button to the debug console that folds it down to its title bar<br>- Fixed Aura Master ending another Ka0s addon's frame pick when its own containers stood down |
 | 2.0.0 | 2026-12-13 | - Added WoW Forever support: Aura Master runs on Forever as well as Retail from the same download, and on Forever the spell categories and test mode's sample auras use Forever's own spells, every rank of each<br>- Added presets (Simple, Intermediate, Advanced and Healer, as bars or as icons, placed for your screen size). A picker opens once, shows each preset on your screen before you apply it, and comes back with `/am preset`. A fresh install starts from the Simple preset<br>- Added nine Ka0s skins for your containers, their handles, the debug console and, if you want, the settings pages. You pick one at first login and can change it with `/am skin`, the minimap button's menu or General → Skin<br>- Added a glow behind the text of Text containers, a gear on an unlocked container's handle that opens its settings, and `/am test full`, which fills every container with up to 16 sample auras to show where it wraps<br>- Moved and renamed many settings: Hide Blizzard buffs and debuffs are on General → Master controls, and the style pages are now Bar style, Icon style and Text style. Updated for game patch 12.1.7 |

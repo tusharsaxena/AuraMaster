@@ -59,7 +59,7 @@ NS.RegisterSchemaRows(H.BarGroup({
         -- once, at a fixed fraction, and never moves (tests/test_render_coverage.lua).
         { path = P .. "smooth", type = "bool", label = L["Smooth animation"], coverage = "engine-only",
           desc = L["Ease the bar between updates instead of stepping."] },
-        NS.FollowRow(P .. "barColorFromSkin", L["Bar color"]),
+        NS.FollowRow(P .. "barColorFromSkin", L["Draw this bar's fill in the skin's bar color. The Bar color swatch is not read while this is on, and Use class color comes first."]),
     },
 }))
 
@@ -74,7 +74,7 @@ local bg = H.BarGroup({
     labels = { barTexture = L["Background texture"], barAlpha = L["Background opacity"], barColor = L["Background color"] },
     -- feedback #7: the background colors by dispel type as the fill does, from the same palette.
     extra = {
-        NS.FollowRow(P .. "bgColorFromSkin", L["Background color"]),
+        NS.FollowRow(P .. "bgColorFromSkin", L["Draw this bar's background in the skin's background color. The Background color swatch is not read while this is on, and Use class color comes first."]),
         { path = P .. "bgColorMode", type = "string", values = NS.Choices(C.BAR_COLOR_MODES, C.BAR_COLOR_MODE_LABELS),
           label = L["Color by"] },
     },
@@ -86,36 +86,32 @@ local BG_TOOLTIPS = {
     [P .. "useClassColorBg"] = L["Draw the background in the class color instead of the swatch beside it."],
     [P .. "bgColorMode"] = L["One color, or each debuff's dispel type (colors on the General page > Dispel colors). Buffs and many debuffs have no dispel type, class debuffs such as Judgment or Consecration included: those keep the background color."],
 }
--- The library's default sentence (LibKa0s#168) goes after the words in defaultAfter, so a row given
--- words of its own restamps them.
 for _, row in ipairs(bg) do
     local words = BG_TOOLTIPS[row.path]
-    if words then row.tooltip, row.defaultAfter = words, words end
+    if words then NS.RowWords(row, words) end
 end
 NS.RegisterSchemaRows(bg)
 local border = H.BorderGroup({
     prefix = P, page = PAGE, group = G_BAR, subgroup = L["Border"], show = true, classColor = UNIT, fromSkin = "bar",
-    extra = { NS.FollowRow(P .. "borderColorFromSkin", L["Border color"]) },
+    extra = { NS.FollowRow(P .. "borderColorFromSkin", L["Draw this border in the skin's border color. The Border color swatch is not read while this is on, and Use class color comes first."]) },
 })
 for _, row in ipairs(border) do
-    if row.path == P .. "borderStyle" then row.tooltip = L["The border texture. Solid redraws at once; any other texture, and a new thickness for one, reaches the aura buttons already on screen after a /reload."] end
+    if row.path == P .. "borderStyle" then NS.RowWords(row, L["The border texture. Solid redraws at once; any other texture, and a new thickness for one, reaches the aura buttons already on screen after a /reload."]) end
 end
 NS.RegisterSchemaRows(border)
 
 -- The Spark, after the Border block: an effect closes the tab's block order (options-ui-§16). The
 -- rows under Show spark do nothing while it is off, so each tooltip ends "Needs Show spark."
--- (options-ui-§21, LibKa0s#135 AuraMaster S-4): by hand on the width, through the composer's `needs`
--- on the color pair. The width dims with it; the swatch never does (anti-pattern #74).
-local function sparkOff()
-    local c = NS.ActiveContainer()
-    return not (c and c.bars and c.bars.spark)
-end
+-- (options-ui-§21, LibKa0s#135 AuraMaster S-4): by hand on the width and the last switch, through the
+-- composer's `needs` on the color pair. Those two dim with it; the swatch never does (anti-pattern #74).
+local sparkOff = NS.UnlessOn(P .. "spark")
 NS.RegisterSchemaRows({
     { path = P .. "spark", page = PAGE, group = G_BAR, subgroup = L["Spark"], type = "bool",
       label = L["Show spark"], desc = L["A bright line at the bar's moving edge."] },
     { path = P .. "sparkWidth", page = PAGE, group = G_BAR, subgroup = L["Spark"], type = "number", min = 1, max = 32, step = 1,
       disabledIf = sparkOff,
-      label = L["Spark width (px)"], desc = L["How wide the spark is. Needs Show spark."] },
+      label = L["Spark width (px)"], desc = L["How wide the spark is."],
+      tail = L["Needs Show spark."] },
 })
 -- `colorFromSkin = false`: no "Use the skin's color" companion (OptionsCompose minor 20 emits one by
 -- default). The spark is a desaturated additive highlight on game art, under the A6 Leave, and no skin
@@ -129,8 +125,9 @@ NS.RegisterSchemaRows(H.ColorPair({
 -- leaves empty (modules/Style_Bars.lua's wireSpark).
 NS.RegisterSchemaRows({
     { path = P .. "sparkTimeless", page = PAGE, group = G_BAR, subgroup = L["Spark"], type = "bool", startsLine = true,
-      label = L["Show the spark on auras without a duration"],
-      desc = L["A permanent aura's bar is full and never moves. Turn this off to hide its spark; a timed bar's spark then sits just inside its moving edge."] },
+      disabledIf = sparkOff, label = L["Show spark on permanent auras"],
+      desc = L["A permanent aura's bar is full and never moves. Turn this off to hide its spark; a timed bar's spark then sits just inside its moving edge."],
+      tail = L["Needs Show spark."] },
 })
 
 -- ── Text ──────────────────────────────────────────────────────────────────────────────────────
@@ -138,6 +135,7 @@ NS.RegisterSchemaRows({
 --- One text element's tab: its Show switch, the composed font block, then where the text sits.
 local function textRows(leaf, group, extras)
     local prefix = P .. leaf .. "."
+    local off, tail = NS.UnlessOn(prefix .. "show"), L["Needs Show."]
     -- The Show switch first, alone on its line and unheaded, above the rows it governs (item 020,
     -- AUR-L12; Layout > Label already led with Show name label). Declared ahead of the composed Font
     -- block, which stays contiguous (options-ui-§16).
@@ -145,12 +143,15 @@ local function textRows(leaf, group, extras)
         { path = prefix .. "show", page = PAGE, group = group, type = "bool", solo = true,
           label = L["Show"], desc = L["Draw this text."] },
     })
-    -- The Font block does nothing while Show is off: the composer ends each tooltip "Needs Show."
-    -- (options-ui-§21, LibKa0s#135 AuraMaster S-4).
-    NS.RegisterSchemaRows(H.FontGroup({
+    -- Every row below does nothing while Show is off, so each tooltip ends "Needs Show." (options-ui-§21;
+    -- the composer writes it on its own rows) and each grays but the swatch (settings review
+    -- 2026-12-30, D-6).
+    local font = H.FontGroup({
         prefix = prefix, page = PAGE, group = group, subgroup = L["Font"], classColor = UNIT, fromSkin = true,
-        flagsFromSkin = true, extra = NS.FontFollowRows(prefix), needs = L["Show"],
-    }))
+        flagsFromSkin = true, extra = NS.FontFollowRows(prefix, tail), needs = L["Show"],
+    })
+    NS.GrayRows(font, off)
+    NS.RegisterSchemaRows(font)
     local rows = {
         { path = prefix .. "justify", page = PAGE, group = group, subgroup = L["Placement"], type = "string",
           values = JUSTIFY, label = L["Justify"], desc = L["How the text lines up within its space."] },
@@ -165,6 +166,8 @@ local function textRows(leaf, group, extras)
         r.page, r.group = PAGE, group
         rows[#rows + 1] = r
     end
+    for _, row in ipairs(rows) do row.tail = tail end
+    NS.GrayRows(rows, off)
     NS.RegisterSchemaRows(rows)
 end
 
@@ -193,11 +196,13 @@ NS.RegisterSchemaRows({
       values = NS.Choices(C.ICON_POSITIONS, C.ICON_POSITION_LABELS), label = L["Icon position"],
       desc = L["Where the aura's icon sits, or hide it."] },
     { path = P .. "iconSize", page = PAGE, group = G_ICON, subgroup = L["Size and position"], type = "number", min = 0, max = 80, step = 1,
-      shownWhen = ICON_SHOWN, label = L["Icon size (0 = bar height)"], desc = L["A square icon this many pixels wide."] },
+      shownWhen = ICON_SHOWN, label = L["Icon size (px, 0 = bar height)"],
+      desc = L["Width and height of the icon, in pixels. 0 makes it as tall as the bar."] },
     { path = P .. "iconGap", page = PAGE, group = G_ICON, subgroup = L["Size and position"], type = "number", min = 0, max = 20, step = 1,
-      shownWhen = ICON_SHOWN, label = L["Icon gap (px)"], desc = L["Space between the icon and the bar."] },
+      shownWhen = ICON_SHOWN, label = L["Icon spacing (px)"], desc = L["Gap between the icon and the bar, in pixels."] },
     { path = P .. "iconZoom", page = PAGE, group = G_ICON, subgroup = L["Size and position"], type = "number", min = NS.ICON_CROP, max = 0.3, step = 0.01,
-      shownWhen = ICON_SHOWN, label = L["Icon zoom"], desc = L["Crop the icon's border art."] },
+      shownWhen = ICON_SHOWN, label = L["Icon zoom"],
+      desc = L["How much is cut off each edge of the icon: 0.10 is a tenth. The lowest value already hides the art's own border."] },
 })
 -- The composed border block (options-ui-§16) on the icon's own leaves; modules/Style_Bars.lua draws
 -- it around the icon's box and insets the art inside it.
@@ -205,7 +210,7 @@ local iconBorder = H.BorderGroup({
     prefix = P, page = PAGE, group = G_ICON, subgroup = L["Border"], show = true, classColor = UNIT, fromSkin = "icon",
     keys = { borderShow = "iconBorderShow", borderStyle = "iconBorderStyle", borderSize = "iconBorderSize",
              borderColor = "iconBorderColor", useClassColorBorder = "useClassColorIconBorder" },
-    extra = { NS.FollowRow(P .. "iconBorderColorFromSkin", L["Border color"]) },
+    extra = { NS.FollowRow(P .. "iconBorderColorFromSkin", L["Draw this border in the skin's border color. The Border color swatch is not read while this is on, and Use class color comes first."]) },
 })
 -- A style other than Solid is a backdrop, which a live button's secret size keeps from redrawing
 -- (modules/Style_Border.lua's ApplyBorder, B2-3): the Border style tooltips say when it shows.
@@ -213,10 +218,9 @@ for _, row in ipairs(iconBorder) do
     row.shownWhen = ICON_SHOWN
     if row.path == P .. "iconBorderSize" then NS.IconBorderSizeRow(row) end
     if row.path == P .. "iconBorderShow" then
-        row.tooltip = L["Draw a border around the icon; its art sits inside it."]
-        row.defaultAfter = row.tooltip -- the library's default sentence goes after these words (LibKa0s#168)
+        NS.RowWords(row, L["Draw a border around the icon; its art sits inside it."])
     end
-    if row.path == P .. "iconBorderStyle" then row.tooltip = L["The border texture. Solid redraws at once; any other texture, and a new thickness for one, reaches the aura buttons already on screen after a /reload."] end
+    if row.path == P .. "iconBorderStyle" then NS.RowWords(row, L["The border texture. Solid redraws at once; any other texture, and a new thickness for one, reaches the aura buttons already on screen after a /reload."]) end
 end
 NS.RegisterSchemaRows(iconBorder)
 
@@ -232,11 +236,14 @@ NS.RegisterSchemaRows({
       label = L["Recolor the time in the pandemic window"],
       desc = L["Turn the time text another color in the pandemic window: the last seconds, set below."] },
     { path = P .. "expiringThreshold", page = PAGE, group = G_PANDEMIC, subgroup = S_TIME, type = "number",
-      min = 1, max = 60, step = 1, label = L["Pandemic window (seconds left)"],
-      desc = L["The pandemic window starts this many seconds before the aura ends."] },
+      min = 1, max = 60, step = 1, disabledIf = NS.UnlessOn(P .. "expiringColorOn"),
+      label = L["Pandemic window (seconds left)"],
+      desc = L["The pandemic window starts this many seconds before the aura ends."],
+      tail = L["Needs Recolor the time in the pandemic window."] },
     -- Palette definition (options-ui-§17 exemption): identifies a state, not a player.
     { path = P .. "expiringColor", page = PAGE, group = G_PANDEMIC, subgroup = S_TIME, type = "color",
-      startsLine = true, label = L["Pandemic-window time color"], desc = L["The time text's color in the pandemic window."] },
+      startsLine = true, label = L["Pandemic-window time color"], desc = L["The time text's color in the pandemic window."],
+      tail = L["Needs Recolor the time in the pandemic window."] },
     -- The window is the engine's to find (CustomAuraButton's pandemic window, a per-spell rule Lua
     -- cannot read); a placeholder flagged `pandemic` stands inside an invented one, so the wash and
     -- its color show in test mode (core/Constants.lua, TS-3).
@@ -244,7 +251,8 @@ NS.RegisterSchemaRows({
       startsLine = true, label = L["Highlight the pandemic window"],
       desc = L["Wash the bar while the aura can be refreshed without losing any of its duration. The game finds this window for each spell; the seconds set above do not change it."] },
     { path = P .. "pandemicColor", page = PAGE, group = G_PANDEMIC, subgroup = S_HIGHLIGHT, type = "color",
-      label = L["Pandemic-window highlight color"], desc = L["The highlight's color."] },
+      label = L["Pandemic-window highlight color"], desc = L["The highlight's color."],
+      tail = L["Needs Highlight the pandemic window."] },
 })
 
 NS.RegisterContainerSection(PAGE, L["Bar style"], {

@@ -63,7 +63,8 @@ local function captureSteps(NS, into)
     NS.DebugLog.DebugAtEnable = function(tag, fmt, ...)
         if tag == "Migrate" then
             local line = fmt:format(...)
-            if line:match("^v%d+ %-> v%d+$") then
+            -- The ladder's one summary, written when any step ran (a failure's line has no colon there).
+            if line:match("^v%d+ %-> v%d+: ") then
                 local n = #into
                 into[n + 1] = line
             end
@@ -101,19 +102,19 @@ test("migrations: the ladder's [Migrate] lines, written at load with logging off
     end
     local from = #buf
     NS.DebugLog:SetEnabled(true)
-    local init, stamp, summary
+    local init, climb, summary
     for i = from + 1, #buf do
         local l = buf[i]
         if l:find("[Init]", 1, true) then init = i end
-        if l:find("[Migrate] v11 -> v12", 1, true) then stamp = i end
-        if l:find("[Migrate] v12 profile 'Default'", 1, true) then summary = i end
+        if l:find("[Migrate] v10 -> v" .. NS.SCHEMA_VERSION, 1, true) then climb = i end
+        if l:find("[Migrate] v13 profile 'Default'", 1, true) then summary = i end
     end
     local dump = table.concat(buf, " | ", from + 1)
     -- red under: core/Database.lua's ladder lines through the gated NS.Debug (dropped at load, never
     -- reaching the log) rather than NS.DebugLog.DebugAtEnable
-    assertTrue(stamp ~= nil, "the stamp line landed: " .. dump)
+    assertTrue(climb ~= nil, "the ladder's summary landed: " .. dump)
     assertTrue(summary ~= nil, "the step summary landed: " .. dump)
-    assertTrue(init ~= nil and init < stamp and init < summary, "after the [Init] summary: " .. dump)
+    assertTrue(init ~= nil and init < climb and climb < summary, "after the [Init] summary: " .. dump)
     NS.DebugLog:SetEnabled(false)
 end)
 

@@ -73,8 +73,8 @@ Every line is `HH:MM:SS | [Tag] message`. The tags:
 | `Cfg` | Non-default settings: the profile's own rows, then each container's (`#id non-default:`), filter rows left out because `Filt` prints them in full. A non-default value that does nothing for that container goes on its own `#id inert:` line instead (see below) |
 | `Unit` | One header per unit and filter with the aura count, or `none` / `unreadable` / `read failed` |
 | `Aura` | One aura: `player+` is a buff, `player-` a debuff; `inst`, `id`, name, `dispel`, `src`, `mine`, `dur`, `left`, `stacks`, `boss`, `steal` |
-| `Cont` | One container: id, name, unit, aura type, style, enabled, attach, then its live flags (engine, shows, parked, staleData, classStale, retired engines, enchant frames, twin engines, dormant, retiring) |
-| `Filt` | The container's filters in full: cast by, duration, sort, max, the hidden categories, and the whitelist and blacklist by id and name |
+| `Cont` | One container: id, name, unit, aura type, style, enabled, attach, then its live flags (engine, `shows=` with the reason when it is `no`, `placed=` when it is not where its settings put it, parked, staleData, classStale, retired engines, enchant frames, twin engines, dormant, retiring) |
+| `Filt` | The container's filters in full: cast by, duration, sort, max, the container's own combat rule, a `situations:` line when any Situations setting differs from the default, the hidden categories, and the whitelist and blacklist by id and name |
 | `Plan` | The plan verdict, then one line per applied engine group (filter, candidate filters, sort, max, `frames=` and `shown=`), then the plan's warnings |
 | `Shown` | The shown buttons one by one, then a `predicted:` line per readable aura on the container's unit |
 | `TIMING` | The library's `timing` section (`D.TimingSection`, LibKa0s DebugLogTiming 1), last: one line per timed label this session (`Preset picker`, `Preset pick`, `Preset apply`, `Test mode on`, `Test mode full`, `Test mode off`) with how many, the first, the last and the largest ms, kept with logging off too; `no timed opens this session` before any |
@@ -83,7 +83,7 @@ Example (shortened):
 
 ```
 [Diag] ==== Ka0s Aura Master diagnostics begin ====
-[Diag] AuraMaster v2.2.0, schema v12, profile 'Default', 4 container(s)
+[Diag] AuraMaster v2.3.0, schema v12, profile 'Default', 4 container(s)
 [Diag] client: version=12.1.0 build=12345 date=Sep 1 2026 interface=120100
 [Diag] locale: enUS
 [Diag] debug logging: on
@@ -98,7 +98,8 @@ Example (shortened):
 [Aura] player+ #1 inst=1234 id=1459 "Arcane Intellect" dispel=nil src=player mine=true dur=3600 left=3412.5 stacks=0 boss=false steal=false
 [Unit] focus: none
 [Cont] #1 "Player buffs" unit=player HELPFUL style=bars enabled=true attach=screen | engine=yes shows=yes ...
-[Cont] #2 "Player debuffs" unit=player HARMFUL style=icons enabled=true attach=container#1 point=TOPLEFT(auto) relPoint=BOTTOMLEFT(auto) join=after-start | engine=yes ...
+[Cont] #2 "Player debuffs" unit=player HARMFUL style=icons enabled=true attach=container#1 point=TOPLEFT(auto) relPoint=BOTTOMLEFT(auto) join=after-start | engine=yes shows=no (this kind of place: party) ...
+[Filt] #2 situations: hidden in party, raid; unit type npc/hostile
 [Filt] #1 whitelist(1)=[1459 Arcane Intellect]
 [Plan] #1 plan in sync
 [Plan] #1 spell lists: mode=always view=ids situation=-
@@ -107,6 +108,17 @@ Example (shortened):
 [Shown] #1 predicted: 1459 Arcane Intellect -> shown (rank 1 whitelist)
 [Diag] ==== Ka0s Aura Master diagnostics end: 143 line(s) ====
 ```
+
+**Why a container is not there.** `shows=no (<reason>)` names the first rule that hides it, in the
+order the addon asks them: `Aura Master is stood down`, `set aside until combat ends` (or `until auras
+can be read again`, or `waiting to be applied`), `switched off`, `General visibility: <rule>`, `its own
+visibility: <rule>`, `this kind of place: <type>` and `unit type: <what it keeps> only`. The rules are
+`never`, `only in combat` and `only out of combat`. `placed=screen` means its attach target could not be
+used, so it stands at its screen position for now; the `[Anchor]` line in the trace says why. The
+`situations:` line lists the kinds of place it is hidden in, its Unit type choices and what it draws
+where spell lists do not apply, and only what differs from the defaults. A header that reads
+`schema v24 (code v25)` means the stored settings do not carry this version's stamp: a migration step
+failed at login, and its `[Migrate]` line has the error.
 
 A `[Cont]` line's `twins=` is the number of twin engines a Text container with Glow on runs beside
 its main to draw the glow (`C.TEXT_GLOW_TWINS`, `modules/Container_Twins.lua`), and 0 for every other
@@ -298,18 +310,16 @@ never in the trace. After a mid-key `/reload`, run `/am diagnostics`, which turn
 well: `apply queue: all=false` and `engine=yes` on every `[Cont]` line mean the login
 build ran; `all=true` with `mustDefer=true` means it is still waiting.
 
-Target, focus and pet swaps and `ADDON_LOADED` are left out on purpose (owner, 2026-09-29): they
-fire too often in a key to read around. So is `ZONE_CHANGED_NEW_AREA`, a border crossing that fires on
-every zone border. So are `ITEM_DATA_LOAD_RESULT` and `GET_ITEM_INFO_RECEIVED`,
-which fire for every item the client loads. What they can start, the weapon-enchant reset, writes
+Some events never write one, on purpose: *Not traced on purpose*, below, lists them with the reason.
+What the item-data events can start, the weapon-enchant reset, writes
 its own line when it fires: `[Apply] enchants reset on N container(s) after the loading screen` (or
 `after item data`), N counting the live containers with enchant slots it turned off and on again
 (`docs/midnight-quirks.md` → *Weapon enchants*). A blank enchant name with no such line after the
 loading screen means the reset never ran; a line with `0` means no container qualified.
 `/am redraw` writes one `[Apply]` line per run as well: `redraw light: N container(s) flipped`, or
 `redraw full: N container(s) flipped, re-apply queued` (`deferred` when combat or aura secrecy holds
-the re-apply, followed by the queue's own `deferred:` line). A full redraw skipped because a perf
-capture stands the addon down writes no line.
+the re-apply, followed by the queue's own `deferred:` line). A full redraw skipped because the addon
+is stood down, by a perf capture for one, writes `[Cmd] full redraw skipped: stood down`.
 
 ## Coverage
 
@@ -334,38 +344,53 @@ queue's hold trace (it compares the hold, not the line, because the edge is in t
 on Clear through the console descriptor's `onClear`. The Launcher's state lines, written at
 `OnEnable` while logging is off, are held by the console's at-enable queue and land just after the
 `[Init]` summary the first time logging is turned on. So are the schema ladder's `[Migrate]` lines
-(each step's per-profile summary, the `vX -> vY` stamp and the starter seed), which `NS.RunMigrations`
-writes at `OnInitialize`; the per-container lines inside a step stay gated, and the step summary counts them.
+(one summary of the climb, the lines of the steps that changed something, a step that failed, and the
+starter seed), which `NS.RunMigrations` writes at `OnInitialize`; the per-container lines inside a step
+stay gated, and the step's line counts them. So are the two things a login settles about stored data: a
+user category it skips or renames, and a preview snapshot it puts back.
 
 | Tag | Writer | What writes it | When |
 |---|---|---|---|
 | `Debug`, `Init` | library | LibKa0s-DebugLog-1.0 (`core/DebugLogSetup.lua` supplies the summary) | Logging switched on or off. `[Init]` names the version, schema, profile and container count, then anything a healthy session lacks: rejected events, `LibSharedMedia-3.0 missing`, `no aura container API`, `stood down (holds: …)`. `[Init] event X rejected by this client` when a registration is refused |
 | `Event` | host | `core/AuraMaster.lua` | One line per `PLAYER_ENTERING_WORLD`, `LOADING_SCREEN_DISABLED`, `PLAYER_REGEN_DISABLED` / `_ENABLED` and `ADDON_RESTRICTION_STATE_CHANGED`, before the handler acts (the event trace above) |
-| `Apply` | host | `modules/ContainerManager.lua`, `modules/BlizzardFrames.lua` | `applied N container(s)` per apply pass that ran; `deferred: secret=… lockdown=… edge=… queued=…` when a hold starts or changes (a Blizzard-frame toggle made in combat included); `Blizzard frames applied after combat` when that held toggle lands; `container #id failed: <error>` once per distinct error an apply raised; the enchant reset and `/am redraw` lines |
+| `Apply` | host | `modules/ContainerManager.lua`, `modules/BlizzardFrames.lua` | `applied N container(s)` per apply pass that ran, or `applied N container(s) in M steps` once at the end of a pass drawn in steps (`… in M step(s), the rest waits` when combat cuts it); `deferred: secret=… lockdown=… edge=… queued=…` when a hold starts or changes (a Blizzard-frame toggle made in combat included); `Blizzard frames applied after combat` when that held toggle lands; `container #id failed: <error>` once per distinct error an apply raised; the enchant reset and `/am redraw` lines |
+| `Visible` | host | `modules/ContainerManager.lua` | What shows, when it changes: `2 of 4 shown; hidden: #2 'Target buffs' (unit type: hostile only), #4 'Procs' (this kind of place: party)`, or `0 of 4 shown, every one hidden (General visibility: only in combat)` when one rule hides them all. The reasons are the report's (`shows=no`, above). Nothing while the addon is stood down, whose `Lifecycle` line says it, or while a container waits for a pass already on its way |
 | `Lifecycle` | library | LibKa0s-Lifecycle-1.0 (Lifecycle 3), through `core/LifecycleSetup.lua`'s descriptor | Each stand-down and stand-up edge (`/am disable`, `/am enable`, a perf capture), before the callback runs: `stood down: added <hold> (holds: <set>)`, `stood up: released <hold> (holds: none)`. A call that moves no edge writes nothing |
 | `State` | host | `core/LifecycleSetup.lua` | The stand-down's secure half only: `stand-down: hiding held until combat ends` when combat refuses it, and `stand-down finished after combat` when it completes (the edge itself is the `Lifecycle` line) |
-| `Cmd` | library | LibKa0s-Slash-1.0 (Slash 18), through `settings/Slash.lua`'s descriptor | Every refusal the dispatcher decides, after its chat line: `refused <verb>[ <arg>]: <guard>` for the disabled gate, an unknown verb, `get` / `set` / `reset` usage and not-found, a parse or write refusal, a reset with no default, and the `profile` verb's refusals (in combat among them). A verb's own refusal (`delete refused (in combat)`) is the host's line under its own tag |
-| `Set` | host | `settings/Schema.lua` (the write seam), the bulk bracket, the profile callbacks, the user-category writes, `ContainerManager.CopyFrom` | Every stored setting (`<path> = <value>`), every refused one (`<path> refused: <reason>`), one line per bulk copy or reset, a refused copy (`copy … refused at <key>: <reason>`), profile reset and copy |
+| `Cmd` | library, host | LibKa0s-Slash-1.0 (Slash 18), through `settings/Slash.lua`'s descriptor; `settings/Slash.lua` | Every refusal the dispatcher decides, after its chat line: `refused <verb>[ <arg>]: <guard>` for the disabled gate, an unknown verb, `get` / `set` / `reset` usage and not-found, a parse or write refusal, a reset with no default, and the `profile` verb's refusals (in combat among them). The host's, in the same shape: a word its own verbs turn away (`refused new banana: unknown word`, `refused delete nobody: no such container`, `refused select twin: it could mean more than one container`, `refused preset|test|redraw <word>: usage`) and `full redraw skipped: stood down`. A combat refusal of a verb (`delete refused (in combat)`) is the host's line under its own tag |
+| `Set` | host | `settings/Schema.lua` (the write seam), the bulk bracket, the profile callbacks, the user-category writes, `ContainerManager.CopyFrom` | Every stored setting (`<path> = <value>`) and every refused one (`<path> refused: <reason>`). A container's setting names the container (`container.layout.scale #3 = 1.2`), a color or a section reads as its fields, and a spell list as its size (`12 entries`). One line per bulk copy or reset, a refused copy (`copy … refused at <key>: <reason>`, `copy container 1->1 refused (onto itself)`), profile reset and copy, and a user category made, renamed, deleted or refused (`user category create refused: no name`) |
 | `Profile` | host | `core/AuraMaster.lua` | A profile switch |
-| `Containers` | host | `modules/ContainerManager.lua`, `settings/Slash.lua`, `settings/Containers.lua` | A container created or deleted; `create refused (in combat)`, `delete refused (in combat)` |
-| `Presets` | host | `modules/Presets.lua` | A preset applied (`applied <name> (<style>, <mode>): N deleted, N created`), `apply <name> refused (in combat)`, `apply <name> ended the preview up first` (an apply that settled a preview still up), and each of Advanced's custom categories created or reused (`SPECIAL_PLAYER created custom category '<key>'`, `… reuses …`); the preview's edges: `previewing <name> (<style>)`, `preview ended (replace|add|restored)`, `end preview refused (in combat)`, and each restore of an interrupted preview (`restored the preview snapshot left in profile '<name>'`, `preview restored into the profile it was taken in`); each container it creates or deletes writes its own `Containers` line |
+| `Containers` | host | `modules/ContainerManager.lua`, `settings/Slash.lua`, `settings/Containers.lua` | A container created or deleted, except by a preset, whose own line counts them; `create refused (in combat)`, `create refused (no profile is loaded)`, `delete refused (in combat)`, `delete <id> refused (no such container)`; `N set aside until combat ends` when a profile event drops containers combat will not let go of, and `N set aside now removed` when it ends |
+| `Presets` | host | `modules/Presets.lua`, `settings/GeneralPresets.lua` | `preset refused (addon disabled)`, or `(performance capture)`, when the Presets tab is used while the addon is stood down; a preset applied, one line for all of it (`applied <name> (<style>, <mode>): 6 deleted, 20 created (#9-#28), 2 custom category(ies) made`); one that was not (`apply|preview <name> (<style>, <mode>) refused: <reason>`, `apply … failed part-way: <reason>`, `preview … failed, containers put back: <reason>`); `apply <name> ended the preview up first` (an apply that settled a preview still up); the preview's edges: `previewing <name> (<style>)`, `preview ended (replace|add|restored): N containers` (test mode goes with it, on this line), `end preview refused (in combat)`, `restore held until combat ends`, and each restore of an interrupted preview (`restored the preview snapshot left in profile '<name>'`, held for `[Init]` when a login did it, and `preview restored into the profile it was taken in`); the picker's: `picker refused (in combat)`, `picker held: in combat`, `picker released: combat ended` |
 | `TIMING` | library, host | LibKa0s-DebugLog-1.0 (DebugLogTiming 1), through `NS.OpenTimer` (`core/DebugLogSetup.lua`) | One line per timed open or transition (performance-§13): the preset picker's open (`Preset picker`, its first time against the 50 ms open budget, later ones as transitions), a pick's preview (`Preset pick`, naming the preset), an Apply's write (`Preset apply`), and each test-mode switch (`Test mode on`, `Test mode full`, `Test mode off`), with its ms, how the heap moved and `(over the N ms budget)` past it; and, while logging is on, `long frame: N ms (last work: ...)` for any frame past 100 ms (`WatchLongFrames`) |
-| `Preview` | host | `modules/Preview.lua`, `settings/General.lua` | Test mode switched by `/am test` (or the launcher) or ended by combat, naming who, with `on, full` for `/am test full`; `test mode refused (in combat)`; `test mode refused (addon disabled)` when the Master controls checkbox asks while the addon is disabled (the seam's `[Set]` line after it records the request, not a stored value). The checkbox is a session row, so its `[Set]` line covers a switch it makes |
-| `Anchor` | host | `modules/Anchors.lua`, `modules/Anchors_Snap.lua`, `modules/FramePicker.lua`, `settings/Layout.lua` | A container falling back to the screen, once until it lands again (or the console is cleared); the pending-frame resolve skipped under lockdown, once per fight while one waits; `resolved N pending frame target(s)`; a drag whose position read secret; `attach refused (in combat)`, `attach refused (the target is gone)`, `frame pick refused (in combat)`; a drag lifting an attached container off its parent (`read` or `cursor`), a drag canceled because its strip hid mid-drag, and each drop's outcome (`drop: attach to <id> <point>><relPoint> (<side token, or free>)`, `drop asks first (its flow changes)`, `drop: held (leeway)`, `drop: detach`, `drop: moved`, `drop: held (combat)`, and `drop: N container(s) held by combat re-placed` when combat ends, issue #22); and at each drag's start and drop, what the snap sees: `drag starts: own <l,b,r,t>; targets <id> <l,b,r,t or why not>; …` and `drop <outcome>: …` (the outcome `attach on <id>`, `hold`, `detach` or `nothing in range`; why not: `disabled`, `hidden`, `follows it`, `no rect`), built only while logging is on; and `drag re-placed N container(s) whose rect did not read` when a drag's start re-anchors stale ones |
+| `Preview` | host | `modules/Preview.lua`, `settings/General.lua` | Test mode switched by `/am test` (or the launcher) or ended by combat or a stand-down (`off (stood down)`), naming who, with `on, full` for `/am test full`; `test mode refused (in combat)`; `test mode refused (addon disabled)`, or `(performance capture)`, when the Master controls checkbox asks while the addon is stood down (the seam's `[Set]` line after it records the request, not a stored value). The checkbox is a session row, so its `[Set]` line covers a switch it makes |
+| `Anchor` | host | `modules/Anchors.lua`, `modules/Anchors_Snap.lua`, `modules/FramePicker.lua`, `settings/Layout.lua` | A container that cannot attach, once until it lands or the reason changes (or the console is cleared): `container 6: SomeFrame not found, on the screen for now`, `… the client refused SomeFrame (<error>) …`, `… container #3 would close a loop …`, `… SomeFrame is closed to add-ons …`, then `container 6: placed on SomeFrame after all`; the pending-frame resolve skipped under lockdown, once per fight while one waits; `resolved N pending frame target(s)`; a drag whose position read secret; `frame pick refused (addon disabled)`, or `(performance capture)`, from Pick a frame… while the addon is stood down; `attach refused (in combat)`, `attach refused (the target is gone)`, `frame pick refused (in combat)`, `(no container)` or `(the picker did not start)`, `frame pick canceled`, `frame pick stopped with the addon`; a drag lifting an attached container off its parent (`read` or `cursor`), a drag canceled because its strip hid mid-drag, and each drop's outcome (`drop: attach to <id> <point>><relPoint> (<side token, or free>)`, `drop asks first (its flow changes)`, `drop: held (leeway)`, `drop: detach`, `drop: moved`, `drop: held (combat)`, and `drop: N container(s) held by combat re-placed` when combat ends, issue #22); and at each drag's start and drop, what the snap sees: `drag starts: own <l,b,r,t>; targets <id> <l,b,r,t or why not>; …` and `drop <outcome>: …` (the outcome `attach on <id>`, `hold`, `detach` or `nothing in range`; why not: `disabled`, `hidden`, `follows it`, `no rect`), built only while logging is on; and `drag re-placed N container(s) whose rect did not read` when a drag's start re-anchors stale ones |
 | `Cfg` | library, host | LibKa0s-Options-1.0 (Options 28, OptionsIdList 3); `settings/OptionsSetup.lua` | The library's: the settings window opened, `open refused (in combat)`, and each act the combat lock refuses on an open panel, once per combat (`write <path>`, `defaults <page>`, `tab <key>`, `button <text>` … `refused (in combat)`), `register parked (in combat)` and `register flushed (combat ended)`; once per id list whose help mark falls back to the client glyph, `help art: no addonName on the Options descriptor; drawing the client glyph` or `help art: addonName "<name>" is not a loaded addon; drawing the client glyph`. The host's: a page open refused in combat (`open <page> refused (in combat)`) |
-| `Engine` | host | `modules/Container.lua` | An engine call that raised, once per distinct method and error |
+| `Engine` | host | `modules/Container.lua` | An engine call that raised, once per distinct method and error; a weapon-enchant slot the engine gave no frame for, once per slot and reason (`AddItemEnchantment (offHand): <error>`, or `returned no frame`) |
 | `Filter` | host | `modules/Container.lua` | A container whose spell lists switched on or off, once per change of view; nothing when the view holds. "on" means Blizzard applies the spell ids, and the reason names the unit's assistability; "off" names the view and the situation that picked it: a target or focus buff container logs `<container>: spell lists on (unit can be assisted)` or `... off, every aura (NPC; unit cannot be assisted)` (`only Blizzard categories set to Show` for the blizzard view; `player`, or `NPC or player not knowable`, for the situation), a target or focus debuff container `... on (unit cannot be assisted)` or `... off, every aura (NPC; unit can be assisted)`, and a player or pet debuff container `... off, every aura (your own and your pet's debuffs)` |
 | `Style` | host | `modules/Style.lua`, `modules/Style_Text.lua` | A binding or a guarded dress that raised, once per distinct error; a Text template refused, once per template |
 | `Fonts` | host | `modules/FontPrimer.lua` | `primed N new font(s)`; `N font(s) refused` when the refused count changes; each loading screen's end with its timing |
 | `Timed` | host | `modules/TimedSpells.lua` | A scan that learned something (`learned N timed spell(s)`); `/am forgettimed` |
-| `Migrate` | host | `core/Database.lua`, `core/Database_Migrations.lua`, `defaults/UserCategories.lua` | A schema migration step that ran, a seeded starter set, the Simple preset (both through the at-enable queue, so they land after `[Init]`), a stored user category skipped |
+| `Migrate` | host | `core/Database.lua`, `core/Database_Migrations.lua`, `defaults/UserCategories.lua` | One summary of a login's climb (`v0 -> v25: 24 step(s), nothing to change`, or `… 5 of them changed something`), then the lines of the steps that changed a profile (the 20 newest at most); `v24 -> v25 failed, settings put back: <error>`; a seeded starter set, the Simple preset (both through the at-enable queue, so they land after `[Init]`), a stored user category skipped |
+| `Skin` | host | `core/SkinSetup.lua` | The skin picker due in combat: `picker held: in combat`, then `picker released: combat ended` |
 | `Launcher` | library | LibKa0s-Launcher-1.0 (Launcher 5), through `core/LauncherSetup.lua`'s descriptor | Its state lines (`LibDataBroker-1.1 absent`, `LibDBIcon-1.0 absent`, no minimap table, `registered`) through the at-enable queue, so they land after `[Init]` the first time logging is turned on; its events at once |
 | `Perf` | host | `core/PerfSetup.lua` | A perf capture's report, written ungated because the player asked for it |
 
-Left out on purpose: target, focus and pet swaps, `ADDON_LOADED`, `ZONE_CHANGED_NEW_AREA` (a border
-crossing, which fires on every zone border), the item-data events (above), each
-`UNIT_AURA` pass of the empty prediction and the timed-spell scan (quiet unless a scan learns
-something), and the frame picker's `OnUpdate`. Their effects that matter write their own line.
+## Not traced on purpose
+
+These flows write nothing of their own, and that is a ruling, not a gap. What they change that matters
+has its own line.
+
+| Flow | Why | Ruled |
+|---|---|---|
+| Target, focus and pet swaps | They fire too often in a key to read around. A view or a container that changes with one has its `Filter` or `Visible` line | 2026-09-29 |
+| `ADDON_LOADED` | It fires for every add-on the client loads. A frame it brings has its `Anchor` line | 2026-09-29 |
+| `ZONE_CHANGED_NEW_AREA` | It fires on every zone border. A container it hides has its `Visible` line | 2026-09-29 |
+| `ITEM_DATA_LOAD_RESULT`, `GET_ITEM_INFO_RECEIVED` | They fire for every item the client loads. The enchant reset they can start has its `Apply` line | 2026-09-29 |
+| Each `UNIT_AURA` pass of the empty prediction and of the timed-spell scan | They run through every fight. A scan that learns a spell has its `Timed` line | 2026-09-29 |
+| The frame picker's `OnUpdate` | It runs every frame. The pick and its cancel have their `Anchor` line | 2026-09-29 |
+| A follower re-placed behind its parent | It repeats on every visibility pass, and where a container landed has its `Anchor` line | 2026-12-31 |
+| Changing tabs on a settings page | It changes nothing the addon does. A tab the combat lock refuses has its `Cfg` line | 2026-12-31 |
 
 ## Caps
 

@@ -32,7 +32,7 @@ Example: a bar option.
    (issue #24).
 5. **Structural?** If the row changes which rows other pages offer, give it
    `onChange = function() NS.RequestPanelRefresh() end`. If it changes the engine's shape, add it to
-   the structure key (`FilterCompiler.StructureKey`) in `Container:Apply` (`modules/Container.lua:640-641`).
+   the structure key (`FilterCompiler.StructureKey`) in `Container:Apply` (`modules/Container.lua:651-652`).
 6. `NS.ValidateSchema` fails the load if the path does not resolve against the template. Update the
    row lists in `docs/settings-panel.md` and the defaults in `docs/schema.md`.
 
@@ -126,7 +126,8 @@ wago.tools by `tools/spell-research/retail.py` (issue #27). `/dev-copilot:wow-va
    roll `tests/test_categories_clients.lua`'s Retail snapshot for any list that grew, write the bundle's
    `ANALYSIS.md`, and run the green gate plus `python3 -m pytest -q tools/spell-research`.
 
-The first run is `docs/spell-research/2026-11-15-retail/` (build 12.1.5.70783).
+The first run is `docs/spell-research/2026-11-15-retail/` (build 12.1.5.70783); the newest is `docs/spell-research/2026-12-30-retail/`
+(build 12.1.7.71586).
 
 ## Re-derive the CC spell lists
 `hardCC` (CC Loss of Control), `ccRoot` (CC Root) and `ccSnare` (CC Snare) are not hand-assembled:
@@ -221,9 +222,9 @@ from, and mixing them silently is how a diff stops meaning anything.
    there (slash-commands-§2). If it registers an event, arms a timer or draws, it also belongs in
    `core/LifecycleSetup.lua`'s `standDown` / `standUp` and in `tests/test_disabled.lua`.
 5. The help block and the landing page's command list are generated from `NS.COMMANDS`; nothing else
-   to register. Add the description to `locales/enUS.lua`, the row to the Slash Commands table in
-   `docs/ARCHITECTURE.md`, and the verb to `docs/slash-dispatch.md` — including which side of the
-   disabled gate it sits on.
+   to register. Add the description to `locales/enUS.lua`, and the verb to both tables of
+   `docs/slash-dispatch.md` (*The command list* and *The verbs*), including which side of the disabled
+   gate it sits on. The verb count there and in `docs/ARCHITECTURE.md` moves with it.
 
 ## Add a locale string
 
@@ -270,17 +271,18 @@ An **added** key needs nothing but the template (above). A **renamed, removed or
 step, in the same change:
 
 1. Change the template in `defaults/Profile.lua`.
-2. Append `{ to = 13, apply = function(db) … end }` (the next version) to `SCHEMA_STEPS` in
-   `core/Database.lua:363`. The ladder is account-wide (`global.schemaVersion`), but containers live
+2. Append `{ to = N, apply = function(db) … end }` (N one above the last step's) to `SCHEMA_STEPS` in
+   `core/Database.lua:374`. The ladder is account-wide (`global.schemaVersion`), but containers live
    in **every** profile: run the change through `eachProfile(db, fn)`, which walks `db.sv.profiles`
    (AceDB's raw store, the inactive profiles included) or the no-AceDB fallback's one profile, and
    transform `profile.containers[*]` in each, not only `db.profile`. Keep the per-profile body a pure
    function over one profile table, as `Database.MigrateV2` is, so a test can run it over a raw one;
    the step bodies live in `core/Database_Migrations.lua`, beside the ones before them.
-   Test the stored value with `== nil`, never `or` (savedvariables-§5).
+   Test the stored value with `== nil`, never `or` (savedvariables-§5). Hand the step's log line to
+   `note(name, fmt, …)`, never to the console: the runner writes it only for a profile the step changed.
 3. `RunMigrations` calls the step under `pcall`, stamps its `to` only if it returned without
-   raising, logs one `[Migrate]` line, and then `PrepareProfile` backfills whatever the step did not
-   set. `NS.SCHEMA_VERSION` follows the new last step by itself; `defaults/Profile.lua`'s
+   raising, logs one `[Migrate]` summary for the whole climb, and then `PrepareProfile` backfills
+   whatever the step did not set. `NS.SCHEMA_VERSION` follows the new last step by itself; `defaults/Profile.lua`'s
    `schemaVersion` stays 0 (savedvariables-§1). The step must leave a fresh default profile
    unchanged, because a fresh install runs the whole ladder.
 4. A case in `tests/test_database.lua` with a v1-shaped profile (and a second, inactive profile), and
@@ -290,7 +292,8 @@ step, in the same change:
 
 Put the wrapper in `core/Compat.lua` as `function Compat.Name(…)`, degrading to a plain answer when
 the client lacks the API, and call `NS.Compat.Name` from the feature module — never the global. Add a
-row to `docs/compat-layer.md` and update the shim count in `docs/ARCHITECTURE.md`'s Documentation map.
+row to `docs/compat-layer.md` and update the shim count there, in `docs/ARCHITECTURE.md`'s
+Documentation map and in `docs/module-map.md`'s `core/Compat.lua` row.
 
 ## Add a perf bucket
 

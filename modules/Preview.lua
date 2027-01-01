@@ -234,8 +234,8 @@ local function holderOf(container)
 end
 
 --- Show the holder as the preview goes from hidden to shown: faded in through the library's fader,
---- or at once while the anchor is itself fading in (a stand-up with test mode held, where one fade
---- is the one the player sees and a second would square the ramp).
+--- or at once while the anchor is itself fading in (test mode started inside a stand-up's fade, where one
+--- fade is the one the player sees and a second would square the ramp).
 local function showHolder(container, holder)
     local anchorFade = NS.FaderOf(container.anchor)
     if anchorFade and anchorFade:IsFading() == "in" then

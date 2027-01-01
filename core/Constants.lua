@@ -20,7 +20,6 @@ C.WHITE_TEXTURE    = "Interface\\Buttons\\WHITE8X8"
 -- publishes NS.MediaFont). The last rung is a literal client font, never nil: SetFont accepts a path
 -- to a missing file and then simply draws nothing.
 C.FONT_MONO = NS.MediaFont and NS.MediaFont("JetBrains Mono") or C.FALLBACK_FONT
-C.FONT_MONO_NAME = "JetBrains Mono"
 
 -- The landing page logo (options-ui-§5): a .tga, because the client cannot load .png or .jpg.
 C.LOGO_PATH = "Interface\\AddOns\\" .. addonName .. "\\media\\logos\\auramaster.logo.tga"
@@ -119,6 +118,13 @@ C.ZONE_KEYS = { "none", "party", "scenario", "raid", "pvp", "arena" }
 C.ZONE_LABELS = {
     none = "Open world", party = "Dungeons", scenario = "Scenarios and delves",
     raid = "Raids", pvp = "Battlegrounds", arena = "Arenas",
+}
+
+-- A container's own combat rule (settings review 2026-12-30, D-2), in General visibility's words. No
+-- "never": Enable this container is that switch (options-ui-§21, Per-instance visibility).
+C.CONTAINER_VISIBILITY = { "always", "inCombat", "outOfCombat" }
+C.CONTAINER_VISIBILITY_LABELS = {
+    always = "Always", inCombat = "Only in combat", outOfCombat = "Only out of combat",
 }
 
 -- The Unit type gate (S6, the addendum): which units a target or focus container shows for. `kind`

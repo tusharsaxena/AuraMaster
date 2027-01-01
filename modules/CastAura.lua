@@ -18,10 +18,10 @@ local _, NS = ...
 -- TWO ANSWERS, AND THEY ARE NOT EQUALLY TRUSTWORTHY. That difference is the whole design here:
 --
 --   * `REWRITE[id]` — the generator found a real `EffectTriggerSpell` edge from the cast to a
---     spell that applies an aura. Data, not inference. 58 ids. The add stores the AURA id and
+--     spell that applies an aura. Data, not inference. 62 ids. The add stores the AURA id and
 --     says so, because storing what the player typed would store something that cannot work.
 --   * `CHOICES[id]` — no trigger edge; the candidates are aura-applying spells of the same NAME,
---     narrowed by the class family. 590 ids. **Never resolved automatically.** A name is shared
+--     narrowed by the class family. 607 ids. **Never resolved automatically.** A name is shared
 --     across the whole game, and an early cut of the generator that treated a lone name match as
 --     an answer produced confident rewrites of Purge, Remove Curse and Pick Pocket — spells that
 --     apply no aura at all, matched to unrelated spells reusing the name.

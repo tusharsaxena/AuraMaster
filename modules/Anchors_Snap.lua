@@ -924,19 +924,20 @@ local function targetText(dragged, t)
 end
 
 --- One [Anchor] line, only while logging is on (the work is skipped otherwise): what the snap sees
---- for live container `dragged` at `when` (the drag's start, or its drop with `what` the outcome):
+--- for live container `dragged` at `when` (the drag's start, or its drop, `what` the outcome and `hit`
+--- the target it names):
 --- its own rect, and every other container in id order, its rect as a parent or why it is no target
 --- ("no rect": neither its strip nor its block reads). The owner's 2026-10-03 report (a detached
 --- container not finding its old parent until another target had been shown) could not be told apart
 --- from the log without it.
-local function logCandidates(dragged, when, what)
+local function logCandidates(dragged, when, what, hit)
     if not (NS.State and NS.State.debug and NS.Debug) then return end
     local own = rectText(ownFootprint(dragged, logRect))
     local instances, parts = NS.ContainerManager.instances, {}
     for i, id in ipairs(otherIds(dragged)) do
         parts[i] = id .. " " .. targetText(dragged, instances[id])
     end
-    local outcome = what and (" " .. what) or ""
+    local outcome = what and (" " .. what .. (hit and (" on " .. tostring(hit.id)) or "")) or ""
     local targets = #parts > 0 and table.concat(parts, "; ") or "none"
     debug("container %s: %s%s: own %s; targets %s", dragged.id, when, outcome, own, targets)
 end
@@ -1147,7 +1148,7 @@ local function drop(container)
     local attached = cfg.attach and cfg.attach.mode == "container"
     if InCombatLockdown() then return dropInCombat(container, attached) end
     local state, hit = classify(container)
-    logCandidates(container, "drop", state and (state .. (hit and (" on " .. tostring(hit.id)) or "")) or "nothing in range")
+    logCandidates(container, "drop", state or "nothing in range", state and hit)
     if state == "attach" then return dropOn(container, cfg, hit) end
     if state == "hold" then return snapBack(container) end
     if attached then return detach(container, cfg) end

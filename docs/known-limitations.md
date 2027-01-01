@@ -429,7 +429,7 @@ the rest are trade-offs the owner accepted, each marked where it was ruled on. S
   show, each follower sits one strip row further along the chain (batch 10 F2), so no two strips in a
   chain overlap; locked, the seam is the follower's own spacing again, plus its label's row while its
   label is on. A lock or unlock in combat re-places nothing until combat ends.
-- **With "Show the spark on auras without a duration" off, a timed bar's spark sits just inside its
+- **With "Show spark on permanent auras" off, a timed bar's spark sits just inside its
   moving edge, not centered on it.** No binding can tell a region whether its aura has a duration,
   and the duration is secret, so the spark is clipped to the elapsed region, which a timeless aura
   leaves empty (`docs/midnight-quirks.md`). The spark must sit wholly on the elapsed side to be
@@ -462,7 +462,7 @@ the rest are trade-offs the owner accepted, each marked where it was ruled on. S
 - **On WoW Forever the spell categories are derived offline, from the game's data alone.** Retail's
   lists have been checked against the owner's combat logs; Forever's have not, because no Forever log
   exists yet. Each Forever list (`defaults/Categories_Forever.lua`, 452 ids across the 15 `spells`
-  categories, build 1.60.1.70938) was derived by `tools/spell-research/forever.py` from Forever's DB2
+  categories, build 1.60.1.71619) was derived by `tools/spell-research/forever.py` from Forever's DB2
   tables: the CC lists by mechanic, the rest by mapping each Retail entry's spell name to the same
   class's Forever spells (every rank) plus aura-effect candidates, every candidate ruled with a
   reason (owner rulings 1 and 2, 2026-11-14). So a proc, a talented override or a hand-added aura can

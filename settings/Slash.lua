@@ -208,8 +208,16 @@ local function findContainer(arg)
     return named or byId
 end
 
---- The line for a lookup that found nothing: the refusal, formatted, when there is one.
-local function sayNotFound(refusal)
+--- A host verb's own refusal in the log, in the library's shape for the ones it decides
+--- (`[Cmd] refused <verb>[ <arg>]: <why>`, debug-logging-§8). The player's line is the caller's.
+local function noteRefused(verb, arg, why)
+    if NS.Debug then NS.Debug("Cmd", "refused %s %s: %s", verb, arg, why) end
+end
+
+--- The line for a lookup that found nothing: the refusal, formatted, when there is one. `verb` and
+--- `arg` are what the player typed, for the log.
+local function sayNotFound(refusal, verb, arg)
+    noteRefused(verb, arg, refusal and "it could mean more than one container" or "no such container")
     if refusal then return printf(unpack(refusal)) end
     print(L["No such container — /am containers lists them"])
 end
@@ -287,7 +295,7 @@ end
 
 function runSelect(rest)
     local c, refusal = findContainer(rest)
-    if not c then return sayNotFound(refusal) end
+    if not c then return sayNotFound(refusal, "select", rest) end
     NS.State.SetActiveContainer(c.id)
     afterRegistryChange()
     printf(L["Selected %s"], describe(c))
@@ -313,6 +321,7 @@ function runNew(rest)
     for word in (rest or ""):gmatch("%S+") do
         local spec = NEW_WORDS[word:lower()]
         if not spec then
+            noteRefused("new", word, "unknown word")
             return printf(L["Unknown word '%s' — try /am new target debuffs icons"], word)
         end
         for k, v in pairs(spec) do overrides[k] = v end
@@ -341,7 +350,7 @@ function runDelete(rest)
         return refuse(L["cannot delete a container during combat — its display cannot be torn down until combat ends"])
     end
     local c, refusal = findContainer(rest)
-    if not c then return sayNotFound(refusal) end
+    if not c then return sayNotFound(refusal, "delete", rest) end
     local name = c.name
     local ok, err = NS.ContainerManager.Delete(c.id)
     if not ok then return print(err) end
@@ -377,7 +386,10 @@ function runPreset(rest)
     for word in (rest or ""):gmatch("%S+") do words[#words + 1] = word:lower() end
     if #words == 0 then return NS.ShowPresetPicker() end
     local name, look, mode = readPreset(words)
-    if not name then return print(L["Usage: /am preset [simple|intermediate|advanced|healer|empty] [bars|icons] [add]"]) end
+    if not name then
+        noteRefused("preset", rest, "usage")
+        return print(L["Usage: /am preset [simple|intermediate|advanced|healer|empty] [bars|icons] [add]"])
+    end
     NS.ConfirmPreset(name, look, mode)
 end
 
@@ -397,7 +409,10 @@ function runTest(rest)
     local word = (rest or ""):match("^%s*(%S*)"):lower()
     local want = TEST_WORDS[word]
     if want == nil then
-        if word ~= "" then return print(L["Usage: /am test [on|off|full]"]) end
+        if word ~= "" then
+            noteRefused("test", word, "usage")
+            return print(L["Usage: /am test [on|off|full]"])
+        end
         want = NS.State.testFull or not NS.State.testMode
     end
     local full = (word == "full")
@@ -438,7 +453,10 @@ local REDRAW_WORDS = { light = true, full = true }
 
 function runRedraw(rest)
     local word = firstWord(rest)
-    if word ~= "" and not REDRAW_WORDS[word] then return print(L["Usage: /am redraw [light|full]"]) end
+    if word ~= "" and not REDRAW_WORDS[word] then
+        noteRefused("redraw", word, "usage")
+        return print(L["Usage: /am redraw [light|full]"])
+    end
     local CM = NS.ContainerManager
     local held = word == "" and CM.MustDefer()
     if word == "light" or held then
@@ -668,10 +686,29 @@ end)
 Sl.__cli = cli
 
 --- The one refusal line, built by the library from `brandName` and `slash`. Published because the
---- panel's refused Test mode tick (settings/General.lua) prints THIS line rather than a second
---- spelling of it (slash-commands-§7).
+--- panel's refused controls (Sl.RefuseWhileDown below) print THIS line rather than a second spelling
+--- of it (slash-commands-§7).
 function Sl.DisabledLine()
     return cli.DisabledLine and cli:DisabledLine() or ""
+end
+
+--- The refusal a settings control that STARTS a feature runs first: the Test mode row
+--- (settings/General.lua), the Presets tab (settings/GeneralPresets.lua) and Layout's Pick a frame...
+--- While the addon is stood down it writes one debug line under `tag` naming `what`, prints one chat
+--- line, asks for a panel redraw so the control reads its old value again, and answers true; the
+--- caller then does nothing. WHICH line is the hold's (slash-commands-§7, *Which refusal, by hold*):
+--- the disabled line while the player's switch is off, the library's perf line under a capture's
+--- hold alone, where `/am enable` would be false advice. Without LibKa0s there is no perf hold.
+--- @return boolean refused
+function Sl.RefuseWhileDown(tag, what)
+    if not NS.IsStoodDown() then return false end
+    local disabled = NS.IsDisabled()
+    if NS.Debug then
+        NS.Debug(tag, "%s refused (%s)", what, disabled and "addon disabled" or "performance capture")
+    end
+    print(disabled and Sl.DisabledLine() or cli:PerfHeldLine())
+    if NS.RequestPanelRefresh then NS.RequestPanelRefresh() end
+    return true
 end
 
 --- The command list the landing page renders — the same rows `/am help` prints, without the chat

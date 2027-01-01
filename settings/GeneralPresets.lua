@@ -19,6 +19,9 @@ local _, NS = ...
 -- or an Add adds, and keeps the preview in that mode; with no preview of this tab's up it applies
 -- the selection behind the same confirm (NS.ConfirmPreset). Stop preview restores.
 --
+-- WHILE THE ADDON IS DISABLED, or a performance capture holds it, a pick and Apply are refused on one
+-- line and change nothing (slash-commands-§7); Stop preview still works.
+--
 -- LEAVING RESTORES. A click on any other tab of the page, and the panel's OnHide, call this tab's
 -- `onLeave` (settings/OptionsSetup.lua's leave record), which ends the preview with a restore. A
 -- profile change restores through modules/Presets.lua's own profile-event path. The tab ends only
@@ -89,10 +92,17 @@ local function stop()
     redraw()
 end
 
---- Apply: refused on the press in combat through the library, so no confirmation opens, and the
---- confirm it opens is marked as the settings page's, so its accept is refused the same way
---- (options-ui-§2).
+--- Whether the addon is stood down, which refuses every act here that starts a preview or an apply:
+--- one chat line and a redraw, so the dropdown shows the selection it had (slash-commands-§7).
+local function refused()
+    return NS.Slash.RefuseWhileDown("Presets", "preset")
+end
+
+--- Apply: refused while the addon is stood down, then on the press in combat through the library, so
+--- no confirmation opens, and the confirm it opens is marked as the settings page's, so its accept is
+--- refused the same way (options-ui-§2).
 local function apply()
+    if refused() then return end
     if H.RefuseInCombat("preset", state.sel) then return end
     if owns() then return NS.ConfirmPreview(state.sel, state.look, state.mode, true) end
     return NS.ConfirmPreset(state.sel, state.look, state.mode, true)
@@ -133,13 +143,13 @@ local function presetLabels()
 end
 
 local function pickPreset(v)
-    if not LABELS[v] then return end
+    if not LABELS[v] or refused() then return end
     state.sel = v
     preview()
 end
 
 local function pickLook(v)
-    if not LOOK_LABELS[v] then return end
+    if not LOOK_LABELS[v] or refused() then return end
     state.look = v
     preview()
 end

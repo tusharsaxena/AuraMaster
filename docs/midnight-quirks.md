@@ -2,7 +2,7 @@
 
 This file has two parts: the collection's client-quirks catalog, vendored whole from the Ka0s WoW Addon Standard between the markers below and never edited here, and then this addon's own quirks under `## AuraMaster-specific quirks`.
 
-<!-- BEGIN VENDORED: quirks catalog v2.153.1 (source: WowAddonStandards) -->
+<!-- BEGIN VENDORED: quirks catalog v2.154.0 (source: WowAddonStandards) -->
 > Part of the **[Ka0s WoW Addon Standard](https://github.com/tusharsaxena/WowAddonStandards/blob/master/standards/STANDARDS.md)** — the split standard. This section is vendored whole into the `docs/midnight-quirks.md` of every addon that ships on Retail (§1), so its links are absolute. Cross-references use the `filename-§N` form (see the index's section map).
 
 ## Client quirks
@@ -383,7 +383,7 @@ replacement: the `AuraContainer` widget (`CustomAuraContainerTemplate`), which r
 itself, gathers auras against declared groups, and creates and fills `AuraButton`s in secure code.
 `SecureAuraHeaderTemplate` is no longer available on Retail.
 
-**What this addon does.** Every container is one main `AuraContainer` engine (`modules/Container.lua:469`). A Text
+**What this addon does.** Every container is one main `AuraContainer` engine (`modules/Container.lua:480`). A Text
 container with Glow on adds `C.TEXT_GLOW_TWINS` twin engines with the same groups, which draw only
 its glow (*A glyph glow needs twin engines*, below). The addon
 declares groups — `AddAuraGroup(key, filterString, { candidateFilters, sortMethod, sortDirection,
@@ -402,9 +402,9 @@ applies these access restrictions from `PLAYER_ENTERING_WORLD`.
   button's first dressing has an unrestricted window. That build ignores aura secrecy (never combat
   lockdown): a `/reload` or relog mid-key logs in with auras already secret, and holding the build
   there left every container blank until the key ended (`FlushPending("startup")`,
-  `modules/ContainerManager.lua:437`).
+  `modules/ContainerManager.lua:509`).
 - **Defers every structural apply and restyle** while `Compat.AurasAreSecret()` or
-  `InCombatLockdown()` is true (`ContainerManager.MustDefer`, `modules/ContainerManager.lua:252`),
+  `InCombatLockdown()` is true (`ContainerManager.MustDefer`, `modules/ContainerManager.lua:298`),
   prints one notice, and flushes on `PLAYER_REGEN_ENABLED`, `PLAYER_ENTERING_WORLD` and
   **`ADDON_RESTRICTION_STATE_CHANGED`** — secrecy can end without a combat transition (a key or an
   encounter finishing).
@@ -472,7 +472,7 @@ addon can no longer anchor it. Another frame may only anchor **to** an aura cont
 their geometry can be secret.
 
 **What this addon does.** The engine is anchored to its container's anchor frame *before* the first
-`AddAuraGroup` (`modules/Container.lua:477-480`). Every anchor frame, and the frame picker's outline,
+`AddAuraGroup` (`modules/Container.lua:488-491`). Every anchor frame, and the frame picker's outline,
 inherits `DisableUntrustedLayoutScriptsTemplate`, so a container can attach to another container's
 engine (`modules/Anchors.lua`) and the picker can outline one. Positions are computed from settings,
 never read back off an engine frame; the anchor is sized to one element from config.
@@ -559,7 +559,7 @@ placeholder hang on an unlocked container, and is accepted.
 nor secrecy in either setter and both end in `UpdateAllAuras`, so the switch runs in combat. It runs at
 every build and update, on `PLAYER_TARGET_CHANGED` and `PLAYER_FOCUS_CHANGED` before the refresh, and
 on `UNIT_FACTION` and `UNIT_FLAGS` for `target`, `focus` and `player` (`CM.ApplyViews`,
-`modules/ContainerManager.lua:548`), which catches duels, mind control and an NPC turning hostile.
+`modules/ContainerManager.lua:624`), which catches duels, mind control and an NPC turning hostile.
 A Situations write switches the view the same way, at once (the rows' `view` effect). A move logs
 `[Filter] <container>: spell lists off, every aura (NPC; unit cannot be assisted)` or `... on ...`,
 and `/am diagnostics` prints each container's mode, view and situation. The Filters section says so four times: the
@@ -598,7 +598,7 @@ TinyBuffBars' (MIT).
 duration, and the duration itself is secret, so Lua cannot test it. `SetDurationBar` neither hides
 nor resets the bar for a permanent aura.
 
-**What this addon does.** With Bar style → Bar → **Show the spark on auras without a duration** off, a
+**What this addon does.** With Bar style → Bar → **Show spark on permanent auras** off, a
 live bar's spark rides a clip frame (`SetClipsChildren`) bounded by the elapsed region, the engine's
 status-bar texture, and sits wholly on that side of the moving edge (`modules/Style_Bars.lua:160`).
 A timeless aura has zero elapsed, so the clip frame has no width and the spark is clipped away. A
@@ -785,7 +785,7 @@ frames are never freed, so a rebuild per run would leak one engine frame per con
   creating a container, and tearing one down. A container that leaves the registry in combat is
   parked (engine disabled, anchor untouched) and destroyed once combat ends.
 - **Visibility in combat is the engine's `SetEnabled`**, not `Show`/`Hide` on an ancestry holding
-  aura buttons (`modules/Container.lua:803`).
+  aura buttons (`modules/Container.lua:857`).
 
 ## An unknown event name raises
 
@@ -1059,7 +1059,7 @@ smoke, 2026-10-15).
   string's shadow in the glow color at −2d, look the same as eight.
 
 **What this addon does.** A Text container with Glow on builds `C.TEXT_GLOW_TWINS` twin engines
-(`core/Constants.lua:362`: 4 under shadow pairing, `C.TEXT_GLOW_PAIRED`, else 8) beside its main
+(`core/Constants.lua:368`: 4 under shadow pairing, `C.TEXT_GLOW_PAIRED`, else 8) beside its main
 (`modules/Container_Twins.lua`). Each takes the main's unit, groups, view, enchant slots and flow
 through the same calls in the same order, hangs from a holder of ours at Thickness × its ring
 direction plus Offset X and Y, and sits three frame levels below the main, written before its first
@@ -1105,17 +1105,17 @@ does not set the flag.
   #22) hangs it from `UIParent` before it moves, out of combat only, so the move never starts from
   the parent's geometry, which may read secret.
 - **The engine is anchored before its first `AddAuraGroup`**; after that an addon can no longer
-  anchor it (`modules/Container.lua:477-480`).
+  anchor it (`modules/Container.lua:488-491`).
 - **A twin engine is moved only through its holder, and only out of combat.** A glow twin hangs from
   a plain frame of ours pinned to the anchor (`modules/Container_Twins.lua`); a thickness or offset
   change re-points the holder in `Apply`, which never runs under `MustDefer`, so an engine's
   ancestry is never moved in combat. A twin button takes no mouse and binds no cancel or tooltip, so
   the main's button keeps the only tooltip and right-click cancel.
 - **No structural work while auras are secret or under combat lockdown.** `ContainerManager.MustDefer`
-  (`modules/ContainerManager.lua:252`) holds every build, update and restyle; aura buttons refuse addon
+  (`modules/ContainerManager.lua:298`) holds every build, update and restyle; aura buttons refuse addon
   access while auras are secret.
 - **Visibility in combat goes through the engine's `SetEnabled`**, never `Show`/`Hide` on an aura
-  button's ancestry (`modules/Container.lua:803`).
+  button's ancestry (`modules/Container.lua:857`).
 - **The font primer's frame hangs from `UIParent`, not from any anchor**, so nothing it does reaches
   an aura engine's ancestry. Its one engine call, the follow-up `UpdateAllAuras`, is not protected,
   reads no aura, and skips a disabled engine, which it would clear (`modules/FontPrimer.lua`).

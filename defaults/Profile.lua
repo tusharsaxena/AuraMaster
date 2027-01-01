@@ -228,6 +228,9 @@ NS.CONTAINER_TEMPLATE = {
         -- The Unit type gate (S6): a target or focus container shows only for units of this kind
         -- ("all" | "npc" | "player") and reaction to you ("all" | "friendly" | "neutral" | "hostile").
         unitFilter      = { kind = "all", reaction = "all" },
+        -- The container's own combat rule ("always" | "inCombat" | "outOfCombat"), beside the
+        -- profile's General visibility: both must allow. Backfilled like the rest, so no schema step.
+        visibility      = "always",
     },
 
     -- Where the container sits when it is attached to the screen: stored, never read back off a frame.

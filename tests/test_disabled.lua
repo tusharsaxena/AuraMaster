@@ -273,6 +273,46 @@ test("disabled: TimedSpells' private unit frame is in the census while enabled a
     assertEqual(dumpRegs(regs(mocks)), "{message:Ka0s_AuraMaster_ContainersChangedx1}")
 end)
 
+--- How many subscriptions each of the preset picker's two messages has.
+local function pickerRegs(NS, mocks)
+    local R = regs(mocks)
+    return ("%d config, %d visibility"):format(R["message:" .. NS.MSG.CONFIG_CHANGED] or 0,
+        R["message:" .. NS.MSG.VISIBILITY_CHANGED] or 0)
+end
+
+test("disabled: the preset picker, once opened, leaves nothing registered (AM-52, AM-55)", function()
+    local NS, mocks, R_on = baseline()
+    capture(mocks)
+    local never = pickerRegs(NS, mocks)
+    NS.ShowPresetPicker()
+    assertTrue(pickerRegs(NS, mocks) ~= never, "an open picker that subscribes to nothing proves nothing here")
+    disable(NS)
+    -- red under: the picker subscribing once, in build(), on a target nothing keeps
+    assertEqual(dumpRegs(regs(mocks)), "{message:Ka0s_AuraMaster_ContainersChangedx1}")
+    enable(NS)
+    mocks.__fireTimers()
+    assertTrue(sameRegs(regs(mocks), R_on),
+        "the set came back as " .. dumpRegs(regs(mocks)) .. ", not " .. dumpRegs(R_on))
+end)
+
+test("disabled: a preset picker still fading out leaves nothing registered (AM-52)", function()
+    local NS, mocks = baseline()
+    capture(mocks)
+    local W = mocks.LibStub("LibKa0s-Widgets-1.0")
+    NS.ShowPresetPicker()
+    W.FadeMode("live")
+    -- What the settings mark does first: the window hidden by itself, its close still to come.
+    NS.FadeHide(NS.PresetPicker.frame)
+    local fading = NS.PresetPicker.frame:IsShown() and not NS.FadeShown(NS.PresetPicker.frame)
+    disable(NS)
+    -- The picker's own two: the library's fade driver watches for combat while a fade runs.
+    local left = pickerRegs(NS, mocks)
+    W.FadeMode(nil)
+    assertTrue(fading, "the window was not mid-fade, so the case proves nothing")
+    -- red under: HidePresetPicker returning for a window already on its way out before it unregisters
+    assertEqual(left, "0 config, 0 visibility")
+end)
+
 test("disabled: what MUST survive does — the dispatcher, the panel, AceDB and the launcher", function()
     local NS, mocks = baseline()
     local lines = capture(mocks)
@@ -618,6 +658,155 @@ test("disabled: the panel's Test mode row refuses to start while disabled and pr
     NS.SetByPath("state.testMode", false)
     assertFalse(NS.State.testMode, "turning test mode off was refused while disabled")
     assertFalse(said(plain(lines), REFUSAL), "turning it off printed the refusal: " .. dump(plain(lines)))
+end)
+
+-- The perf hold's own refusal (slash-commands-§7, *Which refusal, by hold*), spelled out as REFUSAL is.
+local PERF_REFUSAL = "Not available during a performance capture."
+
+--- Draw the General page's Presets tab, enabled, and answer its helpers and widgets.
+local function presetsTab(NS, mocks)
+    local P = dofile("tests/page_helpers.lua")(NS, mocks)
+    P.show("General")
+    return P, P.tab("general", "Presets")
+end
+
+--- The stored containers, ids and names in order, as one line.
+local function containerNames(NS)
+    local out = {}
+    for i, c in ipairs(NS.Database.GetContainers()) do out[i] = c.id .. "=" .. tostring(c.name) end
+    return table.concat(out, ",")
+end
+
+test("disabled: the Presets tab's picks and Apply refuse on one line and preview nothing (AM-53)", function()
+    local NS, mocks = baseline()
+    local P, ws = presetsTab(NS, mocks)
+    local lines = capture(mocks)
+    local shown = 0
+    mocks.StaticPopup_Show = function() shown = shown + 1; return {} end
+    local before = containerNames(NS)
+    local acts = {
+        Preset = function() P.find(ws, "Dropdown", NS.L["Preset"]):__fire("OnValueChanged", "advanced") end,
+        Style = function() P.find(ws, "Dropdown", NS.L["Style"]):__fire("OnValueChanged", "icons") end,
+        Apply = function() P.find(ws, "Button", NS.L["Apply preset…"]):__fire("OnClick") end,
+    }
+    local function refusedWith(line, hold)
+        for _, name in ipairs({ "Preset", "Style", "Apply" }) do
+            clear(lines)
+            acts[name]()
+            -- red under: pickPreset, pickLook or apply without the shared refusal
+            local p = plain(lines)
+            assertEqual(#p, 1, hold .. ", " .. name .. " answered " .. dump(p))
+            assertEqual(p[1], line)
+            assertFalse(NS.Presets.IsPreviewing(), hold .. ", " .. name .. " started a preview")
+            assertFalse(NS.State.testMode, hold .. ", " .. name .. " turned test mode on")
+            assertEqual(containerNames(NS), before, hold .. ", " .. name .. " wrote the containers")
+        end
+        assertEqual(shown, 0, hold .. ": Apply opened its confirm")
+    end
+
+    disable(NS)
+    refusedWith(REFUSAL, "disabled")
+    -- The refused pick is not kept: the redrawn tab still offers the selection it had.
+    -- red under: the selection written before the refusal
+    mocks.__fireTimers()
+    local again = P.show("General")
+    assertEqual(P.find(again, "Dropdown", NS.L["Preset"]).value, "simple")
+    assertEqual(P.find(again, "Dropdown", NS.L["Style"]).value, "bars")
+    ws = again
+
+    -- Under a capture's hold alone the switch is on, so `/am enable` would be false advice.
+    -- red under: the refusal reading the disabled hold only, or printing its line for either hold
+    enable(NS)
+    mocks.__fireTimers()
+    ws = P.show("General")
+    NS.lifecycle:Hold(NS.HOLD_PERF)
+    refusedWith(PERF_REFUSAL, "perf")
+end)
+
+test("disabled: Layout's Pick a frame... refuses on one line and starts no overlay (AM-53)", function()
+    local NS, mocks = baseline()
+    local P = dofile("tests/page_helpers.lua")(NS, mocks)
+    NS.SetByPath("container.attach.mode", "frame", 1)
+    mocks.__fireTimers()
+    P.show("Layout")
+    local btn = P.find(P.tab("layout", NS.L["Position and growth"]), "Button", NS.L["Pick a frame..."])
+    assertTrue(btn ~= nil, "the button is drawn")
+    local lines = capture(mocks)
+    local closed = mocks.__settingsClosed
+
+    for _, case in ipairs({ { "disabled", REFUSAL }, { "perf", PERF_REFUSAL } }) do
+        if case[1] == "disabled" then disable(NS) else enable(NS); NS.lifecycle:Hold(NS.HOLD_PERF) end
+        clear(lines)
+        btn:__fire("OnClick")
+        -- red under: pickFrame reaching FramePicker.PickFor while the addon is stood down
+        assertFalse(NS.FramePicker.IsActive(), case[1] .. ": the overlay is up")
+        assertEqual(mocks.__settingsClosed, closed, case[1] .. ": the settings closed")
+        local p = plain(lines)
+        assertEqual(#p, 1, case[1] .. ": the click answered " .. dump(p))
+        assertEqual(p[1], case[2])
+    end
+end)
+
+--- AM-57, under each hold in turn: `start(NS)`, the hold, `down(NS, hold, before)`, the release; then
+--- no container may show a sample where the player's live auras belong.
+local function acrossEachHold(start, down)
+    for _, hold in ipairs({ "disabled", "perf" }) do
+        local NS, mocks = baseline()
+        capture(mocks)
+        local before = containerNames(NS)
+        start(NS)
+        if hold == "disabled" then disable(NS) else NS.lifecycle:Hold(NS.HOLD_PERF) end
+        -- red under: standDown without Presets.StandDown
+        assertFalse(NS.State.testMode or NS.State.testFull, hold .. ": test mode is still on")
+        if down then down(NS, hold, before) end
+        if hold == "disabled" then enable(NS) else NS.lifecycle:Release(NS.HOLD_PERF) end
+        mocks.__fireTimers()
+        assertEqual(containerNames(NS), before, hold .. ": the stored containers after the stand-up")
+        for _, c in pairs(NS.ContainerManager.instances) do assertFalse(c.previewShown or false, hold .. ": samples") end
+    end
+end
+
+test("disabled: test mode ends with the stand-down, under either hold (AM-57)", function()
+    acrossEachHold(function(NS)
+        NS.Preview.SetTestMode(true, "case", true)
+        assertTrue(NS.State.testFull, "test mode never started, so the case proves nothing")
+    end)
+end)
+
+test("disabled: a Presets tab preview ends with the stand-down, the containers put back (AM-57)", function()
+    acrossEachHold(function(NS)
+        assertTrue(NS.Presets.BeginPreview("simple", "bars"))
+    end, function(NS, hold, before)
+        -- red under: a stand-down that turns test mode off and leaves the preset stored
+        assertFalse(NS.Presets.IsPreviewing(), hold .. ": the preview is still up")
+        assertEqual(containerNames(NS), before, hold)
+        for _, c in pairs(NS.ContainerManager.instances) do assertFalse(c.engine and c.engine.__enabled or false, hold) end
+    end)
+end)
+
+test("disabled: a restore combat holds runs when the fight ends, enabled again or not (AM-57)", function()
+    -- `easy`: combat refuses nothing else, so the wait rests on the restore alone.
+    for _, case in ipairs({ "down", "easy", "up" }) do
+        local NS, mocks = baseline()
+        capture(mocks)
+        local yes = function() return true end
+        if case == "easy" then NS.BlizzardFrames.Apply, NS.ContainerManager.ApplyVisibility = yes, yes end
+        local before = containerNames(NS)
+        assertTrue(NS.Presets.BeginPreview("simple", "bars"))
+        mocks.__fireTimers()
+        mocks.__lockdown = true
+        mocks.__fire("PLAYER_REGEN_DISABLED")
+        disable(NS)
+        assertTrue(NS.Presets.IsPreviewing(), case .. ": the restore was not held")
+        assertEqual(dump(regsOn(mocks, NS.addon)), "{event:PLAYER_REGEN_ENABLED}", case)
+        if case == "up" then enable(NS) end
+        -- red under: the pending handler finishing the hiding and forgetting the preview
+        mocks.__lockdown = false
+        mocks.__fire("PLAYER_REGEN_ENABLED")
+        assertFalse(NS.Presets.IsPreviewing(), case .. ": the preset is still stored after the fight")
+        assertEqual(containerNames(NS), before, case)
+        assertEqual(#regsOn(mocks, NS.addon), case == "up" and 12 or 0, case .. ": registrations after the fight")
+    end
 end)
 
 -- ---------------------------------------------------------------------------

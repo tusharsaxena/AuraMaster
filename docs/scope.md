@@ -8,7 +8,7 @@ client. The player-facing contract is the README; the engineering boundary is th
 
 - **Player-built aura containers.** Any number per profile, each with its own name, enable switch,
   filters, placement and look (`defaults/Profile.lua:194`, `NS.CONTAINER_TEMPLATE`).
-- **Four units:** `player`, `target`, `focus`, `pet` (`core/Constants.lua:39`).
+- **Four units:** `player`, `target`, `focus`, `pet` (`core/Constants.lua:38`).
 - **Two aura types:** buffs (`HELPFUL`) and debuffs (`HARMFUL`). The player's temporary weapon
   enchants are a buff category, not an aura type (schema v5, feedback #6): a player-buff container
   appends them after its buffs (drawn through the engine's `AddItemEnchantment`) unless its
@@ -43,7 +43,7 @@ client. The player-facing contract is the README; the engineering boundary is th
   any named frame, with a click-to-pick frame selector (`modules/FramePicker.lua`).
 - **Test mode:** placeholder auras drawn through the same `Style` code, switched by the Master
   controls *Test mode* checkbox, `/am test` or the minimap button's right-click menu; session-only and
-  ended when combat starts. Each client's placeholders name that client's own spells
+  ended when combat starts or the addon stands down. Each client's placeholders name that client's own spells
   (`core/Constants.lua`). `/am test full` holds a full state, each container drawing as many
   placeholders as it holds, up to 16. Unlocking only makes containers draggable, and live auras keep drawing.
 - **Presets:** five starting points for a whole profile's containers, Empty, Simple (3), Intermediate
@@ -107,7 +107,7 @@ These are not declined; the game forbids them, and a request for one is answered
   the Blizzard categories set to Show draw (`docs/midnight-quirks.md`), and warns per container
   (`identityWarning`, `modules/FilterCompiler.lua:418`) rather than letting the filter look broken.
 - **Restyling a button mid-combat.** Size, font and color changes wait until secrecy lifts
-  (`CM.MustDefer`, `modules/ContainerManager.lua:252`).
+  (`CM.MustDefer`, `modules/ContainerManager.lua:298`).
 - **Fake auras inside the engine.** The engine only shows real auras, so preview elements are the
   addon's own frames.
 - **Which aura a spell applies.** The addon filters on the id the aura carries, and a great many

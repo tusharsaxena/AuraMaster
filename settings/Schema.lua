@@ -52,8 +52,9 @@ local _, NS = ...
 -- (the minimap inversion, the spell-set carve-outs, the all-or-nothing whole-section writes, and
 -- NS.CheckWrite's dry run that mirrors them) have no row-shaped equivalent there, and a library-less
 -- build keeps this seam anyway (docs/schema.md, "Write seam: why AuraMaster keeps SetByPath").
--- The host bodies of everything the library now supplies stay below as the library-absent arm,
--- which tests/degraded_env.lua exercises, and they answer as the library does, case for case.
+-- The host bodies of everything the library now supplies stay as the library-absent arm, below and
+-- in settings/Schema_Bulk.lua (the bracket and SameValue), which tests/degraded_env.lua exercises,
+-- and they answer as the library does, case for case.
 
 NS.Schema = NS.Schema or {}
 
@@ -322,19 +323,41 @@ end
 --- @param rows table
 --- @param beforePath string|nil
 --- A color's or the shadow's "Use the skin's ..." companion (LibKa0s Options doc, "Moving to this
---- version", step 3), a row for a composer's `extra`: `governs` is the label of the row it governs.
---- That row keeps no `disabledIf`: it stays live and keeps its stored value for when this goes off.
-function NS.FollowRow(path, governs, what)
-    return {
-        path = path, type = "bool", label = NS.L[what == "shadow" and "Use the skin's shadow" or "Use the skin's color"],
-        desc = NS.L["Draw this in the skin's look."] .. " " .. governs .. " " .. NS.L["is not read while this is on."],
-    }
+--- version", step 3), a row for a composer's `extra`: `desc` names the surface and the row it governs,
+--- in the library's own sentence (options-ui-§17). That row keeps no `disabledIf`: it stays live and
+--- keeps its stored value for when this goes off.
+function NS.FollowRow(path, desc, label)
+    return { path = path, type = "bool", label = label or NS.L["Use the skin's color"], desc = desc }
 end
 
---- The two companions every composed font block carries past its own.
-function NS.FontFollowRows(prefix)
-    return { NS.FollowRow(prefix .. "fontColorFromSkin", NS.L["Font color"]),
-             NS.FollowRow(prefix .. "fontShadowFromSkin", NS.L["Font shadow"], "shadow") }
+--- The two companions every composed font block carries past its own; `tail` is their fixed ending.
+function NS.FontFollowRows(prefix, tail)
+    local color = NS.FollowRow(prefix .. "fontColorFromSkin", L["Draw this text in the skin's HUD text color. The Font color swatch is not read while this is on, and Use class color comes first."])
+    local shadow = NS.FollowRow(prefix .. "fontShadowFromSkin", L["Draw this text with the skin's shadow. Font shadow is not read while this is on."], L["Use the skin's shadow"])
+    color.tail, shadow.tail = tail, tail
+    return { color, shadow }
+end
+
+--- A `disabledIf` predicate: the row is grayed while the switch at `path` is off.
+function NS.UnlessOn(path)
+    return function() return not NS.GetSetting(path) end
+end
+
+--- Gray every row of `rows` while `off()` answers true, as well as for the reason a row already has.
+--- Never a color swatch: it is read for its alpha (anti-pattern #74).
+function NS.GrayRows(rows, off)
+    for _, row in ipairs(rows) do
+        local also = row.disabledIf
+        if row.type ~= "color" and also == nil then
+            row.disabledIf = off
+        elseif row.type ~= "color" then
+            row.disabledIf = function(r)
+                if off() then return true end
+                if type(also) == "function" then return also(r) end
+                return NS.GetSetting(also) == true
+            end
+        end
+    end
 end
 
 --- Point a composed `fromSkin = "icon"` thickness row at this addon's own token, so its disabled row
@@ -345,6 +368,25 @@ function NS.IconBorderSizeRow(row)
         if skinValue(r) == nil then return nil end
         return NS.Skin.Resolve("am.iconBorderSize", nil, true)
     end
+end
+
+--- Give a composed row this addon's own words, and restamp them, so the library's default sentence
+--- goes after them (`defaultAfter`, LibKa0s#168).
+function NS.RowWords(row, words)
+    row.tooltip, row.defaultAfter = words, words
+end
+
+--- Stamp a row this addon writes, so its tooltip says its default as a composed row's does
+--- (options-ui-§32): the library reads the row's default at the hover and puts "Default: <value>."
+--- after `defaultAfter`. A row's fixed ending ("Needs <label>.", "Multiplied by ...") is its `tail`,
+--- never typed into `desc`, because the sentence comes before it. A composed row is stamped already.
+local function stampWords(row)
+    if row.defaultAfter ~= nil then return end
+    local key = row.tooltip ~= nil and "tooltip" or "desc"
+    local words = row[key]
+    if type(words) ~= "string" then return end
+    row.defaultAfter = words
+    if row.tail then row[key] = words .. " " .. row.tail end
 end
 
 function NS.RegisterSchemaRows(rows, beforePath)
@@ -360,6 +402,7 @@ function NS.RegisterSchemaRows(rows, beforePath)
         -- back to the stock Dropdown while the type is unregistered (the headless kit, or before
         -- NS.RegisterDropdownWidget ran). A row that names its own control (EditBox, Ka0sMedia_*) keeps it.
         if row.values ~= nil and row.dialogControl == nil then row.dialogControl = C.DROPDOWN_WIDGET end
+        stampWords(row)
     end
     if S then
         S.AddRows(rows, at)   -- `at` nil appends; AddRows re-indexes
@@ -519,85 +562,17 @@ local CARVE_OUTS = {
 -- The bulk bracket (debug-logging-§10)
 -- ---------------------------------------------------------------------------
 --
--- A bulk copy or reset through the seam (a page's Defaults, Reset all, ContainerManager.CopyFrom,
--- ContainerManager.ResetPositions) is ONE `[Set] <act> <scope>: N rows` line, never a [Set] per
--- row. Validation, each row's onChange and CONFIG_CHANGED still run per write: only the log
--- collapses.
---
--- While a bracket is open, the seam's two log sites (announceWrite, logSection) are muted, and
--- each write tallies the rows it CHANGED at the moment it stores them. N is the rows the act
--- actually wrote, so a row already at its default is not counted, which is why N comes from here
--- and not from the library's bulkEnd `count` (that counts every applyDefault that returned).
--- Tallying at the store, before any onChange runs, keeps N equal to what was stored even when an
--- onChange raises. The mute is a depth counter: a bracket inside a bracket, such as a host act
--- wrapping a library reset, sums into the outer one, and the act logs once, when the depth returns
--- to 0. An act an error stopped still logs its one line, ending " (stopped by an error)". If any
--- level reports `info.profileReset`, AceDB replaced the profile whole and NS.OnProfileReset
--- (core/AuraMaster.lua) logs it, so the bracket logs nothing.
---
--- With LibKa0s, NS.Bulk is the Schema instance's own BulkBegin / BulkEnd / BulkRun, the tally is its
--- BulkAdd and the mute test its InBulk: the same contract, one copy of it in the collection. The host
--- bracket below is the library-absent arm, and it keeps the library's shape exactly, `info` included:
--- a Run act that reset the profile sets `info.profileReset = true`.
-local bulk = { depth = 0, rows = 0, profileReset = false, failed = false }
+-- With LibKa0s it is the Schema instance's own; without it, settings/Schema_Bulk.lua's host arm, whose
+-- header says what a bracket mutes and counts. `inBulk` is the seam's mute test and its cue to tally,
+-- `tally` adds changed rows where a write stores, and SameValue is the tally's change test.
+local Host = NS.SchemaBulk
 
-local Bulk = {}
+NS.Bulk = S and { Begin = S.BulkBegin, End = S.BulkEnd, Run = S.BulkRun } or Host.Bracket
 
---- Open a bracket. The Options and Slash descriptors' `bulkBegin`.
-function Bulk.Begin()
-    if bulk.depth == 0 then bulk.rows, bulk.profileReset, bulk.failed = 0, false, false end
-    bulk.depth = bulk.depth + 1
-end
-
---- Close a bracket and, at depth 0, log the act's one line. The descriptors' `bulkEnd`. Its `count`
---- is ignored (see above). A non-nil `err` marks the line; re-raising it is the caller's job.
-function Bulk.End(act, scope, _, err, info)
-    if bulk.depth == 0 then return end
-    bulk.depth = bulk.depth - 1
-    if type(info) == "table" and info.profileReset then bulk.profileReset = true end
-    if err ~= nil then bulk.failed = true end
-    if bulk.depth > 0 or bulk.profileReset then return end
-    if NS.Debug then
-        NS.Debug("Set", "%s %s: %s rows%s", act, scope, bulk.rows, bulk.failed and " (stopped by an error)" or "")
-    end
-end
-
---- Run `fn(info)` as one bulk act under the bracket (CopyFrom, ResetPositions, the degraded Reset
---- all). A begun bracket always closes, so the mute cannot stick: `fn` runs under pcall, End runs
---- once, then an error is re-raised unchanged. `fn` sets `info.profileReset = true` when it reset
---- the profile (the library's BulkRun contract); what it returns is ignored.
-function Bulk.Run(act, scope, fn)
-    local info = { profileReset = false }
-    Bulk.Begin()
-    local ok, err = pcall(fn, info)
-    local mark = nil
-    if not ok then mark = err == nil and true or err end
-    Bulk.End(act, scope, nil, mark, info)
-    if not ok then error(err, 0) end
-end
-
-NS.Bulk = S and { Begin = S.BulkBegin, End = S.BulkEnd, Run = S.BulkRun } or Bulk
-
---- Whether a bulk bracket is open: the seam's mute test and its cue to tally.
-local inBulk = S and S.InBulk or function() return bulk.depth > 0 end
-
--- Stored-value equality: `==` first, so -0 over 0 is no change, then tables by content, both
--- directions, recursively. With LibKa0s it is the library's SameValue; the host port below is the
--- library-absent arm and the same algorithm, so the two builds count the same N on the same act
--- (#21). The spell-id sets compare correctly by content because normalizeIdSet has integer-keyed
--- them before any write compares them.
-local function hostSameValue(a, b)
-    if a == b then return true end
-    if type(a) ~= "table" or type(b) ~= "table" then return false end
-    for k, v in pairs(a) do
-        if not hostSameValue(v, b[k]) then return false end
-    end
-    for k in pairs(b) do
-        if a[k] == nil then return false end
-    end
-    return true
-end
-local SameValue = SchemaLib and SchemaLib.SameValue or hostSameValue
+local inBulk = S and S.InBulk or Host.InBulk
+local tally = S and S.BulkAdd or Host.Tally
+local SameValue = SchemaLib and SchemaLib.SameValue or Host.SameValue
+local logWrite = Host.LogWrite
 
 --- Whether storing `new` over `old` changes the stored value. This is the bracket's tally test.
 --- CM.ResetPositions' stagger writes -0 for the first container, and SameValue's `==` calls that
@@ -612,13 +587,6 @@ local function rowChanges(row, root, parts, first, value)
     return changes(readFrom(root, parts, first), value)
 end
 
---- Inside a bracket, add `n` changed rows to the tally. Called where a write stores, so the tally
---- is what was stored. Outside a bracket it does nothing. With LibKa0s it is the instance's BulkAdd.
-local function hostTally(n)
-    if bulk.depth > 0 then bulk.rows = bulk.rows + n end
-end
-local tally = S and S.BulkAdd or hostTally
-
 -- ---------------------------------------------------------------------------
 -- The write seam
 -- ---------------------------------------------------------------------------
@@ -630,7 +598,7 @@ local tally = S and S.BulkAdd or hostTally
 local function announceWrite(section, containerId, path, value, sessionOnly, logged)
     -- Logged ONCE, here, with the format deferred into the sink (debug-logging-§10). Inside a bulk
     -- bracket it is muted: the write was tallied where it stored, and the act logs one line.
-    if NS.Debug and not (logged or inBulk()) then NS.Debug("Set", "%s = %s", path, value) end
+    if not (logged or inBulk()) then logWrite(path, value, containerId, CARVE_OUTS[path] ~= nil) end
     -- The ONE sender of CONFIG_CHANGED (architecture-§4). `containerId` is nil for a global row;
     -- `path` lets modules/ContainerManager.lua read the row's `effect` and skip an apply it needs not.
     if NS.bus and not sessionOnly then
@@ -749,20 +717,6 @@ local function fireSectionChanges(section, old, v, depth, id)
     end
 end
 
---- `{k=v, sub={...}}` with sorted keys: what a section write's [Set] line shows.
-local function renderSection(v)
-    local keys = {}
-    for k in pairs(v) do
-        keys[#keys + 1] = k
-    end
-    table.sort(keys, function(a, b) return tostring(a) < tostring(b) end)
-    for i, k in ipairs(keys) do
-        local x = v[k]
-        keys[i] = tostring(k) .. "=" .. (type(x) == "table" and "{...}" or tostring(x))
-    end
-    return "{" .. table.concat(keys, ", ") .. "}"
-end
-
 --- Whether the leaf at `p` differs between two copies of a section, `depth` deep.
 local function leafChanged(p, old, v, depth)
     local parts = splitPath(p)
@@ -781,15 +735,6 @@ local function countSectionChanges(section, old, v, depth)
         if isUnder(cpath, section) and leafChanged(cpath, old, v, depth) then n = n + 1 end
     end
     return n
-end
-
---- The section's one [Set] line, built only when the debug flag is on (debug-logging-§4, §9).
---- Inside a bulk bracket it logs nothing: writeSection tallied the write where it stored.
-local function logSection(path, v)
-    if inBulk() then return end
-    if NS.State and NS.State.debug and NS.Debug then
-        NS.Debug("Set", "%s = %s", path, renderSection(v))
-    end
 end
 
 --- The checks a whole-section write runs before it stores anything: a deep copy of `value`,
@@ -819,7 +764,8 @@ local function writeSection(path, value, containerId, sec)
     writeInto(root, parts, first, v)
     if inBulk() then tally(countSectionChanges(path, old, v, depth)) end
     fireSectionChanges(path, old, v, depth, id)
-    logSection(path, v)
+    -- Inside a bulk bracket nothing is logged: the write was tallied where it stored, above.
+    if not inBulk() then logWrite(path, v, id) end
     announceWrite(sec, id, path, nil, false, true)
     return true
 end
@@ -920,7 +866,7 @@ end
 --- answer). A stored write logs its own `[Set] <path> = <value>` in announceWrite.
 function NS.SetByPath(path, value, containerId)
     local ok, err, why = write(path, value, containerId)
-    if not ok and NS.Debug then NS.Debug("Set", "%s refused: %s", path, err) end
+    if not ok then Host.LogRefused(path, err, containerId) end
     return ok, err, why
 end
 

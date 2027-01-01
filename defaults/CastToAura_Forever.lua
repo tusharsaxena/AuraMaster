@@ -2,7 +2,7 @@ local _, NS = ...
 
 -- defaults/CastToAura_Forever.lua -- GENERATED. Do not edit by hand.
 --
---   Build 1.60.1.70938 (WoW Forever), derived 2026-11-14 by tools/spell-research/forever.py emit.
+--   Build 1.60.1.71619 (WoW Forever), derived 2026-12-30 by tools/spell-research/forever.py emit.
 --   Re-run the tool to refresh it; the bundle it came from is under docs/spell-research/.
 --
 -- WHAT THIS IS. Aura Master filters on the id an AURA carries, and many abilities are CAST as
@@ -11,13 +11,13 @@ local _, NS = ...
 -- in the client's Lua answers the mapping (docs/scope.md), so it is carried here.
 --
 -- Only ids the panel can say something USEFUL about are here. A spell that applies no aura and
--- has no candidate aura either is left out: 1708 such ids exist in the player-castable pool and
+-- has no candidate aura either is left out: 1696 such ids exist in the player-castable pool and
 -- are overwhelmingly passives and procs nobody types into an aura filter.
 --
 -- REWRITES: the data resolves exactly one aura, so the panel stores that instead and says so.
 -- CHOICES:  more than one candidate survives; the panel lists them and never guesses.
 --
--- Derived over 4263 player-castable spells. 16373 ids in the whole game apply an aura of their
+-- Derived over 4265 player-castable spells. 16716 ids in the whole game apply an aura of their
 -- own -- that second number is the game, not this pool, and is here only to say what the
 -- membership test was run against.
 
@@ -178,7 +178,7 @@ NS.CastToAuraForever.CHOICES = {
     [769] = { 439512 },   -- Swipe (name, 1 candidate)
     [779] = { 439512 },   -- Swipe (name, 1 candidate)
     [780] = { 439512 },   -- Swipe (name, 1 candidate)
-    [845] = { 1232026, 1232677 },   -- Cleave (name, 2 candidates)
+    [845] = { 1232026, 1232677, 1300570 },   -- Cleave (name, 3 candidates)
     [930] = { 461687, 463641, 468671 },   -- Chain Lightning (name, 3 candidates)
     [984] = { 459619 },   -- Smite (name, 1 candidate)
     [1004] = { 459619 },   -- Smite (name, 1 candidate)
@@ -203,6 +203,7 @@ NS.CastToAuraForever.CHOICES = {
     [1857] = { 11329, 18461 },   -- Vanish (trigger, 2 candidates)
     [1866] = { 437891 },   -- Holy Strike (name, 1 candidate)
     [2006] = { 439995, 1222743, 1228009 },   -- Resurrection (name, 3 candidates)
+    [2008] = { 1326267 },   -- Ancestral Spirit (name, 1 candidate)
     [2010] = { 439995, 1222743, 1228009 },   -- Resurrection (name, 3 candidates)
     [2060] = { 22009, 28809 },   -- Greater Heal (name, 2 candidates)
     [2136] = { 1213317 },   -- Fire Blast (name, 1 candidate)
@@ -249,7 +250,8 @@ NS.CastToAuraForever.CHOICES = {
     [6809] = { 27553 },   -- Maul (name, 1 candidate)
     [7269] = { 5143, 5144, 5145, 8416, 8417, 10211, 10212, 15735, 15790, 22272, 25345 },   -- Arcane Missiles (name, 11 candidates)
     [7270] = { 5143, 5144, 5145, 8416, 8417, 10211, 10212, 15735, 15790, 22272, 25345 },   -- Arcane Missiles (name, 11 candidates)
-    [7369] = { 1232026, 1232677 },   -- Cleave (name, 2 candidates)
+    [7328] = { 1326265 },   -- Redemption (name, 1 candidate)
+    [7369] = { 1232026, 1232677, 1300570 },   -- Cleave (name, 3 candidates)
     [7379] = { 28844 },   -- Revenge (name, 1 candidate)
     [7384] = { 1282733 },   -- Overpower (name, 1 candidate)
     [7641] = { 7617, 7619, 17483, 21141 },   -- Shadow Bolt (name, 4 candidates)
@@ -279,7 +281,8 @@ NS.CastToAuraForever.CHOICES = {
     [8437] = { 28450, 449907 },   -- Arcane Explosion (name, 2 candidates)
     [8438] = { 28450, 449907 },   -- Arcane Explosion (name, 2 candidates)
     [8439] = { 28450, 449907 },   -- Arcane Explosion (name, 2 candidates)
-    [8512] = { 8516, 10608, 10610 },   -- Windfury Totem (name, 3 candidates)
+    [8512] = { 8515, 10609, 10612 },   -- Windfury Totem (name, 3 candidates)
+    [8516] = { 8515, 10609, 10612 },   -- Windfury Totem (name, 3 candidates)
     [8693] = { 8692 },   -- Mind-numbing Poison II (name, 1 candidate)
     [8694] = { 8692 },   -- Mind-numbing Poison II (name, 1 candidate)
     [8820] = { 11430, 1253317, 1323676 },   -- Slam (name, 3 candidates)
@@ -306,6 +309,8 @@ NS.CastToAuraForever.CHOICES = {
     [10202] = { 28450, 449907 },   -- Arcane Explosion (name, 2 candidates)
     [10273] = { 5143, 5144, 5145, 8416, 8417, 10211, 10212, 15735, 15790, 22272, 25345 },   -- Arcane Missiles (name, 11 candidates)
     [10274] = { 5143, 5144, 5145, 8416, 8417, 10211, 10212, 15735, 15790, 22272, 25345 },   -- Arcane Missiles (name, 11 candidates)
+    [10322] = { 1326265 },   -- Redemption (name, 1 candidate)
+    [10324] = { 1326265 },   -- Redemption (name, 1 candidate)
     [10332] = { 437891 },   -- Holy Strike (name, 1 candidate)
     [10333] = { 437891 },   -- Holy Strike (name, 1 candidate)
     [10412] = { 408681, 408683, 408685, 408687, 408688, 408689, 408690, 408693, 1219379, 1220744, 1220746, 1220747, 1220748, 1220749, 1220750, 1220751 },   -- Earth Shock (name, 16 candidates)
@@ -320,8 +325,10 @@ NS.CastToAuraForever.CHOICES = {
     [10497] = { 1300667 },   -- Mana Spring Totem (name, 1 candidate)
     [10526] = { 8230, 8250, 10521, 15036 },   -- Flametongue Totem (name, 4 candidates)
     [10605] = { 461687, 463641, 468671 },   -- Chain Lightning (name, 3 candidates)
-    [10613] = { 8516, 10608, 10610 },   -- Windfury Totem (name, 3 candidates)
-    [10614] = { 8516, 10608, 10610 },   -- Windfury Totem (name, 3 candidates)
+    [10608] = { 8515, 10609, 10612 },   -- Windfury Totem (name, 3 candidates)
+    [10610] = { 8515, 10609, 10612 },   -- Windfury Totem (name, 3 candidates)
+    [10613] = { 8515, 10609, 10612 },   -- Windfury Totem (name, 3 candidates)
+    [10614] = { 8515, 10609, 10612 },   -- Windfury Totem (name, 3 candidates)
     [10874] = { 2691, 26049 },   -- Mana Burn (name, 2 candidates)
     [10875] = { 2691, 26049 },   -- Mana Burn (name, 2 candidates)
     [10876] = { 2691, 26049 },   -- Mana Burn (name, 2 candidates)
@@ -345,8 +352,8 @@ NS.CastToAuraForever.CHOICES = {
     [11601] = { 28844 },   -- Revenge (name, 1 candidate)
     [11604] = { 11430, 1253317, 1323676 },   -- Slam (name, 3 candidates)
     [11605] = { 11430, 1253317, 1323676 },   -- Slam (name, 3 candidates)
-    [11608] = { 1232026, 1232677 },   -- Cleave (name, 2 candidates)
-    [11609] = { 1232026, 1232677 },   -- Cleave (name, 2 candidates)
+    [11608] = { 1232026, 1232677, 1300570 },   -- Cleave (name, 3 candidates)
+    [11609] = { 1232026, 1232677, 1300570 },   -- Cleave (name, 3 candidates)
     [11659] = { 7617, 7619, 17483, 21141 },   -- Shadow Bolt (name, 4 candidates)
     [11660] = { 7617, 7619, 17483, 21141 },   -- Shadow Bolt (name, 4 candidates)
     [11661] = { 7617, 7619, 17483, 21141 },   -- Shadow Bolt (name, 4 candidates)
@@ -441,11 +448,17 @@ NS.CastToAuraForever.CHOICES = {
     [20417] = { 20163, 20419, 20421, 20422, 20423, 1311649, 1311656 },   -- Seal of Fury (name, 7 candidates)
     [20418] = { 20163, 20419, 20421, 20422, 20423, 1311649, 1311656 },   -- Seal of Fury (name, 7 candidates)
     [20424] = { 20375, 20915, 20918, 20919, 20920 },   -- Seal of Command (name, 5 candidates)
-    [20569] = { 1232026, 1232677 },   -- Cleave (name, 2 candidates)
+    [20569] = { 1232026, 1232677, 1300570 },   -- Cleave (name, 3 candidates)
+    [20609] = { 1326267 },   -- Ancestral Spirit (name, 1 candidate)
+    [20610] = { 1326267 },   -- Ancestral Spirit (name, 1 candidate)
     [20623] = { 1213317 },   -- Fire Blast (name, 1 candidate)
     [20647] = { 26651 },   -- Execute (name, 1 candidate)
     [20679] = { 1213317 },   -- Fire Blast (name, 1 candidate)
     [20770] = { 439995, 1222743, 1228009 },   -- Resurrection (name, 3 candidates)
+    [20772] = { 1326265 },   -- Redemption (name, 1 candidate)
+    [20773] = { 1326265 },   -- Redemption (name, 1 candidate)
+    [20776] = { 1326267 },   -- Ancestral Spirit (name, 1 candidate)
+    [20777] = { 1326267 },   -- Ancestral Spirit (name, 1 candidate)
     [20795] = { 1213317 },   -- Fire Blast (name, 1 candidate)
     [20832] = { 1213317 },   -- Fire Blast (name, 1 candidate)
     [21169] = { 20608 },   -- Reincarnation (name, 1 candidate)
@@ -499,7 +512,7 @@ NS.CastToAuraForever.CHOICES = {
     [27554] = { 439512 },   -- Swipe (name, 1 candidate)
     [27617] = { 11329, 18461 },   -- Vanish (trigger, 2 candidates)
     [27618] = { 10, 6141, 8427, 10185, 10186, 10187 },   -- Blizzard (name, 6 candidates)
-    [27621] = { 8516, 10608, 10610 },   -- Windfury Totem (name, 3 candidates)
+    [27621] = { 8515, 10609, 10612 },   -- Windfury Totem (name, 3 candidates)
     [27624] = { 28849 },   -- Lesser Healing Wave (name, 1 candidate)
     [27626] = { 25756, 1245883 },   -- Purge (name, 2 candidates)
     [27635] = { 324, 325, 905, 945, 8134, 10431, 10432, 23551, 23552, 28820, 28821, 432143, 432144, 432145, 432146, 432147, 432148, 432149 },   -- Lightning Shield (name, 18 candidates)
@@ -538,6 +551,7 @@ NS.CastToAuraForever.CHOICES = {
     [411128] = { 439512 },   -- Swipe (name, 1 candidate)
     [412545] = { 11119, 412538 },   -- Ignite (name, 2 candidates)
     [417045] = { 5217, 1312152 },   -- Tiger's Fury (name, 2 candidates)
+    [437138] = { 1326266 },   -- Revive (name, 1 candidate)
     [438045] = { 438040 },   -- Redirect (name, 1 candidate)
     [438540] = { 20508, 22911, 24193, 24408, 25821, 411684, 438538, 438541, 462937, 1235538 },   -- Charge (name, 10 candidates)
     [439440] = { 8233, 8236, 10484, 16361, 439431 },   -- Windfury Weapon (name, 5 candidates)
@@ -578,6 +592,10 @@ NS.CastToAuraForever.CHOICES = {
     [1226963] = { 8050, 8052, 8053, 10447, 10448, 29228 },   -- Flame Shock (name, 6 candidates)
     [1226972] = { 8050, 8052, 8053, 10447, 10448, 29228 },   -- Flame Shock (name, 6 candidates)
     [1237618] = { 15286, 461966 },   -- Vampiric Embrace (name, 2 candidates)
+    [1237948] = { 1326266 },   -- Revive (name, 1 candidate)
+    [1237949] = { 1326266 },   -- Revive (name, 1 candidate)
+    [1237950] = { 1326266 },   -- Revive (name, 1 candidate)
+    [1237951] = { 1326266 },   -- Revive (name, 1 candidate)
     [1240193] = { 11430, 1253317, 1323676 },   -- Slam (name, 3 candidates)
     [1240755] = { 27811 },   -- Blessed Recovery (name, 1 candidate)
     [1242957] = { 18265, 18879, 18880, 18881 },   -- Siphon Life (name, 4 candidates)
@@ -639,7 +657,11 @@ NS.CastToAuraForever.CHOICES = {
     [1313345] = { 412020 },   -- Flash of Light (name, 1 candidate)
     [1313346] = { 412020 },   -- Flash of Light (name, 1 candidate)
     [1318432] = { 1213317 },   -- Fire Blast (name, 1 candidate)
-    [1329554] = { 1329555 },   -- Reckless Swings (name, 1 candidate)
+    [1326514] = { 439995, 1222743, 1228009 },   -- Resurrection (name, 3 candidates)
+    [1326604] = { 1326266 },   -- Revive (name, 1 candidate)
+    [1326615] = { 1326265 },   -- Redemption (name, 1 candidate)
+    [1326619] = { 1326267 },   -- Ancestral Spirit (name, 1 candidate)
+    [1329554] = { 1329555, 1337215 },   -- Reckless Swings (name, 2 candidates)
 }
 
 -- THE CLIENT SELECTOR. defaults/CastToAura.lua publishes Retail's table as NS.CastToAura; on

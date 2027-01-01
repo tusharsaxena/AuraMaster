@@ -23,8 +23,8 @@ their library-absent arm.
 
 | # | Shim | Wraps | Fallback | Why it exists | Called from |
 |---|---|---|---|---|---|
-| 1 | `HasAuraContainer()` | `AuraContainerSortMethod` and `CreateFrame` present | `false` | Without the 12.1 engine nothing can be drawn; say so once instead of erroring per render | `modules/Container.lua` (and shim 17 `EnsureAuraContainer`) |
-| 2 | `AurasAreSecret()` | `C_Secrets.ShouldAurasBeSecret()` (pcall) | `false` | The gate in front of every apply, restyle and aura scan | `modules/ContainerManager.lua`, `modules/TimedSpells.lua` |
+| 1 | `HasAuraContainer()` | `AuraContainerSortMethod` and `CreateFrame` present | `false` | Without the 12.1 engine nothing can be drawn; say so once instead of erroring per render | `modules/Container.lua`, `modules/Diagnostics.lua` (and shim 17 `EnsureAuraContainer`) |
+| 2 | `AurasAreSecret()` | `C_Secrets.ShouldAurasBeSecret()` (pcall) | `false` | The gate in front of every apply, restyle and aura scan | `modules/ContainerManager.lua`, `modules/TimedSpells.lua`, `modules/EmptyWatch.lua`, `modules/Diagnostics.lua`, `core/AuraMaster.lua` |
 | 3 | `SortMethod(key)` | `AuraContainerSortMethod[member]` via `SORT_METHOD_ENGINE` | `0` | The addon stores its own sort keys; the engine enum is looked up at call time | `modules/Container.lua` |
 | 4 | `SortDirection(key)` | `AuraContainerSortDirection.Normal/Reverse` | `0` / `1` | Same | `modules/Container.lua` |
 | 5 | `EnchantSlot(key)` | `AuraContainerItemEnchantmentSlot.MainHand/OffHand/Ranged` | `0` / `1` / `2` | Same, for `AddItemEnchantment` | `modules/Container.lua` |
@@ -34,11 +34,11 @@ their library-absent arm.
 | 9 | `FlowDirection(dir)` | `AnchorUtil.FlowDirection` | the string | The engine's growth directions | `modules/Container.lua` |
 | 10 | `TimerDirection(which)` | `Enum.StatusBarTimerDirection` | `nil` | The elapsed-time status bar behind the full-bar fill | `modules/Style_Bars.lua` |
 | 11 | `Interpolation(smooth)` | `Enum.StatusBarInterpolation` | `nil` | The Smooth animation option | `modules/Style_Bars.lua` |
-| 12 | `DispelStyle(member)` | `Enum.CustomAuraButtonDispelTypeTextureStyle` | `nil` | Dispel-colored fill (`PreserveAsset`) and icon border (`Border`) | `modules/Style_Bars.lua`, `modules/Style_Icons.lua` |
+| 12 | `DispelStyle(member)` | `Enum.CustomAuraButtonDispelTypeTextureStyle` | `nil` | Dispel-colored fill, icon border and Text backdrop and edge, each keeping our own texture (`PreserveAsset`) | `modules/Style_Bars.lua`, `modules/Style_Icons.lua`, `modules/Style_Text.lua` |
 | 13 | `CreateSecondsFormatter(format)` | `C_StringUtil.CreateSecondsFormatter` plus its setup (pcall); Blizzard's step curve from `C_CurveUtil.CreateCurve` | `nil` (the engine's own format); no curve → a `Days` maximum | The engine formats a secret duration the addon never sees | `modules/Style.lua` |
 | 14 | `ExpiringTextColor(threshold, expiring, normal)` | `C_CurveUtil.CreateColorCurve` step curve over `DurationTextBindingProperty.RemainingDuration` | `nil` (text keeps its font color) | Recolor the time text in the last seconds without comparing a secret | `modules/Style.lua` |
 | 15 | (retired) `GetMouseFocus()` | was `GetMouseFoci()[1]` | | Retired at the LibKa0s v1.132.0 re-vendor: the frame picker is LibKa0s-Widgets' `FramePick`, which reads `W.MouseFocus()` (the same `GetMouseFoci()[1]`, under pcall) | none |
-| 16 | `GetSpellInfo(id)` | `LibKa0s-Compat-1.0`'s `GetSpellInfo` (`C_Spell.GetSpellInfo`, then the old global with its rank dropped): `name, iconID, castTime, minRange, maxRange, spellID`, callers read `name`; a non-number id answers `nil` here, before the library | `nil` (also the answer without the library: the major's documented no-rung value) | Spell names for the spell lists' sort and the cast-aura and overlap messages, and the test-mode placeholders' names and icons | `settings/GeneralSpells.lua`, `modules/CastAura.lua`, `modules/Preview.lua` |
+| 16 | `GetSpellInfo(id)` | `LibKa0s-Compat-1.0`'s `GetSpellInfo` (`C_Spell.GetSpellInfo`, then the old global with its rank dropped): `name, iconID, castTime, minRange, maxRange, spellID`, callers read `name`; a non-number id answers `nil` here, before the library | `nil` (also the answer without the library: the major's documented no-rung value) | Spell names for the spell lists' sort and the cast-aura and overlap messages, the test-mode placeholders' names and icons, and the diagnostic report's names | `settings/GeneralSpells.lua`, `modules/CastAura.lua`, `modules/Preview.lua`, `modules/Style_Text.lua`, `modules/Diagnostics.lua` |
 | 17 | `EnsureAuraContainer()` | `C_AddOns.LoadAddOn("Blizzard_AuraContainer")` when it is not loaded (pcall), then `HasAuraContainer()` | `HasAuraContainer()` | `Blizzard_AuraContainer` is load-on-demand: until it loads, neither `CustomAuraContainerTemplate` nor the enums shims 3–7 read exist (`docs/midnight-quirks.md`) | `modules/ContainerManager.lua` (`CM.Init`) |
 | 18 | `DurationProperty(member)` | `Enum.DurationTextBindingProperty[member]` | `nil` | Each `{}` of a Text-style duration run names the property it reads | `modules/Style.lua` |
 | 19 | `CreateRuleFormatter(breakpoints)` | `C_StringUtil.CreateNumericRuleFormatter` + `SetBreakpoints` (pcall) | `nil` | The Text style's stack count (hidden below 2) and its percent components (`%d`, rounded by `step = 1`; a client refusing `step` gets plain `%d`) | `modules/Style.lua`, `modules/Style_Text.lua` |
@@ -49,10 +49,10 @@ their library-absent arm.
 | 24 | `IsPlayerUnit(unit)` | `UnitIsPlayer(unit)`, pcall-guarded and `NS.Secrets.CanAccess`-checked (not documented as answering secret) | `nil` (the API absent, raising or answering secret, or no unit): `ContainerClass:ResolveView` takes the stricter Situations setting | Whether a target or focus is a player or an NPC, which picks the Situations setting where spell ids are not applied (filter situations, S2) | `modules/Container.lua` |
 | 25 | `InstanceType()` | `IsInInstance()` second value, pcall-guarded, `NS.Secrets.CanAccess`-checked and string-checked | `nil` (the API absent, raising, answering secret, or not a string): `zoneAllows` allows the container | The kind of place the player is in, which the Situations -> Show in checkboxes gate on (filter situations, S3) | `modules/Container.lua` |
 | 26 | `UnitReactionKind(unit)` | `UnitReaction(unit, "player")` in three bands (5 and above `"friendly"`, 4 `"neutral"`, 3 and below `"hostile"`), pcall-guarded, `NS.Secrets.CanAccess`-checked and number-checked (not documented as answering secret) | `nil` (the API absent, raising, answering secret or not a number, or no unit): `unitAllows` allows the container | How a target or focus stands toward the player, which the Situations -> Unit type gate's Reaction reads (filter situations, S6) | `modules/Container.lua` |
-| 27 | `IsForever()` | `LibKa0s-Compat-1.0`'s `IsForever` | `false` (without the library: the stand-in answers Retail) | The client seam (clients-§3): the one place the addon asks which client it is on | the Forever port's per-client seeds and category gate |
+| 27 | `IsForever()` | `LibKa0s-Compat-1.0`'s `IsForever` | `false` (without the library: the stand-in answers Retail) | The client seam (clients-§3): the one place the addon asks which client it is on | no caller outside `tests/`: the per-client picks read shims 29 and 30 |
 | 28 | `IsRetail()` | `LibKa0s-Compat-1.0`'s `IsRetail` | `true` (the stand-in answers Retail) | Same | Same |
-| 29 | `ClientKey()` | `LibKa0s-Compat-1.0`'s `ClientKey`: `"retail"`, `"forever"` or `nil` | `"retail"` (the stand-in) | Same; picks a per-client list once at file load (clients-§5) | Same |
-| 30 | `ForClient(clients)` | `LibKa0s-Compat-1.0`'s `ForClient`: `nil` and `"both"` serve both clients, an array names them, an unknown token raises | the library's rule over a Retail client: true for `nil`, `"both"` and a list naming `retail` or `both` | A feature's client declaration (clients-§4), gated at registration | Same |
+| 29 | `ClientKey()` | `LibKa0s-Compat-1.0`'s `ClientKey`: `"retail"`, `"forever"` or `nil` | `"retail"` (the stand-in) | Same; picks a per-client list once at file load (clients-§5) | `defaults/Categories.lua`, `defaults/CastToAura_Forever.lua` |
+| 30 | `ForClient(clients)` | `LibKa0s-Compat-1.0`'s `ForClient`: `nil` and `"both"` serve both clients, an array names them, an unknown token raises | the library's rule over a Retail client: true for `nil`, `"both"` and a list naming `retail` or `both` | A feature's client declaration (clients-§4), gated at registration | `defaults/Categories.lua`, `core/Constants.lua` |
 
 ## Rules for this file
 
@@ -61,4 +61,5 @@ their library-absent arm.
   none of them.
 - No `WOW_PROJECT_ID` branching anywhere: the client is asked through shims 27–30, which route the
   library's answer, and their stand-in answers Retail without reading a project constant.
-- A new shim adds a row here and moves the count in `docs/ARCHITECTURE.md`'s Documentation map.
+- A new shim adds a row here and moves the count above, in `docs/ARCHITECTURE.md`'s
+  Documentation map and in `docs/module-map.md`'s `core/Compat.lua` row.

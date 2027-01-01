@@ -440,8 +440,10 @@ function NS.MaybeShowSkinPicker()
         if pickerTarget then return nil end
         pickerTarget = NS.NewBusTarget and NS.NewBusTarget()
         if not pickerTarget then return nil end
+        if NS.Debug then NS.Debug("Skin", "picker held: in combat") end
         NS.SafeRegisterEvent(pickerTarget, "PLAYER_REGEN_ENABLED", function()
             dropPickerDeferral()
+            if NS.Debug then NS.Debug("Skin", "picker released: combat ended") end
             NS.MaybeShowSkinPicker()
         end, NS.RejectedEvents)
         return nil

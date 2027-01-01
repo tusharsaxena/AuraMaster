@@ -6,7 +6,7 @@ eight-or-more trigger (documentation-§3).
 ## Registration and dispatch
 
 - **Registration** is AceConsole's `RegisterChatCommand`, twice, in `Slash.Register`
-  (`settings/Slash.lua:698`), called from `OnInitialize`. There is no `SLASH_*` global. It is
+  (`settings/Slash.lua:735`), called from `OnInitialize`. There is no `SLASH_*` global. It is
   **never torn down**, which is what makes `enable` and `disable` a pair rather than a one-way
   door: every verb still answers while the addon is disabled (slash-commands-§2). The chat command,
   the dispatcher and `NS.COMMANDS` are **setup, not features**, so the stand-down does not reach
@@ -99,10 +99,11 @@ one shows a small TEST on its placeholder block's top edge instead (`Anchors.Upd
 TS-2 of `docs/test-sim/2026-12-09/`), so the mode is still marked.
 
 The placeholders fade in as the mode starts, under a holder of their own beneath the anchor, and go at
-once when it ends (TS2-1 of `docs/test-sim/2026-12-16/`). Test mode survives a stand-down:
-`/am disable` hides every container and its placeholders at once and leaves the mode on, and
-`/am enable` brings the containers back fading in with their placeholders, at each container's
-opacity times Master opacity (TS2-2; smoke FADE-11).
+once when it ends (TS2-1 of `docs/test-sim/2026-12-16/`). A stand-down ends test mode
+(AM-57): `/am disable`, or a performance capture, hides every container and its placeholders at once and
+turns the mode off, and the stand-up brings the containers back fading in with live auras, at each
+container's opacity times Master opacity. Test mode started inside that fade shows its placeholders under
+it, with no second fade (TS2-3; smoke FADE-11, STATE-7).
 
 ## The verbs
 
@@ -148,7 +149,7 @@ features** answers on one tagged line naming `/am enable` and does nothing else:
     [AM] Ka0s Aura Master is disabled — enable it with /am enable
 
 That wording is the **collection's**, not this addon's: `LibKa0s-Slash-1.0` builds it from the
-descriptor's `brandName` and `slash`, so eleven addons say it the same way and none of it is an
+descriptor's `brandName` and `slash`, so every Ka0s addon says it the same way and none of it is an
 `L[]` key here.
 
 Refusing: `skin`, `new`, `delete`, `preset`, `lock`, `unlock`, `test`, `pick`, `resetposition`, `forgettimed`, `redraw`.
@@ -166,8 +167,13 @@ when something is misbehaving. `profile` is the fourth: the library does not res
 names it, and a switch to a profile where the addon is on is how a disabled player brings it back
 (`NS.OnProfileChanged` re-reads the latch).
 
-The Master controls **Test mode** checkbox refuses a start the same way, on the same line, and the
-launcher menu's *Test mode* entry is grayed; turning test mode off stays allowed.
+The settings controls that start a feature refuse the same way, on the same line, through one helper
+(`NS.Slash.RefuseWhileDown`, `settings/Slash.lua`): the Master controls **Test mode** checkbox, the
+General page's **Presets** tab (a pick of a preset or a style, and Apply preset…) and Layout's **Pick
+a frame…**. Turning test mode off and Stop preview stay allowed, and the launcher menu's *Test mode*
+entry is grayed. While a performance capture's `perf` hold alone has the addon down, those controls
+answer `Not available during a performance capture.` instead, because `/am enable` would change
+nothing then (*Which refusal, by hold*).
 
 **The gate is the library's**, closed by the descriptor's `isEnabled` (`NS.EnabledStored`, the one enabled predicate `core/LifecycleSetup.lua` publishes) at the bottom of
 `settings/Slash.lua`, with `liveVerbs` naming the live set as data. There is no wrapper around the
@@ -187,7 +193,7 @@ the addon is actually inert is `tests/test_disabled.lua` steps 1–6.
 ### `/am new` words
 
 Any order, any subset, case-insensitive; each word sets one field of the new container
-(`NEW_WORDS`, `settings/Slash.lua:297`):
+(`NEW_WORDS`, `settings/Slash.lua:305`):
 
 | Words | Field |
 |---|---|
@@ -224,15 +230,15 @@ argument in this order:
 
 A path beginning `container.` resolves against the **selected** container — the one the settings
 banner last chose, or `/am select`, or the first container when nothing has been chosen this session
-(`NS.ActiveContainer`, `settings/Schema.lua:202`). So `/am set container.bars.width 300` means the
+(`NS.ActiveContainer`, `settings/Schema.lua:203`). So `/am set container.bars.width 300` means the
 same thing on the CLI as the Width slider does in the panel. Every `container.` line `/am list` and
 `/am get` print is annotated in gray with the container's name (`cli:SetRowAnnotator`,
-`settings/Slash.lua:655`), so a value never reads as the only one. `/am containers` then `/am select`
+`settings/Slash.lua:673`), so a value never reads as the only one. `/am containers` then `/am select`
 changes the target.
 
 A Filters category row (`printLabel`) prints the label the Categories grid shows, Show or Hide
 (schema v3), with the stored value `/am set` takes after it in gray: `Hide (hide)`. The descriptor's
-`format` hook (`formatValue`, `settings/Slash.lua:572`) does it; every other row prints as the
+`format` hook (`formatValue`, `settings/Slash.lua:590`) does it; every other row prints as the
 library formats it.
 
 Examples:
@@ -252,7 +258,7 @@ through the seam but have no row, so `/am list` does not print them; the Filters
 
 ## Degraded path
 
-With `LibKa0s-Slash-1.0` absent, `settings/Slash.lua:492` builds a stub dispatcher: the host verbs keep
+With `LibKa0s-Slash-1.0` absent, `settings/Slash.lua:510` builds a stub dispatcher: the host verbs keep
 working (they never went to the library), a bare `/am` runs `config` as the library's does (the panel's
 own stub then says the library is missing), `help` prints a plain command list, and `list`, `get`, `set`
 and `reset` each print the one library-absent line (`/am set is unavailable: the LibKa0s library did not
