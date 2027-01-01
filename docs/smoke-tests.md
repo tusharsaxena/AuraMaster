@@ -153,14 +153,14 @@ each client in turn: log in to the world → no Lua error and no taint warning; 
 no Lua error, every container is where it was and `/am help` answers in chat. Record each client on
 its own part of the line, with the date it ran. Fail: any Lua error at login or after the reload, on
 either client.
-Result: Retail: owner reported pass (2026-12-25); Forever: owner reported pass (2026-12-25)
+Result: Retail: owner reported pass (2027-01-01); Forever: owner reported pass (2027-01-01)
 
 **INSTALL-13. The schema split loads (AM-42). Client: Retail, then WoW Forever.** The bulk bracket moved
 to its own file, `settings/Schema_Bulk.lua`. Fully exit and restart the client: the file is new, and
 `/reload` does not see new files. Log in with Lua errors on → no Lua error. `/am debug`, then a page's
 **Defaults** on a container you changed two settings of → both go back, and the console carries one
 `[Set]` line for the act that counts 2 rows. Fail: a load error naming that file, or a `[Set]` line per
-row. Result:
+row. Result: pass (the owner's word, 2027-01-01)
 
 ## Slash commands
 
@@ -499,21 +499,21 @@ Forever.** `/am disable`, `/am`. General → **Presets**: pick another **Preset*
 says "Previewing". Containers → Layout → Position and growth, Attach to *Named frame*, **Pick a
 frame…** → the same one line, the settings stay open and no outline follows the cursor. `/am enable` →
 your own containers are back, and both controls work again. Fail: a preview or an outline while
-disabled, a second line, or a preset's containers after enabling. Result:
+disabled, a second line, or a preset's containers after enabling. Result: pass (the owner's word, 2027-01-01)
 
 **STATE-7. Disabling ends test mode (AM-57). Client: Retail, then WoW Forever.** Out of combat,
 `/am test`, then `/am disable` → everything goes. `/am enable` → your live auras come back, with no
 sample aura and no test strip, and General → **Test mode** is unticked. Again with a fight between the
 two: `/am test`, `/am disable`, fight a target dummy, leave combat, `/am enable` → the same. Then
 `/am test`, `/am perf start` and run a capture through its suspended half → live auras when it ends.
-Fail: a sample aura after enabling, or after the capture. Result:
+Fail: a sample aura after enabling, or after the capture. Result: pass (the owner's word, 2027-01-01)
 
 **STATE-8. Disabling ends a Presets tab preview (AM-57). Client: Retail, then WoW Forever.** `/am`,
 General → **Presets**, pick a preset so the tab says it is previewing. `/am disable`, then `/am enable` →
 your own containers are back with live auras, and the tab no longer says it is previewing. Rename one
 container, `/reload` → the new name stays. Preview again, get a target dummy to attack you, `/am disable`
 in the fight, leave combat, `/am enable` → your own containers again. Fail: a preset's containers after
-enabling, or a change lost at the next fight or login. Result:
+enabling, or a change lost at the next fight or login. Result: pass (the owner's word, 2027-01-01)
 
 ## Combat and restrictions
 
@@ -737,7 +737,7 @@ Forever.** `/am debug on`, then Layout → Anchor of #2: attach it to a frame, w
 `SomeFrame` → one line, `[Anchor] container 2: SomeFrame not found, on the screen for now`. Change its
 scale twice → no second `[Anchor]` line. Now give it the name of a frame that exists, for
 example `PlayerFrame` → `[Anchor] container 2: placed on PlayerFrame after all`, or a line saying the
-client refused it, with the error. Put it back on the screen. Result:
+client refused it, with the error. Put it back on the screen. Result: pass (the owner's word, 2027-01-01)
 
 **DIAG-25. What shows, and why not (DC-3, DC-9). Client: Retail, then WoW Forever.** `/am debug on`,
 frames locked, test mode off. Switch #1 off → `[Visible] … shown; hidden: #1 '<name>' (switched off)`; on
@@ -747,7 +747,7 @@ line. Back to Always. Untick the kind of place you are in on #1's Situations tab
 Set #3 to hostile targets only and target a friendly unit → `(unit type: hostile only)`; a second friendly
 target writes no `[Visible]` line. `/am diagnostics` → #1's `[Cont]` line reads `shows=no (…)` with the same
 reason, and `[Filt] #1 situations: …` names the place; a container at the defaults has no `situations:`
-line. Put the settings back. Result:
+line. Put the settings back. Result: pass (the owner's word, 2027-01-01)
 
 **DIAG-26. A preset is one line, and combat says what waits (DC-6, DC-10, DC-13, DC-15). Client: Retail,
 then WoW Forever.** `/am debug on`, `/am preset advanced` on a spare profile, and confirm → one
@@ -755,21 +755,21 @@ then WoW Forever.** `/am debug on`, `/am preset advanced` on a spare profile, an
 `[Apply] applied 20 container(s) in N steps` line, with no `[Containers] created` line. Open the picker,
 preview another preset and start a fight → `[Presets] restore held until combat ends`; after it,
 `[Presets] preview ended (restored): 20 containers`. In combat `/am preset simple` →
-`[Presets] apply simple (bars, replace) refused: in combat`. Result:
+`[Presets] apply simple (bars, replace) refused: in combat`. Result: pass (the owner's word, 2027-01-01)
 
 **DIAG-27. A setting and a refused word name what they mean (DC-7, DC-11). Client: Retail.** `/am debug on`.
 Change #1's scale and then #2's → `[Set] container.layout.scale #1 = …` and `… #2 = …`. Pick a bar color →
 `[Set] container.bars.<color> #… = {a=…, b=…, g=…, r=…}`, never `<secret>`. Add a spell to a list →
 `= N entries`. `/am new banana` → `[Cmd] refused new banana: unknown word`; `/am delete nobody` →
 `[Cmd] refused delete nobody: no such container`. `/am pick`, then right-click → `[Anchor] frame pick
-canceled`. Result:
+canceled`. Result: pass (the owner's word, 2027-01-01)
 
 **DIAG-28. The settings upgrade is in the login's log (DC-4, DC-12, DC-14). Client: Retail, then WoW
 Forever.** Log in with the settings of the last release, then `/am debug on` → right after `[Init]` one
 `[Migrate] vX -> vY: N step(s), …` line, followed only by the steps that changed something, and no line
 that says lines were dropped. `/reload`, `/am debug on` → no such `[Migrate]` line. With a new account (or
 the add-on's SavedVariables moved away) → `[Migrate] v0 -> vY: N step(s), nothing to change` and the seeded
-starter set, and nothing else. Result:
+starter set, and nothing else. Result: pass (the owner's word, 2027-01-01)
 
 ## Containers
 
@@ -1558,7 +1558,7 @@ combat, General visibility *Always*: Containers → Filters → Situations ends 
 once and the others stay. Attack a training dummy → it appears as combat starts and leaves when it ends. Set
 **Only out of combat** → the opposite. Unlock, then lock and turn on test mode → it shows both times. Set
 General visibility to *Only out of combat* and this container to *Only in combat* → it never shows. **Defaults**
-on the page → *Always*. No Lua error, and nothing blocked in combat. Result:
+on the page → *Always*. No Lua error, and nothing blocked in combat. Result: pass (the owner's word, 2027-01-01)
 
 ## Layout
 
@@ -2740,48 +2740,48 @@ each tooltip ends with its default, in the row's own words: Bar style → Bar �
 18 px.", Layout → Scale and strata → **Frame strata** "Default: Medium.", General → Spell categories →
 **Main hand** "Default: on.". Layout → **Container scale** reads "Default: 1." and then "Multiplied by
 Master scale…". Color swatches, **Name** and **Frame name** say none. Change a row → its tooltip still
-gives the default, not the value you set. Result:
+gives the default, not the value you set. Result: pass (the owner's word, 2027-01-01)
 
 **SETLAYOUT-12. Use the skin's color says what wins (settings review D-5). Client: Retail, then WoW Forever.**
 Bar style → Bar: hover **Use the skin's color** under Fill, Background and Border → each names its own surface
 and swatch ("Draw this bar's fill…", "…background…", "Draw this border…") and says Use class color comes first.
 Tick it with **Use class color** also ticked → the class color draws. Text style → Text: **Use the skin's
-shadow** reads "Draw this text with the skin's shadow…". Result:
+shadow** reads "Draw this text with the skin's shadow…". Result: pass (the owner's word, 2027-01-01)
 
 **SETLAYOUT-13. A text's rows gray with its Show (settings review D-6). Client: Retail, then WoW Forever.** Bar
 style → Name text: untick **Show** → every row under it grays but the **Font color** swatch; hover X offset →
 it ends "Needs Show." Tick it again → they come back, and **Font** stays gray while **Use the skin's font** is
-on. The same on Time text (**Time format** too) and Stack text, and on Icon style's two text tabs. Result:
+on. The same on Time text (**Time format** too) and Stack text, and on Icon style's two text tabs. Result: pass (the owner's word, 2027-01-01)
 
 **SETLAYOUT-14. Layout's Mouse and Label rows (settings review D-7). Client: Retail, then WoW Forever.** Layout
 → Mouse: untick **Show tooltips** → Tooltips in combat and Tooltip position gray. Tick **Click-through** → all
 four rows under it gray and no tooltip shows on the container; untick both back → live again, and tooltips
 return. Hover each row → the words fit the tooltip and match what happens. Label with Show name label off →
-Justify and both offsets are gray and end "Needs Show name label." Result:
+Justify and both offsets are gray and end "Needs Show name label." Result: pass (the owner's word, 2027-01-01)
 
 **SETLAYOUT-15. Bar and icon names (settings review D-8, D-9). Client: Retail, then WoW Forever.** Bar style →
 Bar: **Show spark on permanent auras** is on one line, not cut off, and grays while **Show spark** is off. Icon
 position Left → **Icon size (px, 0 = bar height)**, **Icon spacing (px)** and **Icon zoom** read in full; size 0
 draws the icon as tall as the bar, and a higher zoom cuts more off its edges. Text style → Icon the same, with
-"0 = line height". Result:
+"0 = line height". Result: pass (the owner's word, 2027-01-01)
 
 **SETLAYOUT-16. The Pandemic tabs (settings review D-10). Client: Retail, then WoW Forever.** Bar style and Icon
 style → Pandemic: untick **Recolor the time in the pandemic window** → **Pandemic window (seconds left)** grays
 and both swatches stay live. Text style → Pandemic: the window grays only with **Recolor…** and **Blink in the
-pandemic window** both off; with a template that has no duration the two switches gray too. Result:
+pandemic window** both off; with a template that has no duration the two switches gray too. Result: pass (the owner's word, 2027-01-01)
 
 **SETLAYOUT-17. Swipe and effect names (settings review D-11). Client: Retail, then WoW Forever.** Icon style →
 General: untick **Show cooldown swipe** → Reverse the swipe, Draw the swipe's edge, **Swipe opacity** and
 Blizzard countdown numbers gray. Tick it → Swipe opacity at 100% shades darkest. Text style → Animation,
 Effect Pulse → **Cycle duration (seconds)** and **Faded opacity**, reading in full. Text style → Text: Backdrop
-opacity and Edge thickness (px) gray with their own switch and say so. Result:
+opacity and Edge thickness (px) gray with their own switch and say so. Result: pass (the owner's word, 2027-01-01)
 
 **SETLAYOUT-18. The name label's font rows and the glow's skin color (settings review of 2026-12-31, D-1). Client:
 Retail, then WoW Forever.** Layout → Label: untick **Show name label** → every row under it grays but the **Font
 color** swatch; hover Font size and **Use the skin's font** → each ends "Needs Show name label." Tick it → they come
 back, and **Font** stays gray while **Use the skin's font** is on. Text style → Text: untick **Glow behind the text**
 → **Use the skin's color** under Glow grays with Intensity, Thickness and the two offsets; hover it → it ends "Needs
-Glow behind the text." Tick the glow → it comes back, unticked as before. Result:
+Glow behind the text." Tick the glow → it comes back, unticked as before. Result: pass (the owner's word, 2027-01-01)
 
 ## Skins
 
@@ -4033,7 +4033,7 @@ debuff container, and General → Spell categories lists the same, each with its
 row and no row named by a raw key. `/am select` a buff container, `/am get
 container.filter.categories.stances` → it answers a state. Once a key is gated: the same grid and
 list do not show it, `/am get container.filter.categories.<key>` answers "Setting not found", and a
-profile copied from Retail that set it loads with no error. Result:
+profile copied from Retail that set it loads with no error. Result: pass (the owner's word, 2027-01-01)
 
 **FOREVER-12. Hiding the Blizzard buff and debuff frames. Client: WoW Forever.** General → Master
 controls → **Hide Blizzard buffs** → Forever's default buff frame goes, with its weapon enchants;
@@ -4196,7 +4196,7 @@ Fail: no default, the default twice, or a Lua error. Result: pass (owner-marked 
 Settings → General → Window → hover **Tool window scale** → "Scales this addon's debug console, copy, performance
 and skin picker windows. Separate from Master scale.", then "Default: 1." Open each: `/am debug`, the console's
 **Copy**, `/am perf` and `/am skin`. Fail: an export, simulator or icon window named, one of the four missing, or
-a Lua error. Result:
+a Lua error. Result: pass (the owner's word, 2027-01-01)
 
 ## Pending sign-off
 
