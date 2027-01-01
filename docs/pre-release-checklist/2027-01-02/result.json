@@ -2,9 +2,9 @@
   "schema": 1,
   "addon": "AuraMaster",
   "date": "2027-01-02",
-  "moment": "check",
+  "moment": "after-bump",
   "verdict": "ready",
-  "evaluated_head": "3bd2de6da785c2b36b18997847b27351ccaae01e",
+  "evaluated_head": "98c1d4ec8ac2f96b5827734b1de40ff2360d305c",
   "standard_version": "2.154.0",
   "libka0s": "v1.152.0",
   "interface": {
@@ -25,9 +25,9 @@
     "B9": "pass",
     "B10": "n/a",
     "B11": "n/a",
-    "B12": "owed",
+    "B12": "pass",
     "B13": "pass",
-    "B14": "owed",
+    "B14": "pass",
     "B15": "pass",
     "B16": "pass",
     "B17": "pass",
@@ -1006,12 +1006,24 @@
   ],
   "steps": [
     {
-      "id": "docs",
+      "id": "bump",
       "status": "done",
-      "head": "3bd2de6da785c2b36b18997847b27351ccaae01e",
+      "head": "916af6d19e9162d6d0684d44231129b5a127519f",
       "commits": [
-        "3bd2de6da785c2b36b18997847b27351ccaae01e"
+        "916af6d19e9162d6d0684d44231129b5a127519f"
       ]
+    },
+    {
+      "id": "publish",
+      "status": "done",
+      "head": "98c1d4ec8ac2f96b5827734b1de40ff2360d305c",
+      "commits": []
+    },
+    {
+      "id": "curseforge",
+      "status": "done",
+      "head": "98c1d4ec8ac2f96b5827734b1de40ff2360d305c",
+      "commits": []
     }
   ]
 }
