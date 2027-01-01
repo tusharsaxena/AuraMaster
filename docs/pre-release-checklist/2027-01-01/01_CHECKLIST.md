@@ -1,25 +1,25 @@
 # AuraMaster: release checklist, 2027-01-01 (check, standard v2.154.0)
 
-Last release: 2.2.0-release (2026-12-26), 59 commits since. HEAD 6ee950a on feat/2026-12-30-pre-release.
+Last release: 2.2.0-release (2026-12-26), 63 commits since. HEAD e981328 on feat/2026-12-30-pre-release.
 
 | Id | Check | State | Evidence |
 |---|---|---|---|
 | releasing-§2.B1 | Clean, current branch | pass | `branch.dirty` empty; after `git fetch` (exit 0), `git rev-list --count HEAD..origin/master` printed 0. The branch has no upstream |
 | releasing-§2.B2 | Vendored LibKa0s is the newest tag | pass | CLAUDE.md:36 v1.152.0; newest tag at the remote v1.152.0. The gate (B4) covers byte identity |
 | releasing-§2.B3 | Standard reference current | pass | All three places present; both quirks stamps 2.154.0, the current version |
-| releasing-§2.B4 | Four-suite battery | pass | docs/automated-tests/20270101-035054, release 2.3.0, sha bf0df85, clean tree: lint 0/0 in 256 files, tests 2788 passed and 1 skipped, perf 14 scenarios with 76/76 budgets, complexity 0 warnings (highest CCN 15). `holds --step tests --version 2.3.0`: holds, exit 0. Quick gate at 6ee950a green (below) |
+| releasing-§2.B4 | Four-suite battery | not evaluated | Battery: docs/automated-tests/20270101-035054, release 2.3.0, sha bf0df85, all four suites passed, and `holds --step tests --version 2.3.0` prints holds. Commit gate: not run at e981328, because this run was told to run no suite. Its last recorded run was at 6ee950a, all green; only files under docs/ changed since (below) |
 | releasing-§2.B5 | Interface numbers current | pass | AuraMaster.toc `120107, 16001`, the shape for retail+forever. Retail equals `retail=120107` and Forever `forever=16001`, both passed by the chain and not confirmed by the owner; 16001 is also in the table of clients-§1. README badges 12.1.7 and 1.60.1 match |
 | releasing-§2.B6 | Quirks catalogs current | pass | docs/midnight-quirks.md and docs/forever-quirks.md present, both stamped 2.154.0 |
-| releasing-§2.B7 | Loaded on every client | block | INSTALL-12 (docs/smoke-tests.md:150, result at :156): Retail and Forever both passed on 2026-12-25, before the tag of 2026-12-26 |
-| releasing-§2.B8 | No smoke debt since the tag | block | 23 checks new since the tag, 3 cleared, 20 with a blank Result (below) |
+| releasing-§2.B7 | Loaded on every client | pass | INSTALL-12 (docs/smoke-tests.md:150, result at :156): Retail and Forever each `owner reported pass (2027-01-01)`, after the tag of 2026-12-26 |
+| releasing-§2.B8 | No smoke debt since the tag | pass | 23 checks new since the tag, all cleared (below); `smoke.blocking` is empty |
 | releasing-§2.B9 | No open critical or high bug | pass | `gh issue list --state open --label bug` with `severity:critical`, then `severity:high`: both empty, exit 0 |
 | releasing-§2.B10 | Changed schema has an upgrade test | n/a | `schema.changed` is null, so the diff was read: 25 steps at the tag and at HEAD in core/Database.lua and core/Database_Migrations.lua, and the changes there are logging. The new keys `general.toolScale` and `filter.visibility` are additive and backfilled |
 | releasing-§2.B11 | Changed hot paths have a capture | n/a | Judged from the diffs: no hot path changed (below) |
 | releasing-§2.B12 | Version named everywhere | owed | After the bump. TOC and the top README Version History row still say 2.2.0 |
-| releasing-§2.B13 | No doc drift outside the README | block | One finding: docs/module-map.md:70 says "The 26 client-API shims"; core/Compat.lua has 29 (below) |
+| releasing-§2.B13 | No doc drift outside the README | pass | The finding of the earlier run is fixed (5a98602). The documents changed since were read against the code, with no finding (below) |
 | releasing-§2.B14 | CurseForge page matches the repo | owed | After the bump (`/dev-copilot:wow-update-curseforge-project apply`). docs/curseforge.json is at HEAD; the TOC carries project 1698345 |
 | releasing-§2.B15 | Test and sim data re-looked at | pass | docs/automated-tests/20270101-035054/ANALYSIS.md, *Preview and simulation data*: Current. docs/test-sim/2026-12-31-2 has no open P1 or P2 row |
-| releasing-§2.B16 | README passes the README check | pass | 283 lines; Usage 1373 words over seven sub-sections (232, 202, 95, 160, 240, 173, 242) and the 29-word configuration line at README.md:182, inside the caps of 300 lines and 1500 words. Sections, badges, tables, links, placeholders and slash parity have no finding |
+| releasing-§2.B16 | README passes the README check | pass | README.md is byte for byte the file checked at 6ee950a, under the same standard version, so that result stands: no finding, 283 lines, Usage 1373 words over seven sub-sections |
 | releasing-§2.B17 | No open MUST deviation at Medium or above | pass | docs/audits/2026-12-31-3 (standard v2.154.0): no MUST row. Its one row, AM-59, is Info and closed by bf0df85 |
 | releasing-§2.B18 | The log can explain a bug | pass | docs/debug-coverage/2026-12-31-2: nothing to fix, no open row. `holds --step debug`: holds, exit 0 |
 | releasing-§2.W1 | Older smoke debt | warn | 89 older checks not cleared (below) |
@@ -30,43 +30,39 @@ Last release: 2.2.0-release (2026-12-26), 59 commits since. HEAD 6ee950a on feat
 | releasing-§2.W6 | Open MUST deviations graded Low | pass | None in docs/audits/2026-12-31-3 |
 | releasing-§2.W7 | Noise and small gaps in the debug output | pass | No open row. The four library findings (L-1 to L-4) are with LibKa0s. Measured: 263 lines in a normal session, 0 in a steady state, 115 in the report |
 
-## The quick gate (B4)
+## The commit gate (B4)
 
-Run at 6ee950a on 2027-01-01, every command exit 0. The parallel runs used four jobs, not `auto`.
-
-| Command | Result |
-|---|---|
-| `lua tests/run.lua` | 2788 passed, 0 failed, 1 skipped |
-| `KA0S_KIT_CLIENT=forever lua tests/run.lua` | 2787 passed, 0 failed, 2 skipped |
-| `lua tests/run.lua --jobs 4` | 2788 passed, 0 failed, 1 skipped |
-| `KA0S_KIT_CLIENT=forever lua tests/run.lua --jobs 4` | 2787 passed, 0 failed, 2 skipped |
-| `ka0s-bounded luacheck .` | 0 warnings, 0 errors in 256 files |
-| `python3 -m pytest -q tools/spell-research` | 458 passed |
+Not run at e981328. The standard asks for it at HEAD on every checklist run, and the suites read the docs, so a docs-only change
+does not carry the old result over. The last recorded run, at 6ee950a on 2027-01-01, was green: 2788 passed on Retail and 2787 on Forever,
+luacheck 0/0 in 256 files, 458 pytest tests. Since then only docs/ changed (`git diff --stat 6ee950a e981328`).
 
 ## Smoke checks since the tag (B8)
 
-- INSTALL-13 (docs/smoke-tests.md:158), blank: the schema file split loads. New since the tag.
-- STATE-6 (docs/smoke-tests.md:495), blank: settings that start something, while disabled. New since the tag.
-- STATE-7 (docs/smoke-tests.md:504), blank: disabling ends test mode. New since the tag.
-- STATE-8 (docs/smoke-tests.md:511), blank: disabling ends a Presets tab preview. New since the tag.
-- DIAG-24 (docs/smoke-tests.md:735), blank: a container that cannot attach says what it waits for. New since the tag.
-- DIAG-25 (docs/smoke-tests.md:742), blank: what shows, and why not. New since the tag.
-- DIAG-26 (docs/smoke-tests.md:752), blank: a preset is one log line, and combat says what waits. New since the tag.
-- DIAG-27 (docs/smoke-tests.md:760), blank: a setting and a refused word name what they mean. New since the tag.
-- DIAG-28 (docs/smoke-tests.md:767), blank: the settings upgrade is in the login's log. New since the tag.
-- FILT-71 (docs/smoke-tests.md:1555), blank: Container visibility. New since the tag.
-- SETLAYOUT-11 (docs/smoke-tests.md:2737), blank: every row says its default. New since the tag.
-- SETLAYOUT-12 (docs/smoke-tests.md:2745), blank: Use the skin's color says what wins. New since the tag.
-- SETLAYOUT-13 (docs/smoke-tests.md:2751), blank: a text's rows gray with its Show. New since the tag.
-- SETLAYOUT-14 (docs/smoke-tests.md:2756), blank: Layout's Mouse and Label rows. New since the tag.
-- SETLAYOUT-15 (docs/smoke-tests.md:2762), blank: bar and icon names. New since the tag.
-- SETLAYOUT-16 (docs/smoke-tests.md:2768), blank: the Pandemic tabs. New since the tag.
-- SETLAYOUT-17 (docs/smoke-tests.md:2773), blank: swipe and effect names. New since the tag.
-- SETLAYOUT-18 (docs/smoke-tests.md:2779), blank: the name label's font rows and the glow's skin color. New since the tag.
-- FOREVER-11 (docs/smoke-tests.md:4028), blank: a gated category is absent (WoW Forever only). Its opening line changed since the tag.
-- FADE-14 (docs/smoke-tests.md:4195), blank: Tool window scale names its four windows. New since the tag.
+All 23 are cleared. Twenty of them, and both clients of INSTALL-12, were marked in e981328 on the owner's word of 2027-01-01.
 
-Cleared: STYLE-3 (:2132), FADE-12 (:4179), FADE-13 (:4189).
+- INSTALL-13 (docs/smoke-tests.md:158)
+- STATE-6 (docs/smoke-tests.md:495)
+- STATE-7 (docs/smoke-tests.md:504)
+- STATE-8 (docs/smoke-tests.md:511)
+- DIAG-24 (docs/smoke-tests.md:735)
+- DIAG-25 (docs/smoke-tests.md:742)
+- DIAG-26 (docs/smoke-tests.md:752)
+- DIAG-27 (docs/smoke-tests.md:760)
+- DIAG-28 (docs/smoke-tests.md:767)
+- FILT-71 (docs/smoke-tests.md:1555)
+- STYLE-3 (docs/smoke-tests.md:2132)
+- SETLAYOUT-11 (docs/smoke-tests.md:2737)
+- SETLAYOUT-12 (docs/smoke-tests.md:2745)
+- SETLAYOUT-13 (docs/smoke-tests.md:2751)
+- SETLAYOUT-14 (docs/smoke-tests.md:2756)
+- SETLAYOUT-15 (docs/smoke-tests.md:2762)
+- SETLAYOUT-16 (docs/smoke-tests.md:2768)
+- SETLAYOUT-17 (docs/smoke-tests.md:2773)
+- SETLAYOUT-18 (docs/smoke-tests.md:2779)
+- FOREVER-11 (docs/smoke-tests.md:4028)
+- FADE-12 (docs/smoke-tests.md:4179)
+- FADE-13 (docs/smoke-tests.md:4189)
+- FADE-14 (docs/smoke-tests.md:4195)
 
 ## Hot paths (B11)
 
@@ -84,16 +80,20 @@ This is a reading of the code, not a measurement.
 
 ## Doc drift (B13)
 
-- docs/module-map.md:70: the `core/Compat.lua` row says 26 shims. The command in docs/compat-layer.md counts 29, and
-  docs/compat-layer.md:3 and docs/ARCHITECTURE.md:302 say 29. The fix is that one number, through `/dev-copilot:sync-docs`.
+The earlier run of this day read every document and had one finding, the shim count in docs/module-map.md:70. It now says 29, as
+core/Compat.lua does. Read again in this run, for the documents changed since:
 
-`holds --step docs` also names docs/forever-quirks.md and docs/midnight-quirks.md as changed since the last sync (307fd1f). Only
-their version stamps changed (450e078). docs/test-cases.md matches `lua tests/run.lua --list`. The 27 verbs of
-docs/slash-dispatch.md match `NS.COMMANDS`.
+- The callers docs/compat-layer.md now names for eight shims match a search of the code.
+- docs/settings-panel.md and docs/scope.md agree on 40 shipped categories, 19 buff and 21 debuff.
+- docs/test-cases.md matches `lua tests/run.lua --list`, which lists the cases and runs none.
+- docs/smoke-tests.md changed only in its Result text.
+- `holds --step docs`: holds, exit 0.
+
+The compiled group counts in docs/data-flow.md were taken from 5a98602 and not counted again here.
 
 ## Older smoke debt (W1)
 
-89 checks, lines in docs/smoke-tests.md. SKIN-35 and SKIN-36 are failed and SKIN-55 and SKIN-56 have no Result line; the
+89 checks, lines in docs/smoke-tests.md, none marked by e981328, which covered the checks that blocked. SKIN-35 and SKIN-36 are failed and SKIN-55 and SKIN-56 have no Result line; the
 rest are blank. FADE-11 passed on 2026-12-17, but its steps were rewritten on 2026-12-31 and its Result cleared. Its opening line
 did not change, so releasing-§2 counts it here and not under B8.
 
