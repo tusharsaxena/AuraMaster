@@ -130,9 +130,10 @@ band holds **the picker itself** (options-ui-§14):
   tooltip says so in those words since item 020, AUR-L-new6); on the rail's General entry that is
   Enable this container, Unit, Aura type and Style; a container's name is
   never reset (its row carries `noReset`), and `/am reset container.name` says so and changes nothing.
-  General's press also skips the **Minimap button** row — the only row any press skips because of
-  what kind of setting it is rather than because it has no default (launcher-§3, the row below) — and
-  the button's tooltip says so, since the row is on the page the player is looking at.
+  General's press also skips the **Minimap button** row, because of what kind of setting it is rather
+  than because it has no default (launcher-§3, the row below), and the button's tooltip says so, since
+  the row is on the page the player is looking at. It skips the hidden account latch
+  `global.presets.pickerSeen` the same way (`vetoedFromPanelReset`, `settings/OptionsSetup.lua`).
   Either press logs one `[Set] reset <page>: N rows` line, N the rows it changed (debug-logging-§10).
 - **`noReset` does not reach Reset all settings, on purpose.** Reset all is a whole-profile reset
   (options-ui-§12, `db:ResetProfile`), not a row walk: it removes your own containers rather than
@@ -167,7 +168,7 @@ Every `container.` path is relative to the selected container (`docs/schema.md`)
 | Master opacity | `alpha` | number | Multiplies each container's own Container opacity (Layout → Scale and strata); applied as a visibility pass, legal in combat. The composer labels it Master opacity since LibKa0s compose minor 9 (CALL-02); the path is unchanged |
 | Lock frame | `locked` | bool | Unlocked shows every container's drag handle and a faint outline one element in size, and live auras keep drawing; an unlocked container shows whatever its visibility rule, so one set to *In combat* can still be found and moved. Locking hides them |
 | Debug console | `state.debugConsole` | bool, session | Shows or hides the console window; never written to the profile |
-| Minimap button | `global.minimap.shown` | bool | Shows or hides the minimap button. **The one row stored outside the profile** — the path is verbatim and absolute, and the table is LibDBIcon's own, in the GLOBAL store (launcher-§3). The label and the path say SHOWN (`global.minimap.shown` is true while the button shows) and the stored key, LibDBIcon's `global.minimap.hide`, says HIDDEN, so `settings/Schema.lua`'s read and write seams invert; the write also calls `NS.Launcher:SetShown`, so the button follows the checkbox at once. **No reset on this page moves it**: whether the button is shown is a per-installation display preference, so this page's **Defaults** button skips the row (`vetoedFromPanelReset`, `settings/OptionsSetup.lua`) and *Reset all settings* never reaches it. `/am reset global.minimap.shown` still restores it |
+| Minimap button | `global.minimap.shown` | bool | Shows or hides the minimap button. **Stored outside the profile**, as only the hidden `global.presets.pickerSeen` latch is besides — the path is verbatim and absolute, and the table is LibDBIcon's own, in the GLOBAL store (launcher-§3). The label and the path say SHOWN (`global.minimap.shown` is true while the button shows) and the stored key, LibDBIcon's `global.minimap.hide`, says HIDDEN, so `settings/Schema.lua`'s read and write seams invert; the write also calls `NS.Launcher:SetShown`, so the button follows the checkbox at once. **No reset on this page moves it**: whether the button is shown is a per-installation display preference, so this page's **Defaults** button skips the row (`vetoedFromPanelReset`, `settings/OptionsSetup.lua`) and *Reset all settings* never reaches it. `/am reset global.minimap.shown` still restores it |
 | Test mode | `state.testMode` | bool, session | Every container shows its placeholder auras, without unlocking; never written to the profile (below) |
 | Hide Blizzard buffs | `hideBlizzardBuffs` | bool | An extra (`MasterControls{ extra }`), opening its own line. Reparents `BuffFrame` (and the weapon enchants in it); out of combat |
 | Hide Blizzard debuffs | `hideBlizzardDebuffs` | bool | An extra, beside it. Reparents `DebuffFrame`; out of combat |
@@ -1080,12 +1081,14 @@ class is that of the unit the container tracks, read once per apply: a player co
 player's, a target container the target's, and a unit with no class (an NPC) falls through to what
 the surface draws with the box clear: the skin's color, or the swatch with "Use the skin's color"
 off. The swatch is never disabled; its alpha applies under both modes.
-With companions: Bars `barColor`, `sparkColor`, `bgColor`, `borderColor`, and `fontColor` on
-`name`/`time`/`stacks`; Icons `borderColor`, and `fontColor` on `time`/`stacks`.
+With companions: Bars `barColor`, `sparkColor`, `bgColor`, `borderColor`, `iconBorderColor`, and
+`fontColor` on `name`/`time`/`stacks`; Icons `borderColor`, and `fontColor` on `time`/`stacks`; Text
+`glowColor`, `iconBorderColor` and `font.fontColor`; Layout's name label, `label.font.fontColor`.
 
 **Palette-definition swatches carry no companion** — they identify a state or a dispel type, not a
-player, which is the one exemption options-ui-§17 makes: `expiringColor` and `pandemicColor` on both
-pages, and the five `dispelColors.*` on General → Dispel colors.
+player, which is the one exemption options-ui-§17 makes: `expiringColor` on the Bars,
+Icons and Text pages, `pandemicColor` on Bars and Icons, and the five `dispelColors.*` on
+General → Dispel colors.
 
 ## Launcher
 
@@ -1100,7 +1103,7 @@ from `OnInitialize` after `InitDB`, and is idempotent.
 | Owner | `core/LauncherSetup.lua` → `NS.Launcher` |
 | Registered as | `AuraMaster` — the **folder name**, on both registrations, because LibDBIcon keys the button's saved position by it |
 | Icon | `C.LOGO_ICON_PATH`, the same file `## IconTexture` names (launcher-§4) |
-| Label | `Ka0s Aura Master` — the **brand name in plain text** (launcher-§1). What a broker display prints in its row, beside the other ten Ka0s addons, so it is spelled the way they are. Deliberately not the TOC `## Title` (a Title may carry color escapes) and not the folder name |
+| Label | `Ka0s Aura Master` — the **brand name in plain text** (launcher-§1). What a broker display prints in its row, beside the other Ka0s addons, so it is spelled the way they are. Deliberately not the TOC `## Title` (a Title may carry color escapes) and not the folder name |
 | Left click | **Opens the settings panel** (`openSettings` → `NS.OpenOptionsPanel`), in either state (launcher-§2, `LibKa0s-Launcher-1.0` minor 4): the panel is where a disabled addon is switched back on |
 | Right click | **Opens the options menu** — the client's context menu, drawn by the library, titled `Ka0s Aura Master`, with one checkbox per pair the descriptor passes: **Enabled** (`isEnabled` + `setEnabled` → `NS.Slash.SetEnabled`, what `/am enable`/`disable` run), **Locked** (`isLocked` + `toggleLock` → `NS.Slash.ToggleLock`, what `/am lock`/`unlock` run) and **Test mode** (`isTestMode` + `toggleTestMode` → `NS.Slash.ToggleTestMode`, what a bare `/am test` runs), then two buttons: **Open settings** and **Open skin selector** (`openSkinPicker` → `NS.RunSkinVerb`, what `/am skin` runs; LibKa0s-Launcher minor 6, SF-F2, offered while the addon is a registered skin owner). No *Show window*: the addon has no primary window. Each state is read when the menu opens; each click runs the verb's own handler, so the refusals and chat lines are the verb's. **While the addon is disabled** *Locked*, *Test mode* and *Open skin selector* are grayed (`(enable the addon first)`) and *Enabled* and *Open settings* stay live. On a client without `MenuUtil` the right click opens the panel instead |
 | Tooltip | **Drawn by `LibKa0s-Launcher-1.0`** (minor 3, launcher-§1) on every hover, **including while the addon is disabled**: `Ka0s Aura Master  v<version>` (the TOC's `## Version`, through `NS.Version`), `Enabled: Yes\|No`, `Locked: Yes\|No` (the Lock frame row's `locked`), `Test mode: On\|Off` (the Test mode row's `state.testMode`), `Left-click: Open settings`, `Right-click: Options menu` (fixed since minor 4, the same in either state). The descriptor only answers the questions (`version`, `isEnabled`, `isLocked`, `isTestMode`), each asked on the show and never cached. No `onTooltipShow`: the addon has no lines of its own, and a hook drawing a title or a click hint would draw a second copy (anti-pattern #89) |

@@ -276,9 +276,8 @@ and its one writer (the library's `P.Save`, behind `/am perf finish`) are named 
 Spell categories tab's three `enchantSlots` rows, its Skin tab's eight `skin.*` rows and the preset picker's two skipRender
 latches, `presets.pickerSeen` and `global.presets.pickerSeen`, among them), Containers 5 (`N-1`, batch 7 — split
 out of General's own tab), Filters 58, Layout 41 (the Label tab's thirteen among them, batch 8 and B9 LJ-1; batch 9's Side row replaced by batch 11's two anchor-point rows),
-Bars 89, Icons 50 and Text 50 (its `autoSize` among them; the nine "Use the skin's ..." companions,
-`barTextureFromSkin`, `bgTextureFromSkin` and every font block's `fontFromSkin`, are spread across
-Layout, Bars, Icons and Text). The
+Bars 89, Icons 50 and Text 50 (its `autoSize` among them; the 34 "Use the skin's ..." companions, the
+`...FromSkin` rows, are spread across Layout, Bars, Icons and Text). The
 AceConfig-drawn Profiles page carries none. That is the count on a profile with no categories of the
 player's own; **the schema is a live table, not a frozen one**, and each user category adds one
 `container.filter.categories.<key>` row at runtime (`NS.RegisterSchemaRows(rows, beforePath)` inserts
@@ -302,9 +301,10 @@ cannot cheaply snapshot the rows it changes (this file, `docs/profiles.md`).
 Almost every row belongs to one container, so container rows use a **relative path**:
 `container.bars.width` resolves against the container the settings banner has selected
 (`NS.State.activeContainerId`), falling back to the first one. Addon-wide rows keep absolute paths
-(`enabled`, `hideBlizzardBuffs`). **One row resolves outside the profile entirely:**
-`global.minimap.shown` names LibDBIcon's own key in the GLOBAL store, `global.minimap.hide`, so the
-seam answers and writes it directly, inverting on the way (the path and the row say shown, the
+(`enabled`, `hideBlizzardBuffs`). **Two rows resolve outside the profile entirely.**
+`global.presets.pickerSeen` is the preset picker's account latch, read and written in `db.global` as
+stored (above). `global.minimap.shown` names LibDBIcon's own key in the GLOBAL store,
+`global.minimap.hide`, so the seam answers and writes it directly, inverting on the way (the path and the row say shown, the
 stored key says hidden) and telling `NS.Launcher` so the button moves at once. A row's `default` is never typed in a page file —
 `NS.RegisterSchemaRows` stamps it from `defaults/Profile.lua`, and `NS.ValidateSchema` proves every
 path resolves. Three whole-set carve-outs (`container.filter.whitelist`, `.blacklist`, and the
